@@ -5,6 +5,15 @@
 
 ---
 
+## [fix] - 2026-11-28 — Una modifica manda un campo, non cento — 5.19.5-alpha
+
+#### Fixed / Corretto
+- **Pull in un database appena creato dal template.** Al template mancano alcune colonne di `us_table` (`organici`, `inorganici`…) che pyArchInit aggiunge vuote quando apre il database. Il pull non aveva dove scrivere i valori della stanza; dopo, pyArchInit aggiungeva le colonne vuote, e il confronto successivo scambiava i vuoti per modifiche fatte qui: cambiando un solo campo, «Send changes» mandava 101 campi e svuotava `organici`/`inorganici` di 50 unità nella stanza. Ora il pull completa le colonne (`SQLiteDBUpdater.update_us_table`) prima di scrivere.
+- **La georeferenza della scena non è una modifica.** Da 5.19.4 l'export scrive EPSG e origine del sito; un database senza sistema di riferimento le esportava a 0, e il confronto proponeva di «azzerare» l'origine della stanza. I campi del nodo `geo_…` sono calcolati all'export e non si inviano mai.
+- Verificato sul dev-stack: pull del sito di esempio in un database vuoto, una modifica (colore di US 1), confronto → 1 campo da inviare.
+
+---
+
 ## [fix] - 2026-11-27 — Le piante della stanza disegnate in EMStudio — 5.19.4-alpha
 
 #### Fixed / Corretto

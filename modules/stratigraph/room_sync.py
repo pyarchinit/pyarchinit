@@ -290,6 +290,32 @@ def _plans(connection_url: str, site: str, graph, *, node: str, room: str, token
                 "skipped": [f"{type(e).__name__}: {e}"], "dry_run": dry_run}
 
 
+def _complete_us_columns(connection_url: str) -> None:
+    """The columns pyArchInit adds to an SQLite us_table when it opens the
+    database (``SQLiteDBUpdater.update_us_table``), added BEFORE the pull
+    writes. A database just created from the template lacks a few
+    (organici, inorganici…): the pull had nowhere to put the room's values,
+    pyArchInit then added the columns empty, and the next compare took the
+    empties for edits made here and sent them — 100 values blanked in the
+    room (28 Nov 2026)."""
+    if not str(connection_url).startswith("sqlite"):
+        return
+    try:
+        import sqlite3
+        from modules.db.sqlite_db_updater import SQLiteDBUpdater
+        path = str(connection_url).split("sqlite:///", 1)[-1]
+        updater = SQLiteDBUpdater(path)
+        updater.conn = sqlite3.connect(path)
+        updater.cursor = updater.conn.cursor()
+        try:
+            updater.update_us_table()
+            updater.conn.commit()
+        finally:
+            updater.conn.close()
+    except Exception:                               # noqa: BLE001
+        pass
+
+
 def pull_room(connection_url: str, site: str, *, node: str, room: str, token: str,
               workdir: str, apply: bool = False, force: bool = False,
               media: bool = True, found: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -348,6 +374,7 @@ def pull_room(connection_url: str, site: str, *, node: str, room: str, token: st
         # what the room will overwrite, written down first (restore_overwritten)
         room_state.log_overwritten(connection_url, site, node, room, _overwritten_entries(found))
     new_site = not _site_exists(connection_url, site)
+    _complete_us_columns(connection_url)
     done = GraphIngestor().populate_list(graph, db_path=connection_url, sito=site,
                                          dry_run=False, create_missing_epochs=True)
     report.update({"inserted": done.inserted, "updated": done.updated, "skipped": done.skipped,
@@ -434,6 +461,9 @@ def _without_noise(delta, skip: set, resources: frozenset = frozenset(),
             continue      # the text copy of the relations: they travel as edges
         if op.get("op") == "update_field" and op.get("field") in (DERIVED_FIELDS | RETIRED_FIELDS):
             continue      # computed by pyArchInit: recomputed after a pull
+        if op.get("op") == "update_field" and str(op.get("node_id", "")).startswith("geo_"):
+            continue      # where the scene is: computed at export from the GIS layers, not an edit
+                          # (a database without a CRS «reset» the room's anchor to 0, 28 Nov 2026)
         if (op.get("op") == "update_field" and op.get("node_id") in resources
                 and str(op.get("field", "")).startswith("data.")):
             continue      # where a file's bytes live (local path, room store): not an edit
