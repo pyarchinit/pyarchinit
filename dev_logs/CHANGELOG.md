@@ -5,6 +5,12 @@
 
 ---
 
+## [fix] - 2026-11-29 — La scheda US salva al primo colpo — 5.19.6-alpha
+
+#### Fixed / Corretto
+- **Falso «Conflitto di versione» nella scheda US.** L'entità US non mappa `version_number`, quindi la scheda teneva la versione del record a `None` mentre nel database valeva 1: il primo salvataggio di qualsiasi record sembrava una modifica fatta da un altro utente, si apriva la finestra «Conflitto di versione» e il record non veniva scritto. Ora, quando l'entità non porta la versione, la scheda la legge da `us_table` (`_db_record_version`) quando mostra il record.
+- Verificato in QGIS: pull di una stanza in un database vuoto, colore di US 1 cambiato dalla scheda e salvato, confronto → 1 campo inviato.
+
 ## [fix] - 2026-11-28 — Una modifica manda un campo, non cento — 5.19.5-alpha
 
 #### Fixed / Corretto

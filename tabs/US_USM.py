@@ -21723,6 +21723,17 @@ DATABASE SCHEMA KNOWLEDGE:
                         QMessageBox.StandardButton.Ok
 
 
+    def _db_record_version(self, id_us):
+        """version_number of us_table row `id_us` as stored, None if unknown."""
+        try:
+            if id_us is None or not self.DB_MANAGER:
+                return None
+            rows = self.DB_MANAGER.query_sql(
+                "SELECT version_number FROM us_table WHERE id_us = %d" % int(id_us))
+            return rows[0][0] if rows else None
+        except Exception:
+            return None
+
     def on_pushButton_save_pressed(self):
 
         # Define messages for each language
@@ -25517,10 +25528,14 @@ DATABASE SCHEMA KNOWLEDGE:
             try:
                 if n < len(self.DATA_LIST):
                     current_record = self.DATA_LIST[n]
-                    if hasattr(current_record, 'version_number'):
-                        self.current_record_version = current_record.version_number
                     if hasattr(current_record, 'id_us'):
                         self.editing_record_id = getattr(current_record, 'id_us')
+                    if hasattr(current_record, 'version_number'):
+                        self.current_record_version = current_record.version_number
+                    else:
+                        # The US entity does not map version_number: read it, or
+                        # every first save looks like someone else's edit.
+                        self.current_record_version = self._db_record_version(self.editing_record_id)
 
                     # Update lock indicator
                     if hasattr(current_record, 'editing_by'):
