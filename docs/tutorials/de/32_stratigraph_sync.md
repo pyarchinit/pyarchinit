@@ -304,6 +304,21 @@ Einheiten, die das Holen absichtlich auslässt (erzeugte Kontinuitätseinheiten 
 
 > **Fig. 11**: Der Vergleich nach einer Synchronisation: ein hier geändertes Feld zum Senden, ein im Raum geändertes zum Holen, ein Konflikt im selben Feld
 
+
+### Was sich im Raum geändert hat
+
+Die Schaltfläche **Was sich im Raum geändert hat** (Raumfenster, nach der Anmeldung) zeigt die Änderungen, die **nach deinem letzten «Fundstelle senden» oder «Aus dem Raum holen»** im Raum ankamen, so geschrieben, wie man ein Formular liest:
+
+- oben, wie viele **Änderungen**, an wie vielen **Einheiten**, von wie vielen **Personen**, und wer geschrieben hat (du oder die ORCID einer Kollegin/eines Kollegen) mit der Zeit der letzten Änderung;
+- **eine Karte pro Einheit** (US 2 · Bereich 1): für jedes Feld der Name aus dem SE-Formular, der **alte Wert durchgestrichen → der neue Wert fett**, wer und wann; Beziehungen als Einträge des Formulars («＋ US 6 bedeckt US 8»); hinzugefügte Fotos; neue Einheiten;
+- für jede Änderung ein farbiger Zustand: **Abzurufen** (hier steht noch der alte Wert), **Schon in deiner Datenbank**, **Auch von dir geändert** (hier steht ein dritter Wert, darunter gezeigt: «bei dir jetzt: …»).
+
+Das Fenster liest nur: es schreibt nichts, weder hier noch auf dem Knoten. Um die Änderungen in die Datenbank zu holen: **Mit dem Raum vergleichen**, dann **Aus dem Raum holen**. Technische Änderungen des Graphen (Orte, Akte, Pläne, Verknüpfungen) werden unten gezählt, nicht aufgelistet. Hält der Knoten die Operationen seit damals nicht mehr vor, sagt das Fenster es: dann gilt der vollständige Vergleich.
+
+![Was sich im Raum geändert hat](images/32_stratigraph_sync/11_room_changes.png)
+
+> **Fig. 12**: Das Fenster «Was sich im Raum geändert hat»: drei Einheiten, ein Konflikt bei der Farbe, eine hinzugefügte Beziehung
+
 ### Geometrien: Fundstelle, Sondagen, Areale und Eingriffe
 
 Mit der Fundstelle reisen auch die Zeichnungen der GIS-Layer von pyArchInit, als Footprints in ihrem eigenen Bezugssystem: das Polygon der **Fundstelle** (`pyarchinit_siti_polygonal`), die **Sondagen** (`pyarchinit_sondaggi`), **Areale und Sektoren** (`pyarchinit_ripartizioni_spaziali`) und die **Eingriffe**, also die negativen SE (`pyunitastratigrafiche`). Sie gehen von SQLite und von PostGIS aus.

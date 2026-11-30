@@ -304,6 +304,21 @@ Le unità che il pull non porta di proposito (le continuità CON generate e i lo
 
 > **Fig. 11**: Il confronto dopo una sincronizzazione: un campo cambiato qui da inviare, uno cambiato nella stanza da portare, un conflitto sullo stesso campo
 
+
+### Cosa è cambiato nella stanza
+
+Il pulsante **Cosa è cambiato nella stanza** (finestra della stanza, dopo l'accesso) mostra le modifiche arrivate nella stanza **dopo il tuo ultimo «Invia il sito» o «Porta dalla stanza»**, scritte come in una scheda:
+
+- in alto quante **modifiche**, su quante **unità**, da quante **persone**, e chi ha scritto (tu, oppure l'ORCID di un collega) con l'ora dell'ultima modifica;
+- una **scheda per unità** (US 2 · area 1): per ogni campo il nome della scheda US, il **valore di prima barrato → il valore nuovo in grassetto**, chi e quando; i rapporti come voci della scheda («＋ US 6 copre US 8»); le foto aggiunte; le unità nuove;
+- per ogni modifica uno stato a colori: **Da scaricare** (qui c'è ancora il valore di prima), **Già nel tuo database**, **Cambiato anche da te** (qui c'è un terzo valore, mostrato sotto: «da te ora: …»).
+
+La finestra legge soltanto: non scrive niente né qui né sul nodo. Per portare le modifiche nel database: **Confronta con la stanza**, poi **Porta dalla stanza**. Le modifiche tecniche del grafo (luoghi, atti, piante, collegamenti) sono contate in fondo ma non elencate. Se il nodo non conserva più le operazioni da quel momento la finestra lo dice: allora vale il confronto intero.
+
+![Cosa è cambiato nella stanza](images/32_stratigraph_sync/11_room_changes.png)
+
+> **Fig. 12**: La finestra «Cosa è cambiato nella stanza»: tre unità, un conflitto sul colore, un rapporto aggiunto
+
 ### Geometrie: sito, saggi, aree e tagli
 
 Con il sito viaggiano anche i disegni dei layer GIS di pyArchInit, come impronte nel loro sistema di riferimento: il poligono del **sito** (`pyarchinit_siti_polygonal`), i **saggi** (`pyarchinit_sondaggi`), **aree e settori** (`pyarchinit_ripartizioni_spaziali`) e i **tagli**, cioè le US negative (`pyunitastratigrafiche`). Partono da SQLite e da PostGIS.

@@ -83,6 +83,12 @@ class StratiGraphRoomDialog(QDialog):
         # the local values a confirmed pull replaced, put back (local only)
         self.btn_restore = QPushButton(t("restore_btn"))
         self.btn_restore.setToolTip(t("restore_tip"))
+        # what reached the room after the last sync, read so a person understands it
+        from .stratigraph_changes_i18n import t as ct
+        self.btn_changes = QPushButton(ct("button"))
+        self.btn_changes.setToolTip(ct("button_tip"))
+        self.btn_changes.setEnabled(False)
+        self.me = {}                   # whoami of the signed-in person: orcid, name
         self._found = None             # the last contribution (pyArchInit → room)
         self._pull = None              # the last dry pull (room → pyArchInit)
 
@@ -101,10 +107,14 @@ class StratiGraphRoomDialog(QDialog):
         sync.addWidget(self.btn_push)
         sync.addWidget(self.btn_pull)
         sync.addWidget(self.btn_restore)
+        changes = QHBoxLayout()
+        changes.addWidget(self.btn_changes)
+        changes.addStretch(1)
         root = QVBoxLayout(self)
         root.addLayout(form)
         root.addLayout(buttons)
         root.addLayout(sync)
+        root.addLayout(changes)
         root.addWidget(self.log)
         self.resize(560, 460)
 
@@ -115,6 +125,7 @@ class StratiGraphRoomDialog(QDialog):
         self.btn_push.clicked.connect(self._push)
         self.btn_pull.clicked.connect(self._pull_room)
         self.btn_restore.clicked.connect(self._restore)
+        self.btn_changes.clicked.connect(self._changes)
         self._site_changed(self.site.currentText())
 
     def _site_changed(self, site: str):
@@ -131,6 +142,12 @@ class StratiGraphRoomDialog(QDialog):
             return bool(room_state.overwritten(self.connection_url, site, node, room))
         except Exception:  # noqa: BLE001
             return False
+
+    def _changes(self):
+        from .stratigraph_changes_dialog import StratiGraphChangesDialog
+        node, site, room = self._target()
+        StratiGraphChangesDialog(self.connection_url, node=node, site=site, room=room,
+                                 session=self.session, me=self.me, parent=self).exec()
 
     def _restore(self):
         from ..modules.stratigraph import room_state
@@ -152,6 +169,7 @@ class StratiGraphRoomDialog(QDialog):
         signed = not busy and self.session is not None
         self.btn_send.setEnabled(signed)
         self.btn_compare.setEnabled(signed)
+        self.btn_changes.setEnabled(signed)
         self.btn_push.setEnabled(signed and self._found is not None
                                  and bool(self._found["new_nodes"] or self._found["new_edges"]
                                           or self._found.get("local_edits")
@@ -179,6 +197,7 @@ class StratiGraphRoomDialog(QDialog):
 
         def done(result):
             self.session, who = result
+            self.me = {"orcid": who.get("orcid"), "name": who.get("name")}
             name = who.get("name") or who.get("orcid") or who.get("preferred_username") or "?"
             self.who.setText(t("may_create", name=name, may=who.get('may_create')))
             self._say(t("signed_in", name=name))

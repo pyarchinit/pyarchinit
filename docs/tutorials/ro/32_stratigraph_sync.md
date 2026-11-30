@@ -304,6 +304,21 @@ Unitățile pe care aducerea le lasă deoparte intenționat (continuitățile CO
 
 > **Fig. 11**: Comparația după o sincronizare: un câmp schimbat aici de trimis, unul schimbat în cameră de adus, un conflict pe același câmp
 
+
+### Ce s-a schimbat în cameră
+
+Butonul **Ce s-a schimbat în cameră** (fereastra camerei, după autentificare) arată modificările ajunse în cameră **după ultima ta «Trimite situl» sau «Adu din cameră»**, scrise așa cum se citește o fișă:
+
+- sus, câte **modificări**, pe câte **unități**, de la câte **persoane**, și cine a scris (tu sau ORCID-ul unui coleg), cu ora ultimei modificări;
+- **o fișă pe unitate** (US 2 · zona 1): pentru fiecare câmp numele din fișa US, **valoarea veche tăiată → valoarea nouă îngroșată**, cine și când; relațiile ca formulări ale fișei («＋ US 6 acoperă US 8»); fotografiile adăugate; unitățile noi;
+- pentru fiecare modificare o stare colorată: **De descărcat** (aici este încă valoarea veche), **Deja în baza ta de date**, **Schimbat și de tine** (aici este o a treia valoare, arătată dedesubt: «la tine acum: …»).
+
+Fereastra doar citește: nu scrie nimic, nici aici, nici pe nod. Ca să aduci modificările în baza ta: **Compară cu camera**, apoi **Adu din cameră**. Modificările tehnice ale grafului (locuri, acte, planuri, legături) sunt numărate jos, fără a fi listate. Dacă nodul nu mai păstrează operațiile de atunci, fereastra o spune: atunci se aplică comparația completă.
+
+![Ce s-a schimbat în cameră](images/32_stratigraph_sync/11_room_changes.png)
+
+> **Fig. 12**: Fereastra «Ce s-a schimbat în cameră»: trei unități, un conflict la culoare, o relație adăugată
+
 ### Geometrii: sit, sondaje, zone și tăieturi
 
 Odată cu situl călătoresc și desenele straturilor GIS din pyArchInit, ca amprente în propriul sistem de referință: poligonul **sitului** (`pyarchinit_siti_polygonal`), **sondajele** (`pyarchinit_sondaggi`), **zonele și sectoarele** (`pyarchinit_ripartizioni_spaziali`) și **tăieturile**, adică US negative (`pyunitastratigrafiche`). Pleacă din SQLite și din PostGIS.

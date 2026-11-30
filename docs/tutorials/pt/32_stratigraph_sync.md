@@ -303,6 +303,21 @@ As unidades que o trazer deixa de fora de propósito (as continuidades CON gerad
 
 > **Fig. 11**: A comparação depois de uma sincronização: um campo alterado aqui a enviar, um alterado na sala a trazer, um conflito no mesmo campo
 
+
+### O que mudou na sala
+
+O botão **O que mudou na sala** (janela da sala, depois de entrar) mostra as alterações que chegaram à sala **depois do teu último «Enviar o sítio» ou «Trazer da sala»**, escritas como se lê uma ficha:
+
+- em cima, quantas **alterações**, em quantas **unidades**, de quantas **pessoas**, e quem escreveu (tu, ou o ORCID de um colega) com a hora da última alteração;
+- **um cartão por unidade** (US 2 · área 1): para cada campo o nome da ficha UE, o **valor anterior riscado → o valor novo a negrito**, quem e quando; as relações como vozes da ficha («＋ US 6 cobre US 8»); as fotos acrescentadas; as unidades novas;
+- para cada alteração um estado colorido: **Por descarregar** (aqui ainda está o valor anterior), **Já na tua base de dados**, **Alterado também por ti** (aqui há um terceiro valor, mostrado por baixo: «na tua agora: …»).
+
+A janela só lê: não escreve nada, nem aqui nem no nó. Para trazer as alterações para a tua base de dados: **Comparar com a sala** e depois **Trazer da sala**. As alterações técnicas do grafo (lugares, atos, plantas, ligações) são contadas no fim, sem serem listadas. Se o nó já não guarda as operações desde então, a janela diz-o: vale então a comparação completa.
+
+![O que mudou na sala](images/32_stratigraph_sync/11_room_changes.png)
+
+> **Fig. 12**: A janela «O que mudou na sala»: três unidades, um conflito na cor, uma relação acrescentada
+
 ### Geometrias: sítio, sondagens, áreas e cortes
 
 Com o sítio viajam também os desenhos das camadas SIG do pyArchInit, como pegadas no seu próprio sistema de referência: o polígono do **sítio** (`pyarchinit_siti_polygonal`), as **sondagens** (`pyarchinit_sondaggi`), **áreas e sectores** (`pyarchinit_ripartizioni_spaziali`) e os **cortes**, ou seja as UE negativas (`pyunitastratigrafiche`). Partem do SQLite e do PostGIS.

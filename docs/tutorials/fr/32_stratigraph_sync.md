@@ -304,6 +304,21 @@ Les unités que la récupération laisse de côté à dessein (les continuités 
 
 > **Fig. 11**: La comparaison après une synchronisation : un champ modifié ici à envoyer, un modifié dans la salle à récupérer, un conflit sur le même champ
 
+
+### Ce qui a changé dans la salle
+
+Le bouton **Ce qui a changé dans la salle** (fenêtre de la salle, après connexion) montre les modifications arrivées dans la salle **après ton dernier « Envoyer le site » ou « Récupérer de la salle »**, écrites comme on lit une fiche :
+
+- en haut, combien de **modifications**, sur combien d'**unités**, par combien de **personnes**, et qui a écrit (toi, ou l'ORCID d'un collègue) avec l'heure de la dernière modification ;
+- **une carte par unité** (US 2 · zone 1) : pour chaque champ le nom de la fiche US, l'**ancienne valeur barrée → la nouvelle en gras**, qui et quand ; les relations comme voix de la fiche (« ＋ US 6 couvre US 8 ») ; les photos ajoutées ; les nouvelles unités ;
+- pour chaque modification un état en couleur : **À télécharger** (l'ancienne valeur est encore ici), **Déjà dans ta base**, **Modifié aussi par toi** (une troisième valeur est ici, montrée dessous : « chez toi maintenant : … »).
+
+La fenêtre lit seulement : elle n'écrit rien, ni ici ni sur le nœud. Pour amener les modifications dans ta base : **Comparer avec la salle**, puis **Récupérer de la salle**. Les modifications techniques du graphe (lieux, actes, plans, liens) sont comptées en bas, sans être listées. Si le nœud ne conserve plus les opérations depuis ce moment, la fenêtre le dit : la comparaison complète s'applique alors.
+
+![Ce qui a changé dans la salle](images/32_stratigraph_sync/11_room_changes.png)
+
+> **Fig. 12**: La fenêtre « Ce qui a changé dans la salle » : trois unités, un conflit sur la couleur, une relation ajoutée
+
 ### Géométries : site, sondages, zones et creusements
 
 Avec le site voyagent aussi les dessins des couches SIG de pyArchInit, comme empreintes dans leur propre système de référence : le polygone du **site** (`pyarchinit_siti_polygonal`), les **sondages** (`pyarchinit_sondaggi`), **zones et secteurs** (`pyarchinit_ripartizioni_spaziali`) et les **creusements**, c'est-à-dire les US négatives (`pyunitastratigrafiche`). Ils partent de SQLite et de PostGIS.

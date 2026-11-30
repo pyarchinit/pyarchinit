@@ -5,6 +5,17 @@
 
 ---
 
+## [feat] - 2026-11-30 — Cosa è cambiato nella stanza — 5.20.0-alpha
+
+#### Added / Aggiunto
+- **Finestra «Cosa è cambiato nella stanza»**, dal nuovo pulsante della finestra della stanza (dopo l'accesso). Mostra le modifiche arrivate nella stanza dopo l'ultimo «Invia il sito» o «Porta dalla stanza» di questo database, lette dal registro del nodo (`GET …/ops?after=` dal cursore della base):
+  - in alto quante modifiche, su quante unità, da quante persone, e chi ha scritto («Tu» o l'ORCID) con l'ora;
+  - una scheda per unità (US 2 · area 1): per ogni campo il nome della scheda US, il valore di prima barrato → il nuovo in grassetto, chi e quando; i rapporti come voci nella lingua dell'interfaccia («＋ USM 6 copre US 8»); le foto aggiunte; le unità nuove o tolte;
+  - per ogni modifica uno stato a colori rispetto al database: da scaricare, già nel tuo database, cambiato anche da te (con il valore che hai qui).
+- I campi che nella stanza stanno su nodi collegati all'unità (l'interpretazione, le proprietà) sono riportati alla loro US e letti come colonne di pyArchInit (`s3dgraphy.unit_row.RowReader`, come il pull). Due modifiche dello stesso campo sono una riga: il primo «prima», l'ultimo «dopo».
+- Solo lettura, né qui né sul nodo. Testi e nomi dei campi in 10 lingue, arabo da destra a sinistra; i nomi dei pulsanti citati sono quelli della finestra della stanza; colori nel tema chiaro/scuro di pyArchInit.
+- Tutorial 32 (10 lingue): sezione «Cosa è cambiato nella stanza» con figura. Test `tests/sync/test_room_changes.py` (9).
+
 ## [chore] - 2026-11-30 — s3dgraphy dev149 e prima prova sul nodo CNR — 5.19.7-alpha
 
 #### Changed / Modificato

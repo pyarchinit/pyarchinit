@@ -1,0 +1,233 @@
+{
+ "header": {
+  "format": "em.json",
+  "version": "1.0",
+  "visibility": "restricted"
+ },
+ "graphs": {
+  "Scavo archeologico": {
+   "graph_id": "Scavo archeologico",
+   "name": "Scavo archeologico",
+   "nodes": [
+    {
+     "id": "019f8043-4f87-7e3b-b7e8-6736d398fc24",
+     "node_type": "US",
+     "name": "1.1.US1",
+     "description": "Strato di macerie",
+     "data": {
+      "fase_finale": "1",
+      "node_uuid": "019f8043-4f87-7e3b-b7e8-6736d398fc24",
+      "periodo_finale": "1",
+      "descrizione": "Strato di terra bruna, compatta, con inclusi di ghiaia e frammenti di laterizio.",
+      "interpretazione": "Livellamento del piano di calpestio.",
+      "scavato": "No",
+      "anno_scavo": "2012",
+      "metodo_di_scavo": "Manuale",
+      "inclusi": "[['Frammenti di laterizio'], ['Ghiaia']]",
+      "data_schedatura": "18-04-2012",
+      "schedatore": "Luca Mandolesi",
+      "formazione": "Antropica",
+      "stato_di_conservazione": "Buono",
+      "colore": "Grigio",
+      "consistenza": "Compatta",
+      "cont_per": "1",
+      "order_layer": 22,
+      "elem_datanti": "Frammenti di maiolica arcaica dal riempimento.",
+      "un_ed_riass": "Unità edilizia 1",
+      "reimp": "Si",
+      "cons_legante": "Abbastanza tenace",
+      "n_catalogo_generale": "1500000",
+      "n_catalogo_interno": "SA-001",
+      "n_catalogo_internazionale": "IT-SA-0001",
+      "soprintendenza": "SABAP - Bologna",
+      "quota_relativa": 0.4,
+      "quota_abs": 488.87,
+      "ref_tm": "TM 1",
+      "ref_ra": "RA 001",
+      "ref_n": "N 001",
+      "posizione": "Settore A, quadrato 1",
+      "criteri_distinzione": "Colore, consistenza e inclusi diversi da quelli dell'unità sottostante.",
+      "modo_formazione": "Accumulo",
+      "lunghezza_max": 2.1,
+      "altezza_max": 0.42,
+      "altezza_min": 0.18,
+      "profondita_max": 0.36,
+      "profondita_min": 0.12,
+      "larghezza_media": 1.4,
+      "quota_max_abs": 488.87,
+      "quota_max_rel": 0.4,
+      "quota_min_abs": 488.69,
+      "quota_min_rel": 0.22,
+      "osservazioni": "Unità documentata con fotopiano e sezione; campionata nel settore nord.",
+      "datazione": "Età contemporanea",
+      "flottazione": "No",
+      "setacciatura": "No",
+      "affidabilita": "Discreta",
+      "direttore_us": "Enzo Cocca",
+      "responsabile_us": "Nicola Esposito",
+      "cod_ente_schedatore": "SABAP-FI",
+      "data_rilevazione": "2021-04-05",
+      "data_rielaborazione": "2021-09-06",
+      "uso_primario_usm": "Si",
+      "rapporti2": "[['Copre', '2', 'US', 'Livellamento', '1-2', '', ''], ['Copre', '8', 'US', 'Buca', '1-2', '', '']]",
+      "quantificazioni": "Frammenti ceramici: 12; laterizi: 4",
+      "unita_edilizie": "UE 1",
+      "organici": "Carboni",
+      "inorganici": "Laterizi",
+      "sing_doc": "Scheda US 1, fotopiano e sezione.",
+      "version_number": 1,
+      "entity_uuid": "77304597-53a9-56ce-b4cd-96a87326526f",
+      "label": "US (or SU)",
+      "lang": "und",
+      "field_clocks": {
+       "data.colore": {
+        "ts": "2026-11-30T08:38:12Z",
+        "by": "0000-0002-1825-0097"
+       }
+      }
+     }
+    },
+    {
+     "id": "019f8043-4f87-7e3b-b7e8-6736d398fc25",
+     "node_type": "US",
+     "name": "1.US2",
+     "description": "Strato di terra",
+     "data": {
+      "fase_finale": "2",
+      "node_uuid": "019f8043-4f87-7e3b-b7e8-6736d398fc25",
+      "periodo_finale": "1",
+      "descrizione": "Strato di terra di colore marrone scuro e di composizione eterogena, con frammenti di laterizio, calce e malta.\nSi presenta di forte spessore senza soluzioni di continuita' al suo interno.\nPianta e quote.",
+      "interpretazione": "Livellamenti di epoca moderna e contemporanei.",
+      "scavato": "Si",
+      "anno_scavo": "2012",
+      "metodo_di_scavo": "Stratigrafico",
+      "inclusi": "[['Calce'], ['Laterizio'], ['Malta']]",
+      "data_schedatura": "18-04-2012",
+      "schedatore": "Luca Mandolesi",
+      "formazione": "Antropico",
+      "stato_di_conservazione": "Ottimo",
+      "colore": "Marrone scuro",
+      "consistenza": "Compatta",
+      "cont_per": "2",
+      "order_layer": 19,
+      "elem_datanti": "Frammenti di maiolica arcaica dal riempimento.",
+      "un_ed_riass": "Unità edilizia 2",
+      "n_catalogo_generale": "1500001",
+      "n_catalogo_interno": "SA-002",
+      "n_catalogo_internazionale": "IT-SA-0002",
+      "soprintendenza": "SABAP per le province di Firenze, Pistoia e Prato",
+      "quota_relativa": 0.39,
+      "quota_abs": 488.86,
+      "ref_tm": "TM 2",
+      "ref_ra": "RA 002",
+      "ref_n": "N 002",
+      "posizione": "Settore B, quadrato 2",
+      "criteri_distinzione": "Colore, consistenza e inclusi diversi da quelli dell'unità sottostante.",
+      "modo_formazione": "Antropico",
+      "lunghezza_max": 2.17,
+      "altezza_max": 0.45,
+      "altezza_min": 0.2,
+      "profondita_max": 0.4,
+      "profondita_min": 0.15,
+      "larghezza_media": 1.45,
+      "quota_max_abs": 488.86,
+      "quota_max_rel": 0.39,
+      "quota_min_abs": 488.68,
+      "quota_min_rel": 0.21,
+      "osservazioni": "Unità documentata con fotopiano e sezione; campionata nel settore nord.",
+      "datazione": "Età moderna",
+      "flottazione": "No",
+      "setacciatura": "Sì",
+      "affidabilita": "Buona",
+      "direttore_us": "Enzo Cocca",
+      "responsabile_us": "Nicola Esposito",
+      "cod_ente_schedatore": "SABAP-FI",
+      "data_rilevazione": "2021-04-06",
+      "data_rielaborazione": "2021-09-07",
+      "rapporti2": "[['Coperto da', '1', 'US', 'Fondazione in muratura', '1-1', '', ''], ['Copre', '3', 'US', 'Abbandono', '2-1', '', ''], ['Tagliato da', '7', 'US', 'Buca', '1-2', '', '']]",
+      "quantificazioni": "Frammenti ceramici: 13; laterizi: 5",
+      "unita_edilizie": "UE 2",
+      "organici": "Carboni",
+      "inorganici": "Laterizi",
+      "sing_doc": "Scheda US 2, fotopiano e sezione.",
+      "version_number": 1,
+      "entity_uuid": "12eb3089-79d0-5eae-814a-f5dc5f0cdb80",
+      "label": "US (or SU)",
+      "lang": "und"
+     }
+    },
+    {
+     "id": "19a80409-285c-59e0-9a1f-a13c45697ead",
+     "node_type": "graph",
+     "name": "Scavo archeologico",
+     "data": {
+      "hdto_role": "proposition_set",
+      "site_position": {
+       "lat": 44.064712,
+       "lon": 12.564111
+      }
+     }
+    },
+    {
+     "id": "e2b6f57b-46de-5bed-a8df-3b385a49a219",
+     "node_type": "study",
+     "name": "Scavo archeologico",
+     "data": {
+      "disciplinary_focus": null,
+      "project_iri": null,
+      "study_kind": "stratigraphic_excavation",
+      "code": "SA12",
+      "code_proposed": true,
+      "date": "2012–2022",
+      "hdto_role": "study",
+      "lang": "und"
+     }
+    },
+    {
+     "id": "019f8043-4f87-7e3b-b7e8-6736d398fc24_Interpretation",
+     "node_type": "property",
+     "name": "Interpretation",
+     "description": "Fondazione in muratura",
+     "data": {
+      "value": "Fondazione in muratura",
+      "property_type": "Interpretation",
+      "lang": "und"
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "rap_019f8043-4f87-7e3b-b7e8-6736d398fc24_019f8043-4f87-7e3b-b7e8-6736d398fc25_overlies",
+     "edge_type": "overlies",
+     "source": "019f8043-4f87-7e3b-b7e8-6736d398fc24",
+     "target": "019f8043-4f87-7e3b-b7e8-6736d398fc25",
+     "attributes": {
+      "created_at": "2026-11-30T08:38:00Z",
+      "created_by": "0000-0002-1825-0097"
+     }
+    },
+    {
+     "id": "e2b6f57b-46de-5bed-a8df-3b385a49a219__study_produced_proposition_set__19a80409-285c-59e0-9a1f-a13c45697ead",
+     "edge_type": "study_produced_proposition_set",
+     "source": "e2b6f57b-46de-5bed-a8df-3b385a49a219",
+     "target": "19a80409-285c-59e0-9a1f-a13c45697ead",
+     "attributes": {
+      "created_at": "2026-11-30T08:38:01Z",
+      "created_by": "0000-0002-1825-0097"
+     }
+    },
+    {
+     "id": "019f8043-4f87-7e3b-b7e8-6736d398fc24_has_property_019f8043-4f87-7e3b-b7e8-6736d398fc24_Interpretation",
+     "edge_type": "has_property",
+     "source": "019f8043-4f87-7e3b-b7e8-6736d398fc24",
+     "target": "019f8043-4f87-7e3b-b7e8-6736d398fc24_Interpretation",
+     "attributes": {
+      "created_at": "2026-11-30T08:38:01Z",
+      "created_by": "0000-0002-1825-0097"
+     }
+    }
+   ]
+  }
+ },
+ "active_graph_id": "Scavo archeologico"
+}
