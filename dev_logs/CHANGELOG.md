@@ -5,6 +5,16 @@
 
 ---
 
+## [chore] - 2026-11-30 — s3dgraphy dev149 e prima prova sul nodo CNR — 5.19.7-alpha
+
+#### Changed / Modificato
+- **s3dgraphy 1.6.0.dev149**, la versione che fissa stratigraph-server dev99. Dalla dev144 cambia una cosa sola (MICRO-BK1): nel timbro di provenienza del bucket, `declared.as_of` è la data in cui la dichiarazione è stata firmata, non quella dell'atto. Suite completa invariata (2668).
+
+#### Verified / Verificato
+- **Nodo CNR di staging** (`strativerse-test.ispc.cnr.it/em`, stratigraph-server dev89, s3dgraphy dev141, login ORCID, profilo «Node editor»): invio del sito di esempio (431 nodi, 1055 archi, 153 foto, 56 piante) in 34 s; pull in un database vuoto su un secondo PC (50 US, 150 foto, 56 piante / 500 poligoni) in 70 s; colore, descrizione e un rapporto con il suo reciproco modificati sul secondo PC, inviati (3 operazioni) e tornati sul primo; alla fine nessuna differenza da inviare da nessuna delle due parti.
+- Stesso giro sul nodo locale (server dev97 con s3dgraphy dev149): risultati identici.
+- Residuo noto: CON 500 (unità di continuità generata) non viaggia per scelta, quindi le sue 3 foto restano «nuove» sul secondo PC e il rapporto della USM 12 con la 500 resta «da aggiornare» sul primo.
+
 ## [fix] - 2026-11-29 — La scheda US salva al primo colpo — 5.19.6-alpha
 
 #### Fixed / Corretto

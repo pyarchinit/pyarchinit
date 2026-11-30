@@ -390,7 +390,7 @@ File: `modules/db/database_sync.py` (1290 righe)
 
 | Sotto-requisito | Stato | % | Note |
 |-----------------|-------|---|------|
-| Installazione dipendenze WP4 | `[FATTO]` | 100% | La libreria condivisa è s3dgraphy (pin esatto `1.6.0.dev144` in `requirements.txt`, 5.19.0-alpha): i campi della scheda viaggiano come nodi e archi (`s3dgraphy.unit_row`), il `data` di un'unità tiene solo `node_uuid`; dalla dev144 `quad_par` è il luogo `quadrato` e schedatore/direttore/responsabile tornano col pull (autori di atti) |
+| Installazione dipendenze WP4 | `[FATTO]` | 100% | La libreria condivisa è s3dgraphy (pin esatto `1.6.0.dev149` in `requirements.txt`, 5.19.7-alpha — la versione che fissa stratigraph-server dev99): i campi della scheda viaggiano come nodi e archi (`s3dgraphy.unit_row`), il `data` di un'unità tiene solo `node_uuid`; dalla dev144 `quad_par` è il luogo `quadrato` e schedatore/direttore/responsabile tornano col pull (autori di atti) |
 | Wrapper per accesso KG | `[PARZIALE]` | 40% | Accesso alle stanze via REST in `node_client.py`; nessuna query sul Catalog ancora |
 | Wrapper per auth WP4 | `[FATTO]` | 90% | Vedi 3.7 |
 | Wrapper per sync WP4 | `[PARZIALE]` | 30% | Solo sito → stanza. La sincronizzazione campo ↔ cloud fra nodi è ancora aperta lato WP4 (`docs/SYNC-FIELD-TO-CLOUD.md` del server, decisioni D1–D5) |
@@ -783,6 +783,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-02-08 | — | Fase 2 completata: sync\_state\_machine, sync\_queue, connectivity\_monitor, sync\_orchestrator, stratigraph\_sync\_panel. Integrato in pyarchinitPlugin.py. |
 | 2026-02-08 | — | Aggiunta sezione 1.1 (architettura KG) e 1.2 (mock server). Creato `scripts/stratigraph_mock_server.py` per testing locale del flusso sync. |
 | 2026-11-27 | — | 5.19.1–5.19.3-alpha: ciclo completo di TempluMare (EMStudio → pyArchInit → stanza → pyArchInit), narrativa HTML con mappa e 3D di nuovo con s3dgraphy dev143+, verifica rapporti nelle 10 lingue, codici EPSG deprecati (31700 → 3844). |
+| 2026-11-30 | — | 5.19.7-alpha: s3dgraphy dev149 (come stratigraph-server dev99). Primo giro completo sul nodo CNR di staging (`strativerse-test.ispc.cnr.it`, server dev89, login ORCID, profilo Node editor): invio del sito di esempio (431 nodi, 1055 archi, 153 foto, 56 piante), pull in un database vuoto su un secondo PC (50 US, 150 foto, 500 poligoni), modifiche e rapporti inviati e tornati, nessuna differenza residua da inviare. Stesso risultato sul nodo locale con dev149. Resta solo CON 500, che per scelta non viaggia. |
 
 ---
 
