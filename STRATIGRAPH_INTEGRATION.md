@@ -786,6 +786,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-11-27 | — | 5.19.1–5.19.3-alpha: ciclo completo di TempluMare (EMStudio → pyArchInit → stanza → pyArchInit), narrativa HTML con mappa e 3D di nuovo con s3dgraphy dev143+, verifica rapporti nelle 10 lingue, codici EPSG deprecati (31700 → 3844). |
 | 2026-11-30 | — | 5.19.7-alpha: s3dgraphy dev149 (come stratigraph-server dev99). Primo giro completo sul nodo CNR di staging (`strativerse-test.ispc.cnr.it`, server dev89, login ORCID, profilo Node editor): invio del sito di esempio (431 nodi, 1055 archi, 153 foto, 56 piante), pull in un database vuoto su un secondo PC (50 US, 150 foto, 500 poligoni), modifiche e rapporti inviati e tornati, nessuna differenza residua da inviare. Stesso risultato sul nodo locale con dev149. Resta solo CON 500, che per scelta non viaggia. |
 | 2026-11-30 | — | 5.20.0-alpha: finestra «Cosa è cambiato nella stanza» (dalla finestra della stanza): le modifiche arrivate dopo l'ultima sincronizzazione, una scheda per unità, prima → dopo, chi e quando, e se sono già nel database. Tutorial 32 nelle 10 lingue. |
+| 2026-11-30 | — | 5.20.1-alpha: «Chi ha scritto» conta le modifiche come la pagina (un'interpretazione = due operazioni, una modifica). Prova completa sul nodo CNR aggiornato a dev102 / s3dgraphy dev149: andata e ritorno fra due database, finestra delle modifiche corretta. |
 
 ---
 

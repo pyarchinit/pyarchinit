@@ -5,6 +5,13 @@
 
 ---
 
+## [fix] - 2026-11-30 — «Chi ha scritto» conta le modifiche come la pagina — 5.20.1-alpha
+
+#### Fixed / Corretto
+- Nella finestra «Cosa è cambiato nella stanza» la riga di ogni persona contava le **operazioni** del nodo, mentre in alto si contano le **modifiche**: con un'interpretazione cambiata (due operazioni, `description` e `data.value`, una sola riga) la pagina diceva «4 modifiche» in alto e «Tu — 5 modifiche» sotto. Ora `room_changes.describe` dà per persona anche `changes` (le righe che mostra, attribuite a chi le ha scritte) e la pagina usa quelle; le persone sono ordinate per modifiche.
+- Trovato nella prova sul nodo CNR aggiornato (stratigraph-server dev102, s3dgraphy dev149, stanza `scavo-pyarchinit-prova-1130-1152`): A manda (431 nodi, 1055 archi, i 209 file già sul nodo non ricaricati), B vuoto scarica (50 US, 150 foto, 56 piante), B modifica e manda (5 operazioni), A vede le 4 modifiche nella finestra e le scarica, alla fine niente da mandare da nessuna parte.
+- Test: `tests/sync/test_room_changes.py` controlla il conteggio per persona.
+
 ## [feat] - 2026-11-30 — Cosa è cambiato nella stanza — 5.20.0-alpha
 
 #### Added / Aggiunto

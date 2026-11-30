@@ -76,6 +76,7 @@ def test_a_field_on_the_units_interpretation_node_belongs_to_the_unit(tmp_path):
     assert cols["d_interpretativa"]["after"] == "Riempimento della buca di palo"
     assert len(unit["items"]) == 1                              # two operations, one change
     assert "Interpretation" not in _by_label(r)                 # never a unit of its own
+    assert r["people"][0]["operations"] == 2 and r["people"][0]["changes"] == 1  # counted as the page shows it
 
 
 def test_a_relation_is_its_voice_in_the_language_and_checks_the_row():

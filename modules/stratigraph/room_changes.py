@@ -244,7 +244,16 @@ def describe(ops: List[Dict[str, Any]], base_doc: Dict[str, Any], local: Dict[st
             else:
                 it["state"] = "already_here" if (it["kind"] == "unit_added" and row) else "to_pull"
     ordered = sorted(units.values(), key=lambda u: (u["area"], _sort_key(u["label"])))
-    return {"units": [u for u in ordered if u["items"]], "people": sorted(people.values(), key=lambda p: -p["operations"]),
+    # what each person changed, counted like the page counts it: one line, one change
+    # (an interpretation is two operations but one change)
+    for u in ordered:
+        for it in u["items"]:
+            if it.get("author") in people:
+                people[it["author"]]["changes"] = people[it["author"]].get("changes", 0) + 1
+    for p in people.values():
+        p.setdefault("changes", 0)
+    return {"units": [u for u in ordered if u["items"]],
+            "people": sorted(people.values(), key=lambda p: (-p["changes"], -p["operations"])),
             "operations": len(ops), "other": other}
 
 

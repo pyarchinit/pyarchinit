@@ -115,8 +115,9 @@ def render(result: dict, *, room: str, code: str = "it", dark: bool = False, me:
     rows = []
     for p in people:
         when = _when(p.get("last_at"), code)
-        ops = (C.t("person_one_op", code, when=when) if p["operations"] == 1
-               else C.t("person_ops", code, n=p["operations"], when=when))
+        n = p.get("changes") or p["operations"]      # changes, as the page counts them
+        ops = (C.t("person_one_op", code, when=when) if n == 1
+               else C.t("person_ops", code, n=n, when=when))
         rows.append(f"<b>{_person(p['author'], me, code)}</b> <span style='color:{c['muted']}'>— {_esc(ops)}</span>")
     out.append(f'<p style="margin-top:10px">{_esc(C.t("who", code))}:<br>' + "<br>".join(rows) + "</p>")
     present = sorted({it["state"] for u in units for it in u["items"]}, key=list(STATE_KEY).index)
