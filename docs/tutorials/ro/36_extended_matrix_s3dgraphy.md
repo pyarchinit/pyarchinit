@@ -607,7 +607,7 @@ Fila citește setările AI **deja salvate** de celelalte ferestre ale pyArchInit
 | 3 | Fereastra palimpsestr, butonul „Report AI (analisi descrittiva)…”, selectorul „Provider AI” | Palimpsest report / Relazione Palimpsest |
 | 4 | Fereastra „Generazione SQL con AI” (text în SQL: vezi tutorialul 30) | Text to SQL / Testo in SQL |
 
-Furnizorii sunt cei din selectoarele „Provider AI”: **OpenAI** și **Anthropic (Claude)** online, cu cheia API scrisă în câmpul „API key”; **Ollama** și **LM Studio** pe computerul tău, fără cheie. Selectorul salvează alegerea de îndată ce o schimbi. Dacă vrei alt model, schimbă-l în fereastra pe care fila o indică între paranteze (sau într-una care vine mai devreme în listă). Fila recitește setările **când se deschide panoul**: după ce le-ai schimbat, deschide din nou matricea.
+Furnizorii sunt cei din selectoarele „Provider AI”: **OpenAI**, **Anthropic (Claude)** și **PCSS** (serviciul „LLM as a service” al centrului de supercalcul din Poznań pentru StratiGraph: cheia se creează pe pcss.plcloud.pl, iar modelele disponibile apar cu „Aggiorna modelli”) online, cu cheia API scrisă în câmpul „API key”; **Ollama** și **LM Studio** pe computerul tău, fără cheie. Selectorul salvează alegerea de îndată ce o schimbi. Dacă vrei alt model, schimbă-l în fereastra pe care fila o indică între paranteze (sau într-una care vine mai devreme în listă). Fila recitește setările **când se deschide panoul**: după ce le-ai schimbat, deschide din nou matricea.
 
 ### 10.3 Fila Narrative
 

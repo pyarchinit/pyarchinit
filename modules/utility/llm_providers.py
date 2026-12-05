@@ -1,9 +1,10 @@
 """
 Central LLM provider abstraction for PyArchInit.
 
-Supports OpenAI, Anthropic Claude, Ollama and LM Studio behind a single API.
-Ollama and LM Studio expose an OpenAI-compatible REST API, so we reuse the
-``openai`` Python client and only change the ``base_url``.
+Supports OpenAI, Anthropic Claude, PCSS (LLM as a service), Ollama and LM
+Studio behind a single API. PCSS, Ollama and LM Studio expose an
+OpenAI-compatible REST API, so we reuse the ``openai`` Python client and only
+change the ``base_url``.
 
 Public surface:
     - LLMProvider (enum)
@@ -32,6 +33,7 @@ class LLMProvider(Enum):
     ANTHROPIC = "anthropic"
     OLLAMA = "ollama"
     LMSTUDIO = "lmstudio"
+    PCSS = "pcss"
 
 
 PROVIDER_DEFAULTS = {
@@ -99,7 +101,38 @@ PROVIDER_DEFAULTS = {
         "default_models": [],
         "vision_models": [],
     },
+    # PCSS (Poznań), «LLM as a service» per StratiGraph (Marcin Krystek,
+    # 2026-12-02): LiteLLM compatibile con OpenAI. L'host dell'API è
+    # llm.hpc.**psnc**.pl (llm.hpc.pcss.pl è la pagina di presentazione);
+    # la chiave si prende su https://pcss.plcloud.pl → spazio → servizio
+    # «AI models» → «Service Parameters». L'elenco vero dei modelli arriva
+    # da /v1/models con la chiave (non tutti sono attivi per ogni servizio):
+    # questi due sono solo quelli citati nella documentazione, il ripiego.
+    LLMProvider.PCSS: {
+        "base_url": "https://llm.hpc.psnc.pl/v1",
+        "needs_api_key": True,
+        "is_local": False,
+        "default_models": [
+            "bielik:11b",
+            "llama3:70b",
+        ],
+        "vision_models": [],
+    },
 }
+
+
+def uses_own_endpoint(provider: "LLMProvider") -> bool:
+    """Se il fornitore va chiamato al proprio indirizzo con il client di
+    OpenAI: tutti tranne OpenAI (indirizzo predefinito dell'SDK) e Anthropic
+    (client suo). Chi costruisce ``ChatOpenAI`` a mano passa ``base_url`` per
+    questi, non solo per i locali: altrimenti la chiave PCSS va a OpenAI."""
+    return provider not in (LLMProvider.OPENAI, LLMProvider.ANTHROPIC)
+
+
+#: Nomi che dicono «non è un modello da chat» negli elenchi OpenAI-compatibili
+#: (PCSS serve anche embedding e parlato dallo stesso /v1/models).
+_EMBEDDING_HINTS = ("embed", "bge", "e5-", "gte-", "nomic", "mxbai", "snowflake")
+_NOT_CHAT_HINTS = _EMBEDDING_HINTS + ("whisper", "tts", "speech", "rerank")
 
 
 # OpenAI families that reject `max_tokens` and require `max_completion_tokens`
@@ -168,6 +201,9 @@ def cloud_vision_capable(provider: "LLMProvider", model_id: str) -> bool:
         if low == "gpt-4":
             return False
         return bool(re.match(r"^(gpt-4o|gpt-4\.1|gpt-4-turbo|gpt-5|gpt-6|gpt-\d{2}|o1|o3|o4)", low))
+    if provider == LLMProvider.PCSS:
+        # Modelli aperti: dal nome, come per i locali.
+        return any(h in low for h in VISION_MODEL_HINTS)
     return False
 
 
@@ -194,6 +230,28 @@ def _openai_chat_models(api_key: str, base_url: str, timeout: float) -> List[str
                   if m.get("id") and openai_is_chat_model(m.get("id"))})
     ids.sort(key=_openai_family_key, reverse=True)       # stabile: a parità resta l'alfabetico
     return ids
+
+
+def _compatible_models(api_key: str, base_url: str, timeout: float,
+                       embeddings: bool = False) -> List[str]:
+    """Gli id di /models di un servizio OpenAI-compatibile (PCSS): i modelli
+    da chat, oppure — con ``embeddings`` — solo quelli di embedding."""
+    req = Request(base_url.rstrip("/") + "/models",
+                  headers={"Authorization": "Bearer " + api_key})
+    with urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    out = set()
+    for m in data.get("data", []):
+        mid = str(m.get("id") or "")
+        if not mid:
+            continue
+        low = mid.lower()
+        if embeddings:
+            if any(h in low for h in _EMBEDDING_HINTS):
+                out.add(mid)
+        elif not any(h in low for h in _NOT_CHAT_HINTS):
+            out.add(mid)
+    return sorted(out)
 
 
 VISION_MODEL_HINTS = (
@@ -234,6 +292,10 @@ class LLMConfig:
     @property
     def needs_api_key(self) -> bool:
         return PROVIDER_DEFAULTS[self.provider]["needs_api_key"]
+
+    @property
+    def uses_own_endpoint(self) -> bool:
+        return uses_own_endpoint(self.provider)
 
 
 class LLMProviderManager:
@@ -335,6 +397,9 @@ class LLMProviderManager:
         try:
             if provider == LLMProvider.ANTHROPIC:
                 trovati = _anthropic_models(chiave, timeout)
+            elif provider == LLMProvider.PCSS:
+                trovati = _compatible_models(
+                    chiave, PROVIDER_DEFAULTS[provider]["base_url"], timeout)
             else:
                 trovati = _openai_chat_models(
                     chiave, PROVIDER_DEFAULTS[provider]["base_url"], timeout)
@@ -372,6 +437,16 @@ class LLMProviderManager:
                     return sorted(set(out))
             except (URLError, socket.timeout, json.JSONDecodeError, ValueError):
                 return []
+        if provider == LLMProvider.PCSS:
+            chiave = LLMProviderManager.get_api_key(provider)
+            if not chiave:
+                return []
+            try:
+                return _compatible_models(
+                    chiave, PROVIDER_DEFAULTS[provider]["base_url"], timeout,
+                    embeddings=True)
+            except Exception:                       # noqa: BLE001 — rete, chiave, formato
+                return []
         # Ollama doesn't expose model "type" — assume any installed model
         # whose name suggests embeddings is usable.
         if provider == LLMProvider.OLLAMA:
@@ -395,7 +470,8 @@ class LLMProviderManager:
         try:
             if config.provider == LLMProvider.OPENAI and (config.api_key or ""):
                 return "openai:text-embedding-ada-002"
-            if getattr(config, "is_local", False):
+            if getattr(config, "is_local", False) or (
+                    config.provider == LLMProvider.PCSS and (config.api_key or "")):
                 models = LLMProviderManager.discover_embedding_models(config.provider)
                 if models:
                     return f"local:{config.base_url}|{models[0]}"
@@ -411,7 +487,8 @@ class LLMProviderManager:
         """Return a LangChain Embeddings honouring the chosen provider.
 
         - **OpenAI** (with a key) -> OpenAI cloud embeddings.
-        - **Ollama / LM Studio** with an embedding model loaded -> that model.
+        - **Ollama / LM Studio** with an embedding model loaded, or **PCSS**
+          with an embedding model enabled on the service -> that model.
         - **Anthropic** (no embeddings API), or a local server without an
           embedding model -> OpenAI cloud embeddings **if** an OpenAI key is
           saved (read independently of the chat provider; embeddings need not
@@ -430,7 +507,8 @@ class LLMProviderManager:
         if config.provider == LLMProvider.OPENAI and (config.api_key or ""):
             return OpenAIEmbeddings(api_key=config.api_key)
 
-        if getattr(config, "is_local", False):
+        if getattr(config, "is_local", False) or (
+                config.provider == LLMProvider.PCSS and (config.api_key or "")):
             try:
                 models = LLMProviderManager.discover_embedding_models(config.provider)
             except Exception:
@@ -718,6 +796,8 @@ class LLMProviderManager:
             return os.path.join(pyarchinit_home_bin(), "gpt_api_key.txt")
         if provider == LLMProvider.ANTHROPIC:
             return os.path.join(pyarchinit_home_bin(), "claude_api_key.txt")
+        if provider == LLMProvider.PCSS:
+            return os.path.join(pyarchinit_home_bin(), "pcss_api_key.txt")
         return None
 
     @staticmethod

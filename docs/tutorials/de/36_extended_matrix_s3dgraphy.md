@@ -607,7 +607,7 @@ Der Tab liest die KI-Einstellungen, die die anderen pyArchInit-Fenster **bereits
 | 3 | Fenster palimpsestr, Schaltfläche «Report AI (analisi descrittiva)…», Auswahlfeld «Provider AI» | Palimpsest report / Relazione Palimpsest |
 | 4 | Fenster «Generazione SQL con AI» (Text-zu-SQL: siehe Tutorial 30) | Text to SQL / Testo in SQL |
 
-Die Provider sind die der Auswahlfelder «Provider AI»: **OpenAI** und **Anthropic (Claude)** über das Netz, mit dem API-Key, der im Feld «API key» eingetragen wird; **Ollama** und **LM Studio** auf Ihrem eigenen Computer, ohne Key. Das Auswahlfeld speichert Ihre Wahl, sobald Sie sie ändern. Möchten Sie ein anderes Modell verwenden, ändern Sie es in dem Fenster, das der Tab in Klammern nennt (oder in einem, das in der Liste weiter oben steht). Der Tab liest die Einstellungen neu ein, **wenn das Panel geöffnet wird**: Öffnen Sie die Matrix nach einer Änderung noch einmal.
+Die Provider sind die der Auswahlfelder «Provider AI»: **OpenAI**, **Anthropic (Claude)** und **PCSS** (der Dienst «LLM as a service» des Rechenzentrums Poznań für StratiGraph: den Key erstellen Sie auf pcss.plcloud.pl, die verfügbaren Modelle erscheinen mit «Aggiorna modelli») über das Netz, mit dem API-Key, der im Feld «API key» eingetragen wird; **Ollama** und **LM Studio** auf Ihrem eigenen Computer, ohne Key. Das Auswahlfeld speichert Ihre Wahl, sobald Sie sie ändern. Möchten Sie ein anderes Modell verwenden, ändern Sie es in dem Fenster, das der Tab in Klammern nennt (oder in einem, das in der Liste weiter oben steht). Der Tab liest die Einstellungen neu ein, **wenn das Panel geöffnet wird**: Öffnen Sie die Matrix nach einer Änderung noch einmal.
 
 ### 10.3 Der Tab Narrative
 

@@ -39,7 +39,7 @@ pyArchInit) permet de :
 - Pour la **chronologie OxCal** : paquet R **oxcAAR** et **Java** (le moteur
   OxCal est téléchargé automatiquement lors de la première utilisation par
   `oxcAAR::quickSetupOxcal()`).
-- Pour le **rapport IA** : un fournisseur LLM configuré (OpenAI, Anthropic,
+- Pour le **rapport IA** : un fournisseur LLM configuré (OpenAI, Anthropic, PCSS,
   Ollama ou LM Studio) via le sélecteur Fournisseur IA.
 
 Les scripts R (`.rsx`) sont **inclus dans le plugin** et installés
@@ -166,7 +166,7 @@ Le rapport explique explicitement **pourquoi** le modèle, le K et le seuil ont
 le rapport de fouille.
 
 > **Fournisseur IA et compatibilité.** Le rapport IA du palimpseste utilise le
-> fournisseur LLM configuré (OpenAI, Anthropic, Ollama ou LM Studio) via
+> fournisseur LLM configuré (OpenAI, Anthropic, PCSS, Ollama ou LM Studio) via
 > `LLMProviderManager` ; les erreurs de fournisseur/SDK sont désormais affichées
 > avec un **message clair** au lieu d'une exception cryptique. Le rapport IA
 > fonctionne aussi bien sur **QGIS 3.x** (Python 3.9) que sur **QGIS 4.x**

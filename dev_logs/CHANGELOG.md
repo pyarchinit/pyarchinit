@@ -5,6 +5,21 @@
 
 ---
 
+## [feat] - 2026-12-05 — PCSS «LLM as a service» fra i fornitori AI — 5.21.0-alpha
+
+#### Added / Aggiunto
+- **IT** — Nuovo fornitore **PCSS – LLM as a service (Cloud)** in tutti i selettori «Provider AI» (Report, RAG, Text2SQL, narrativa della matrice, schizzi). È il servizio offerto da PCSS (Marcin Krystek, email del 2026-12-02) per StratiGraph/T7.4: LiteLLM compatibile con OpenAI, quindi si usa il client `openai` con `base_url=https://llm.hpc.psnc.pl/v1` (host **psnc**; `llm.hpc.pcss.pl` è solo la pagina di presentazione — verificato: `/v1/models` senza chiave risponde 401). Chiave in `~/pyarchinit_5/bin/pcss_api_key.txt`, creata su pcss.plcloud.pl → spazio → servizio «AI models» → «Service Parameters».
+  - Con la chiave l'elenco dei modelli arriva da `/v1/models`, senza embedding, parlato e rerank; senza chiave restano `bielik:11b` e `llama3:70b`, gli unici citati nella documentazione. Per le immagini si tengono i modelli che dal nome leggono immagini (come per i locali). Si manda `max_tokens`, non `max_completion_tokens`.
+  - Embedding per il RAG: se il servizio ha un modello di embedding attivo si usa quello (`embeddings_signature` = `local:<base_url>|<modello>`), altrimenti il ripiego di sempre.
+- **EN** — New **PCSS – LLM as a service (Cloud)** provider in every "Provider AI" selector. OpenAI-compatible LiteLLM at `https://llm.hpc.psnc.pl/v1`; key stored in `pcss_api_key.txt`; model list from `/v1/models` (chat models only), docs examples as offline fallback; PCSS embedding models used for RAG when enabled.
+
+#### Fixed / Corretto
+- **IT** — In `tabs/US_USM.py` tre catene LangChain (report AI, RAG, chat) passavano `base_url` a `ChatOpenAI` solo per i fornitori locali: un fornitore in rete diverso da OpenAI avrebbe mandato la sua chiave ad `api.openai.com`. Ora decide `LLMConfig.uses_own_endpoint` (tutti tranne OpenAI e Anthropic).
+- **EN** — Three hand-built `ChatOpenAI` chains in `tabs/US_USM.py` set `base_url` only for local providers; they now use `LLMConfig.uses_own_endpoint`, so a non-OpenAI cloud key never reaches api.openai.com.
+
+#### Docs / Test
+- Tutorial 36 e 37 (10 lingue): PCSS nell'elenco dei fornitori. Test `tests/utility/test_llm_pcss.py` (7): indirizzo e chiave, `max_tokens`, elenco da `/v1/models`, embedding, i tre punti di `US_USM.py`. Non ancora provato con una chiave vera.
+
 ## [fix] - 2026-11-30 — «Chi ha scritto» conta le modifiche come la pagina — 5.20.1-alpha
 
 #### Fixed / Corretto

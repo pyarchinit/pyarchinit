@@ -607,7 +607,7 @@ O separador lê as definições de IA **já guardadas** pelas outras janelas do 
 | 3 | Janela palimpsestr, botão «Report AI (analisi descrittiva)…», seletor «Provider AI» | Palimpsest report / Relazione Palimpsest |
 | 4 | Janela «Generazione SQL con AI» (texto para SQL: ver o tutorial 30) | Text to SQL / Testo in SQL |
 
-Os fornecedores são os dos seletores «Provider AI»: **OpenAI** e **Anthropic (Claude)**, remotos, com a chave API escrita no campo «API key»; **Ollama** e **LM Studio** no seu computador, sem chave. O seletor guarda a escolha assim que a altera. Se quiser outro modelo, altere-o na janela que o separador indica entre parênteses (ou numa que venha antes na lista). O separador volta a ler as definições **quando o painel se abre**: depois de as alterar, abra de novo a matriz.
+Os fornecedores são os dos seletores «Provider AI»: **OpenAI**, **Anthropic (Claude)** e **PCSS** (o serviço «LLM as a service» do centro de supercomputação de Poznań para o StratiGraph: a chave cria-se em pcss.plcloud.pl e os modelos disponíveis aparecem com «Aggiorna modelli»), remotos, com a chave API escrita no campo «API key»; **Ollama** e **LM Studio** no seu computador, sem chave. O seletor guarda a escolha assim que a altera. Se quiser outro modelo, altere-o na janela que o separador indica entre parênteses (ou numa que venha antes na lista). O separador volta a ler as definições **quando o painel se abre**: depois de as alterar, abra de novo a matriz.
 
 ### 10.3 O separador Narrative
 

@@ -38,7 +38,7 @@ lets you:
 - For the **OxCal chronology**: R package **oxcAAR** and **Java** (the OxCal
   engine is downloaded automatically on first use by
   `oxcAAR::quickSetupOxcal()`).
-- For the **AI report**: a configured LLM provider (OpenAI, Anthropic, Ollama or
+- For the **AI report**: a configured LLM provider (OpenAI, Anthropic, PCSS, Ollama or
   LM Studio) via the AI Provider selector.
 
 The R scripts (`.rsx`) are **bundled with the plugin** and installed
@@ -157,7 +157,7 @@ chosen, and interprets the results in an understandable way — ideal for the
 excavation report.
 
 > **AI provider & compatibility.** The palimpsest AI report uses the configured
-> LLM provider (OpenAI, Anthropic, Ollama or LM Studio) through
+> LLM provider (OpenAI, Anthropic, PCSS, Ollama or LM Studio) through
 > `LLMProviderManager`; provider/SDK errors are now shown with a **clear
 > message** instead of a cryptic exception. The AI report works on both
 > **QGIS 3.x** (Python 3.9) and **QGIS 4.x** (Python ≥ 3.10), with automatic

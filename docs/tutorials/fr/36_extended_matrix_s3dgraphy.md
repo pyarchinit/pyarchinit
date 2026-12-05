@@ -607,7 +607,7 @@ L'onglet lit les paramètres de l'IA **déjà enregistrés** par les autres fen�
 | 3 | Fenêtre palimpsestr, bouton « Report AI (analisi descrittiva)… », sélecteur « Provider AI » | Palimpsest report / Relazione Palimpsest |
 | 4 | Fenêtre « Generazione SQL con AI » (texte vers SQL : voir le tutoriel 30) | Text to SQL / Testo in SQL |
 
-Les fournisseurs sont ceux des sélecteurs « Provider AI » : **OpenAI** et **Anthropic (Claude)** en ligne, avec la clé API saisie dans le champ « API key » ; **Ollama** et **LM Studio** sur votre propre ordinateur, sans clé. Le sélecteur enregistre votre choix dès que vous le changez. Si vous voulez un autre modèle, changez-le dans la fenêtre que l'onglet indique entre parenthèses (ou dans une fenêtre placée plus haut dans la liste). L'onglet relit les paramètres **à l'ouverture du panneau** : après les avoir modifiés, rouvrez la matrice.
+Les fournisseurs sont ceux des sélecteurs « Provider AI » : **OpenAI**, **Anthropic (Claude)** et **PCSS** (le service « LLM as a service » du centre de calcul de Poznań pour StratiGraph : la clé se crée sur pcss.plcloud.pl, les modèles disponibles apparaissent avec « Aggiorna modelli ») en ligne, avec la clé API saisie dans le champ « API key » ; **Ollama** et **LM Studio** sur votre propre ordinateur, sans clé. Le sélecteur enregistre votre choix dès que vous le changez. Si vous voulez un autre modèle, changez-le dans la fenêtre que l'onglet indique entre parenthèses (ou dans une fenêtre placée plus haut dans la liste). L'onglet relit les paramètres **à l'ouverture du panneau** : après les avoir modifiés, rouvrez la matrice.
 
 ### 10.3 L'onglet Narrative
 

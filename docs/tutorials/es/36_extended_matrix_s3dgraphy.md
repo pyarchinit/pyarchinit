@@ -607,7 +607,7 @@ La pestaña lee los ajustes de IA **ya guardados** por las demás ventanas de py
 | 3 | Ventana palimpsestr, botón «Report AI (analisi descrittiva)…», selector «Provider AI» | Palimpsest report / Relazione Palimpsest |
 | 4 | Ventana «Generazione SQL con AI» (texto a SQL: véase el tutorial 30) | Text to SQL / Testo in SQL |
 
-Los proveedores son los de los selectores «Provider AI»: **OpenAI** y **Anthropic (Claude)** en red, con la clave API escrita en el campo «API key»; **Ollama** y **LM Studio** en tu propio ordenador, sin clave. El selector guarda tu elección en cuanto la cambias. Si quieres otro modelo, cámbialo en la ventana que la pestaña indica entre paréntesis (o en una que aparezca antes en la lista). La pestaña vuelve a leer los ajustes **cuando se abre el panel**: tras cambiarlos, abre de nuevo la matriz.
+Los proveedores son los de los selectores «Provider AI»: **OpenAI**, **Anthropic (Claude)** y **PCSS** (el servicio «LLM as a service» del centro de supercomputación de Poznań para StratiGraph: la clave se crea en pcss.plcloud.pl y los modelos disponibles aparecen con «Aggiorna modelli») en red, con la clave API escrita en el campo «API key»; **Ollama** y **LM Studio** en tu propio ordenador, sin clave. El selector guarda tu elección en cuanto la cambias. Si quieres otro modelo, cámbialo en la ventana que la pestaña indica entre paréntesis (o en una que aparezca antes en la lista). La pestaña vuelve a leer los ajustes **cuando se abre el panel**: tras cambiarlos, abre de nuevo la matriz.
 
 ### 10.3 La pestaña Narrative
 

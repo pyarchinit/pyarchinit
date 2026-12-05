@@ -607,7 +607,7 @@ La pestanya llegeix la configuració d'IA **ja desada** per les altres finestres
 | 3 | Finestra palimpsestr, botó «Report AI (analisi descrittiva)…», selector «Provider AI» | Palimpsest report / Relazione Palimpsest |
 | 4 | Finestra «Generazione SQL con AI» (text a SQL: vegeu el tutorial 30) | Text to SQL / Testo in SQL |
 
-Els proveïdors són els dels selectors «Provider AI» (proveïdor d'IA): **OpenAI** i **Anthropic (Claude)** en línia, amb la clau API que s'escriu al camp «API key» (clau API); **Ollama** i **LM Studio** al teu ordinador, sense clau. El selector desa l'elecció tan bon punt la canvies. Si vols un altre model, canvia'l a la finestra que la pestanya indica entre parèntesis (o a una que vingui abans a la llista). La pestanya torna a llegir la configuració **quan s'obre el panell**: després de canviar-la, torna a obrir la matriu.
+Els proveïdors són els dels selectors «Provider AI» (proveïdor d'IA): **OpenAI**, **Anthropic (Claude)** i **PCSS** (el servei «LLM as a service» del centre de supercomputació de Poznań per a StratiGraph: la clau es crea a pcss.plcloud.pl i els models disponibles apareixen amb «Aggiorna modelli») en línia, amb la clau API que s'escriu al camp «API key» (clau API); **Ollama** i **LM Studio** al teu ordinador, sense clau. El selector desa l'elecció tan bon punt la canvies. Si vols un altre model, canvia'l a la finestra que la pestanya indica entre parèntesis (o a una que vingui abans a la llista). La pestanya torna a llegir la configuració **quan s'obre el panell**: després de canviar-la, torna a obrir la matriu.
 
 ### 10.3 La pestanya Narrative
 

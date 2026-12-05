@@ -607,7 +607,7 @@ La scheda legge le impostazioni AI **già salvate** dalle altre finestre di pyAr
 | 3 | Finestra palimpsestr, pulsante «Report AI (analisi descrittiva)…», selettore «Provider AI» | Relazione Palimpsest / Palimpsest report |
 | 4 | Finestra «Generazione SQL con AI» (testo in SQL: vedi il tutorial 30) | Testo in SQL / Text to SQL |
 
-I provider sono quelli dei selettori «Provider AI»: **OpenAI** e **Anthropic (Claude)** in rete, con la chiave API da scrivere nel campo «API key»; **Ollama** e **LM Studio** sul tuo computer, senza chiave. Il selettore salva la scelta appena la cambi. Se vuoi un altro modello, cambialo nella finestra che la scheda indica tra parentesi (o in una che viene prima nell'elenco). La scheda rilegge le impostazioni **quando il pannello si apre**: dopo averle cambiate, riapri la matrice.
+I provider sono quelli dei selettori «Provider AI»: **OpenAI**, **Anthropic (Claude)** e **PCSS** (il servizio «LLM as a service» del centro di calcolo di Poznań per StratiGraph: la chiave si crea su pcss.plcloud.pl, i modelli disponibili compaiono con «Aggiorna modelli») in rete, con la chiave API da scrivere nel campo «API key»; **Ollama** e **LM Studio** sul tuo computer, senza chiave. Il selettore salva la scelta appena la cambi. Se vuoi un altro modello, cambialo nella finestra che la scheda indica tra parentesi (o in una che viene prima nell'elenco). La scheda rilegge le impostazioni **quando il pannello si apre**: dopo averle cambiate, riapri la matrice.
 
 ### 10.3 La scheda Narrativa
 

@@ -607,7 +607,7 @@ The tab reads the AI settings **already saved** by the other pyArchInit windows,
 | 3 | palimpsestr window, "Report AI (analisi descrittiva)…" button, "Provider AI" selector | Palimpsest report / Relazione Palimpsest |
 | 4 | "Generazione SQL con AI" window (text to SQL: see tutorial 30) | Text to SQL / Testo in SQL |
 
-The providers are those of the "Provider AI" selectors: **OpenAI** and **Anthropic (Claude)** over the network, with the API key typed in the "API key" field; **Ollama** and **LM Studio** on your own computer, with no key. The selector saves your choice as soon as you change it. If you want another model, change it in the window the tab names in brackets (or in one that comes earlier in the list). The tab re-reads the settings **when the panel opens**: after changing them, open the matrix again.
+The providers are those of the "Provider AI" selectors: **OpenAI**, **Anthropic (Claude)** and **PCSS** (the "LLM as a service" of the Poznań supercomputing centre for StratiGraph: the key is created on pcss.plcloud.pl, the available models appear with "Aggiorna modelli") over the network, with the API key typed in the "API key" field; **Ollama** and **LM Studio** on your own computer, with no key. The selector saves your choice as soon as you change it. If you want another model, change it in the window the tab names in brackets (or in one that comes earlier in the list). The tab re-reads the settings **when the panel opens**: after changing them, open the matrix again.
 
 ### 10.3 The Narrative tab
 

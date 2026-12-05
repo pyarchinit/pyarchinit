@@ -37,7 +37,7 @@ instrumente pyArchInit) permite:
   Dacă lipsesc, sunt produse oricum narațiunea Markdown `.md` + figurile PNG.
 - Pentru **cronologia OxCal**: pachetul R **oxcAAR** și **Java** (motorul OxCal
   este descărcat automat la prima utilizare prin `oxcAAR::quickSetupOxcal()`).
-- Pentru **raportul AI**: un furnizor LLM configurat (OpenAI, Anthropic, Ollama
+- Pentru **raportul AI**: un furnizor LLM configurat (OpenAI, Anthropic, PCSS, Ollama
   sau LM Studio) prin selectorul Furnizor AI.
 
 Scripturile R (`.rsx`) sunt **incluse în plugin** și instalate automat la
@@ -158,7 +158,7 @@ Raportul explică în mod explicit **de ce** au fost alese modelul, K-ul și pra
 săpătură.
 
 > **Furnizorul AI și compatibilitatea.** Raportul AI al palimpsestului folosește
-> furnizorul LLM configurat (OpenAI, Anthropic, Ollama sau LM Studio) prin
+> furnizorul LLM configurat (OpenAI, Anthropic, PCSS, Ollama sau LM Studio) prin
 > `LLMProviderManager`; erorile de furnizor/SDK sunt acum afișate cu un **mesaj
 > clar** în loc de o excepție criptică. Raportul AI funcționează atât pe
 > **QGIS 3.x** (Python 3.9), cât și pe **QGIS 4.x** (Python ≥ 3.10), cu

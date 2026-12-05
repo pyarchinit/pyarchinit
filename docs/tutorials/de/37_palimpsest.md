@@ -41,7 +41,7 @@ Werkzeugleiste) ermöglicht es:
 - Für die **OxCal-Chronologie**: R-Paket **oxcAAR** und **Java** (die
   OxCal-Engine wird beim ersten Gebrauch automatisch von
   `oxcAAR::quickSetupOxcal()` heruntergeladen).
-- Für den **KI-Bericht**: ein konfigurierter LLM-Provider (OpenAI, Anthropic,
+- Für den **KI-Bericht**: ein konfigurierter LLM-Provider (OpenAI, Anthropic, PCSS,
   Ollama oder LM Studio) über die Auswahl des KI-Providers.
 
 Die R-Skripte (`.rsx`) sind **im Plugin enthalten** und werden beim Öffnen des
@@ -163,7 +163,7 @@ gewählt wurden, und interpretiert die Ergebnisse verständlich — ideal für d
 Grabungsbericht.
 
 > **KI-Provider & Kompatibilität.** Der KI-Bericht des Palimpsests nutzt den
-> konfigurierten LLM-Provider (OpenAI, Anthropic, Ollama oder LM Studio) über
+> konfigurierten LLM-Provider (OpenAI, Anthropic, PCSS, Ollama oder LM Studio) über
 > `LLMProviderManager`; Provider-/SDK-Fehler werden jetzt mit einer **klaren
 > Meldung** angezeigt statt mit einer kryptischen Ausnahme. Der KI-Bericht
 > funktioniert sowohl unter **QGIS 3.x** (Python 3.9) als auch unter **QGIS 4.x**

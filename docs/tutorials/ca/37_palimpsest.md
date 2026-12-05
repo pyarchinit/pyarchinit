@@ -38,7 +38,7 @@ pyArchInit) permet:
 - Per a la **cronologia OxCal**: paquet R **oxcAAR** i **Java** (el motor OxCal es
   descarrega automàticament al primer ús mitjançant
   `oxcAAR::quickSetupOxcal()`).
-- Per a l'**informe AI**: un proveïdor LLM configurat (OpenAI, Anthropic, Ollama o
+- Per a l'**informe AI**: un proveïdor LLM configurat (OpenAI, Anthropic, PCSS, Ollama o
   LM Studio) mitjançant el selector Proveïdor AI.
 
 Els scripts R (`.rsx`) estan **inclosos al connector** i s'instal·len
@@ -161,7 +161,7 @@ llindar, i interpreta els resultats de manera comprensible — l'ideal per a
 l'informe d'excavació.
 
 > **Proveïdor AI i compatibilitat.** L'informe AI del palimpsest utilitza el
-> proveïdor LLM configurat (OpenAI, Anthropic, Ollama o LM Studio) mitjançant
+> proveïdor LLM configurat (OpenAI, Anthropic, PCSS, Ollama o LM Studio) mitjançant
 > `LLMProviderManager`; els errors del proveïdor/SDK ara es mostren amb un
 > **missatge clar** en lloc d'una excepció críptica. L'informe AI funciona tant
 > a **QGIS 3.x** (Python 3.9) com a **QGIS 4.x** (Python ≥ 3.10), amb instal·lació

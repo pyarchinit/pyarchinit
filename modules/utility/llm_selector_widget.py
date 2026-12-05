@@ -71,6 +71,7 @@ class LLMSelectorWidget(QWidget):
         LLMProvider.ANTHROPIC: "Anthropic Claude (Cloud)",
         LLMProvider.OLLAMA: "Ollama (Locale)",
         LLMProvider.LMSTUDIO: "LM Studio (Locale)",
+        LLMProvider.PCSS: "PCSS – LLM as a service (Cloud)",
     }
 
     def __init__(self, parent=None, scope: str = "default", vision_only: bool = False,

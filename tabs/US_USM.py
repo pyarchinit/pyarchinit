@@ -1694,8 +1694,8 @@ class GenerateReportThread(QThread):
             max_tokens=max_tokens,
             streaming=streaming,
         )
-        # Local providers are OpenAI-compatible — point ChatOpenAI at them
-        if cfg.is_local:
+        # Local providers and PCSS are OpenAI-compatible — point ChatOpenAI at them
+        if cfg.uses_own_endpoint:
             kwargs["base_url"] = cfg.base_url
         return ChatOpenAI(**kwargs)
 
@@ -6441,7 +6441,7 @@ class RAGQueryWorker(QThread):
                     llm = ChatOpenAI(**llm_kwargs)
             else:
                 llm_kwargs["api_key"] = cfg.api_key or self.api_key or "not-needed"
-                if cfg.is_local:
+                if cfg.uses_own_endpoint:
                     llm_kwargs["base_url"] = cfg.base_url
                 # Temperature: only set for non-gpt-5.5 (which only supports default)
                 if cfg.model and not cfg.model.startswith("gpt-5.5"):
@@ -12107,7 +12107,7 @@ DATABASE SCHEMA KNOWLEDGE:
                         max_tokens=16000,
                         streaming=False,
                     )
-                    if llm_config.is_local:
+                    if llm_config.uses_own_endpoint:
                         chat_kwargs["base_url"] = llm_config.base_url
                     llm = ChatOpenAI(**chat_kwargs)
 

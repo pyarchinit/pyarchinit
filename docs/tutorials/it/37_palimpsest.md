@@ -37,7 +37,7 @@ pyArchInit) consente di:
   mancano, viene comunque prodotta la narrativa Markdown `.md` + le figure PNG.
 - Per la **cronologia OxCal**: pacchetto R **oxcAAR** e **Java** (il motore OxCal
   viene scaricato automaticamente al primo uso da `oxcAAR::quickSetupOxcal()`).
-- Per il **report AI**: un provider LLM configurato (OpenAI, Anthropic, Ollama o
+- Per il **report AI**: un provider LLM configurato (OpenAI, Anthropic, PCSS, Ollama o
   LM Studio) tramite il selettore Provider AI.
 
 Gli script R (`.rsx`) sono **inclusi nel plugin** e installati automaticamente
@@ -156,7 +156,7 @@ la soglia, e interpreta i risultati in modo comprensibile — l'ideale per la
 relazione di scavo.
 
 > **Provider AI e compatibilità.** Il report AI del palinsesto usa il provider
-> LLM configurato (OpenAI, Anthropic, Ollama o LM Studio) tramite
+> LLM configurato (OpenAI, Anthropic, PCSS, Ollama o LM Studio) tramite
 > `LLMProviderManager`; gli errori del provider/SDK ora vengono mostrati con un
 > **messaggio chiaro** invece di un'eccezione criptica. Il report AI funziona
 > sia su **QGIS 3.x** (Python 3.9) sia su **QGIS 4.x** (Python ≥ 3.10), con
