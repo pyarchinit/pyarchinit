@@ -246,6 +246,28 @@ def test_site_defaults_fill_only_the_empty_media(tmp_path):
     assert after["without"] == 0 and after["site_licence"] == "CC-BY-4.0"
 
 
+
+def test_applying_the_site_keeps_what_the_camera_wrote(tmp_path):
+    """«Apply now» must not hide the EXIF author behind the site's photographer."""
+    db = str(tmp_path / "e.sqlite")
+    shutil.copy(os.path.join(DBFILES, "pyarchinit_db.sqlite"), db)
+    url = "sqlite:///" + db
+    photo = _photo(tmp_path, exif=True)
+    c = sqlite3.connect(db)
+    first = c.execute("select min(m.id_media) from media_table m join media_to_entity_table e "
+                      "on e.id_media=m.id_media where e.entity_type='US'").fetchone()[0]
+    c.execute("update media_table set filepath=? where id_media=?", (photo, first))
+    c.commit(); c.close()
+    MP.save_site_defaults(url, SITE, {"licenza": "CC-BY-4.0", "fotografo": "Fotografo del sito"})
+    MP.apply_site_defaults(url, SITE)
+    c = sqlite3.connect(db)
+    author, date, licence = c.execute("select autore, data_acquisizione, licenza from media_table "
+                                      "where id_media=?", (first,)).fetchone()
+    assert (author, date, licence) == ("Anna Fotografa", "2023-07-03", "CC-BY-4.0")
+    others = c.execute("select count(*) from media_table where id_media<>? and autore='Fotografo del sito'",
+                       (first,)).fetchone()[0]
+    assert others > 0
+
 # ── the windows ──────────────────────────────────────────────────────────────
 
 def test_the_two_windows_open_save_and_apply(tmp_path, monkeypatch):

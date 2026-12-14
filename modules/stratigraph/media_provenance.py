@@ -241,10 +241,19 @@ def apply_site_defaults(connection_url: str, site: str, *,
             sets = {}
             if defaults.get("licenza") and not str(r.get("licenza") or "").strip():
                 sets["licenza"] = defaults["licenza"]
-            if defaults.get("fotografo") and not str(r.get("autore") or "").strip():
-                sets["autore"] = defaults["fotografo"]
-                if defaults.get("fotografo_orcid") and not str(r.get("autore_orcid") or "").strip():
-                    sets["autore_orcid"] = defaults["fotografo_orcid"]
+            # what the camera wrote comes before the site's photographer
+            facts = {}
+            if not str(r.get("autore") or "").strip() or not str(r.get("data_acquisizione") or "").strip():
+                facts = exif_facts(str(r.get("filepath") or ""))
+            if facts.get("made_at") and not str(r.get("data_acquisizione") or "").strip():
+                sets["data_acquisizione"] = facts["made_at"]
+            if not str(r.get("autore") or "").strip():
+                if facts.get("author"):
+                    sets["autore"] = facts["author"]
+                elif defaults.get("fotografo"):
+                    sets["autore"] = defaults["fotografo"]
+                    if defaults.get("fotografo_orcid") and not str(r.get("autore_orcid") or "").strip():
+                        sets["autore_orcid"] = defaults["fotografo_orcid"]
             if sets:
                 conn.execute(text("UPDATE media_table SET " + ", ".join(f"{k} = :{k}" for k in sets)
                                   + " WHERE id_media = :i"), dict(sets, i=r["id_media"]))

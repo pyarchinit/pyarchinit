@@ -5,6 +5,14 @@
 
 ---
 
+## [fix] - 2026-12-14 — «Applica ora» rispetta l'EXIF — 5.23.1-alpha
+
+#### Fixed / Corretto
+- `media_provenance.apply_site_defaults` («Applica ora ai media senza valori» nella finestra della provenienza del sito) scriveva il fotografo del sito anche nei media che avevano l'autore nell'EXIF: poi, all'invio, il valore proprio vinceva e l'autore della fotocamera andava perso. Ora autore e data dell'EXIF (`Artist`, `DateTimeOriginal`) vengono prima; il fotografo del sito solo dove la fotocamera non ha scritto niente. Come dice il tutorial 32.
+- Trovato registrando il video dimostrativo (QGIS vero, nodo locale): la foto con EXIF «Anna Rossi» arrivava sull'altro computer con il fotografo del sito. Dopo la correzione arriva Anna Rossi con la sua data. Test `test_applying_the_site_keeps_what_the_camera_wrote`.
+
+---
+
 ## [feat] - 2026-12-14 — Provenienza dei media nel deposito StratiGraph — 5.23.0-alpha
 
 #### Added / Aggiunto

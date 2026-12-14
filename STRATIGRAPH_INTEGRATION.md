@@ -790,6 +790,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-11-30 | — | 5.20.1-alpha: «Chi ha scritto» conta le modifiche come la pagina (un'interpretazione = due operazioni, una modifica). Prova completa sul nodo CNR aggiornato a dev102 / s3dgraphy dev149: andata e ritorno fra due database, finestra delle modifiche corretta. |
 | 2026-12-14 | — | 5.22.0-alpha: s3dgraphy dev194 (come stratigraph-server dev148), tre nuovi tipi non stratigrafici della libreria esclusi da us_table; i colleghi con il nome dato dal nodo in «Cosa è cambiato nella stanza». Andata e ritorno a due PC su dev148/dev194 identica a quella su dev102/dev149. |
 | 2026-12-14 | — | 5.23.0-alpha: provenienza dei media nel deposito StratiGraph (autore, licenza, data con la scheda `em-bucket-dtc/1`, predefiniti per sito, EXIF, rilettura allo scaricamento); colonne nuove in media_table e site_table su tutti i percorsi del database. |
+| 2026-12-14 | — | 5.23.1-alpha: «Applica ora» della provenienza del sito non copre più autore e data scritti dalla fotocamera (EXIF) con il fotografo del sito. Video dimostrativo senza audio della provenienza dei media. |
 
 ---
 
