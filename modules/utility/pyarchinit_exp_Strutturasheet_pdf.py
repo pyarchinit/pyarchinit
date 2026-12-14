@@ -23,6 +23,7 @@
 
 from datetime import date
 
+from .pdf_page_label import page_label
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -68,7 +69,7 @@ class NumberedCanvas_STRUTTURAindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_STRUTTURAsheet(canvas.Canvas):
@@ -95,7 +96,7 @@ class NumberedCanvas_STRUTTURAsheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class Struttura_index_pdf_sheet(object):
@@ -160,6 +161,7 @@ class Struttura_index_pdf_sheet(object):
     def getTable_de(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
@@ -203,6 +205,7 @@ class Struttura_index_pdf_sheet(object):
     def getTable_en(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
@@ -653,12 +656,14 @@ class single_Struttura_pdf_sheet(object):
     def create_sheet_de(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
 
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
+        styDescrizione.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
@@ -894,12 +899,14 @@ class single_Struttura_pdf_sheet(object):
     def create_sheet_en(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
 
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
+        styDescrizione.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
@@ -2120,6 +2127,7 @@ class generate_struttura_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName='Cambria'
@@ -2181,8 +2189,10 @@ class generate_struttura_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -2307,8 +2317,10 @@ class generate_struttura_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -2357,6 +2369,7 @@ class generate_struttura_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
         data = self.datestrfdate()
@@ -2405,6 +2418,7 @@ class generate_struttura_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
         data = self.datestrfdate()
@@ -2453,6 +2467,7 @@ class generate_struttura_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
         data = self.datestrfdate()
@@ -2501,6 +2516,7 @@ class generate_struttura_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
         data = self.datestrfdate()
@@ -2549,6 +2565,7 @@ class generate_struttura_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
         data = self.datestrfdate()
@@ -2578,3 +2595,18 @@ class generate_struttura_pdf(object):
 
         f.close()
 
+    # One entry point per export, for every UI language (14 Dec 2026):
+    # the form used to export the structure list for it/en/pl only.
+    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'fr': '_fr', 'es': '_es',
+                    'ar': '_ar', 'ca': '_ca', 'pl': '_pl'}
+
+    def _suffix(self, lang):
+        return self._LANG_SUFFIX.get(str(lang or 'en')[:2].lower(), '_en')
+
+    def build_Struttura_sheets_lang(self, records, lang):
+        """The structure sheets in *lang* (English for ro/pt/el)."""
+        return getattr(self, 'build_Struttura_sheets' + self._suffix(lang))(records)
+
+    def build_index_Struttura_lang(self, records, sito, lang):
+        """The structure list in *lang* (English for ro/pt/el)."""
+        return getattr(self, 'build_index_Struttura' + self._suffix(lang))(records, sito)

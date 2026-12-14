@@ -23,6 +23,7 @@ import os
 import datetime
 from datetime import date
 from qgis.PyQt.QtWidgets import QDialog, QMessageBox
+from .pdf_page_label import page_label
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -71,7 +72,7 @@ class NumberedCanvas_TMAsheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Helvetica", 8)
         self.drawCentredString(A4[0]/2, 20 * mm,
-                             "Pagina %d di %d" % (self._pageNumber, page_count))
+                             page_label(self._pageNumber, page_count))
 
 
 class generate_tma_pdf:
@@ -116,6 +117,9 @@ class generate_tma_pdf:
 
     def create_sheet(self):
         """Main method to create the PDF"""
+        # Cambria for every language: record values may hold Polish,
+        # Romanian or Greek letters that Helvetica cannot draw.
+        self._use_unicode_font()
         elements = []
         
         # Add header with photo if available
@@ -610,28 +614,108 @@ def single_TMA_pdf(data, lang='it'):
 
     Args:
         data: TMA data for the PDF
-        lang: Language code ('it', 'de', 'en', 'fr', 'es', 'ar', 'ca', 'pl')
+        lang: UI language; the layout is the Italian ICCD TMA one, the
+              sheet of a language without its own falls back to English.
     """
+    from .pdf_lang_builder import pdf_builder
     tma_pdf = generate_tma_pdf(data)
-
-    # Call the appropriate language-specific method
-    if lang == 'it':
-        tma_pdf.create_sheet_it()
-    elif lang == 'de':
-        tma_pdf.create_sheet_de()
-    elif lang == 'en':
-        tma_pdf.create_sheet_en()
-    elif lang == 'fr':
-        tma_pdf.create_sheet_fr()
-    elif lang == 'es':
-        tma_pdf.create_sheet_es()
-    elif lang == 'ar':
-        tma_pdf.create_sheet_ar()
-    elif lang == 'ca':
-        tma_pdf.create_sheet_ca()
-    elif lang == 'pl':
-        tma_pdf.create_sheet_pl()
-    else:
-        tma_pdf.create_sheet_it()  # Default to Italian
-
+    pdf_builder(tma_pdf, 'create_sheet', lang)()
     return tma_pdf.file_path
+
+
+# --- List of TMA records (Tma form, "print list") -------------------------
+TMA_LIST_LABELS = {
+    'it': {'title': 'LISTA TABELLA MATERIALI ARCHEOLOGICI (TMA)', 'date': 'Data',
+           'filters': 'Filtri applicati', 'material': 'Materiale', 'category': 'Categoria',
+           'headers': ['Località', 'Area', 'US', 'Cassetta', 'Fascia cronologica', 'Materiale',
+                       'Categoria', 'Classe', 'Definizione', 'Quantità', 'Peso'],
+           'file': 'Lista_TMA'},
+    'en': {'title': 'LIST OF ARCHAEOLOGICAL MATERIAL TABLES (TMA)', 'date': 'Date',
+           'filters': 'Filters', 'material': 'Material', 'category': 'Category',
+           'headers': ['Locality', 'Area', 'SU', 'Box', 'Chronology', 'Material',
+                       'Category', 'Class', 'Definition', 'Quantity', 'Weight'],
+           'file': 'TMA_List'},
+    'de': {'title': 'LISTE DER ARCHÄOLOGISCHEN MATERIALTABELLEN (TMA)', 'date': 'Datum',
+           'filters': 'Filter', 'material': 'Material', 'category': 'Kategorie',
+           'headers': ['Ort', 'Areal', 'SE', 'Kiste', 'Zeitstellung', 'Material',
+                       'Kategorie', 'Klasse', 'Bestimmung', 'Anzahl', 'Gewicht'],
+           'file': 'TMA_Liste'},
+    'pl': {'title': 'WYKAZ TABEL MATERIAŁÓW ARCHEOLOGICZNYCH (TMA)', 'date': 'Data',
+           'filters': 'Zastosowane filtry', 'material': 'Materiał', 'category': 'Kategoria',
+           'headers': ['Miejscowość', 'Obszar', 'JS', 'Skrzynka', 'Chronologia', 'Materiał',
+                       'Kategoria', 'Klasa', 'Określenie', 'Liczba', 'Waga'],
+           'file': 'Wykaz_TMA'},
+}
+
+
+def build_tma_list_pdf(pdf_folder, data_list, lang='it', font_size=8,
+                       material_filter='', category_filter=''):
+    """Write the TMA list (one row per material) and return its path.
+
+    data_list rows: [sito, area, us, cassetta, fascia cronologica, materiale,
+    categoria, classe, definizione, quantita, peso]. Labels follow ``lang``
+    (English for a language without its own); text is drawn in Cambria.
+    """
+    from xml.sax.saxutils import escape
+    from reportlab.lib.pagesizes import landscape
+    lab = TMA_LIST_LABELS.get(str(lang or 'en')[:2].lower(), TMA_LIST_LABELS['en'])
+    registered = pdfmetrics.getRegisteredFontNames()
+    regular = 'Cambria' if 'Cambria' in registered else 'Helvetica'
+    bold = 'cambriab' if 'cambriab' in registered else 'Helvetica-Bold'
+
+    now = datetime.datetime.now()
+    filepath = os.path.join(pdf_folder, '{}_{}.pdf'.format(lab['file'], now.strftime('%Y%m%d_%H%M%S')))
+    doc = SimpleDocTemplate(filepath, pagesize=landscape(A4))
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle('TmaListTitle', parent=styles['Title'], fontName=bold)
+    normal = ParagraphStyle('TmaListNormal', parent=styles['Normal'], fontName=regular)
+    cell_style = ParagraphStyle('TmaListCell', parent=normal, fontSize=font_size,
+                                leading=font_size * 1.2, alignment=0)
+
+    elements = [Paragraph('<b>%s</b>' % lab['title'], title_style),
+                Paragraph('%s: %s' % (lab['date'], now.strftime('%d/%m/%Y')), normal)]
+    filter_info = []
+    if material_filter:
+        filter_info.append('%s: %s' % (lab['material'], escape(str(material_filter))))
+    if category_filter:
+        filter_info.append('%s: %s' % (lab['category'], escape(str(category_filter))))
+    if filter_info:
+        elements.append(Paragraph('%s: %s' % (lab['filters'], ', '.join(filter_info)), normal))
+    elements.append(Paragraph('<br/><br/>', normal))
+
+    table_data = [list(lab['headers'])]
+    for row in data_list:
+        table_data.append([Paragraph(escape(str(cell)), cell_style)
+                           if cell is not None and str(cell).strip() and str(cell) != 'None' else ''
+                           for cell in row])
+
+    base_widths = [50, 40, 30, 50, 70, 60, 60, 50, 80, 40, 40]
+    width_factor = font_size / 8.0
+    col_widths = [int(w * width_factor) for w in base_widths]
+    total_width = sum(col_widths)
+    if total_width > 750:
+        scale_factor = 750.0 / total_width
+        col_widths = [int(w * scale_factor) for w in col_widths]
+
+    table = Table(table_data, colWidths=col_widths)
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.blue),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+        ('ALIGN', (0, 1), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (-1, 0), bold),
+        ('FONTSIZE', (0, 0), (-1, 0), font_size + 1),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
+        ('TOPPADDING', (0, 1), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 1), (-1, -1), 4),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 3),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 3),
+        *[('BACKGROUND', (0, i), (-1, i), colors.white if i % 2 == 0 else colors.lightgrey)
+          for i in range(1, len(table_data))],
+    ]))
+    elements.append(table)
+    doc.build(elements)
+    return filepath

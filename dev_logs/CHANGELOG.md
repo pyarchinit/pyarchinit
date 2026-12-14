@@ -5,6 +5,31 @@
 
 ---
 
+## [fix] - 2026-12-14 — PDF ed elenchi in tutte le lingue — 5.25.1-alpha
+
+#### Fixed / Corretto
+- **Numero di pagina** nella lingua di QGIS in tutte le schede ed elenchi (`modules/utility/pdf_page_label.py`): «Pag. 1 di 2», «Page 1 of 2», «Str. 1 z 2»…; greco e arabo «1 / 2». Prima era «Pag. 1 di 2» ovunque.
+- **Elenchi delle tombe** (elenco tombe, riferimenti stratigrafici) esportati in tutte le 11 lingue con un'unica impaginazione a etichette (`INDEX_LABELS`); prima solo in italiano.
+- **US**: scheda vuota (solo logo) per unità diverse dalle due sigle della lingua; colonne vuote (rapporti, campioni, inclusi…) mandavano in errore la stampa; elenchi US e foto in italiano per fr/es/ca/ar/pl e assenti per ro/pt/el; una miniatura mancante bloccava l'elenco foto.
+- **Individui**: in inglese e tedesco errore (`generate_US_pdf`), nelle altre lingue nessun PDF.
+- **Struttura**: elenco solo it/en/pl; scheda AR con etichette fr/es/ca/pl nuove e testi prima sempre italiani; valori con «<» spariti.
+- **Periodizzazione, Campioni, Documentazione**: messaggi in 11 lingue, nessun errore con elenco vuoto.
+- **Inventario lapidei**: la scheda andava in errore in tutte le lingue senza logo personalizzato; bibliografia con tag non chiusi.
+- **Reperti**: elenco casse, etichette casse ed elenchi foto saltati in silenzio per fr/es/ar/ca/pl; scheda A5 anche in inglese e polacco; record con n. reperto 0.
+- **UT**: scheda ed elenco in italiano per fr/es/ar/ca/ro/pt/el; report di analisi con quadratini al posto di ą/ș/greco.
+- **TMA**: scheda, elenco ed etichette nella lingua scelta (it/en/de/pl, inglese per le altre); la finestra apriva `None` dopo l'esportazione.
+- **Esporta PDF** (finestra generale): elenco reperti in errore (25 colonne su 30), tutte le lingue tranne it/de in inglese, elenco tombe che ignorava la lingua.
+- **Lettere polacche** come ■ in Struttura, Periodizzazione, Individui, elenco foto US, A5, TMA, analisi UT: ora Cambria.
+
+#### Known / Noto
+- In polacco US, Individui, Periodizzazione, Campioni, Documentazione e Lapidei hanno etichette inglesi (questi moduli non hanno nemmeno il catalano). L'arabo resta con etichette inglesi (Cambria non ha caratteri arabi). La scheda TMA resta il tracciato ICCD italiano.
+
+#### Verified / Verificato
+- 110 casi scheda × esportazione × lingua lanciati dai veri pulsanti delle schede (gruppo US/Struttura/Individui/Periodizzazione) e 387 casi sugli altri moduli: tutti producono il PDF; `pdftotext` trova «Zażółć gęślą jaźń ĄĆĘŁŃÓŚŹŻ» nei PDF polacchi.
+- Nuovi test: `tests/utility/test_pdf_languages_groupA.py` (61), `test_pdf_languages_groupB.py` (78), `test_tomba_pdf_languages.py` (+12).
+
+---
+
 ## [feat] - 2026-12-14 — Polacco, undicesima lingua — 5.25.0-alpha
 
 #### Added / Aggiunto

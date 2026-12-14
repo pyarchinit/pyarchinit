@@ -46,7 +46,8 @@ from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_media_utility import *
 from ..modules.db.entities.TMA import TMA
 from ..modules.db.entities.TMA_MATERIALI import TMA_MATERIALI
-from ..modules.utility.pyarchinit_exp_Tmasheet_pdf import single_TMA_pdf
+from ..modules.utility.pyarchinit_exp_Tmasheet_pdf import single_TMA_pdf, build_tma_list_pdf
+from ..modules.utility.pdf_lang_builder import pdf_builder
 from ..modules.utility.pyarchinit_tma_label_pdf import TMALabelPDF
 
 # Additional imports for media support
@@ -5198,25 +5199,8 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
             # Generate PDF for each TMA record with language support
             for tma in tma_list:
                 pdf_generator = generate_tma_pdf([tma])
-                # Call the appropriate language-specific method
-                if self.L == 'it':
-                    pdf_generator.create_sheet_it()
-                elif self.L == 'de':
-                    pdf_generator.create_sheet_de()
-                elif self.L == 'en':
-                    pdf_generator.create_sheet_en()
-                elif self.L == 'fr':
-                    pdf_generator.create_sheet_fr()
-                elif self.L == 'es':
-                    pdf_generator.create_sheet_es()
-                elif self.L == 'ar':
-                    pdf_generator.create_sheet_ar()
-                elif self.L == 'ca':
-                    pdf_generator.create_sheet_ca()
-                elif self.L == 'pl':
-                    pdf_generator.create_sheet_pl()
-                else:
-                    pdf_generator.create_sheet_it()  # Default to Italian
+                # the sheet of the language, English when it has none
+                pdf_builder(pdf_generator, 'create_sheet', self.L)()
 
             HOME = os.environ['PYARCHINIT_HOME']
             PDF_path = os.path.join(HOME, "pyarchinit_PDF_folder")
@@ -5362,96 +5346,14 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
             # Sort by cassetta, area, US
             data_list.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
             
-            # Create PDF
+            # Create PDF (labels in the user's language, Cambria font)
             HOME = os.environ['PYARCHINIT_HOME']
             PDF_path = os.path.join(HOME, "pyarchinit_PDF_folder")
-            filename = f"Lista_TMA_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-            filepath = os.path.join(PDF_path, filename)
-            
-            doc = SimpleDocTemplate(filepath, pagesize=landscape(A4))
-            elements = []
-            styles = getSampleStyleSheet()
-            
-            # Title
-            title = Paragraph("<b>LISTA TABELLA MATERIALI ARCHEOLOGICI (TMA)</b>", styles['Title'])
-            elements.append(title)
-            elements.append(Paragraph(f"Data: {datetime.datetime.now().strftime('%d/%m/%Y')}", styles['Normal']))
-            
-            # Add filter info
-            filter_info = []
-            if has_material_filter:
-                filter_info.append(f"Materiale: {self.filter_settings['materiale_value']}")
-            if has_category_filter:
-                filter_info.append(f"Categoria: {self.filter_settings['categoria_value']}")
-            if filter_info:
-                elements.append(Paragraph(f"Filtri applicati: {', '.join(filter_info)}", styles['Normal']))
-            
-            elements.append(Paragraph("<br/><br/>", styles['Normal']))
-            
-            # Create style for table cells
-            from reportlab.lib.styles import ParagraphStyle
-            cell_style = ParagraphStyle(
-                'CellStyle',
-                parent=styles['Normal'],
-                fontSize=font_size,
-                leading=font_size * 1.2,  # Line spacing
-                alignment=0  # Left align
-            )
-            
-            # Create table with headers
-            headers = ['Località', 'Area', 'US', 'Cassetta', 'Fascia cronologica', 'Materiale', 'Categoria', 'Classe', 'Definizione', 'Quantità', 'Peso']
-            
-            # Convert data to Paragraph objects for proper text wrapping
-            table_data = [headers]  # Headers remain as strings
-            for row in data_list:
-                para_row = []
-                for cell in row:
-                    # Convert each cell to Paragraph for wrapping
-                    if cell and str(cell).strip():
-                        para_row.append(Paragraph(str(cell), cell_style))
-                    else:
-                        para_row.append('')
-                table_data.append(para_row)
-            
-            # Create table with column widths optimized for landscape A4
-            # Calculate column widths based on content and font size
-            # Base widths for font size 8, adjusted proportionally
-            base_widths = [50, 40, 30, 50, 70, 60, 60, 50, 80, 40, 40]
-            width_factor = font_size / 8.0  # Adjust widths based on font size
-            col_widths = [int(w * width_factor) for w in base_widths]
-            
-            # Ensure total width doesn't exceed page width (landscape A4 = ~800 points)
-            total_width = sum(col_widths)
-            if total_width > 750:  # Leave some margin
-                scale_factor = 750.0 / total_width
-                col_widths = [int(w * scale_factor) for w in col_widths]
-            
-            table = Table(table_data, colWidths=col_widths)
-            table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.blue),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-                ('ALIGN', (0, 0), (-1, 0), 'CENTER'),  # Center headers
-                ('ALIGN', (0, 1), (-1, -1), 'LEFT'),   # Left align data
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, 0), font_size + 1),  # Header font size
-                ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
-                ('TOPPADDING', (0, 1), (-1, -1), 4),   # Top padding for data cells
-                ('BOTTOMPADDING', (0, 1), (-1, -1), 4), # Bottom padding for data cells
-                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-                ('VALIGN', (0, 0), (-1, -1), 'TOP'),   # Top align for wrapping text
-                ('LEFTPADDING', (0, 0), (-1, -1), 3),  # Reduced padding
-                ('RIGHTPADDING', (0, 0), (-1, -1), 3),  # Reduced padding
-                # Alternate row colors
-                *[('BACKGROUND', (0, i), (-1, i), colors.white if i % 2 == 0 else colors.lightgrey) 
-                  for i in range(1, len(table_data))],
-            ]))
-            
-            elements.append(table)
-            
-            # Build PDF
-            doc.build(elements)
-            
+            filepath = build_tma_list_pdf(
+                PDF_path, data_list, self.L, font_size,
+                self.filter_settings['materiale_value'] if has_material_filter else '',
+                self.filter_settings['categoria_value'] if has_category_filter else '')
+
             msg = f"Lista TMA esportata in:\n{filepath}\n\nTotale record: {len(data_list)}"
             QMessageBox.information(self, "Esportazione completata", msg, QMessageBox.StandardButton.Ok)
             
@@ -5908,7 +5810,7 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
             filename = f"Etichetta_TMA_{current_tma.id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
             filepath = os.path.join(PDF_path, filename)
             
-            label_gen = TMALabelPDF(label_format=label_format)
+            label_gen = TMALabelPDF(label_format=label_format, lang=self.L)
             label_gen.generate_single_label(current_tma, filepath, label_style)
             
             QMessageBox.information(self, "Esportazione completata", 
@@ -5933,7 +5835,7 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
             filename = f"Etichette_TMA_tutte_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
             filepath = os.path.join(PDF_path, filename)
             
-            label_gen = TMALabelPDF(label_format=label_format)
+            label_gen = TMALabelPDF(label_format=label_format, lang=self.L)
             label_gen.generate_labels(tma_list, filepath, label_style)
             
             QMessageBox.information(self, "Esportazione completata", 
@@ -5979,7 +5881,7 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
             filename = f"Etichette_TMA_filtrate_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
             filepath = os.path.join(PDF_path, filename)
             
-            label_gen = TMALabelPDF(label_format=label_format)
+            label_gen = TMALabelPDF(label_format=label_format, lang=self.L)
             label_gen.generate_labels(tma_list, filepath, label_style)
             
             QMessageBox.information(self, "Esportazione completata", 

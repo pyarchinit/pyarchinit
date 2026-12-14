@@ -24,6 +24,7 @@
 import ast
 from datetime import date
 
+from .pdf_page_label import page_label
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -70,7 +71,7 @@ class NumberedCanvas_TOMBAsheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_TOMBAindex(canvas.Canvas):
@@ -97,12 +98,110 @@ class NumberedCanvas_TOMBAindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+
+
+# Labels of the two tomb lists, every language (14 Dec 2026). Before, the
+# lists were exported in Italian only (the form called them for 'it'), and
+# the English/German second list read the old orientation fields.
+INDEX_KEYS = ("title1", "title2", "site", "date", "sheet_no", "structure", "individual",
+              "rite", "burial", "deposition", "dating", "ind_goods", "ind_item",
+              "goods", "str_refs", "str_item", "levels", "file1", "file2")
+INDEX_LABELS = {
+    'it': ("ELENCO TOMBE", "ELENCO RIFERIMENTI STRATIGRAFICI TOMBA", "Scavo", "Data",
+           "N° scheda", "Sigla struttura", "N° individuo", "Rito", "Tipo sepoltura",
+           "Tipo deposizione", "Datazione", "Individuo e corredo",
+           "N° ind: %s - Rif. RA: %s - Materiale: %s", "Corredo",
+           "Riferimento US strutture", "Area: %s - US: %s", "Quota min-max",
+           "Elenco Tomba.pdf", "Elenco riferimenti stratigrafici tomba.pdf"),
+    'en': ("LIST OF TOMBS", "LIST OF TOMB STRATIGRAPHIC REFERENCES", "Site", "Date",
+           "Form no.", "Structure code", "Individual no.", "Rite", "Burial type",
+           "Deposition type", "Dating", "Individual and grave goods",
+           "Ind. no.: %s - Find ref.: %s - Material: %s", "Grave goods",
+           "SU references of the structures", "Area: %s - SU: %s", "Min-max elevation",
+           "List_tombs.pdf", "List_tomb_stratigraphic_references.pdf"),
+    'de': ("LISTE DER GRÄBER", "LISTE DER STRATIGRAPHISCHEN BEZÜGE DER GRÄBER", "Fundort", "Datum",
+           "Formular Nr.", "Strukturkürzel", "Individuum Nr.", "Ritus", "Bestattungsart",
+           "Niederlegungsart", "Datierung", "Individuum und Beigaben",
+           "Ind. Nr.: %s - Fund-Ref.: %s - Material: %s", "Beigaben",
+           "SE-Bezüge der Strukturen", "Areal: %s - SE: %s", "Höhe min-max",
+           "Liste_Graeber.pdf", "Liste_stratigraphische_Bezuege_Graeber.pdf"),
+    'fr': ("LISTE DES TOMBES", "LISTE DES RÉFÉRENCES STRATIGRAPHIQUES DES TOMBES", "Site", "Date",
+           "N° fiche", "Sigle structure", "N° individu", "Rite", "Type de sépulture",
+           "Type de dépôt", "Datation", "Individu et mobilier",
+           "Ind. n° : %s - Réf. objet : %s - Matériau : %s", "Mobilier",
+           "Références US des structures", "Secteur : %s - US : %s", "Altitude min-max",
+           "Liste_tombes.pdf", "Liste_references_stratigraphiques_tombes.pdf"),
+    'es': ("LISTA DE TUMBAS", "LISTA DE REFERENCIAS ESTRATIGRÁFICAS DE TUMBAS", "Sitio", "Fecha",
+           "N.º ficha", "Sigla estructura", "N.º individuo", "Rito", "Tipo de sepultura",
+           "Tipo de deposición", "Datación", "Individuo y ajuar",
+           "Ind. n.º: %s - Ref. hallazgo: %s - Material: %s", "Ajuar",
+           "Referencias UE de las estructuras", "Área: %s - UE: %s", "Cota mín-máx",
+           "Lista_tumbas.pdf", "Lista_referencias_estratigraficas_tumbas.pdf"),
+    'ca': ("LLISTA DE TOMBES", "LLISTA DE REFERÈNCIES ESTRATIGRÀFIQUES DE TOMBES", "Jaciment", "Data",
+           "Núm. fitxa", "Sigla estructura", "Núm. individu", "Ritu", "Tipus de sepultura",
+           "Tipus de deposició", "Datació", "Individu i aixovar",
+           "Ind. núm.: %s - Ref. troballa: %s - Material: %s", "Aixovar",
+           "Referències UE de les estructures", "Àrea: %s - UE: %s", "Cota mín-màx",
+           "Llista_tombes.pdf", "Llista_referencies_estratigrafiques_tombes.pdf"),
+    'ro': ("LISTA MORMINTELOR", "LISTA REFERINȚELOR STRATIGRAFICE ALE MORMINTELOR", "Sit", "Data",
+           "Nr. fișă", "Cod structură", "Nr. individ", "Rit", "Tip înmormântare",
+           "Tip depunere", "Datare", "Individ și inventar funerar",
+           "Ind. nr.: %s - Ref. obiect: %s - Material: %s", "Inventar funerar",
+           "Referințe US ale structurilor", "Zonă: %s - US: %s", "Cotă min-max",
+           "Lista_morminte.pdf", "Lista_referinte_stratigrafice_morminte.pdf"),
+    'pt': ("LISTA DE SEPULTURAS", "LISTA DE REFERÊNCIAS ESTRATIGRÁFICAS DAS SEPULTURAS", "Sítio", "Data",
+           "N.º ficha", "Sigla estrutura", "N.º indivíduo", "Rito", "Tipo de sepultura",
+           "Tipo de deposição", "Datação", "Indivíduo e espólio",
+           "Ind. n.º: %s - Ref. achado: %s - Material: %s", "Espólio",
+           "Referências UE das estruturas", "Área: %s - UE: %s", "Cota mín-máx",
+           "Lista_sepulturas.pdf", "Lista_referencias_estratigraficas_sepulturas.pdf"),
+    'pl': ("WYKAZ GROBÓW", "WYKAZ ODNIESIEŃ STRATYGRAFICZNYCH GROBÓW", "Stanowisko", "Data",
+           "Nr karty", "Oznaczenie struktury", "Nr osobnika", "Obrządek", "Typ pochówku",
+           "Typ depozycji", "Datowanie", "Osobnik i wyposażenie",
+           "Os. nr: %s - Odn. zabytku: %s - Materiał: %s", "Wyposażenie",
+           "Odniesienia JS struktur", "Obszar: %s - JS: %s", "Rzędna min-maks",
+           "Wykaz_grobow.pdf", "Wykaz_odniesien_stratygraficznych_grobow.pdf"),
+}
+
+
+def _index_labels(lang):
+    # Greek and Arabic: Cambria has the Greek letters but not the Arabic
+    # ones, and no Greek list was ever written — English for both
+    return dict(zip(INDEX_KEYS, INDEX_LABELS.get(lang, INDEX_LABELS['en'])))
+
+
+def _cell(value):
+    if value is None or str(value) == "None":
+        return ""
+    return str(value).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _index_style():
+    styleSheet = getSampleStyleSheet()
+    styNormal = styleSheet['Normal']
+    styNormal.spaceBefore = 20
+    styNormal.spaceAfter = 20
+    styNormal.alignment = 0  # LEFT
+    styNormal.fontSize = 7
+    styNormal.fontName = 'Cambria'
+    return styNormal
+
+
+def _as_list(value):
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    try:
+        parsed = ast.literal_eval(str(value)) if value else []
+    except (ValueError, SyntaxError):
+        return []
+    return list(parsed) if isinstance(parsed, (list, tuple)) else []
 
 
 class Tomba_index_pdf_sheet(object):
-    L=QgsSettings().value("locale/userLocale", "it", type=str)[:2]
-    
+    """One row of the list of tombs."""
+    L = QgsSettings().value("locale/userLocale", "it", type=str)[:2]
+
     def __init__(self, data):
         self.nr_scheda_taf = data[1]
         self.sigla_struttura = data[2]
@@ -113,780 +212,87 @@ class Tomba_index_pdf_sheet(object):
         self.deposizione = data[14]
         self.sepoltura = data[15]
         self.materiali = data[17]
-        # self.completo_si_no = data[24]
-        # self.disturbato_si_no = data[25]
-        # self.in_connessione_si_no = data[26]
         self.periodo_iniziale = data[19]
         self.fase_iniziale = data[20]
         self.periodo_finale = data[21]
         self.fase_finale = data[22]
         self.datazione_estesa = data[23]
-    
-    def getTable(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
-        styNormal.fontName='Cambria'
-        
 
-        num_scheda = Paragraph("<b>N° scheda</b><br/>" + str(self.nr_scheda_taf), styNormal)
+    def getTable(self, lang='it'):
+        lab = _index_labels(lang)
+        sty = _index_style()
 
-        sigla_struttura = Paragraph("<b>Sigla struttura</b><br/>" + str(self.sigla_struttura)+'-'+ str(self.nr_struttura), styNormal)
+        def field(key, value):
+            return Paragraph("<b>%s</b><br/>%s" % (lab[key], value), sty)
 
-        #numero_struttura = Paragraph("<b>N° Struttura</b><br/>" + str(self.nr_struttura), styNormal)
-
-        numero_individuo = Paragraph("<b>N° individuo</b><br/>" + str(self.nr_individuo), styNormal)
-
-        if self.rito == None:
-            rito = Paragraph("<b>Rito</b><br/>", styNormal)
-        else:
-            rito = Paragraph("<b>Rito</b><br/>" + str(self.rito), styNormal)
-
-        if self.tipo_contenitore_resti == None:
-            tipo_contenitore_resti = Paragraph("<b>Tipo contenitore resti</b><br/>", styNormal)
-        else:
-            tipo_contenitore_resti = Paragraph("<b>Tipo contenitore resti</b><br/>" + str(self.tipo_contenitore_resti),
-                                               styNormal)
-
-        if self.deposizione == None:
-            deposizione = Paragraph("<b>Tipo deposizione</b><br/>", styNormal)
-        else:
-            deposizione = Paragraph("<b>Tipo deposizione</b><br/>" + str(self.deposizione), styNormal)
-
-        if self.sepoltura == None:
-            sepoltura = Paragraph("<b>Tipo sepoltura</b><br/>", styNormal)
-        else:
-            sepoltura = Paragraph("<b>Tipo sepoltura</b><br/>" + str(self.sepoltura), styNormal)
-        
         materiali = ''
-        if self.materiali and eval(self.materiali):
-            for i in (eval(self.materiali) if self.materiali else []):  # gigi
-                if materiali == '':
-                    try:
-                        materiali += ("N° ind: %s- Rif RA: %s - Materiale: %s<br/>") % (
-                        str(i[1]), str(i[0]), str(i[2]))
-                    except Exception as e:
-                        str(e)
-                else:
-                    try:
-                        materiali += ("N° ind: %s- Rif RA: %s - Materiale: %s<br/>") % (
-                        str(i[1]), str(i[0]), str(i[2]))
-                    except Exception as e:
-                        str(e)
-        
-        materiali = Paragraph("<b> Individuo e corredo</b><br/>" + str(materiali), styNormal)
+        for i in _as_list(self.materiali):
+            try:
+                materiali += (lab['ind_item'] + "<br/>") % (_cell(i[1]), _cell(i[0]), _cell(i[2]))
+            except (TypeError, IndexError):
+                pass
+        return [field('sheet_no', _cell(self.nr_scheda_taf)),
+                field('structure', _cell(self.sigla_struttura) + '-' + _cell(self.nr_struttura)),
+                field('rite', _cell(self.rito)),
+                field('burial', _cell(self.sepoltura)),
+                field('deposition', _cell(self.deposizione)),
+                field('dating', _cell(self.datazione_estesa)),
+                field('ind_goods', materiali)]
 
-        
-        if self.periodo_iniziale == None:
-            periodo_iniziale = Paragraph("<b>Periodo iniziale</b><br/>", styNormal)
-        else:
-            periodo_iniziale = Paragraph("<b>Periodo iniziale</b><br/>" + self.periodo_iniziale, styNormal)
-
-        if self.fase_iniziale == None:
-            fase_iniziale = Paragraph("<b>Fase inziale</b><br/>", styNormal)
-        else:
-            fase_iniziale = Paragraph("<b>Fase iniziale</b><br/>" + self.fase_iniziale, styNormal)
-
-        if self.periodo_finale == None:
-            periodo_finale = Paragraph("<b>Periodo finale</b><br/>", styNormal)
-        else:
-            periodo_finale = Paragraph("<b>Periodo finale</b><br/>" + self.periodo_finale, styNormal)
-
-        if self.fase_finale == None:
-            fase_finale = Paragraph("<b>Fase finale</b><br/>", styNormal)
-        else:
-            fase_finale = Paragraph("<b>Fase finale</b><br/>" + self.fase_finale, styNormal)
-
-        if self.datazione_estesa == None:
-            datazione_estesa = Paragraph("<b>Datazione</b><br/>", styNormal)
-        else:
-            datazione_estesa = Paragraph("<b>Datazione</b><br/>" + self.datazione_estesa, styNormal)
-
-        data = [num_scheda,
-                sigla_struttura,
-                rito,
-                sepoltura,
-                deposizione,
-                datazione_estesa,
-                materiali]
-
-        return data
-    
     def getTable_en(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
-        styNormal.fontName='Cambria'
-        
+        return self.getTable('en')
 
-        num_scheda = Paragraph("<b>N° Form</b><br/>" + str(self.nr_scheda_taf), styNormal)
-
-        sigla_struttura = Paragraph("<b>Structure code</b><br/>" + str(self.sigla_struttura)+'-'+ str(self.nr_struttura), styNormal)
-
-        #numero_struttura = Paragraph("<b>N° Struttura</b><br/>" + str(self.nr_struttura), styNormal)
-
-        numero_individuo = Paragraph("<b>N° Ind</b><br/>" + str(self.nr_individuo), styNormal)
-
-        if self.rito == None:
-            rito = Paragraph("<b>Rite</b><br/>", styNormal)
-        else:
-            rito = Paragraph("<b>Rite</b><br/>" + str(self.rito), styNormal)
-
-        if self.tipo_contenitore_resti == None:
-            tipo_contenitore_resti = Paragraph("<b>Container type</b><br/>", styNormal)
-        else:
-            tipo_contenitore_resti = Paragraph("<b>Container type</b><br/>" + str(self.tipo_contenitore_resti),
-                                               styNormal)
-
-        if self.deposizione == None:
-            deposizione = Paragraph("<b>Deposition type</b><br/>", styNormal)
-        else:
-            deposizione = Paragraph("<b>Deposition type</b><br/>" + str(self.deposizione), styNormal)
-
-        if self.sepoltura == None:
-            sepoltura = Paragraph("<b>Grave type</b><br/>", styNormal)
-        else:
-            sepoltura = Paragraph("<b>Grave type</b><br/>" + str(self.sepoltura), styNormal)
-        
-        materiali = ''
-        if self.materiali and eval(self.materiali):
-            for i in (eval(self.materiali) if self.materiali else []):  # gigi
-                if materiali == '':
-                    try:
-                        materiali += ("N° Ind: %s- Rif AA: %s - Material: %s<br/>") % (
-                        str(i[1]), str(i[0]), str(i[2]))
-                    except Exception as e:
-                        str(e)
-                else:
-                    try:
-                        materiali += ("N° Ind: %s- Rif AA: %s - Material: %s<br/>") % (
-                        str(i[1]), str(i[0]), str(i[2]))
-                    except Exception as e:
-                        str(e)
-        
-        materiali = Paragraph("<b> Ind and Equipment</b><br/>" + str(materiali), styNormal)
-
-        
-        if self.periodo_iniziale == None:
-            periodo_iniziale = Paragraph("<b>Start period</b><br/>", styNormal)
-        else:
-            periodo_iniziale = Paragraph("<b>Start period</b><br/>" + self.periodo_iniziale, styNormal)
-
-        if self.fase_iniziale == None:
-            fase_iniziale = Paragraph("<b>Start Phase</b><br/>", styNormal)
-        else:
-            fase_iniziale = Paragraph("<b>Start Phase</b><br/>" + self.fase_iniziale, styNormal)
-
-        if self.periodo_finale == None:
-            periodo_finale = Paragraph("<b>Final Period</b><br/>", styNormal)
-        else:
-            periodo_finale = Paragraph("<b>Final Period</b><br/>" + self.periodo_finale, styNormal)
-
-        if self.fase_finale == None:
-            fase_finale = Paragraph("<b>Final Phase</b><br/>", styNormal)
-        else:
-            fase_finale = Paragraph("<b>Final Phase</b><br/>" + self.fase_finale, styNormal)
-
-        if self.datazione_estesa == None:
-            datazione_estesa = Paragraph("<b>Dating</b><br/>", styNormal)
-        else:
-            datazione_estesa = Paragraph("<b>Dating</b><br/>" + self.datazione_estesa, styNormal)
-
-        data = [num_scheda,
-                sigla_struttura,
-                rito,
-                sepoltura,
-                deposizione,
-                datazione_estesa,
-                materiali]
-
-        return data
-    
     def getTable_de(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
+        return self.getTable('de')
 
-        
-
-        num_scheda = Paragraph("<b>Kartennummer</b><br/>" + str(self.nr_scheda_taf), styNormal)
-
-        sigla_struttura = Paragraph("<b>Struktur-Code</b><br/>" + str(self.sigla_struttura)+'-'+ str(self.nr_struttura), styNormal)
-
-        #numero_struttura = Paragraph("<b>N° Struttura</b><br/>" + str(self.nr_struttura), styNormal)
-
-        numero_individuo = Paragraph("<b>N° Individuell</b><br/>" + str(self.nr_individuo), styNormal)
-
-        if self.rito == None:
-            rito = Paragraph("<b>Ritus</b><br/>", styNormal)
-        else:
-            rito = Paragraph("<b>Ritus</b><br/>" + str(self.rito), styNormal)
-
-        if self.tipo_contenitore_resti == None:
-            tipo_contenitore_resti = Paragraph("<b>Container typ</b><br/>", styNormal)
-        else:
-            tipo_contenitore_resti = Paragraph("<b>Container typ</b><br/>" + str(self.tipo_contenitore_resti),
-                                               styNormal)
-
-        if self.deposizione == None:
-            deposizione = Paragraph("<b>Typ Deposition</b><br/>", styNormal)
-        else:
-            deposizione = Paragraph("<b>Typ Deposition</b><br/>" + str(self.deposizione), styNormal)
-
-        if self.sepoltura == None:
-            sepoltura = Paragraph("<b>Bestattungsart</b><br/>", styNormal)
-        else:
-            sepoltura = Paragraph("<b>Bestattungsart</b><br/>" + str(self.sepoltura), styNormal)
-        
-        materiali = ''
-        if self.materiali and eval(self.materiali):
-            for i in (eval(self.materiali) if self.materiali else []):  # gigi
-                if materiali == '':
-                    try:
-                        materiali += ("N° Ind: %s- Rif EA: %s - Material: %s<br/>") % (
-                        str(i[1]), str(i[0]), str(i[2]))
-                    except Exception as e:
-                        str(e)
-                else:
-                    try:
-                        materiali += ("N° Ind: %s- Rif EA: %s - Material: %s<br/>") % (
-                        str(i[1]), str(i[0]), str(i[2]))
-                    except Exception as e:
-                        str(e)
-        
-        materiali = Paragraph("<b> Individuell und Bausatz</b><br/>" + str(materiali), styNormal)
-
-        
-        if self.periodo_iniziale == None:
-            periodo_iniziale = Paragraph("<b>Anfangszeit</b><br/>", styNormal)
-        else:
-            periodo_iniziale = Paragraph("<b>Anfangszeit</b><br/>" + self.periodo_iniziale, styNormal)
-
-        if self.fase_iniziale == None:
-            fase_iniziale = Paragraph("<b>Anfangsphase</b><br/>", styNormal)
-        else:
-            fase_iniziale = Paragraph("<b>Anfangsphase</b><br/>" + self.fase_iniziale, styNormal)
-
-        if self.periodo_finale == None:
-            periodo_finale = Paragraph("<b>Letzter Zeitraum</b><br/>", styNormal)
-        else:
-            periodo_finale = Paragraph("<b>Letzter Zeitraum</b><br/>" + self.periodo_finale, styNormal)
-
-        if self.fase_finale == None:
-            fase_finale = Paragraph("<b>Letzte Etappe</b><br/>", styNormal)
-        else:
-            fase_finale = Paragraph("<b>Letzte Etappe</b><br/>" + self.fase_finale, styNormal)
-
-        if self.datazione_estesa == None:
-            datazione_estesa = Paragraph("<b>Datum</b><br/>", styNormal)
-        else:
-            datazione_estesa = Paragraph("<b>Datum</b><br/>" + self.datazione_estesa, styNormal)
-
-        data = [num_scheda,
-                sigla_struttura,
-                rito,
-                sepoltura,
-                deposizione,
-                datazione_estesa,
-                materiali]
-
-        return data
-    
-    
-    
-    
-    
-    
-    # def getTable_de(self):
-        # styleSheet = getSampleStyleSheet()
-        # styNormal = styleSheet['Normal']
-        # styNormal.spaceBefore = 20
-        # styNormal.spaceAfter = 20
-        # styNormal.alignment = 0  # LEFT
-        # styNormal.fontSize = 7
-
-        
-        # num_scheda = Paragraph("<b>N° Feld</b><br/>" + str(self.nr_scheda_taf), styNormal)
-
-        # sigla_struttura = Paragraph("<b>Strukturcode</b><br/>" + str(self.sigla_struttura), styNormal)
-
-        # numero_struttura = Paragraph("<b>Nr struktur</b><br/>" + str(self.nr_struttura), styNormal)
-
-        # numero_individuo = Paragraph("<b>Nr Individuel</b><br/>" + str(self.nr_individuo), styNormal)
-
-        # if self.rito == None:
-            # rito = Paragraph("<b>Ritus</b><br/>", styNormal)
-        # else:
-            # rito = Paragraph("<b>Ritus</b><br/>" + str(self.rito), styNormal)
-
-        # if self.tipo_contenitore_resti == None:
-            # tipo_contenitore_resti = Paragraph("<b>Funeralbehältnisses</b><br/>", styNormal)
-        # else:
-            # tipo_contenitore_resti = Paragraph("<b>Funeralbehältnisses</b><br/>" + str(self.tipo_contenitore_resti),
-                                               # styNormal)
-
-        # if self.orientamento_asse == None:
-            # orientamento_asse = Paragraph("<b>Orientierung Achse</b><br/>", styNormal)
-        # else:
-            # orientamento_asse = Paragraph("<b>Orientierung Achse</b><br/>" + str(self.orientamento_asse), styNormal)
-
-        # if self.orientamento_azimut == None:
-            # orientamento_azimut = Paragraph("<b>Azimut</b><br/>", styNormal)
-        # else:
-            # orientamento_azimut = Paragraph("<b>Azimut</b><br/>" + str(self.orientamento_azimut), styNormal)
-
-        # if self.corredo_presenza == None:
-            # corredo_presenza = Paragraph("<b>Grabbeigabe</b><br/>", styNormal)
-        # else:
-            # corredo_presenza = Paragraph("<b>Grabbeigabe</b><br/>" + self.corredo_presenza, styNormal)
-
-        # if self.completo_si_no == None:
-            # completo_si_no = Paragraph("<b>Voll</b><br/>", styNormal)
-        # else:
-            # completo_si_no = Paragraph("<b>Voll</b><br/>" + self.completo_si_no, styNormal)
-
-        # if self.disturbato_si_no == None:
-            # disturbato_si_no = Paragraph("<b>Gestört</b><br/>", styNormal)
-        # else:
-            # disturbato_si_no = Paragraph("<b>Gestört</b><br/>" + self.disturbato_si_no, styNormal)
-
-        # if self.in_connessione_si_no == None:
-            # connessione_si_no = Paragraph("<b>In Verbindung</b><br/>", styNormal)
-        # else:
-            # connessione_si_no = Paragraph("<b>In Verbindung</b><br/>" + self.in_connessione_si_no, styNormal)
-
-        # if self.periodo_iniziale == None:
-            # periodo_iniziale = Paragraph("<b>Anfangszeitraum</b><br/>", styNormal)
-        # else:
-            # periodo_iniziale = Paragraph("<b>Anfangszeitraum</b><br/>" + self.periodo_iniziale, styNormal)
-
-        # if self.fase_iniziale == None:
-            # fase_iniziale = Paragraph("<b>Anfangsphase</b><br/>", styNormal)
-        # else:
-            # fase_iniziale = Paragraph("<b>Anfangsphase</b><br/>" + self.fase_iniziale, styNormal)
-
-        # if self.periodo_finale == None:
-            # periodo_finale = Paragraph("<b>Letzte zeitraum</b><br/>", styNormal)
-        # else:
-            # periodo_finale = Paragraph("<b>Letzte zeitraum</b><br/>" + self.periodo_finale, styNormal)
-
-        # if self.fase_finale == None:
-            # fase_finale = Paragraph("<b>Letzte phase</b><br/>", styNormal)
-        # else:
-            # fase_finale = Paragraph("<b>Letzte phase</b><br/>" + self.fase_finale, styNormal)
-
-        # if self.datazione_estesa == None:
-            # datazione_estesa = Paragraph("<b>Erweiterte Datierung</b><br/>", styNormal)
-        # else:
-            # datazione_estesa = Paragraph("<b>Erweiterte Datierung</b><br/>" + self.datazione_estesa, styNormal)
-
-        # data = [num_scheda,
-                # sigla_struttura,
-                # #numero_struttura,
-                # numero_individuo,
-                # rito,
-                # corredo_presenza,
-                # completo_si_no,
-                # periodo_iniziale,
-                # fase_iniziale,
-                # periodo_finale,
-                # fase_finale]
-
-        # return data
-    # def getTable_en(self):
-        # styleSheet = getSampleStyleSheet()
-        # styNormal = styleSheet['Normal']
-        # styNormal.spaceBefore = 20
-        # styNormal.spaceAfter = 20
-        # styNormal.alignment = 0  # LEFT
-        # styNormal.fontSize = 7
-
-        # # self.unzip_rapporti_stratigrafici()
-
-        # num_scheda = Paragraph("<b>Field Nr.</b><br/>" + str(self.nr_scheda_taf), styNormal)
-
-        # sigla_struttura = Paragraph("<b>Structure code</b><br/>" + str(self.sigla_struttura), styNormal)
-
-        # numero_struttura = Paragraph("<b>Structure Nr.</b><br/>" + str(self.nr_struttura), styNormal)
-
-        # numero_individuo = Paragraph("<b>Individual Nr.</b><br/>" + str(self.nr_individuo), styNormal)
-
-        # if self.rito == None:
-            # rito = Paragraph("<b>Rite</b><br/>", styNormal)
-        # else:
-            # rito = Paragraph("<b>Rite</b><br/>" + str(self.rito), styNormal)
-
-        # if self.tipo_contenitore_resti == None:
-            # tipo_contenitore_resti = Paragraph("<b>Container type</b><br/>", styNormal)
-        # else:
-            # tipo_contenitore_resti = Paragraph("<b>Container type</b><br/>" + str(self.tipo_contenitore_resti),
-                                               # styNormal)
-
-        # if self.orientamento_asse == None:
-            # orientamento_asse = Paragraph("<b>Axes orientation</b><br/>", styNormal)
-        # else:
-            # orientamento_asse = Paragraph("<b>Axes orientation</b><br/>" + str(self.orientamento_asse), styNormal)
-
-        # if self.orientamento_azimut == None:
-            # orientamento_azimut = Paragraph("<b>Azimut</b><br/>", styNormal)
-        # else:
-            # orientamento_azimut = Paragraph("<b>Azimut</b><br/>" + str(self.orientamento_azimut), styNormal)
-
-        # if self.corredo_presenza == None:
-            # corredo_presenza = Paragraph("<b>Trousseau</b><br/>", styNormal)
-        # else:
-            # corredo_presenza = Paragraph("<b>Trousseau</b><br/>" + self.corredo_presenza, styNormal)
-
-        # if self.completo_si_no == None:
-            # completo_si_no = Paragraph("<b>Complete</b><br/>", styNormal)
-        # else:
-            # completo_si_no = Paragraph("<b>Complete</b><br/>" + self.completo_si_no, styNormal)
-
-        # if self.disturbato_si_no == None:
-            # disturbato_si_no = Paragraph("<b>Hampered</b><br/>", styNormal)
-        # else:
-            # disturbato_si_no = Paragraph("<b>Hampered</b><br/>" + self.disturbato_si_no, styNormal)
-
-        # if self.in_connessione_si_no == None:
-            # connessione_si_no = Paragraph("<b>In connection</b><br/>", styNormal)
-        # else:
-            # connessione_si_no = Paragraph("<b>In connection</b><br/>" + self.in_connessione_si_no, styNormal)
-
-        # if self.periodo_iniziale == None:
-            # periodo_iniziale = Paragraph("<b>Start period</b><br/>", styNormal)
-        # else:
-            # periodo_iniziale = Paragraph("<b>Start period</b><br/>" + self.periodo_iniziale, styNormal)
-
-        # if self.fase_iniziale == None:
-            # fase_iniziale = Paragraph("<b>Start phase</b><br/>", styNormal)
-        # else:
-            # fase_iniziale = Paragraph("<b>Start phase</b><br/>" + self.fase_iniziale, styNormal)
-
-        # if self.periodo_finale == None:
-            # periodo_finale = Paragraph("<b>Final period</b><br/>", styNormal)
-        # else:
-            # periodo_finale = Paragraph("<b>Final period</b><br/>" + self.periodo_finale, styNormal)
-
-        # if self.fase_finale == None:
-            # fase_finale = Paragraph("<b>Final phase</b><br/>", styNormal)
-        # else:
-            # fase_finale = Paragraph("<b>Final phase</b><br/>" + self.fase_finale, styNormal)
-
-        # if self.datazione_estesa == None:
-            # datazione_estesa = Paragraph("<b>Litteral datation</b><br/>", styNormal)
-        # else:
-            # datazione_estesa = Paragraph("<b>Litteral datation</b><br/>" + self.datazione_estesa, styNormal)
-
-        # data = [num_scheda,
-                # sigla_struttura,
-                # numero_struttura,
-                # numero_individuo,
-                # rito,
-                # corredo_tipo,
-                # datazaione_estesa]
-
-        # return data
-    
-    
     def makeStyles(self):
-        styles = TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')
-                             ])  # finale
-
-        return styles
+        return TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black),
+                           ('VALIGN', (0, 0), (-1, -1), 'TOP')])
 
 
 class Tomba_index_II_pdf_sheet(object):
-    L=QgsSettings().value("locale/userLocale", "it", type=str)[:2]
+    """One row of the list of the tombs' stratigraphic references."""
+    L = QgsSettings().value("locale/userLocale", "it", type=str)[:2]
     PU = Utility()
-    # this model includes str.n., area/sett, descrizione, rito
-    # corredo,orient., UUSS/UUSSMM, quotemax, misure, datazione
-
-    us_ind_print = ''
-    us_str_print = ''
-    us_ind_list = ''
-    us_str_list = ''
 
     def __init__(self, data):
         self.nr_scheda_taf = data[1]
         self.sigla_struttura = data[2]
         self.nr_struttura = data[3]
         self.nr_individuo = data[4]
-        self.rito = data[5]
-        self.corredo_presenza = data[16]
-        self.orientamento_asse = data[14]
-        self.orientamento_azimut = data[15]
-
-        try:
-            self.us_ind_list = data[28]
-            self.us_str_list = data[29]
-        except:
-            pass
-
+        self.datazione_estesa = data[23]
         self.quota_min_strutt = data[26]
         self.quota_max_strutt = data[27]
-        self.misure_tomba = data[24]
-        self.datazione_estesa = data[23]
+        self.us_str_list = data[29] if len(data) > 29 else []
 
-    def getTable(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
-        styNormal.fontName='Cambria'
-        # self.unzip_rapporti_stratigrafici()
+    def getTable(self, lang='it'):
+        lab = _index_labels(lang)
+        sty = _index_style()
 
-        num_scheda = Paragraph("<b>N° scheda</b><br/>" + str(self.nr_scheda_taf), styNormal)
+        def field(key, value):
+            return Paragraph("<b>%s</b><br/>%s" % (lab[key], value), sty)
 
-        sigla_num_struttura = Paragraph("<b>Sigla str.</b><br/>" + str(self.sigla_struttura) +'-'+ str(self.nr_struttura),
-                                        styNormal)
+        refs = ',<br/>'.join(lab['str_item'] % (_cell(u[1]), _cell(u[2]))
+                             for u in _as_list(self.us_str_list)
+                             if isinstance(u, (list, tuple)) and len(u) > 2)
+        return [field('sheet_no', _cell(self.nr_scheda_taf)),
+                field('structure', _cell(self.sigla_struttura) + '-' + _cell(self.nr_struttura)),
+                field('individual', _cell(self.nr_individuo)),
+                field('str_refs', refs),
+                field('levels', _cell(self.quota_min_strutt) + ' - ' + _cell(self.quota_max_strutt)),
+                field('dating', _cell(self.datazione_estesa))]
 
-        numero_individuo = Paragraph("<b>N° ind</b><br/>" + str(self.nr_individuo), styNormal)
-
-        if self.rito == None:
-            rito = Paragraph("<b>Rito</b><br/>", styNormal)
-        else:
-            rito = Paragraph("<b>Rito</b><br/>" + str(self.rito), styNormal)
-
-        if self.corredo_presenza == None:
-            corredo_presenza = Paragraph("<b>Corredo</b><br/>", styNormal)
-        else:
-            corredo_presenza = Paragraph("<b>Corredo</b><br/>" + str(self.corredo_presenza), styNormal)
-
-        if self.orientamento_asse == None:
-            orientamento_asse = Paragraph("<b>Asse</b><br/>", styNormal)
-        else:
-            orientamento_asse = Paragraph("<b>Asse</b><br/>" + str(self.orientamento_asse), styNormal)
-
-        if str(self.orientamento_azimut) == "None":
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>", styNormal)
-        else:
-            orientamento_azimut_conv = self.PU.conversione_numeri(self.orientamento_azimut)
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>" + orientamento_azimut_conv + "°", styNormal)
-
-        if self.us_ind_list:
-            us_ind_temp = ""
-            for us_ind in self.us_ind_list:
-                if us_ind_temp == '':
-                    us_ind_temp = '%s/%s' % (us_ind[1], us_ind[2])
-                else:
-                    us_ind_temp += ',<br/>' + '%s/%s' % (us_ind[1], us_ind[2])
-
-            self.us_ind_print = Paragraph("<b>US ind.<br/>(Area/US)</b><br/>" + str(us_ind_temp) + "<br/>", styNormal)
-        else:
-            self.us_ind_print = Paragraph("<b>US ind.<br/>(Area/US)</b><br/>", styNormal)
-
-        if self.us_str_list:
-            us_str_temp = ""
-            for us_str in self.us_str_list:
-                if us_str_temp == '':
-                    us_str_temp = 'Area: %s - US: %s' % (us_str[1], us_str[2])
-                else:
-                    us_str_temp += ',<br/>' + 'Area: %s - US: %s' % (us_str[1], us_str[2])
-
-            self.us_str_print = Paragraph("<b>Riferimento US strutture</b><br/>" + str(us_str_temp) + "<br/>", styNormal)
-        else:
-            self.us_str_print = Paragraph("<b>Riferimento US strutture</b><br/>", styNormal)
-
-        quota_min_max = Paragraph("<b>Quota Min-max:</b><br/>" + self.quota_min_strutt + "-" + self.quota_max_strutt,
-                                  styNormal)
-
-        if self.datazione_estesa == None:
-            datazione_estesa = Paragraph("<b>Datazione</b><br/>", styNormal)
-        else:
-            datazione_estesa = Paragraph("<b>Datazione</b><br/>" + str(self.datazione_estesa), styNormal)
-
-        data = [num_scheda,
-                sigla_num_struttura,
-                numero_individuo,
-                self.us_str_print,
-                quota_min_max,
-                datazione_estesa]
-
-        return data
-    def getTable_de(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
-
-        # self.unzip_rapporti_stratigrafici()
-
-        num_scheda = Paragraph("<b>N° Feld</b><br/>" + str(self.nr_scheda_taf), styNormal)
-
-        sigla_num_struttura = Paragraph("<b>Strukturcode</b><br/>" + str(self.sigla_struttura) + str(self.nr_struttura),
-                                        styNormal)
-
-        numero_individuo = Paragraph("<b>Nr Individuel</b><br/>" + str(self.nr_individuo), styNormal)
-
-        if self.rito == None:
-            rito = Paragraph("<b>Ritus</b><br/>", styNormal)
-        else:
-            rito = Paragraph("<b>Ritus</b><br/>" + str(self.rito), styNormal)
-
-        if self.corredo_presenza == None:
-            corredo_presenza = Paragraph("<b>Grabbeigabe</b><br/>", styNormal)
-        else:
-            corredo_presenza = Paragraph("<b>Grabbeigabe</b><br/>" + str(self.corredo_presenza), styNormal)
-
-        if self.orientamento_asse == None:
-            orientamento_asse = Paragraph("<b>Achse</b><br/>", styNormal)
-        else:
-            orientamento_asse = Paragraph("<b>Achse</b><br/>" + str(self.orientamento_asse), styNormal)
-
-        if str(self.orientamento_azimut) == "None":
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>", styNormal)
-        else:
-            orientamento_azimut_conv = self.PU.conversione_numeri(self.orientamento_azimut)
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>" + orientamento_azimut_conv + "°", styNormal)
-
-        if self.us_ind_list:
-            us_ind_temp = ""
-            for us_ind in self.us_ind_list:
-                if us_ind_temp == '':
-                    us_ind_temp = '%s/%s' % (us_ind[1], us_ind[2])
-                else:
-                    us_ind_temp += ',<br/>' + '%s/%s' % (us_ind[1], us_ind[2])
-
-            self.us_ind_print = Paragraph("<b>SE Ind.<br/>(Areal/SE)</b><br/>" + str(us_ind_temp) + "<br/>", styNormal)
-        else:
-            self.us_ind_print = Paragraph("<b>SE Ind.<br/>(Areal/SE)</b><br/>", styNormal)
-
-        if self.us_str_list:
-            us_str_temp = ""
-            for us_str in self.us_str_list:
-                if us_str_temp == '':
-                    us_str_temp = '%s/%s' % (us_str[1], us_str[2])
-                else:
-                    us_str_temp += ',<br/>' + '%s/%s' % (us_str[1], us_str[2])
-
-            self.us_str_print = Paragraph("<b>SE Str<br/>(Areal/SE)</b><br/>" + str(us_str_temp) + "<br/>", styNormal)
-        else:
-            self.us_str_print = Paragraph("<b>SE Str<br/>(Areal/SE)</b><br/>", styNormal)
-
-        quota_min_max = Paragraph("<b>Höhe Min-max:</b><br/>" + self.quota_min_strutt + "-" + self.quota_max_strutt,
-                                  styNormal)
-
-        if self.datazione_estesa == None:
-            datazione_estesa = Paragraph("<b>Erweiterte Datierung</b><br/>", styNormal)
-        else:
-            datazione_estesa = Paragraph("<b>Erweiterte Datierung</b><br/>" + str(self.datazione_estesa), styNormal)
-
-        data = [num_scheda,
-                sigla_num_struttura,
-                numero_individuo,
-                rito,
-                corredo_presenza,
-                orientamento_asse,
-                orientamento_azimut,
-                self.us_ind_print,
-                self.us_str_print,
-                quota_min_max,
-                datazione_estesa]
-
-        return data
-    
     def getTable_en(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
+        return self.getTable('en')
 
-        # self.unzip_rapporti_stratigrafici()
+    def getTable_de(self):
+        return self.getTable('de')
 
-        num_scheda = Paragraph("<b>Field Nr.</b><br/>" + str(self.nr_scheda_taf), styNormal)
-
-        sigla_num_struttura = Paragraph("<b>Structure code</b><br/>" + str(self.sigla_struttura) + str(self.nr_struttura),
-                                        styNormal)
-
-        numero_individuo = Paragraph("<b>Individual Nr.</b><br/>" + str(self.nr_individuo), styNormal)
-
-        if self.rito == None:
-            rito = Paragraph("<b>Rite</b><br/>", styNormal)
-        else:
-            rito = Paragraph("<b>Rite</b><br/>" + str(self.rito), styNormal)
-
-        if self.corredo_presenza == None:
-            corredo_presenza = Paragraph("<b>Trousseau</b><br/>", styNormal)
-        else:
-            corredo_presenza = Paragraph("<b>Trousseau</b><br/>" + str(self.corredo_presenza), styNormal)
-
-        if self.orientamento_asse == None:
-            orientamento_asse = Paragraph("<b>Axes</b><br/>", styNormal)
-        else:
-            orientamento_asse = Paragraph("<b>Axes</b><br/>" + str(self.orientamento_asse), styNormal)
-
-        if str(self.orientamento_azimut) == "None":
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>", styNormal)
-        else:
-            orientamento_azimut_conv = self.PU.conversione_numeri(self.orientamento_azimut)
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>" + orientamento_azimut_conv + "°", styNormal)
-
-        if self.us_ind_list:
-            us_ind_temp = ""
-            for us_ind in self.us_ind_list:
-                if us_ind_temp == '':
-                    us_ind_temp = '%s/%s' % (us_ind[1], us_ind[2])
-                else:
-                    us_ind_temp += ',<br/>' + '%s/%s' % (us_ind[1], us_ind[2])
-
-            self.us_ind_print = Paragraph("<b>SU Ind.<br/>(Area/SU)</b><br/>" + str(us_ind_temp) + "<br/>", styNormal)
-        else:
-            self.us_ind_print = Paragraph("<b>US Ind.<br/>(Area/US)</b><br/>", styNormal)
-
-        if self.us_str_list:
-            us_str_temp = ""
-            for us_str in self.us_str_list:
-                if us_str_temp == '':
-                    us_str_temp = '%s/%s' % (us_str[1], us_str[2])
-                else:
-                    us_str_temp += ',<br/>' + '%s/%s' % (us_str[1], us_str[2])
-
-            self.us_str_print = Paragraph("<b>SU Str<br/>(Area/SU)</b><br/>" + str(us_str_temp) + "<br/>", styNormal)
-        else:
-            self.us_str_print = Paragraph("<b>SU Str<br/>(Area/US)</b><br/>", styNormal)
-
-        quota_min_max = Paragraph("<b>Elev. Min-max:</b><br/>" + self.quota_min_strutt + "-" + self.quota_max_strutt,
-                                  styNormal)
-
-        if self.datazione_estesa == None:
-            datazione_estesa = Paragraph("<b>Letteral datation</b><br/>", styNormal)
-        else:
-            datazione_estesa = Paragraph("<b>Letteral datation</b><br/>" + str(self.datazione_estesa), styNormal)
-
-        data = [num_scheda,
-                sigla_num_struttura,
-                numero_individuo,
-                rito,
-                corredo_presenza,
-                orientamento_asse,
-                orientamento_azimut,
-                self.us_ind_print,
-                self.us_str_print,
-                quota_min_max,
-                datazione_estesa]
-
-        return data
-    
     def makeStyles(self):
-        styles = TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')
-                             ])  # finale
+        return TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black),
+                           ('VALIGN', (0, 0), (-1, -1), 'TOP')])
 
-        return styles
+
 
 
 class single_Tomba_pdf_sheet(object):
@@ -1291,142 +697,41 @@ class generate_tomba_pdf(object):
         doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
         f.close()
 
-    def build_index_Tomba(self, records, sito):
-
+    def build_index_Tomba(self, records, sito, lang=None):
+        """The two tomb lists (tombs; their stratigraphic references) in
+        *lang*, by default the QGIS language."""
+        lang = lang or self.L
+        lab = _index_labels(lang)
         home = os.environ['PYARCHINIT_HOME']
-
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-        
-        if self.L=='de':
-            logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo_de.jpg')
-        else:
-            conn = Connection()
-            lo_path = conn.logo_path()
-            lo_path_str = lo_path['logo']
-            home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-            if not bool(lo_path_str):
-                logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
-            else:
-                logo_path=lo_path_str
-        
-        logo = Image(logo_path)
-        logo.drawHeight = 2.5 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 2.5 * inch
-        logo.hAlign = "LEFT"
+        lo_path_str = Connection().logo_path()['logo']
+        logo_path = lo_path_str if lo_path_str else '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
 
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.fontSize = 6
-        styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
-        styH1 = styleSheet['Heading3']
-        styH1.fontName='Cambria'
+        def new_logo():
+            logo = Image(logo_path)
+            logo.drawHeight = 2.5 * inch * logo.drawHeight / logo.drawWidth
+            logo.drawWidth = 2.5 * inch
+            logo.hAlign = "LEFT"
+            return logo
+
+        styH1 = getSampleStyleSheet()['Heading3']
+        styH1.fontName = 'Cambria'
+        heading = "<b>%s</b><br/><b>%s: %s,  %s: %s</b>"
         data = self.datestrfdate()
 
-        ###################### ELENCO SCHEDE TAFONOMICHE ###########
-
-        lst = []
-        lst.append(logo)
-        if self.L=='it':
-        
-            lst.append(Paragraph("<b>ELENCO TOMBE</b><br/><b>Scavo: %s<br/></b><br/>" % (sito), styH1))
-        elif self.L=='de':
-        
-            lst.append(Paragraph("<b>LISTE FORMULAR TAPHOMIE</b><br/><b>Ausgrabungsstätte: %s,  Datum: %s</b>" % (sito, data), styH1))
-            
-        else:
-        
-            lst.append(Paragraph("<b>LIST TAPHONOMIC FORM</b><br/><b>Site: %s,  Date: %s</b>" % (sito, data), styH1)) 
-        
-        table_data = []
-        
-        if self.L=='it':
-            for i in range(len(records)):
-                exp_index = Tomba_index_pdf_sheet(records[i])
-                table_data.append(exp_index.getTable())
-        elif self.L=='de':
-            for i in range(len(records)):
-                exp_index = Tomba_index_pdf_sheet(records[i])
-                table_data.append(exp_index.getTable_de())
-        else:
-            for i in range(len(records)):
-                exp_index = Tomba_index_pdf_sheet(records[i])
-                table_data.append(exp_index.getTable_en())      
-                
-        styles = exp_index.makeStyles()
-        colWidths = [80,  80, 100, 100, 100, 100,  200]
-
-        table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
-
-        lst.append(table_data_formatted)
-        lst.append(Spacer(0,2))
-
-        if self.L=='it':
-            filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Elenco Tomba.pdf')
-        elif self.L=='de':
-            filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Listen_thaphonomie.pdf')
-        else:
-            filename = '{}{}{}'.format(self.PDF_path, os.sep, 'List_taphonomic.pdf')    
-        f = open(filename, "wb")
-
-        doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0,topMargin=10, bottomMargin=20,
-                                leftMargin=10, rightMargin=10)
-        doc.build(lst, canvasmaker=NumberedCanvas_TOMBAindex)
-
-        f.close()
-
-        ###################### ELENCO SCHEDE STRUTTURE TAFONOMICHE ###########
-
-        lst = []
-        lst.append(logo)
-
-        if self.L=='it':
-        
-            lst.append(Paragraph("<b>ELENCO RIFERIMENTI STRATIGRAFICI TOMBA</b><br/><b>Scavo: %s<br/></b><br/>" % (sito), styH1))
-        elif self.L=='de':
-        
-            lst.append(Paragraph("<b>LISTEN FORMULAR TAPHONOMIE</b><br/><b>Ausgrabungsstätte: %s,  Datum: %s</b>" % (sito, data), styH1))
-            
-        else:
-        
-            lst.append(Paragraph("<b>LIST TAPHONOMIC FORM</b><br/><b>Site: %s,  Date: %s</b>" % (sito, data), styH1))   
-
-        table_data = []
-        if self.L=='it':
-            for i in range(len(records)):
-                exp_index = Tomba_index_II_pdf_sheet(records[i])
-                table_data.append(exp_index.getTable())
-        elif self.L=='de':
-            for i in range(len(records)):
-                exp_index = Tomba_index_II_pdf_sheet(records[i])
-                table_data.append(exp_index.getTable_de())
-                
-        else:
-            for i in range(len(records)):
-                exp_index = Tomba_index_II_pdf_sheet(records[i])
-                table_data.append(exp_index.getTable_en())
-
-                
-        styles = exp_index.makeStyles()
-        colWidths = [100, 100, 100, 150, 100, 200]
-
-        table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
-
-        lst.append(table_data_formatted)
-        # lst.append(Spacer(0,2))
-        if self.L=='it':
-            filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Elenco riferimenti stratigrafici tomba.pdf')
-        elif self.L=='it':
-            filename = '{}{}{}'.format(self.PDF_path, os.sep, 'listen_thaphonomie_struktur.pdf')
-        else:
-            filename = '{}{}{}'.format(self.PDF_path, os.sep, 'List taphonomic structure.pdf')  
-        
-        f = open(filename, "wb")
-
-        doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0,topMargin=10, bottomMargin=20,
-                                leftMargin=10, rightMargin=10)
-        doc.build(lst, canvasmaker=NumberedCanvas_TOMBAindex)
-
-        f.close()
+        for title, row_class, widths, file_key in (
+                ('title1', Tomba_index_pdf_sheet, [80, 80, 100, 100, 100, 100, 200], 'file1'),
+                ('title2', Tomba_index_II_pdf_sheet, [100, 100, 100, 150, 100, 200], 'file2')):
+            lst = [new_logo(),
+                   Paragraph(heading % (lab[title], lab['site'], _cell(sito), lab['date'], data), styH1)]
+            rows = [row_class(record) for record in records]
+            table = Table([row.getTable(lang) for row in rows], widths,
+                          style=row_class.makeStyles(None))
+            table.hAlign = "LEFT"
+            lst += [table, Spacer(0, 2)]
+            filename = '{}{}{}'.format(self.PDF_path, os.sep, lab[file_key])
+            with open(filename, "wb") as f:
+                doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=10,
+                                        bottomMargin=20, leftMargin=10, rightMargin=10)
+                doc.build(lst, canvasmaker=NumberedCanvas_TOMBAindex)
 

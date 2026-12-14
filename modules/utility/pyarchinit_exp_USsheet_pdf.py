@@ -21,12 +21,14 @@
  ***************************************************************************/
 """
 
+import ast as _ast
 import datetime
 from datetime import date
 from numpy import *
 import io
 from html import escape
 
+from .pdf_page_label import page_label
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -123,6 +125,35 @@ _RAPPORTI_I18N = {
 }
 
 
+#: Masonry unit codes of the 11 languages (USM, WSU, MSE, UEM, USZ, ΤΣΜ, JSM).
+#: Every other unit type (US, SU, SE, UE, JS, ΣΜ, USVs, DOC…) gets the
+#: stratigraphic layout. Before (14 Dec 2026) each layout was drawn only for
+#: its own two codes, so an English user with Italian 'US' records, or any
+#: USVs/DOC record, got a page with the logo and no sheet.
+_MASONRY_UNIT_TYPES = frozenset(('USM', 'WSU', 'MSE', 'UEM', 'USZ', '\u03a4\u03a3\u039c', 'JSM'))
+
+
+def _is_masonry(unit_type):
+    return str(unit_type).strip() in _MASONRY_UNIT_TYPES
+
+
+def _parse_rapporti(value):
+    """A list column (relations, documentation…) as a list; 'None', '' or
+    broken text → []."""
+    if not value or str(value).strip() in ('None', '[]', ''):
+        return []
+    try:
+        parsed = _ast.literal_eval(str(value))
+    except (ValueError, SyntaxError):
+        return []
+    return parsed if isinstance(parsed, (list, tuple)) else []
+
+
+#: every list column of the record (documentazione, inclusi, campioni…):
+#: a NULL column arrives as 'None' and used to crash the sheet.
+_parse_list = _parse_rapporti
+
+
 def _rapporti_i18n(lang):
     return _RAPPORTI_I18N.get((lang or 'en')[:2].lower(), _RAPPORTI_I18N['en'])
 
@@ -179,7 +210,7 @@ class NumberedCanvas_USsheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 8 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_USindex(canvas.Canvas):
@@ -206,7 +237,7 @@ class NumberedCanvas_USindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class single_US_pdf_sheet(object):
@@ -360,8 +391,8 @@ class single_US_pdf_sheet(object):
         self.materiale_p= data[113]
         self.consistenza_p= data[114]
     def unzip_componenti(self):
-        org = eval(self.componenti_organici) if self.componenti_organici else []
-        inorg = eval(self.componenti_inorganici) if self.componenti_inorganici else []
+        org = _parse_list(self.componenti_organici)
+        inorg = _parse_list(self.componenti_inorganici)
         organici = ''
         inorganici = ''
         if len(org)>0:
@@ -388,7 +419,7 @@ class single_US_pdf_sheet(object):
             FILLS_GROUP, FILLED_BY_GROUP, CUTS_GROUP, CUT_BY_GROUP,
             ABUTS_GROUP, SUPPORTS_GROUP,
         )
-        rapporti = eval(self.rapporti) if self.rapporti else []
+        rapporti = _parse_rapporti(self.rapporti)
         _GROUP_MAP = [
             (CONNECTED_GROUP, 'si_lega_a'),
             (SAME_AS_GROUP, 'uguale_a'),
@@ -407,7 +438,7 @@ class single_US_pdf_sheet(object):
             for term in group:
                 _lower_map[term.lower()] = (group, attr)
         for rapporto in rapporti:
-            if len(rapporto) >= 2:
+            if isinstance(rapporto, (list, tuple)) and len(rapporto) >= 2:
                 term = rapporto[0]
                 val = str(rapporto[1])
                 entry = _lower_map.get(term.lower() if term else '')
@@ -473,7 +504,7 @@ class single_US_pdf_sheet(object):
         if self.documentazione == '':
             pass
         else:
-            self.documentazione_list = eval(self.documentazione) if self.documentazione else []
+            self.documentazione_list = _parse_list(self.documentazione)
 
             for string_doc in self.documentazione_list:
 
@@ -540,7 +571,7 @@ class single_US_pdf_sheet(object):
         if self.documentazione == '':
             pass
         else:
-            self.documentazione_list = eval(self.documentazione) if self.documentazione else []
+            self.documentazione_list = _parse_list(self.documentazione)
 
             for string_doc in self.documentazione_list:
 
@@ -608,7 +639,7 @@ class single_US_pdf_sheet(object):
         if self.documentazione == '':
             pass
         else:
-            self.documentazione_list = eval(self.documentazione) if self.documentazione else []
+            self.documentazione_list = _parse_list(self.documentazione)
 
             for string_doc in self.documentazione_list:
 
@@ -677,7 +708,7 @@ class single_US_pdf_sheet(object):
             pass
         else:
             self.inclusi_print = ""
-            for string_inclusi in (eval(self.inclusi) if self.inclusi else []):
+            for string_inclusi in (_parse_list(self.inclusi)):
                 if len(string_inclusi) == 2:
                     self.inclusi_print += str(string_inclusi[0]) + ": " + str(string_inclusi[1]) + "<br/>"
                 if len(string_inclusi) == 1:
@@ -688,7 +719,7 @@ class single_US_pdf_sheet(object):
             pass
         else:
             self.inclusi_usm_print = ""
-            for string_inclusi_usm in (eval(self.inclusi_materiali_usm) if self.inclusi_materiali_usm else []):
+            for string_inclusi_usm in (_parse_list(self.inclusi_materiali_usm)):
                 if len(string_inclusi_usm) == 2:
                     self.inclusi_usm_print += str(string_inclusi_usm[0]) + ": " + str(string_inclusi_usm[1]) + "<br/>"
                 if len(string_inclusi_usm) == 1:
@@ -697,7 +728,7 @@ class single_US_pdf_sheet(object):
     
     def unzip_inerti_usm(self):
        
-        inorg = eval(self.aggreg_legante) if self.aggreg_legante else []
+        inorg = _parse_list(self.aggreg_legante)
         
         inorganici = ''
         
@@ -717,7 +748,7 @@ class single_US_pdf_sheet(object):
     
     
     def unzip_colore_usm(self):
-        inorg = eval(self.col_legante) if self.col_legante else []
+        inorg = _parse_list(self.col_legante)
         
         inorganici = ''
         
@@ -821,7 +852,7 @@ class single_US_pdf_sheet(object):
         lst = []
         lst2=[]
         lst.append(logo)
-        if str(self.unita_tipo)== 'US':
+        if not _is_masonry(self.unita_tipo):
             unita_tipo = Paragraph(str(self.unita_tipo), styUnitaTipo)
             label_ente_responsabile = Paragraph("<b>ENTE RESPONSABILE</b><br/>" + self.escape_html(self.cod_ente_schedatore), styNormal2)
             #label_catalogo_internazionale = Paragraph("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
@@ -883,7 +914,7 @@ class single_US_pdf_sheet(object):
 
             organici, inorganici= self.unzip_componenti()
             inclusi = ''
-            for i in (eval(self.inclusi) if self.inclusi else []):
+            for i in (_parse_list(self.inclusi)):
                 if inclusi == '':
                     try:
                         inclusi += str(i[0])
@@ -966,9 +997,9 @@ class single_US_pdf_sheet(object):
 
             #28 row
 
-            campioni_list = eval(self.campioni) if self.campioni else []
+            campioni_list = _parse_list(self.campioni)
             campioni = ''
-            for i in (eval(self.campioni) if self.campioni else []):
+            for i in (_parse_list(self.campioni)):
                 if campioni == '':
                     try:
                         campioni += str(i[0])
@@ -1187,7 +1218,7 @@ class single_US_pdf_sheet(object):
             lst.append(logo)
             
             return t
-        elif str(self.unita_tipo)=='USM':
+        else:
             unita_tipo = Paragraph(str(self.unita_tipo), styUnitaTipo)
             label_ente_responsabile = Paragraph("<b>ENTE RESPONSABILE</b><br/>" + self.escape_html(str(self.cod_ente_schedatore)), styNormal)
             #label_catalogo_internazionale = Paragraph("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
@@ -1705,7 +1736,7 @@ class single_US_pdf_sheet(object):
         lst = []
         lst2=[]
         lst.append(logo)
-        if str(self.unita_tipo)== 'SU':
+        if not _is_masonry(self.unita_tipo):
             unita_tipo = Paragraph(str(self.unita_tipo), styUnitaTipo)
             label_ente_responsabile = Paragraph("<b>RESPONSIBLE INSTITUTION</b><br/>" + self.escape_html(str(self.cod_ente_schedatore)), styNormal)
             #label_catalogo_internazionale = Paragraph("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
@@ -1767,7 +1798,7 @@ class single_US_pdf_sheet(object):
 
             organici, inorganici= self.unzip_componenti()
             inclusi = ''
-            for i in (eval(self.inclusi) if self.inclusi else []):
+            for i in (_parse_list(self.inclusi)):
                 if inclusi == '':
                     try:
                         inclusi += str(i[0])
@@ -1850,9 +1881,9 @@ class single_US_pdf_sheet(object):
 
             #28 row
 
-            campioni_list = eval(self.campioni) if self.campioni else []
+            campioni_list = _parse_list(self.campioni)
             campioni = ''
-            for i in (eval(self.campioni) if self.campioni else []):
+            for i in (_parse_list(self.campioni)):
                 if campioni == '':
                     try:
                         campioni += str(i[0])
@@ -2071,7 +2102,7 @@ class single_US_pdf_sheet(object):
             lst.append(logo)
             
             return t
-        elif str(self.unita_tipo)=='WSU':
+        else:
             unita_tipo = Paragraph(str(self.unita_tipo), styUnitaTipo)
             label_ente_responsabile = Paragraph("<b>RESPONSIBLE INSTITUTION</b><br/>" + self.escape_html(str(self.cod_ente_schedatore)), styNormal)
             #label_catalogo_internazionale = Paragraph("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
@@ -2594,7 +2625,7 @@ class single_US_pdf_sheet(object):
         lst = []
         lst2=[]
         lst.append(logo)
-        if str(self.unita_tipo)== 'SE':
+        if not _is_masonry(self.unita_tipo):
             unita_tipo = Paragraph(str(self.unita_tipo), styUnitaTipo)
             label_ente_responsabile = Paragraph("<b>CambriaNTWORTLICHE STELLE</b><br/>"+str(self.cod_ente_schedatore), styNormal)
             #label_catalogo_internazionale = Paragraph("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
@@ -2656,7 +2687,7 @@ class single_US_pdf_sheet(object):
 
             organici, inorganici= self.unzip_componenti()
             inclusi = ''
-            for i in (eval(self.inclusi) if self.inclusi else []):
+            for i in (_parse_list(self.inclusi)):
                 if inclusi == '':
                     try:
                         inclusi += str(i[0])
@@ -2742,9 +2773,9 @@ class single_US_pdf_sheet(object):
 
             #28 row
 
-            campioni_list = eval(self.campioni) if self.campioni else []
+            campioni_list = _parse_list(self.campioni)
             campioni = ''
-            for i in (eval(self.campioni) if self.campioni else []):
+            for i in (_parse_list(self.campioni)):
                 if campioni == '':
                     try:
                         campioni += str(i[0])
@@ -2963,7 +2994,7 @@ class single_US_pdf_sheet(object):
             lst.append(logo)
             
             return t
-        elif str(self.unita_tipo)=='MSE':
+        else:
             unita_tipo = Paragraph(str(self.unita_tipo), styUnitaTipo)
             label_ente_responsabile = Paragraph("<b>CambriaNTWORTLICHE STELLE</b><br/>"+str(self.cod_ente_schedatore), styNormal)
             #label_catalogo_internazionale = Paragraph("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
@@ -3422,25 +3453,15 @@ class single_US_pdf_sheet(object):
         """
         return self.create_sheet_en()
 
-    #: unit-type codes → the codes the English layout draws ('SU'/'WSU'):
-    #: create_sheet_en returns nothing for any other value.
-    _PL_UNIT_TYPE_TO_EN = {'US': 'SU', 'JS': 'SU', 'SU': 'SU', 'UE': 'SU', 'SE': 'SU',
-                           'USM': 'WSU', 'JSM': 'WSU', 'WSU': 'WSU', 'UEM': 'WSU', 'MSE': 'WSU'}
-
     def create_sheet_pl(self):
         """Polish version of US sheet - uses English structure for now.
         TODO: Add proper Polish translations for all labels.
 
-        The English layout is drawn only for unit type 'SU'/'WSU', so the
-        Polish (JS/JSM) and Italian (US/USM) codes are mapped onto it for
-        the time the sheet is built.
+        Every layout now picks the stratigraphic or masonry variant from
+        the unit type (``_is_masonry``), so 'JS'/'JSM' are drawn as they
+        are (before, they were mapped to 'SU'/'WSU' for the English one).
         """
-        original = self.unita_tipo
-        self.unita_tipo = self._PL_UNIT_TYPE_TO_EN.get(str(original).strip(), original)
-        try:
-            return self.create_sheet_en()
-        finally:
-            self.unita_tipo = original
+        return self.create_sheet_en()
 
 
 class US_index_pdf_sheet(object):
@@ -3468,7 +3489,7 @@ class US_index_pdf_sheet(object):
             FILLS_GROUP, FILLED_BY_GROUP, CUTS_GROUP, CUT_BY_GROUP,
             ABUTS_GROUP, SUPPORTS_GROUP,
         )
-        rapporti = eval(self.rapporti) if self.rapporti else []
+        rapporti = _parse_rapporti(self.rapporti)
         _GROUP_MAP = [
             (CONNECTED_GROUP, 'si_lega_a'),
             (SAME_AS_GROUP, 'uguale_a'),
@@ -3487,7 +3508,7 @@ class US_index_pdf_sheet(object):
             for term in group:
                 _lower_map[term.lower()] = (group, attr)
         for rapporto in rapporti:
-            if len(rapporto) >= 2:
+            if isinstance(rapporto, (list, tuple)) and len(rapporto) >= 2:
                 term = rapporto[0]
                 val = str(rapporto[1])
                 entry = _lower_map.get(term.lower() if term else '')
@@ -3699,6 +3720,19 @@ class FOTO_index_pdf_sheet(object):
         self.area = data[1]
         self.d_stratigrafica= data[4]
         self.unita_tipo =data[3]
+
+    def _thumbnail(self, style):
+        """The photo, or a dash when the thumbnail file is missing (before,
+        one missing file made the whole photo list fail with OSError)."""
+        try:
+            logo = Image(self.thumbnail)
+            logo.drawHeight = 1 * inch * logo.drawHeight / logo.drawWidth
+            logo.drawWidth = 1 * inch
+            logo.hAlign = "CENTER"
+            return logo
+        except Exception:                       # noqa: BLE001 — missing/unreadable file
+            return Paragraph("-", style)
+
     def getTable(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -3724,12 +3758,7 @@ class FOTO_index_pdf_sheet(object):
         d_stratigrafica = Paragraph("<b>Descrizione</b><br/>" + str(self.d_stratigrafica), styNormal)
         us_presenti = Paragraph("<b>US-USM presenti</b><br/>", styNormal)
         
-        logo= Image(self.thumbnail)
-        logo.drawHeight = 1 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 1 * inch
-        logo.hAlign = "CENTER"
-        
-        thumbnail= logo
+        thumbnail = self._thumbnail(styNormal)
         data = [
                 foto,
                 thumbnail,
@@ -3763,12 +3792,7 @@ class FOTO_index_pdf_sheet(object):
         d_stratigrafica = Paragraph("<b>Description</b><br/>" + str(self.d_stratigrafica), styNormal)
         us_presenti = Paragraph("<b>SU-WSU in list</b><br/>", styNormal)
         
-        logo= Image(self.thumbnail)
-        logo.drawHeight = 1 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 1 * inch
-        logo.hAlign = "CENTER"
-        
-        thumbnail= logo
+        thumbnail = self._thumbnail(styNormal)
         data = [
                 foto,
                 thumbnail,
@@ -3802,12 +3826,7 @@ class FOTO_index_pdf_sheet(object):
         d_stratigrafica = Paragraph("<b>Beschreibung</b><br/>" + str(self.d_stratigrafica), styNormal)
         us_presenti = Paragraph("<b>SE-MSE in Liste</b><br/>", styNormal)
         
-        logo= Image(self.thumbnail)
-        logo.drawHeight = 1 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 1 * inch
-        logo.hAlign = "CENTER"
-        
-        thumbnail= logo
+        thumbnail = self._thumbnail(styNormal)
         data = [
                 foto,
                 thumbnail,
@@ -3877,6 +3896,7 @@ class FOTO_index_pdf_sheet_2(object):
     def getTable_en(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
@@ -3915,6 +3935,7 @@ class FOTO_index_pdf_sheet_2(object):
     def getTable_de(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
@@ -3954,6 +3975,7 @@ class FOTO_index_pdf_sheet_2(object):
     def getTable_fr(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
@@ -3977,6 +3999,7 @@ class FOTO_index_pdf_sheet_2(object):
     def getTable_es(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
@@ -4000,6 +4023,7 @@ class FOTO_index_pdf_sheet_2(object):
     def getTable_ar(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
@@ -4023,6 +4047,7 @@ class FOTO_index_pdf_sheet_2(object):
     def getTable_ca(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
@@ -4161,7 +4186,7 @@ class generate_US_pdf(object):
                 elements_us_iccd.extend(single_us_sheet.create_rapporti_annex('en'))
                 elements_us_iccd.append(PageBreak())
             except TypeError:
-                QMessageBox.warnig(None, 'attenzione', f"Issue with record: {records[i]}")
+                QMessageBox.warning(None, 'attenzione', f"Issue with record: {records[i]}")
                 break
             
             
@@ -4232,7 +4257,7 @@ class generate_US_pdf(object):
                 elements_us_iccd.extend(single_us_sheet.create_rapporti_annex('de'))
                 elements_us_iccd.append(PageBreak())
             except TypeError:
-                QMessageBox.warnig(None, 'attenzione', f"Issue with record: {records[i]}")
+                QMessageBox.warning(None, 'attenzione', f"Issue with record: {records[i]}")
                 break
             
             
@@ -4546,6 +4571,7 @@ class generate_US_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName='Cambria'
@@ -4597,6 +4623,7 @@ class generate_US_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName='Cambria'
@@ -4649,8 +4676,10 @@ class generate_US_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -4701,8 +4730,10 @@ class generate_US_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -4752,8 +4783,10 @@ class generate_US_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -4806,8 +4839,10 @@ class generate_US_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -4858,8 +4893,10 @@ class generate_US_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -4909,8 +4946,10 @@ class generate_US_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -4942,7 +4981,75 @@ class generate_US_pdf(object):
         doc.build(lst, canvasmaker=NumberedCanvas_USsheet)
 
         f.close()
-    
-    
 
-   
+    # ------------------------------------------------------------------
+    # One entry point per export, for every UI language (14 Dec 2026).
+    # Before, the US form exported nothing for ro/pt/el, the lists of
+    # fr/es/ar/ca/pl came out in Italian and their photo lists were never
+    # written. Languages without their own layout get the English one.
+    # ------------------------------------------------------------------
+    _SHEET_SUFFIX = {'it': '', 'en': '_en', 'de': '_de', 'fr': '_fr', 'es': '_es',
+                     'ar': '_ar', 'ca': '_ca', 'pl': '_pl'}
+    _LIST_SUFFIX = {'it': '', 'en': '_en', 'de': '_de'}
+
+    @staticmethod
+    def _lang(lang):
+        return str(lang or 'en')[:2].lower()
+
+    def build_US_sheets_lang(self, records, lang):
+        """The SU sheets in *lang* (English layout where there is none)."""
+        suffix = self._SHEET_SUFFIX.get(self._lang(lang), '_en')
+        return getattr(self, 'build_US_sheets' + suffix)(records)
+
+    def build_index_US_lang(self, records, sito, lang):
+        """The SU list in *lang* (it/en/de; English for the others)."""
+        suffix = self._LIST_SUFFIX.get(self._lang(lang), '_en')
+        return getattr(self, 'build_index_US' + suffix)(records, sito)
+
+    def build_index_Foto_lang(self, records, sito, lang):
+        """The photo list with thumbnails in *lang* (it/en/de; else English)."""
+        suffix = self._LIST_SUFFIX.get(self._lang(lang), '_en')
+        return getattr(self, 'build_index_Foto' + suffix)(records, sito)
+
+    #: title, site label, file name of the photo list without thumbnails
+    #: for the languages whose columns FOTO_index_pdf_sheet_2 already has.
+    _FOTO_2_LOCALIZED = {
+        'fr': ("LISTE DES PHOTOS STRATIGRAPHIQUES", "Site", "Date", "Liste_photos"),
+        'es': ("LISTA DE FOTOS ESTRATIGRÁFICAS", "Sitio", "Fecha", "Lista_fotos"),
+        'ca': ("LLISTA DE FOTOS ESTRATIGRÀFIQUES", "Jaciment", "Data", "Llista_fotos"),
+        'pl': ("WYKAZ ZDJĘĆ STRATYGRAFICZNYCH", "Stanowisko", "Data", "Wykaz_zdjec"),
+    }
+
+    def build_index_Foto_2_lang(self, records, sito, lang):
+        """The photo list without thumbnails in *lang*: it/en/de as before,
+        fr/es/ca/pl with their own columns, English for the others (the
+        Arabic columns need a font with Arabic letters)."""
+        lang = self._lang(lang)
+        if lang in self._LIST_SUFFIX:
+            return getattr(self, 'build_index_Foto_2' + self._LIST_SUFFIX[lang])(records, sito)
+        if lang not in self._FOTO_2_LOCALIZED:
+            return self.build_index_Foto_2_en(records, sito)
+        title, site_label, date_label, file_stem = self._FOTO_2_LOCALIZED[lang]
+        home = os.environ['PYARCHINIT_HOME']
+        lo_path_str = Connection().logo_path()['logo']
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
+        logo_path = lo_path_str if lo_path_str else '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
+        logo = Image(logo_path)
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+        logo.hAlign = "LEFT"
+
+        styH1 = getSampleStyleSheet()['Heading3']
+        styH1.fontName = 'Cambria'
+        lst = [logo, Paragraph("<b>%s</b><br/><b>%s: %s, %s: %s</b>" % (
+            title, site_label, escape(str(sito), quote=False), date_label, self.datestrfdate()), styH1)]
+        table_data = [getattr(FOTO_index_pdf_sheet_2(r), 'getTable_' + lang)() for r in records]
+        table = Table(table_data, [100, 50, 50, 200], style=FOTO_index_pdf_sheet_2(records[0]).makeStyles())
+        table.hAlign = "LEFT"
+        lst += [table, Spacer(0, 2)]
+
+        dt = datetime.datetime.now()
+        filename = '%s%s%s_%s_%s_%s_%s_%s_%s.pdf' % (
+            self.PDF_path, os.sep, file_stem, dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second)
+        with open(filename, "wb") as f:
+            SimpleDocTemplate(f, pagesize=A4).build(lst, canvasmaker=NumberedCanvas_USsheet)

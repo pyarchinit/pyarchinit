@@ -37,6 +37,7 @@ from ..modules.db.pyarchinit_utility import Utility
 from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_exp_Findssheet_pdf import generate_reperti_pdf
 from ..modules.utility.pyarchinit_exp_Invlapsheet_pdf import generate_reperti_pdf
+from ..modules.utility.pdf_lang_builder import pdf_builder, pdf_message
 from ..gui.sortpanelmain import SortPanelMain
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
 from ..modules.utility.remote_image_loader import load_icon, get_image_path, initialize as init_remote_loader
@@ -1248,18 +1249,20 @@ class pyarchinit_Inventario_Lapidei(QDialog, MAIN_DIALOG_CLASS):
         return data_list
 
     def on_pushButton_exp_pdf_sheet_pressed(self):
-        if self.L=='it':
-            Invlap_pdf_sheet = generate_reperti_pdf()
+        """Stone finds sheets in the user's language (English when the
+        module has no builder for it)."""
+        try:
             data_list = self.generate_list_pdf()
-            Invlap_pdf_sheet.build_Invlap_sheets(data_list)
-        elif self.L=='de':
+            if not data_list:
+                QMessageBox.warning(self, 'PDF', pdf_message('empty', self.L), QMessageBox.StandardButton.Ok)
+                return
             Invlap_pdf_sheet = generate_reperti_pdf()
-            data_list = self.generate_list_pdf()
-            Invlap_pdf_sheet.build_Invlap_sheets_de(data_list)
-        else:
-            Invlap_pdf_sheet = generate_reperti_pdf()
-            data_list = self.generate_list_pdf()
-            Invlap_pdf_sheet.build_Invlap_sheets_en(data_list)
+            pdf_builder(Invlap_pdf_sheet, 'build_Invlap_sheets', self.L)(data_list)
+            QMessageBox.information(self, 'PDF', pdf_message('done', self.L), QMessageBox.StandardButton.Ok)
+        except Exception as e:
+            QMessageBox.warning(self, 'PDF', '{}: {}'.format(pdf_message('failed', self.L), e),
+                                QMessageBox.StandardButton.Ok)
+
     def data_error_check(self):
         test = 0
         EC = Error_check()

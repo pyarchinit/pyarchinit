@@ -4303,19 +4303,6 @@ class pyarchinit_Tomba(QDialog, MAIN_DIALOG_CLASS):
                 QMessageBox.warning(self, 'Ok',"Esportazione terminata Schede Tomba",QMessageBox.StandardButton.Ok)
             else:   
                 pass
-            if self.checkBox_e_us.isChecked() :
-                US_index_pdf = generate_tomba_pdf()
-                data_list = self.generate_list_pdf()
-                try:               
-                    if bool(data_list):
-                        US_index_pdf.build_index_Tomba(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok',"Esportazione terminata Elenco Tombe",QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'ATTENZIONE',"L'elenco Tombe non può essere esportato devi riempire prima le schede Tombe",QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'ATTENZIONE',str(e),QMessageBox.StandardButton.Ok)
-            else:
-                pass
 
         elif self.L=='de':
             if self.checkBox_s_us.isChecked():
@@ -4379,6 +4366,44 @@ class pyarchinit_Tomba(QDialog, MAIN_DIALOG_CLASS):
                 QMessageBox.warning(self, 'Ok', "Export finished Taphonomy Form", QMessageBox.StandardButton.Ok)
             else:
                 pass
+
+        # the two tomb lists, in every language (before: Italian only)
+        if self.checkBox_e_us.isChecked():
+            done, empty = self._TOMB_LIST_TEXTS.get(self.L, self._TOMB_LIST_TEXTS['en'])
+            data_list = self.generate_list_pdf()
+            try:
+                if bool(data_list):
+                    generate_tomba_pdf().build_index_Tomba(data_list, data_list[0][0], self.L)
+                    QMessageBox.warning(self, 'Ok', done, QMessageBox.StandardButton.Ok)
+                else:
+                    QMessageBox.warning(self, 'Warning', empty, QMessageBox.StandardButton.Ok)
+            except Exception as e:
+                QMessageBox.warning(self, 'Warning', str(e), QMessageBox.StandardButton.Ok)
+
+    _TOMB_LIST_TEXTS = {
+        'it': ("Esportazione terminata Elenco Tombe",
+               "L'elenco Tombe non può essere esportato: devi riempire prima le schede Tombe"),
+        'en': ("Export finished: list of tombs",
+               "The list of tombs cannot be exported: fill in the tomb forms first"),
+        'de': ("Export beendet: Liste der Gräber",
+               "Die Liste der Gräber kann nicht exportiert werden: zuerst die Grabformulare ausfüllen"),
+        'fr': ("Exportation terminée : liste des tombes",
+               "La liste des tombes ne peut pas être exportée : remplissez d'abord les fiches tombe"),
+        'es': ("Exportación completada: lista de tumbas",
+               "La lista de tumbas no se puede exportar: rellene primero las fichas de tumba"),
+        'ca': ("Exportació completada: llista de tombes",
+               "La llista de tombes no es pot exportar: ompliu primer les fitxes de tomba"),
+        'ro': ("Export finalizat: lista mormintelor",
+               "Lista mormintelor nu poate fi exportată: completați mai întâi fișele de mormânt"),
+        'pt': ("Exportação concluída: lista de sepulturas",
+               "A lista de sepulturas não pode ser exportada: preencha primeiro as fichas de sepultura"),
+        'el': ("Η εξαγωγή ολοκληρώθηκε: κατάλογος τάφων",
+               "Ο κατάλογος τάφων δεν μπορεί να εξαχθεί: συμπληρώστε πρώτα τις καρτέλες τάφων"),
+        'ar': ("اكتمل التصدير: قائمة القبور",
+               "لا يمكن تصدير قائمة القبور: املأ بطاقات القبور أولاً"),
+        'pl': ("Eksport zakończony: wykaz grobów",
+               "Nie można wyeksportować wykazu grobów: najpierw wypełnij karty grobów"),
+    }
 
     def setPathpdf(self):
         s = QgsSettings()

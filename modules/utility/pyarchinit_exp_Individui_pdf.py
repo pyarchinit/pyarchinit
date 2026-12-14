@@ -22,6 +22,7 @@
 
 from datetime import date
 
+from .pdf_page_label import page_label
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -67,7 +68,7 @@ class NumberedCanvas_Individuisheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_Individuiindex(canvas.Canvas):
@@ -94,7 +95,7 @@ class NumberedCanvas_Individuiindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class Individui_index_pdf_sheet(object):
@@ -117,7 +118,7 @@ class Individui_index_pdf_sheet(object):
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
         styNormal.fontSize = 7
-        styNormal.fonName='Cambria'
+        styNormal.fontName='Cambria'
         # self.unzip_rapporti_stratigrafici()
 
         individuo = Paragraph("<b>N° individuo</b><br/>" + str(self.nr_individuo), styNormal)
@@ -164,7 +165,7 @@ class Individui_index_pdf_sheet(object):
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
         styNormal.fontSize = 7
-        styNormal.fonName='Cambria'
+        styNormal.fontName='Cambria'
         # self.unzip_rapporti_stratigrafici()
 
         individuo = Paragraph("<b>Nr Individuel</b><br/>" + str(self.nr_individuo), styNormal)
@@ -477,12 +478,14 @@ class single_Individui_pdf_sheet(object):
     def create_sheet_de(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
 
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
+        styDescrizione.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
@@ -611,12 +614,14 @@ class single_Individui_pdf_sheet(object):
     def create_sheet_en(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
 
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
+        styDescrizione.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
@@ -804,6 +809,7 @@ class generate_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName='Cambria'
@@ -853,8 +859,10 @@ class generate_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -902,8 +910,10 @@ class generate_pdf(object):
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -931,6 +941,19 @@ class generate_pdf(object):
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
         doc.build(lst, canvasmaker=NumberedCanvas_Individuiindex)
 
-        f.close()   
+        f.close()
 
+    # One entry point per export, for every UI language (14 Dec 2026):
+    # before, only Italian worked (en/de called the SU export with the
+    # wrong records, the others did nothing). it/de/en layouts; English
+    # for the other languages.
+    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en'}
 
+    def _suffix(self, lang):
+        return self._LANG_SUFFIX.get(str(lang or 'en')[:2].lower(), '_en')
+
+    def build_Individui_sheets_lang(self, records, lang):
+        return getattr(self, 'build_Individui_sheets' + self._suffix(lang))(records)
+
+    def build_index_individui_lang(self, records, sito, lang):
+        return getattr(self, 'build_index_individui' + self._suffix(lang))(records, sito)

@@ -35,6 +35,7 @@ from ..modules.db.pyarchinit_utility import Utility
 from ..modules.gis.pyarchinit_pyqgis import Pyarchinit_pyqgis
 from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_exp_Documentazionesheet_pdf import generate_documentazione_pdf
+from ..modules.utility.pdf_lang_builder import pdf_builder, pdf_message
 from ..gui.sortpanelmain import SortPanelMain
 from ..tabs.Documentazione_preview import pyarchinit_doc_preview
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
@@ -794,32 +795,32 @@ class pyarchinit_Documentazione(QDialog, MAIN_DIALOG_CLASS):
         self.pyQGIS.charge_vector_layers_doc(sing_layer)
 
     def on_pushButton_exp_scheda_doc_pressed(self):
-        if self.L=='it':
-            single_Documentazione_pdf_sheet = generate_documentazione_pdf()
+        """Documentation sheets in the user's language (English when the
+        module has no builder for it)."""
+        try:
             data_list = self.generate_list_pdf()
-            single_Documentazione_pdf_sheet.build_Documentazione_sheets(data_list)
-        elif self.L=='de':
+            if not data_list:
+                QMessageBox.warning(self, 'PDF', pdf_message('empty', self.L), QMessageBox.StandardButton.Ok)
+                return
             single_Documentazione_pdf_sheet = generate_documentazione_pdf()
-            data_list = self.generate_list_pdf()
-            single_Documentazione_pdf_sheet.build_Documentazione_sheets_de(data_list)
-        else:
-            single_Documentazione_pdf_sheet = generate_documentazione_pdf()
-            data_list = self.generate_list_pdf()
-            single_Documentazione_pdf_sheet.build_Documentazione_sheets_en(data_list)
+            pdf_builder(single_Documentazione_pdf_sheet, 'build_Documentazione_sheets', self.L)(data_list)
+            QMessageBox.information(self, 'PDF', pdf_message('done', self.L), QMessageBox.StandardButton.Ok)
+        except Exception as e:
+            QMessageBox.warning(self, 'PDF', '{}: {}'.format(pdf_message('failed', self.L), e),
+                                QMessageBox.StandardButton.Ok)
 
     def on_pushButton_exp_elenco_doc_pressed(self):
-        if self.L=='it':
-            Documentazione_index_pdf = generate_documentazione_pdf()
+        try:
             data_list = self.generate_list_pdf()
-            Documentazione_index_pdf.build_index_Documentazione(data_list, data_list[0][0])
-        elif self.L=='de':
+            if not data_list:
+                QMessageBox.warning(self, 'PDF', pdf_message('empty', self.L), QMessageBox.StandardButton.Ok)
+                return
             Documentazione_index_pdf = generate_documentazione_pdf()
-            data_list = self.generate_list_pdf()
-            Documentazione_index_pdf.build_index_Documentazione_de(data_list, data_list[0][0])
-        else:
-            Documentazione_index_pdf = generate_documentazione_pdf()
-            data_list = self.generate_list_pdf()
-            Documentazione_index_pdf.build_index_Documentazione_en(data_list, data_list[0][0])
+            pdf_builder(Documentazione_index_pdf, 'build_index_Documentazione', self.L)(data_list, data_list[0][0])
+            QMessageBox.information(self, 'PDF', pdf_message('done', self.L), QMessageBox.StandardButton.Ok)
+        except Exception as e:
+            QMessageBox.warning(self, 'PDF', '{}: {}'.format(pdf_message('failed', self.L), e),
+                                QMessageBox.StandardButton.Ok)
 
     def on_pushButtonPreview_pressed(self):
 

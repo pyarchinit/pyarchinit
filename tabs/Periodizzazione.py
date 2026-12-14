@@ -892,40 +892,55 @@ class pyarchinit_Periodizzazione(QDialog, MAIN_DIALOG_CLASS):
                 QMessageBox.warning(self, "Fehler", f"Fehler beim Laden der Fundstelle '{sito_set_str}':\n{str(e)}", QMessageBox.StandardButton.Ok)
             else:
                 QMessageBox.warning(self, "Error", f"Error loading site '{sito_set_str}':\n{str(e)}", QMessageBox.StandardButton.Ok)  
+    #: PDF export texts: sheets done, list done, empty, warning title.
+    _PDF_MESSAGES = {
+        'it': ("Esportazione terminata Schede Periodizzazione", "Esportazione terminata Elenco Periodizzazione",
+               "Non ci sono periodi da esportare: carica o cerca prima i record", "ATTENZIONE"),
+        'en': ("Export finished: periodization forms", "Export finished: periodization list",
+               "There are no periods to export: load or search the records first", "WARNING"),
+        'de': ("Export beendet: Periodisierungsformulare", "Export beendet: Periodisierungsliste",
+               "Keine Perioden zum Exportieren: laden oder suchen Sie zuerst die Datensätze", "WARNUNG"),
+        'fr': ("Exportation terminée : fiches de périodisation", "Exportation terminée : liste de périodisation",
+               "Aucune période à exporter : chargez ou recherchez d'abord les fiches", "ATTENTION"),
+        'es': ("Exportación terminada: fichas de periodización", "Exportación terminada: lista de periodización",
+               "No hay períodos que exportar: cargue o busque primero los registros", "ATENCIÓN"),
+        'ca': ("Exportació finalitzada: fitxes de periodització", "Exportació finalitzada: llista de periodització",
+               "No hi ha períodes per exportar: carregueu o cerqueu primer els registres", "ATENCIÓ"),
+        'ro': ("Export finalizat: fișe de periodizare", "Export finalizat: listă de periodizare",
+               "Nu există perioade de exportat: încărcați sau căutați mai întâi înregistrările", "ATENȚIE"),
+        'pt': ("Exportação concluída: fichas de periodização", "Exportação concluída: lista de periodização",
+               "Não há períodos para exportar: carregue ou pesquise primeiro os registos", "ATENÇÃO"),
+        'el': ("Η εξαγωγή ολοκληρώθηκε: δελτία περιοδολόγησης", "Η εξαγωγή ολοκληρώθηκε: κατάλογος περιοδολόγησης",
+               "Δεν υπάρχουν περίοδοι για εξαγωγή: φορτώστε ή αναζητήστε πρώτα τις εγγραφές", "ΠΡΟΣΟΧΗ"),
+        'ar': ("اكتمل تصدير بطاقات التحقيب", "اكتمل تصدير قائمة التحقيب",
+               "لا توجد فترات للتصدير: حمّل السجلات أو ابحث عنها أولا", "تحذير"),
+        'pl': ("Eksport zakończony: karty periodyzacji", "Eksport zakończony: wykaz periodyzacji",
+               "Brak okresów do wyeksportowania: najpierw wczytaj lub wyszukaj rekordy", "UWAGA"),
+    }
+
+    def _export_pdf(self, build, done_index):
+        """Periodization sheets/list in every UI language (14 Dec 2026):
+        it/de/en layouts, English for the others; before, no message at all
+        and an IndexError when there was nothing to export."""
+        messages = self._PDF_MESSAGES.get(str(self.L or 'en')[:2], self._PDF_MESSAGES['en'])
+        warn = messages[3]
+        try:
+            data_list = self.generate_list_pdf()
+            if data_list:
+                build(data_list)
+                QMessageBox.information(self, 'Ok', messages[done_index], QMessageBox.StandardButton.Ok)
+            else:
+                QMessageBox.warning(self, warn, messages[2], QMessageBox.StandardButton.Ok)
+        except Exception as e:  # noqa: BLE001 — shown to the user, never silent
+            QMessageBox.warning(self, warn, str(e), QMessageBox.StandardButton.Ok)
+
     def on_pushButton_pdf_scheda_exp_pressed(self):
-        if self.L=='it':    
-            Periodizzazione_pdf_sheet = generate_Periodizzazione_pdf()
-            data_list = self.generate_list_pdf()
-            Periodizzazione_pdf_sheet.build_Periodizzazione_sheets(
-                data_list)
-        elif self.L=='de':  
-            Periodizzazione_pdf_sheet = generate_Periodizzazione_pdf()
-            data_list = self.generate_list_pdf()
-            Periodizzazione_pdf_sheet.build_Periodizzazione_sheets_de(
-                data_list)
-        else:   
-            Periodizzazione_pdf_sheet = generate_Periodizzazione_pdf()
-            data_list = self.generate_list_pdf()
-            Periodizzazione_pdf_sheet.build_Periodizzazione_sheets_en(
-                data_list)      
+        lang = str(self.L or 'en')[:2]
+        self._export_pdf(lambda d: generate_Periodizzazione_pdf().build_Periodizzazione_sheets_lang(d, lang), 0)
+
     def on_pushButton_pdf_lista_exp_pressed(self):
-        if self.L=='it':    
-            Periodizzazione_pdf_list = generate_Periodizzazione_pdf()
-            data_list = self.generate_list_pdf()
-            Periodizzazione_pdf_list.build_index_Periodizzazione(data_list, data_list[0][
-                0])
-        
-        elif self.L=='de':  
-            Periodizzazione_pdf_list = generate_Periodizzazione_pdf()
-            data_list = self.generate_list_pdf()
-            Periodizzazione_pdf_list.build_index_Periodizzazione_de(data_list, data_list[0][
-                0])
-                
-        else:   
-            Periodizzazione_pdf_list = generate_Periodizzazione_pdf()
-            data_list = self.generate_list_pdf()
-            Periodizzazione_pdf_list.build_index_Periodizzazione_en(data_list, data_list[0][
-                0])     
+        lang = str(self.L or 'en')[:2]
+        self._export_pdf(lambda d: generate_Periodizzazione_pdf().build_index_Periodizzazione_lang(d, d[0][0], lang), 1)
         # codice per l'esportazione sperimentale dei PDF #
         """
         dlg = pyarchinit_PDFAdministrator()

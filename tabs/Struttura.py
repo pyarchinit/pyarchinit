@@ -1845,249 +1845,78 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
             else:
                 QMessageBox.warning(self, "Error", f"File not found: {id_orig_item}", QMessageBox.StandardButton.Ok)
 
+    #: PDF export texts: sheets done, list done, empty list, warning title,
+    #: and the export dialog (title, list, sheets, print, cancel).
+    _PDF_MESSAGES = {
+        'it': ("Esportazione terminata Schede Struttura", "Esportazione terminata Elenco Strutture",
+               "L'elenco Struttura non può essere esportato: devi riempire prima la scheda Struttura", "ATTENZIONE",
+               "Esportazioni Strutture", "Elenco Strutture", "Schede Strutture", "Stampa PDF", "Annulla"),
+        'en': ("Export finished: structure forms", "Export finished: structure list",
+               "The structure list cannot be exported: fill in the structure forms first", "WARNING",
+               "Structure exports", "Structure list", "Structure forms", "Print PDF", "Cancel"),
+        'de': ("Export beendet: Strukturformulare", "Export beendet: Strukturliste",
+               "Die Strukturliste kann nicht exportiert werden: füllen Sie zuerst die Strukturformulare aus", "WARNUNG",
+               "Struktur-Exporte", "Strukturliste", "Strukturformulare", "PDF drucken", "Abbrechen"),
+        'fr': ("Exportation terminée : fiches structure", "Exportation terminée : liste des structures",
+               "La liste des structures ne peut pas être exportée : remplissez d'abord les fiches structure", "ATTENTION",
+               "Exports des structures", "Liste des structures", "Fiches structure", "Imprimer PDF", "Annuler"),
+        'es': ("Exportación terminada: fichas de estructura", "Exportación terminada: lista de estructuras",
+               "La lista de estructuras no se puede exportar: primero rellene las fichas de estructura", "ATENCIÓN",
+               "Exportaciones de estructuras", "Lista de estructuras", "Fichas de estructura", "Imprimir PDF", "Cancelar"),
+        'ca': ("Exportació finalitzada: fitxes d'estructura", "Exportació finalitzada: llista d'estructures",
+               "La llista d'estructures no es pot exportar: primer heu d'omplir les fitxes d'estructura", "ATENCIÓ",
+               "Exportacions d'estructures", "Llista d'estructures", "Fitxes d'estructura", "Imprimeix PDF", "Cancel·la"),
+        'ro': ("Export finalizat: fișe structură", "Export finalizat: listă structuri",
+               "Lista structurilor nu poate fi exportată: completați mai întâi fișele structură", "ATENȚIE",
+               "Exporturi structuri", "Listă structuri", "Fișe structură", "Tipărește PDF", "Anulează"),
+        'pt': ("Exportação concluída: fichas de estrutura", "Exportação concluída: lista de estruturas",
+               "A lista de estruturas não pode ser exportada: preencha primeiro as fichas de estrutura", "ATENÇÃO",
+               "Exportações de estruturas", "Lista de estruturas", "Fichas de estrutura", "Imprimir PDF", "Cancelar"),
+        'el': ("Η εξαγωγή ολοκληρώθηκε: δελτία δομών", "Η εξαγωγή ολοκληρώθηκε: κατάλογος δομών",
+               "Ο κατάλογος δομών δεν μπορεί να εξαχθεί: συμπληρώστε πρώτα τα δελτία δομών", "ΠΡΟΣΟΧΗ",
+               "Εξαγωγές δομών", "Κατάλογος δομών", "Δελτία δομών", "Εκτύπωση PDF", "Ακύρωση"),
+        'ar': ("اكتمل تصدير بطاقات البنية", "اكتمل تصدير قائمة البنى",
+               "لا يمكن تصدير قائمة البنى، يجب ملء البطاقات أولا", "تحذير",
+               "تصدير البنى", "قائمة البنى", "بطاقات البنى", "طباعة PDF", "إلغاء"),
+        'pl': ("Eksport zakończony: karty struktur", "Eksport zakończony: wykaz struktur",
+               "Wykazu struktur nie można wyeksportować: najpierw wypełnij karty struktur", "UWAGA",
+               "Eksport struktur", "Wykaz struktur", "Karty struktur", "Drukuj PDF", "Anuluj"),
+    }
+
+    def _pdf_messages(self):
+        return self._PDF_MESSAGES.get(str(self.L or 'en')[:2], self._PDF_MESSAGES['en'])
+
+    def export_pdf(self, sheets, structure_list):
+        """Structure sheets (AR layout) and list in every UI language
+        (14 Dec 2026). Before, the list was exported for it/en/pl only from
+        the form and for it/de/en from the dialog, and fr/es/ca got the
+        Italian sheet. Languages without their own layout get English."""
+        lang = str(self.L or 'en')[:2]
+        done_sheets, done_list, empty, warn = self._pdf_messages()[:4]
+        if sheets:
+            try:
+                data_list = self.generate_list_pdf_ar()
+                if data_list:
+                    generate_struttura_AR_pdf().build_Struttura_AR_sheets_lang(data_list, lang)
+                    QMessageBox.information(self, 'Ok', done_sheets, QMessageBox.StandardButton.Ok)
+                else:
+                    QMessageBox.warning(self, warn, empty, QMessageBox.StandardButton.Ok)
+            except Exception as e:  # noqa: BLE001 — shown to the user, never silent
+                QMessageBox.warning(self, warn, str(e), QMessageBox.StandardButton.Ok)
+        if structure_list:
+            try:
+                data_list = self.generate_list_pdf()
+                if data_list:
+                    generate_struttura_pdf().build_index_Struttura_lang(data_list, data_list[0][0], lang)
+                    QMessageBox.information(self, 'Ok', done_list, QMessageBox.StandardButton.Ok)
+                else:
+                    QMessageBox.warning(self, warn, empty, QMessageBox.StandardButton.Ok)
+            except Exception as e:  # noqa: BLE001
+                QMessageBox.warning(self, warn, str(e), QMessageBox.StandardButton.Ok)
+
     def on_pushButton_print_pressed(self):
-        if self.L=='it':
-            if self.checkBox_s_us.isChecked():
-                # Use AR layout with extended fields and image support
-                Struttura_pdf_sheet = generate_struttura_AR_pdf()
-                data_list = self.generate_list_pdf_ar()
-                Struttura_pdf_sheet.build_Struttura_AR_sheets(data_list)
-                QMessageBox.warning(self, 'Ok',"Esportazione terminata Schede Struttura (Layout AR)",QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            if self.checkBox_e_us.isChecked() :
-                Struttura_index_pdf = generate_struttura_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        Struttura_index_pdf.build_index_Struttura(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok',"Esportazione terminata Elenco Struttura",QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'ATTENZIONE',"L'elenco Struttura non può essere esportato devi riempire prima la scheda Struttura",QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'ATTENZIONE',str(e),QMessageBox.StandardButton.Ok)
-            else:
-                pass
+        self.export_pdf(self.checkBox_s_us.isChecked(), self.checkBox_e_us.isChecked())
 
-        elif self.L=='de':
-            if self.checkBox_s_us.isChecked():
-                # Use AR layout with extended fields and image support
-                Struttura_pdf_sheet = generate_struttura_AR_pdf()
-                data_list = self.generate_list_pdf_ar()
-                Struttura_pdf_sheet.build_Struttura_AR_sheets_de(data_list)
-                QMessageBox.warning(self, 'Ok', "Export beendet Struktur-Formular (AR Layout)", QMessageBox.StandardButton.Ok)
-            else:
-                pass
-
-        elif self.L=='fr':
-            if self.checkBox_s_us.isChecked():
-                # Use AR layout - falls back to Italian for now
-                Struttura_pdf_sheet = generate_struttura_AR_pdf()
-                data_list = self.generate_list_pdf_ar()
-                Struttura_pdf_sheet.build_Struttura_AR_sheets(data_list)
-                QMessageBox.warning(self, 'Ok', "Exportation terminée Fiche Structure (Layout AR)", QMessageBox.StandardButton.Ok)
-            else:
-                pass
-
-        elif self.L=='es':
-            if self.checkBox_s_us.isChecked():
-                # Use AR layout - falls back to Italian for now
-                Struttura_pdf_sheet = generate_struttura_AR_pdf()
-                data_list = self.generate_list_pdf_ar()
-                Struttura_pdf_sheet.build_Struttura_AR_sheets(data_list)
-                QMessageBox.warning(self, 'Ok', "Exportación completada Ficha Estructura (Layout AR)", QMessageBox.StandardButton.Ok)
-            else:
-                pass
-
-        elif self.L=='ar':
-            if self.checkBox_s_us.isChecked():
-                # Use AR layout - falls back to English for now
-                Struttura_pdf_sheet = generate_struttura_AR_pdf()
-                data_list = self.generate_list_pdf_ar()
-                Struttura_pdf_sheet.build_Struttura_AR_sheets_en(data_list)
-                QMessageBox.warning(self, 'Ok', "اكتمل تصدير بطاقة البنية (Layout AR)", QMessageBox.StandardButton.Ok)
-            else:
-                pass
-
-        elif self.L=='ca':
-            if self.checkBox_s_us.isChecked():
-                # Use AR layout - falls back to Italian for now
-                Struttura_pdf_sheet = generate_struttura_AR_pdf()
-                data_list = self.generate_list_pdf_ar()
-                Struttura_pdf_sheet.build_Struttura_AR_sheets(data_list)
-                QMessageBox.warning(self, 'Ok', "Exportació completada Fitxa Estructura (Layout AR)", QMessageBox.StandardButton.Ok)
-            else:
-                pass
-
-        elif self.L=='pl':
-            if self.checkBox_s_us.isChecked():
-                # AR layout: no Polish AR sheet yet - falls back to English
-                Struttura_pdf_sheet = generate_struttura_AR_pdf()
-                data_list = self.generate_list_pdf_ar()
-                Struttura_pdf_sheet.build_Struttura_AR_sheets_en(data_list)
-                QMessageBox.warning(self, 'Ok', "Eksport zakończony: karta struktury (układ AR)", QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            if self.checkBox_e_us.isChecked() :
-                Struttura_index_pdf = generate_struttura_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        Struttura_index_pdf.build_index_Struttura_pl(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok',"Eksport zakończony: wykaz struktur",QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'Uwaga',"Wykazu struktur nie można wyeksportować: najpierw wypełnij karty struktur",QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'Uwaga',str(e),QMessageBox.StandardButton.Ok)
-            else:
-                pass
-
-        else:  # English and other languages
-            if self.checkBox_s_us.isChecked():
-                # Use AR layout with extended fields and image support
-                Struttura_pdf_sheet = generate_struttura_AR_pdf()
-                data_list = self.generate_list_pdf_ar()
-                Struttura_pdf_sheet.build_Struttura_AR_sheets_en(data_list)
-                QMessageBox.warning(self, 'Ok', "Export finished Structure Form (AR Layout)", QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            if self.checkBox_e_us.isChecked() :
-                Struttura_index_pdf = generate_struttura_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        Struttura_index_pdf.build_index_Struttura_en(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok',"Export finished Structure List",QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'Warning',"The Structure list cannot be exported you have to fill in the Structure tabs before",QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'Warning',str(e),QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            # if self.checkBox_e_foto_t.isChecked():
-                # US_index_pdf = generate_US_pdf()
-                # data_list_foto = self.generate_list_foto()
-                # try:
-                        # if bool(data_list_foto):
-                            # US_index_pdf.build_index_Foto(data_list_foto, data_list_foto[0][0])
-                            # QMessageBox.warning(self, 'Ok',"Esportazione terminata Elenco Foto",QMessageBox.Ok)
-                        # else:
-                            # QMessageBox.warning(self, 'ATTENZIONE',"L'elenco foto non può essere esportato perchè non hai immagini taggate.",QMessageBox.Ok)
-                # except Exception as e :
-                    # QMessageBox.warning(self, 'ATTENZIONE',str(e),QMessageBox.Ok)
-            # if self.checkBox_e_foto.isChecked():
-                # US_index_pdf = generate_US_pdf()
-                # data_list_foto = self.generate_list_foto()
-                # try:
-                        # if bool(data_list_foto):
-                            # US_index_pdf.build_index_Foto_2(data_list_foto, data_list_foto[0][0])
-                            # QMessageBox.warning(self, 'Ok',"Esportazione terminata Elenco Foto senza thumbanil",QMessageBox.Ok)
-                        # else:
-                            # QMessageBox.warning(self, 'ATTENZIONE',"L'elenco foto non può essere esportato perchè non hai immagini taggate.",QMessageBox.Ok)
-                # except Exception as e :
-                    # QMessageBox.warning(self, 'ATTENZIONE',str(e),QMessageBox.Ok)
-        # elif self.L=='en':  
-            # if self.checkBox_s_us.isChecked():
-                # US_pdf_sheet = generate_US_pdf()
-                # data_list = self.generate_list_pdf()
-                # US_pdf_sheet.build_US_sheets_en(data_list)
-                # QMessageBox.warning(self, 'Ok',"Export finished Forms",QMessageBox.Ok)
-            # else:   
-                # pass
-            # if self.checkBox_e_us.isChecked() :
-                # US_index_pdf = generate_US_pdf()
-                # data_list = self.generate_list_pdf()
-                # try:               
-                    # if bool(data_list):
-                        # US_index_pdf.build_index_US_en(data_list, data_list[0][0])
-                        # QMessageBox.warning(self, 'Ok',"Export finished Grave List",QMessageBox.Ok)
-                    # else:
-                        # QMessageBox.warning(self, 'WARNING',"The Grave list cannot be exported you have to fill in the Grave tabs first",QMessageBox.Ok)
-                # except Exception as e :
-                    # QMessageBox.warning(self, 'WARNING',str(e),QMessageBox.Ok)
-            # else:
-                # pass
-            # if self.checkBox_e_foto_t.isChecked():
-                # US_index_pdf = generate_US_pdf()
-                # data_list_foto = self.generate_list_foto()
-                # try:
-                        # if bool(data_list_foto):
-                            # US_index_pdf.build_index_Foto_en(data_list_foto, data_list_foto[0][0])
-                            # QMessageBox.warning(self, 'Ok',"Export finished Grave List",QMessageBox.Ok)
-                        # else:
-                            # QMessageBox.warning(self, 'WARNING', 'The photo list cannot be exported because you do not have tagged images.',QMessageBox.Ok)
-                # except Exception as e :
-                    # QMessageBox.warning(self, 'WARNING',str(e),QMessageBox.Ok)
-            # if self.checkBox_e_foto.isChecked():
-                # US_index_pdf = generate_US_pdf()
-                # data_list_foto = self.generate_list_foto()
-                # try:
-                        # if bool(data_list_foto):
-                            # US_index_pdf.build_index_Foto_2_en(data_list_foto, data_list_foto[0][0])
-                            # QMessageBox.warning(self, 'Ok', "Export finished Photo List without thumbanil",QMessageBox.Ok)
-                        # else:
-                            # QMessageBox.warning(self, 'WARNING', "The photo list cannot be exported because you do not have tagged images.",QMessageBox.Ok)
-                # except Exception as e :
-                    # QMessageBox.warning(self, 'WARNING',str(e),QMessageBox.Ok)
-        # elif self.L=='de':
-            # if self.checkBox_s_us.isChecked():
-                # US_pdf_sheet = generate_US_pdf()
-                # data_list = self.generate_list_pdf()
-                # US_pdf_sheet.build_US_sheets_de(data_list)
-                # QMessageBox.warning(self, 'Ok',"Esportazione terminata Schede US",QMessageBox.Ok)
-            # else:   
-                # pass
-            # if self.checkBox_e_us.isChecked() :
-                # US_index_pdf = generate_US_pdf()
-                # data_list = self.generate_list_pdf()
-                # try:               
-                    # if bool(data_list):
-                        # US_index_pdf.build_index_US_de(data_list, data_list[0][0])
-                        # QMessageBox.warning(self, "Okay", "Export beendet",QMessageBox.Ok)
-                    # else:
-                        # QMessageBox.warning(self, 'WARNUNG', 'Die Liste kann nicht exportiert werden, Sie müssen zuerst die Formulare ausfüllen',QMessageBox.Ok)
-                # except Exception as e :
-                    # QMessageBox.warning(self, 'WARNUNG',str(e),QMessageBox.Ok)
-            # else:
-                # pass
-            # if self.checkBox_e_foto_t.isChecked():
-                # US_index_pdf = generate_US_pdf()
-                # data_list_foto = self.generate_list_foto()
-                # try:
-                        # if bool(data_list_foto):
-                            # US_index_pdf.build_index_Foto_de(data_list_foto, data_list_foto[0][0])
-                            # QMessageBox.warning(self, "Okay", "Fertige Fotoliste exportieren",QMessageBox.Ok)
-                        # else:
-                            # QMessageBox.warning(self, 'WARNUNG', 'Die Fotoliste kann nicht exportiert werden, da Sie keine markierten Bilder haben.',QMessageBox.Ok)
-                # except Exception as e :
-                    # QMessageBox.warning(self, 'WARNUNG',str(e),QMessageBox.Ok)
-            # if self.checkBox_e_foto.isChecked():
-                # US_index_pdf = generate_US_pdf()
-                # data_list_foto = self.generate_list_foto()
-                # try:
-                        # if bool(data_list_foto):
-                            # US_index_pdf.build_index_Foto_2_de(data_list_foto, data_list_foto[0][0])
-                            # QMessageBox.warning(self, 'Ok', 'Fertige Fotoliste ohne Daumenballen exportieren',QMessageBox.Ok)
-                        # else:
-                            # QMessageBox.warning(self, 'WARNUNG', 'Die Fotoliste kann nicht exportiert werden, da Sie keine markierten Bilder haben.',QMessageBox.Ok)
-                # except Exception as e :
-                    # QMessageBox.warning(self, 'WARNUNG',str(e),QMessageBox.Ok)
-    # def on_pushButton_convert_pressed(self):
-    #     # if not bool(self.setPathpdf()):
-    #         # QMessageBox.warning(self, "INFO", "devi scegliere un file pdf",
-    #                             # QMessageBox.Ok)
-    #     try:
-    #         pdf_file = self.lineEdit_pdf_path.text()
-    #         filename=pdf_file.split("/")[-1]
-    #         docx_file = self.PDFFOLDER+'/'+filename+'.docx'
-    #         # convert pdf to docx
-    #         parse(pdf_file, docx_file, start=self.lineEdit_pag1.text(), end=self.lineEdit_pag2.text())
-    #         QMessageBox.information(self, "INFO", "Conversion completed",
-    #                             QMessageBox.Ok)
-    #     except Exception as e:
-    #         QMessageBox.warning(self, "Error", str(e),
-    #                             QMessageBox.Ok)
-    
     def openpdfDir(self):
         HOME = os.environ['PYARCHINIT_HOME']
         path = '{}{}{}'.format(HOME, os.sep, "pyarchinit_PDF_folder")
@@ -4145,16 +3974,16 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
         """Show export dialog"""
         from qgis.PyQt.QtWidgets import QDialog, QVBoxLayout, QCheckBox, QPushButton, QHBoxLayout
 
-        # Create a simple dialog for export options
+        title, list_label, sheets_label, print_label, cancel_label = self._pdf_messages()[4:]
         dialog = QDialog(self)
-        dialog.setWindowTitle("Esportazioni Strutture")
+        dialog.setWindowTitle(title)
         dialog.setMinimumWidth(300)
 
         layout = QVBoxLayout(dialog)
 
         # Checkboxes
-        self.export_checkBox_e_us = QCheckBox("Elenco Strutture")
-        self.export_checkBox_s_us = QCheckBox("Schede Strutture")
+        self.export_checkBox_e_us = QCheckBox(list_label)
+        self.export_checkBox_s_us = QCheckBox(sheets_label)
         self.export_checkBox_s_us.setChecked(True)  # Default checked
 
         layout.addWidget(self.export_checkBox_e_us)
@@ -4162,9 +3991,9 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
 
         # Buttons
         btn_layout = QHBoxLayout()
-        btn_print = QPushButton("Stampa PDF")
+        btn_print = QPushButton(print_label)
         btn_print.clicked.connect(lambda: self.do_pdf_export(dialog))
-        btn_cancel = QPushButton("Annulla")
+        btn_cancel = QPushButton(cancel_label)
         btn_cancel.clicked.connect(dialog.reject)
 
         btn_layout.addWidget(btn_print)
@@ -4177,70 +4006,15 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
         """Execute PDF export based on dialog selections"""
         export_sheets = self.export_checkBox_s_us.isChecked()
         export_list = self.export_checkBox_e_us.isChecked()
-
         dialog.accept()
+        self.export_pdf(export_sheets, export_list)
 
-        if export_sheets:
-            try:
-                # Use AR layout with extended fields and image support
-                Struttura_pdf_sheet = generate_struttura_AR_pdf()
-                data_list = self.generate_list_pdf_ar()
+    #: elevation of a structure none of whose SU is drawn in the GIS
+    _NOT_IN_GIS = {'it': "Non inserita su GIS", 'de': "Nicht im GIS eingetragen", 'en': "Not inserted in GIS",
+                   'fr': "Non saisie dans le SIG", 'es': "No introducida en el SIG", 'ca': "No introduïda al SIG",
+                   'ro': "Neintrodusă în GIS", 'pt': "Não inserida no SIG", 'el': "Δεν έχει εισαχθεί στο GIS",
+                   'pl': "Nie wprowadzono w GIS"}
 
-                if self.L == 'it':
-                    Struttura_pdf_sheet.build_Struttura_AR_sheets(data_list)
-                    QMessageBox.information(self, 'Ok', "Esportazione terminata Schede Struttura (Layout AR)", QMessageBox.StandardButton.Ok)
-                elif self.L == 'de':
-                    Struttura_pdf_sheet.build_Struttura_AR_sheets_de(data_list)
-                    QMessageBox.information(self, 'Ok', "Export beendet Struktur-Formular (AR Layout)", QMessageBox.StandardButton.Ok)
-                else:
-                    Struttura_pdf_sheet.build_Struttura_AR_sheets_en(data_list)
-                    QMessageBox.information(self, 'Ok', "Export finished Structure Form (AR Layout)", QMessageBox.StandardButton.Ok)
-            except Exception as e:
-                QMessageBox.warning(self, 'Errore', str(e), QMessageBox.StandardButton.Ok)
-
-        if export_list:
-            try:
-                Struttura_index_pdf = generate_struttura_pdf()
-                data_list = self.generate_list_pdf()
-                if bool(data_list):
-                    if self.L == 'it':
-                        Struttura_index_pdf.build_index_Struttura(data_list, data_list[0][0])
-                        QMessageBox.information(self, 'Ok', "Esportazione terminata Elenco Struttura", QMessageBox.StandardButton.Ok)
-                    elif self.L == 'de':
-                        Struttura_index_pdf.build_index_Struttura_de(data_list, data_list[0][0])
-                        QMessageBox.information(self, 'Ok', "Export beendet Strukturliste", QMessageBox.StandardButton.Ok)
-                    else:
-                        Struttura_index_pdf.build_index_Struttura_en(data_list, data_list[0][0])
-                        QMessageBox.information(self, 'Ok', "Export finished Structure List", QMessageBox.StandardButton.Ok)
-                else:
-                    QMessageBox.warning(self, 'Attenzione', "L'elenco Struttura non può essere esportato, devi riempire prima la scheda Struttura", QMessageBox.StandardButton.Ok)
-            except Exception as e:
-                QMessageBox.warning(self, 'Errore', str(e), QMessageBox.StandardButton.Ok)
-            
-        
-        # else:
-            # if self.checkBox_s_us.isChecked():
-                # Struttura_pdf_sheet = generate_struttura_pdf()  # deve essere importata la classe
-                # data_list = self.generate_list_pdf()  # deve essere aggiunta la funzione
-                # Struttura_pdf_sheet.build_Struttura_sheets(data_list)  # deve essere aggiunto il file per generare i pdf
-                # QMessageBox.warning(self, 'Ok',"Exportation Done",QMessageBox.Ok)
-            # else:   
-                # pass
-            # if self.checkBox_e_us.isChecked() :
-                # Struttura_index_pdf = generate_struttura_pdf()
-                # data_list = self.generate_list_pdf()
-            
-                # try:               
-                    # if bool(data_list):
-                        # Struttura_index_pdf.build_index_Struttura(data_list, data_list[0][0])
-                        # QMessageBox.warning(self, 'Ok',"Exportation list done",QMessageBox.Ok)
-                    # else:
-                        # QMessageBox.warning(self, 'Warning',"The Structure list cannot be exported you have to fill in the Structure tabs before",QMessageBox.Ok)
-                # except Exception as e :
-                    # QMessageBox.warning(self, 'Warning',str(e),QMessageBox.Ok)
-            # else:
-                # pass
-            
     def generate_list_pdf(self):
         data_list = []
 
@@ -4276,16 +4050,8 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
                 quota_min_strutt = '%s %s' % (quote_strutt[0][0], quote_strutt[0][1])
                 quota_max_strutt = '%s %s' % (quote_strutt[-1][0], quote_strutt[-1][1])
             else:
-                if self.L=='it':
-                
-                    quota_min_strutt = "Non inserita su GIS"
-                    quota_max_strutt = "Non inserita su GIS"
-                elif self.L == 'de':
-                    quota_min_strutt = "Nicht im GIS einbinden "
-                    quota_max_strutt = "Nicht im GIS einbinden "
-                else :
-                    quota_min_strutt = "Not inserted in GIS "
-                    quota_max_strutt = "Not inserted in GIS  "
+                quota_min_strutt = quota_max_strutt = self._NOT_IN_GIS.get(
+                    str(self.L or 'en')[:2], self._NOT_IN_GIS['en'])
 
             data_list.append([
                 str(self.DATA_LIST[i].sito.replace('_',' ')),  # 1 - Sito
@@ -4341,15 +4107,8 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
                 quota_min_strutt = '%s %s' % (quote_strutt[0][0], quote_strutt[0][1])
                 quota_max_strutt = '%s %s' % (quote_strutt[-1][0], quote_strutt[-1][1])
             else:
-                if self.L == 'it':
-                    quota_min_strutt = "Non inserita su GIS"
-                    quota_max_strutt = "Non inserita su GIS"
-                elif self.L == 'de':
-                    quota_min_strutt = "Nicht im GIS einbinden"
-                    quota_max_strutt = "Nicht im GIS einbinden"
-                else:
-                    quota_min_strutt = "Not inserted in GIS"
-                    quota_max_strutt = "Not inserted in GIS"
+                quota_min_strutt = quota_max_strutt = self._NOT_IN_GIS.get(
+                    str(self.L or 'en')[:2], self._NOT_IN_GIS['en'])
 
             # Get extended AR fields with safe attribute access
             data_item = self.DATA_LIST[i]

@@ -62,3 +62,25 @@ def test_labels_are_in_the_chosen_language(tomba):
     assert all(len(v) == len(keys) for v in labels.values())
     assert labels["pl"][0] == "KARTA GROBU" and labels["de"][0] == "GRABFORMULAR"
     assert all(v[keys.index("gg_item")].count("%s") == 5 for v in labels.values())
+
+
+LIST_RECORD = RECORD + [[['S', '1', '5']], [['S', '1', '7'], ['S', '2', '8']]]
+
+
+@pytest.mark.parametrize("lang", ["it", "en", "de", "fr", "es", "ca", "ro", "pt", "el", "ar", "pl"])
+def test_the_two_tomb_lists_in_every_language(tomba, tmp_path, lang):
+    """Before, the form exported the lists for Italian only."""
+    g = tomba.generate_tomba_pdf()
+    g.PDF_path = str(tmp_path / "pyarchinit_PDF_folder")
+    g.build_index_Tomba([LIST_RECORD, [None] * 28], "Stanowisko Łódź", lang)
+    labels = tomba._index_labels(lang)
+    for key in ("file1", "file2"):
+        assert (tmp_path / "pyarchinit_PDF_folder" / labels[key]).read_bytes().startswith(b"%PDF")
+
+
+def test_page_numbers_follow_the_language():
+    from modules.utility.pdf_page_label import page_label
+    assert page_label(1, 2, "it") == "Pag. 1 di 2"
+    assert page_label(1, 2, "en") == "Page 1 of 2"
+    assert page_label(3, 4, "pl") == "Str. 3 z 4"
+    assert page_label(1, 2, "el") == "1 / 2" and page_label(1, 2, "ar") == "1 / 2"

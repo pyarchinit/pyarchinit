@@ -40,6 +40,7 @@ from ..modules.utility.pyarchinit_exp_Individui_pdf import generate_pdf
 from ..modules.utility.pyarchinit_exp_Strutturasheet_pdf import generate_struttura_pdf
 from ..modules.utility.pyarchinit_exp_Tombasheet_pdf import generate_tomba_pdf
 from ..modules.utility.pyarchinit_exp_Campsheet_pdf import generate_campioni_pdf
+from ..modules.utility.pdf_lang_builder import pdf_builder, pdf_lang, pdf_message
 from ..modules.utility.pyarchinit_OS_utility import Pyarchinit_OS_Utility
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
 MAIN_DIALOG_CLASS, _ = loadUiType(os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Pdf_export.ui'))
@@ -155,248 +156,71 @@ class pyarchinit_pdf_export(QDialog, MAIN_DIALOG_CLASS):
         else:
             self.iface.messageBar().pushMessage("Exportation falied", Qgis.Info)
 
+    # (checkbox, table class, id field, sort fields, list generator, generator class,
+    #  sheet builder, list builder) — the builders are picked per language below.
+    def _sections(self):
+        return [
+            (self.checkBox_US, 'US', 'id_us', ['area', 'us'], self.generate_list_US_pdf,
+             generate_US_pdf, 'build_US_sheets', 'build_index_US'),
+            (self.checkBox_periodo, 'PERIODIZZAZIONE', 'id_perfas', ['cont_per'],
+             self.generate_list_periodizzazione_pdf, generate_Periodizzazione_pdf,
+             'build_Periodizzazione_sheets', 'build_index_Periodizzazione'),
+            (self.checkBox_struttura, 'STRUTTURA', 'id_struttura', ['sigla_struttura', 'numero_struttura'],
+             self.generate_list_struttura_pdf, generate_struttura_pdf,
+             'build_Struttura_sheets', 'build_index_Struttura'),
+            (self.checkBox_reperti, 'INVENTARIO_MATERIALI', 'id_invmat', ['numero_inventario'],
+             self.generate_list_reperti_pdf, generate_reperti_pdf, 'build_Finds_sheets', 'build_index_Finds'),
+            (self.checkBox_tomba, 'TOMBA', 'id_tomba', ['nr_scheda_taf'], self.generate_list_tomba_pdf,
+             generate_tomba_pdf, 'build_Tomba_sheets', 'build_index_Tomba'),
+            (self.checkBox_campioni, 'CAMPIONI', 'id_campione', ['nr_campione'], self.generate_list_campioni_pdf,
+             generate_campioni_pdf, 'build_Champ_sheets', 'build_index_Campioni'),
+            (self.checkBox_individui, 'SCHEDAIND', 'id_scheda_ind', ['nr_individuo'],
+             self.generate_list_individui_pdf, generate_pdf, 'build_Individui_sheets', 'build_index_individui'),
+        ]
+
+    def _build(self, generator, name, *args):
+        """Run builder ``name`` in the user's language.
+
+        A module may offer ``name_lang(..., lang)`` (it picks the language
+        itself); otherwise ``name`` / ``name_<lang>`` / ``name_en`` — every
+        language gets a PDF, English where the module has no own builder.
+        The tomb list takes the language as an argument."""
+        if name == 'build_index_Tomba':
+            return generator.build_index_Tomba(*args, pdf_lang(self.L))
+        lang_fn = getattr(generator, name + '_lang', None)
+        if callable(lang_fn):
+            return lang_fn(*args, pdf_lang(self.L))
+        return pdf_builder(generator, name, self.L)(*args)
+
     def on_pushButton_exp_pdf_pressed(self):
         sito = str(self.comboBox_sito.currentText())
-        
-        ####Esportazione della Scheda e indice US
-        
-        if self.checkBox_US.isChecked():
-
-            us_res = self.db_search_DB('US', 'sito', sito)
-
-            if bool(us_res):
-                
-                id_list = []
-                for i in range(len(us_res)):
-                    id_list.append(us_res[i].id_us)
-
-                temp_data_list = self.DB_MANAGER.query_sort(id_list, ['area', 'us'], 'asc', 'US', 'id_us')
-                for i in temp_data_list:
-                    self.DATA_LIST.append(i)
-
-                if len(self.DATA_LIST) < 1:
-                    QMessageBox.warning(self, "Alert", "No form to print, before you need fill it", QMessageBox.StandardButton.Ok)
-                else:
-                    
-                    US_pdf_sheet = generate_US_pdf()
-                    data_list = self.generate_list_US_pdf()
-                    if self.L=='it':
-                        US_pdf_sheet.build_US_sheets(data_list)  # export sheet
-                        US_pdf_sheet.build_index_US(data_list, data_list[0][0])  # export list
-                    elif self.L=='de':
-                        US_pdf_sheet.build_US_sheets_de(data_list)  # export sheet
-                        US_pdf_sheet.build_index_US_de(data_list, data_list[0][0])  # export list
-                    else:
-                        US_pdf_sheet.build_US_sheets_en(data_list)  # export sheet
-                        US_pdf_sheet.build_index_US_en(data_list, data_list[0][0])  # export list   
-                    
-            if self.DATA_LIST:
+        for (checkbox, table, id_field, sort_fields, make_list, generator_cls,
+             sheet_name, list_name) in self._sections():
+            if not checkbox.isChecked():
+                continue
+            printed = False
+            self.DATA_LIST = []
+            try:
+                res = self.db_search_DB(table, 'sito', sito)
+                if bool(res):
+                    id_list = [getattr(r, id_field) for r in res]
+                    self.DATA_LIST = list(self.DB_MANAGER.query_sort(id_list, sort_fields, 'asc', table, id_field))
+                if not self.DATA_LIST:
+                    QMessageBox.warning(self, "PDF", '{} ({})'.format(pdf_message('empty', self.L), table),
+                                        QMessageBox.StandardButton.Ok)
+                    continue
+                generator = generator_cls()
+                data_list = make_list()
+                self._build(generator, sheet_name, data_list)            # export sheet
+                self._build(generator, list_name, data_list, data_list[0][0])  # export list
                 printed = True
+            except Exception as e:
+                QMessageBox.warning(self, "PDF", '{} ({}): {}'.format(pdf_message('failed', self.L), table, e),
+                                    QMessageBox.StandardButton.Ok)
+            finally:
                 self.DATA_LIST = []
             self.messageOnSuccess(printed)
-        ####Esportazione della Scheda e indice Periodizzazione
-        if self.checkBox_periodo.isChecked():
 
-            periodizzazione_res = self.db_search_DB('PERIODIZZAZIONE', 'sito', sito)
-
-            if bool(periodizzazione_res):
-                id_list = []
-                for i in range(len(periodizzazione_res)):
-                    id_list.append(periodizzazione_res[i].id_perfas)
-
-                temp_data_list = self.DB_MANAGER.query_sort(id_list, ['cont_per'], 'asc', 'PERIODIZZAZIONE',
-                                                            'id_perfas')
-
-                for i in temp_data_list:
-                    self.DATA_LIST.append(i)
-
-                Periodizzazione_pdf_sheet = generate_Periodizzazione_pdf()  # deve essere importata la classe
-                data_list = self.generate_list_periodizzazione_pdf()  # deve essere aggiunta la funzione
-                if self.L=='it':
-                    Periodizzazione_pdf_sheet.build_Periodizzazione_sheets(
-                        data_list)  # deve essere aggiunto il file per generare i pdf
-                    Periodizzazione_pdf_sheet.build_index_Periodizzazione(data_list, data_list[0][
-                        0])  # deve essere aggiunto il file per generare i pdf
-                elif self.L=='de':
-                    Periodizzazione_pdf_sheet.build_Periodizzazione_sheets_de(
-                        data_list)  # deve essere aggiunto il file per generare i pdf
-                    Periodizzazione_pdf_sheet.build_index_Periodizzazione_de(data_list, data_list[0][
-                        0])  # deve essere aggiunto il file per generare i pdf
-                else:
-                    Periodizzazione_pdf_sheet.build_Periodizzazione_sheets_en(
-                        data_list)  # deve essere aggiunto il file per generare i pdf
-                    Periodizzazione_pdf_sheet.build_index_Periodizzazione_en(data_list, data_list[0][
-                        0])  # deve essere aggiunto il file per generare i pdf      
-                        
-                        
-            if self.DATA_LIST:
-                printed = True
-                self.DATA_LIST = []
-            self.messageOnSuccess(printed)
-        ####Esportazione della Scheda e indice Struttura
-        if self.checkBox_struttura.isChecked():
-            struttura_res = self.db_search_DB('STRUTTURA', 'sito', sito)
-
-            if bool(struttura_res):
-                id_list = []
-                for i in range(len(struttura_res)):
-                    id_list.append(struttura_res[i].id_struttura)
-
-                temp_data_list = self.DB_MANAGER.query_sort(id_list, ['sigla_struttura', 'numero_struttura'], 'asc',
-                                                            'STRUTTURA', 'id_struttura')
-
-                for i in temp_data_list:
-                    self.DATA_LIST.append(i)
-
-                Struttura_pdf_sheet = generate_struttura_pdf()  # deve essere importata la classe
-                data_list = self.generate_list_struttura_pdf()  # deve essere aggiunta la funzione
-                
-                if self.L=='it':
-                    Struttura_pdf_sheet.build_Struttura_sheets(
-                        data_list)  # deve essere aggiunto il file per generare i pdf
-                    Struttura_pdf_sheet.build_index_Struttura(data_list, data_list[0][0])
-                elif self.L=='de':
-                    Struttura_pdf_sheet.build_Struttura_sheets_de(data_list)  # deve essere aggiunto il file per generare i pdf
-                    Struttura_pdf_sheet.build_index_Struttura_de(data_list, data_list[0][0])
-                else:
-                    Struttura_pdf_sheet.build_Struttura_sheets_en(data_list)  # deve essere aggiunto il file per generare i pdf
-                    Struttura_pdf_sheet.build_index_Struttura_en(data_list, data_list[0][0])    
-
-            if self.DATA_LIST:
-                printed = True
-                self.DATA_LIST = []
-                
-            self.messageOnSuccess(printed)        
-        ####Esportazione della Scheda materiali
-        if self.checkBox_reperti.isChecked():
-            reperti_res = self.db_search_DB('INVENTARIO_MATERIALI', 'sito', sito)
-
-            if bool(reperti_res):
-                id_list = []
-                for i in range(len(reperti_res)):
-                    id_list.append(reperti_res[i].id_invmat)
-
-                temp_data_list = self.DB_MANAGER.query_sort(id_list, ['numero_inventario'], 'asc',
-                                                            'INVENTARIO_MATERIALI', 'id_invmat')
-
-                for i in temp_data_list:
-                    self.DATA_LIST.append(i)
-
-                Finds_pdf_sheet = generate_reperti_pdf()
-                data_list = self.generate_list_reperti_pdf()
-                if self.L=='it':
-                    Finds_pdf_sheet.build_Finds_sheets(data_list)
-                    Finds_pdf_sheet.build_index_Finds(data_list, data_list[0][0])
-                elif self.L=='de':
-                    Finds_pdf_sheet.build_Finds_sheets_de(data_list)
-                    Finds_pdf_sheet.build_index_Finds_de(data_list, data_list[0][0])
-                else:
-                    Finds_pdf_sheet.build_Finds_sheets_en(data_list)
-                    Finds_pdf_sheet.build_index_Finds_en(data_list, data_list[0][0])    
-                    
-            if self.DATA_LIST:
-                printed = True
-                self.DATA_LIST = []
-            self.messageOnSuccess(printed)
-        ####Esportazione della Scheda tomba
-        if self.checkBox_tomba.isChecked():
-            tomba_res = self.db_search_DB('TOMBA', 'sito', sito)
-
-            if bool(tomba_res):
-                id_list = []
-                for i in range(len(tomba_res)):
-                    id_list.append(tomba_res[i].id_tomba)
-
-                temp_data_list = self.DB_MANAGER.query_sort(id_list, ['nr_scheda_taf'], 'asc', 'TOMBA',
-                                                            'id_tomba')
-
-                for i in temp_data_list:
-                    self.DATA_LIST.append(i)
-
-                Tomba_pdf_sheet = generate_tomba_pdf()
-                data_list = self.generate_list_tomba_pdf()
-                
-                if self.L=='it':
-                    Tomba_pdf_sheet.build_Tomba_sheets(data_list)
-                    Tomba_pdf_sheet.build_index_Tomba(data_list, data_list[0][0])
-                elif self.L=='de':
-                    Tomba_pdf_sheet.build_Tomba_sheets_de(data_list)
-                    Tomba_pdf_sheet.build_index_Tomba(data_list, data_list[0][0])
-                else:
-                    Tomba_pdf_sheet.build_Tomba_sheets_en(data_list)
-                    Tomba_pdf_sheet.build_index_Tomba(data_list, data_list[0][0])    
-                    
-            if self.DATA_LIST:
-                printed = True
-                self.DATA_LIST = []
-
-        
-            self.messageOnSuccess(printed)
-        ####Esportazione della Scheda campioni
-        if self.checkBox_campioni.isChecked():
-            campioni_res = self.db_search_DB('CAMPIONI', 'sito', sito)
-
-            if bool(campioni_res):
-                id_list = []
-                for i in range(len(campioni_res)):
-                    id_list.append(campioni_res[i].id_campione)
-
-                temp_data_list = self.DB_MANAGER.query_sort(id_list, ['nr_campione'], 'asc', 'CAMPIONI',
-                                                            'id_campione')
-
-                for i in temp_data_list:
-                    self.DATA_LIST.append(i)
-
-                Campioni_pdf_sheet = generate_campioni_pdf()
-                data_list = self.generate_list_campioni_pdf()
-                
-                if self.L=='it':
-                    Campioni_pdf_sheet.build_Champ_sheets(data_list)
-                    Campioni_pdf_sheet.build_index_Campioni(data_list, data_list[0][0])
-                elif self.L=='de':
-                    Campioni_pdf_sheet.build_Champ_sheets_de(data_list)
-                    Campioni_pdf_sheet.build_index_Campioni_de(data_list, data_list[0][0])
-                else:
-                    Campioni_pdf_sheet.build_Champ_sheets_en(data_list)
-                    Campioni_pdf_sheet.build_index_Campioni_en(data_list, data_list[0][0])  
-                    
-            if self.DATA_LIST:
-                printed = True
-                self.DATA_LIST = []
-            self.messageOnSuccess(printed)
-        ####Esportazione della Scheda individui
-        if self.checkBox_individui.isChecked():
-            ind_res = self.db_search_DB('SCHEDAIND', 'sito', sito)
-
-            if bool(ind_res):
-                id_list = []
-                for i in range(len(ind_res)):
-                    id_list.append(ind_res[i].id_scheda_ind)
-
-                temp_data_list = self.DB_MANAGER.query_sort(id_list, ['nr_individuo'], 'asc', 'SCHEDAIND',
-                                                            'id_scheda_ind')
-
-                for i in temp_data_list:
-                    self.DATA_LIST.append(i)
-
-                Ind_pdf_sheet = generate_pdf()
-                data_list = self.generate_list_individui_pdf()
-                
-                if self.L=='it':
-                    Ind_pdf_sheet.build_Individui_sheets(data_list)
-                    Ind_pdf_sheet.build_index_individui(data_list, data_list[0][0])
-                elif self.L=='de':
-                    Ind_pdf_sheet.build_Individui_sheets_de(data_list)
-                    Ind_pdf_sheet.build_index_individui_de(data_list, data_list[0][0])
-                else:
-                    Ind_pdf_sheet.build_Individui_sheets_en(data_list)
-                    Ind_pdf_sheet.build_index_individui_en(data_list, data_list[0][0]) 
-                    
-            if self.DATA_LIST:
-                printed = True
-                self.DATA_LIST = []
-            #self.messageOnSuccess(printed)
-            self.messageOnSuccess(printed)
     def db_search_DB(self, table_class, field, value):
         self.table_class = table_class
         self.field = field
@@ -795,9 +619,14 @@ class pyarchinit_pdf_export(QDialog, MAIN_DIALOG_CLASS):
                 str(self.DATA_LIST[i].corpo_ceramico),  # 20 - corpo_ceramico
                 str(self.DATA_LIST[i].rivestimento),  # 21 - rivestimento
                 str(self.DATA_LIST[i].repertato),  # 22 - repertato
-                str(self.DATA_LIST[i].diagnostico),
-                str(self.DATA_LIST[i].n_reperto),
-                str(self.DATA_LIST[i].tipo_contenitore)# 23 - diagnostico
+                str(self.DATA_LIST[i].diagnostico),  # 22 - diagnostico
+                str(self.DATA_LIST[i].n_reperto),  # 23 - n_reperto
+                str(self.DATA_LIST[i].tipo_contenitore),  # 24 - tipo_contenitore
+                str(getattr(self.DATA_LIST[i], 'struttura', '')),  # 25 - struttura
+                str(getattr(self.DATA_LIST[i], 'years', '')),  # 26 - years
+                '',  # 27 - thumbnail (not looked up here)
+                str(getattr(self.DATA_LIST[i], 'photo_id', '') or ''),  # 28 - photo_id
+                str(getattr(self.DATA_LIST[i], 'drawing_id', '') or '')  # 29 - drawing_id
             ])
         return data_list
     def generate_list_individui_pdf(self):

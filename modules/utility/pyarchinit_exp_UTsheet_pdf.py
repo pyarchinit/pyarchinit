@@ -310,19 +310,18 @@ LABELS = {
     }
 }
 
-# Add missing keys with Italian fallback
-for lang in ['DE', 'ES', 'FR', 'AR', 'CA', 'PL']:
-    if lang not in LABELS:
-        LABELS[lang] = LABELS['IT'].copy()
-    else:
-        for key in LABELS['IT']:
-            if key not in LABELS[lang]:
-                LABELS[lang][key] = LABELS['IT'][key]
+# Missing keys: English (the sheet of fr/es/ar/ca/ro/pt/el used to come out
+# in Italian). DE and PL keep their own labels and borrow only what they lack.
+for key in LABELS['IT']:
+    LABELS['EN'].setdefault(key, LABELS['IT'][key])
+for lang in ['DE', 'PL']:
+    for key in LABELS['EN']:
+        LABELS[lang].setdefault(key, LABELS['EN'][key])
 
 
 def get_label(key, lang='IT'):
-    """Get label for key in specified language."""
-    return LABELS.get(lang, LABELS['IT']).get(key, LABELS['IT'].get(key, key))
+    """Get label for key in specified language (English when it has none)."""
+    return LABELS.get(lang, LABELS['EN']).get(key, LABELS['EN'].get(key, key))
 
 
 class NumberedCanvas(canvas.Canvas):
@@ -750,7 +749,7 @@ class generate_pdf:
             'CA': 'Fitxa_UT.pdf',
             'PL': 'Karta_UT.pdf',
         }
-        filename = filenames.get(lang, 'scheda_UT.pdf')
+        filename = filenames.get(lang, filenames['EN'])
         self._build_sheets(records, filename, lang)
 
     def build_UT_sheets_en(self, records):

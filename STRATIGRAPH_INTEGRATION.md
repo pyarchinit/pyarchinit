@@ -796,6 +796,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-12-14 | — | 5.23.4-alpha: report AI nella lingua scelta anche con Claude 5 (lingua ripetuta in ogni chiamata); rapporto di prova PCSS in inglese per Marcin (tabelle, tempi contro OpenAI/Claude, screenshot). |
 | 2026-12-14 | — | 5.24.0-alpha: s3dgraphy 1.6.0.dev195 (server dev149): autore senza ORCID registrato per nome (nota solo per nodi vecchi); «Correggi provenienza sul nodo» con l'atto di attribuzione (`POST /v1/corpus/append`); data di scatto letta dall'acquisizione. Verificato su dev-stack dev149/dev195; CNR ancora dev148/dev194. |
 | 2026-12-14 | — | 5.25.0-alpha: polacco (`pl_PL`) undicesima lingua — interfaccia, finestre StratiGraph, sigle JS/JSM e rapporti polacchi (innestati in s3dgraphy finché upstream non li ha, compreso il ritorno dalla stanza in polacco), esportazioni PDF, guida in 38 capitoli. |
+| 2026-12-14 | — | 5.25.1-alpha: tutte le schede PDF e gli elenchi in 11 lingue — numero di pagina nella lingua, elenchi tombe/US/foto/casse non più solo italiani, errori di US, Individui, Lapidei, Reperti, TMA ed Esporta PDF corretti, lettere polacche con Cambria. |
 
 ---
 

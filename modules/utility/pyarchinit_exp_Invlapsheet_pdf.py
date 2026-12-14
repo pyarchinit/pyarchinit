@@ -23,6 +23,25 @@
 
 from datetime import date
 
+from .pdf_page_label import page_label
+
+# bibliografia is stored as a Python literal ("[['Autore', ...]]"). A plain
+# text or the 'None' of an empty field made eval() raise (SyntaxError, or
+# len(None)) and the whole sheet export failed: here eval returns [] then.
+import builtins as _builtins
+
+
+def _safe_eval(expr, *args, **kwargs):
+    if not expr:
+        return []
+    try:
+        value = _builtins.eval(expr, *args, **kwargs)
+    except Exception:
+        return []
+    return value if isinstance(value, (list, tuple)) else []
+
+
+eval = _safe_eval
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -68,7 +87,7 @@ class NumberedCanvas_Invlapsheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class single_Invlap_pdf_sheet:
@@ -105,12 +124,14 @@ class single_Invlap_pdf_sheet:
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
+        styNormal.fontName = 'Cambria'
 
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
+        styDescrizione.fontName = 'Cambria'
 
         # format labels
 
@@ -124,7 +145,8 @@ class single_Invlap_pdf_sheet:
         lo_path = conn.logo_path()
         lo_path_str = lo_path['logo']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-        logo_path = lo_path_str# '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
+        # no custom logo set: the default one (Image('') used to crash)
+        logo_path = lo_path_str or '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
         alma = Image(logo_path)
 
         ##      if test_image.drawWidth < 800:
@@ -195,13 +217,13 @@ class single_Invlap_pdf_sheet:
             for i in (eval(self.bibliografia) if self.bibliografia else []):  # gigi
                 if bibliografia == '':
                     try:
-                        bibliografia += ("<b>Autore: %s, Anno: %s, Titolo: %s, Pag.: %s, Fig.: %s") % (
+                        bibliografia += ("<b>Autore:</b> %s, Anno: %s, Titolo: %s, Pag.: %s, Fig.: %s") % (
                         str(i[0]), str(i[1]), str(i[2]), str(i[3]), str(i[4]))
                     except:
                         pass
                 else:
                     try:
-                        bibliografia += ("<b>Autore: %s, Anno: %s, Titolo: %s, Pag.: %s, Fig.: %s") % (
+                        bibliografia += ("<br/><b>Autore:</b> %s, Anno: %s, Titolo: %s, Pag.: %s, Fig.: %s") % (
                         str(i[0]), str(i[1]), str(i[2]), str(i[3]), str(i[4]))
                     except:
                         pass
@@ -308,12 +330,14 @@ class single_Invlap_pdf_sheet:
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
+        styNormal.fontName = 'Cambria'
 
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
+        styDescrizione.fontName = 'Cambria'
 
         # format labels
 
@@ -327,7 +351,8 @@ class single_Invlap_pdf_sheet:
         lo_path = conn.logo_path()
         lo_path_str = lo_path['logo']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-        logo_path = lo_path_str# '{}{}{}'.format(home_DB_path, os.sep, 'logo_de.jpg')
+        # no custom logo set: the default one (Image('') used to crash)
+        logo_path = lo_path_str or '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
         alma = Image(logo_path)
 
         ##      if test_image.drawWidth < 800:
@@ -398,13 +423,13 @@ class single_Invlap_pdf_sheet:
             for i in (eval(self.bibliografia) if self.bibliografia else []):  # gigi
                 if bibliografia == '':
                     try:
-                        bibliografia += ("<b>Verfasser: %s, Jahr: %s, Titel: %s, Seite: %s, Bild: %s") % (
+                        bibliografia += ("<b>Verfasser:</b> %s, Jahr: %s, Titel: %s, Seite: %s, Bild: %s") % (
                         str(i[0]), str(i[1]), str(i[2]), str(i[3]), str(i[4]))
                     except:
                         pass
                 else:
                     try:
-                        bibliografia += ("<b>Verfasser: %s, Jahr: %s, Titel: %s, Seite: %s, Bild: %s") % (
+                        bibliografia += ("<br/><b>Verfasser:</b> %s, Jahr: %s, Titel: %s, Seite: %s, Bild: %s") % (
                         str(i[0]), str(i[1]), str(i[2]), str(i[3]), str(i[4]))
                     except:
                         pass
@@ -511,12 +536,14 @@ class single_Invlap_pdf_sheet:
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
+        styNormal.fontName = 'Cambria'
 
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
+        styDescrizione.fontName = 'Cambria'
 
         # format labels
 
@@ -530,7 +557,8 @@ class single_Invlap_pdf_sheet:
         lo_path = conn.logo_path()
         lo_path_str = lo_path['logo']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-        logo_path = lo_path_str# '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
+        # no custom logo set: the default one (Image('') used to crash)
+        logo_path = lo_path_str or '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
         alma = Image(logo_path)
 
         ##      if test_image.drawWidth < 800:
@@ -601,13 +629,13 @@ class single_Invlap_pdf_sheet:
             for i in (eval(self.bibliografia) if self.bibliografia else []):  # gigi
                 if bibliografia == '':
                     try:
-                        bibliografia += ("<b>Autor: %s, Year: %s, Title: %s, Pag.: %s, Fig.: %s") % (
+                        bibliografia += ("<b>Autor:</b> %s, Year: %s, Title: %s, Pag.: %s, Fig.: %s") % (
                         str(i[0]), str(i[1]), str(i[2]), str(i[3]), str(i[4]))
                     except:
                         pass
                 else:
                     try:
-                        bibliografia += ("<b>Autor: %s, Year: %s, Title: %s, Pag.: %s, Fig.: %s") % (
+                        bibliografia += ("<br/><b>Autor:</b> %s, Year: %s, Title: %s, Pag.: %s, Fig.: %s") % (
                         str(i[0]), str(i[1]), str(i[2]), str(i[3]), str(i[4]))
                     except:
                         pass

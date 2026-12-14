@@ -1,5 +1,6 @@
 import datetime
 from datetime import date
+from .pdf_page_label import page_label
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -48,7 +49,7 @@ class NumberedCanvas_USsheet(canvas.Canvas):
         canvas.Canvas.save(self)
     def draw_page_number(self, page_count):
         self.setFont("Helvetica", 8)
-        self.drawRightString(200*mm, 20*mm, "Page %d of %d" % (self._pageNumber, page_count)) #scheda us verticale 200mm x 20 mm
+        self.drawRightString(200*mm, 20*mm, page_label(self._pageNumber, page_count)) #scheda us verticale 200mm x 20 mm
 class NumberedCanvas_USindex(canvas.Canvas):
     def __init__(self, *args, **kwargs):
         canvas.Canvas.__init__(self, *args, **kwargs)
@@ -68,7 +69,7 @@ class NumberedCanvas_USindex(canvas.Canvas):
         canvas.Canvas.save(self)
     def draw_page_number(self, page_count):
         self.setFont("Helvetica", 8)
-        self.drawRightString(270*mm, 10*mm, "Page %d of %d" % (self._pageNumber, page_count)) #scheda us verticale 200mm x 20 mm
+        self.drawRightString(270*mm, 10*mm, page_label(self._pageNumber, page_count)) #scheda us verticale 200mm x 20 mm
 class single_pottery_pdf_sheet:
     def __init__(self, data):
         #self.id_dive=data[0]
@@ -1326,6 +1327,7 @@ class FOTO_index_pdf_sheet_2(object):
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
         styNormal.fontSize = 6
+        styNormal.fontName = 'Cambria'
 
         # Style for wordwrap on photo and drawing
         styWrap = ParagraphStyle('wrap', parent=styNormal, wordWrap='CJK', fontSize=5)
@@ -1348,12 +1350,14 @@ class FOTO_index_pdf_sheet_2(object):
         photo = Paragraph("<b>Photo</b><br/>" + photo_text, styWrap)
         drawing = Paragraph("<b>Drawing</b><br/>" + drawing_text, styWrap)
 
-        logo = Image(self.thumbnail)
-        logo.drawHeight = 0.8 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 0.8 * inch
-        logo.hAlign = "CENTER"
-
-        thumbnail = logo
+        try:
+            logo = Image(self.thumbnail)
+            logo.drawHeight = 0.8 * inch * logo.drawHeight / logo.drawWidth
+            logo.drawWidth = 0.8 * inch
+            logo.hAlign = "CENTER"
+            thumbnail = logo
+        except Exception:  # thumbnail missing on disk: one row, not the whole list
+            thumbnail = Paragraph("<b>IMG</b><br/>n/a", styNormal)
         data = [
             id_number,
             area,
@@ -1395,6 +1399,7 @@ class FOTO_index_pdf_sheet(object):
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
         styNormal.fontSize = 6
+        styNormal.fontName = 'Cambria'
 
         # Style for wordwrap on photo and drawing
         styWrap = ParagraphStyle('wrap', parent=styNormal, wordWrap='CJK', fontSize=5)
@@ -1603,6 +1608,7 @@ class generate_POTTERY_pdf:
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
         data = self.datestrfdate()
         lst = []
         lst.append(logo)
@@ -1637,6 +1643,7 @@ class generate_POTTERY_pdf:
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -1684,6 +1691,7 @@ class generate_POTTERY_pdf:
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 

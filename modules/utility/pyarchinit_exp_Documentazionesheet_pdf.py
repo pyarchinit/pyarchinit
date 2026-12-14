@@ -25,6 +25,7 @@ import os
 from datetime import date
 
 from .pyarchinit_OS_utility import *
+from .pdf_page_label import page_label
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -69,7 +70,7 @@ class NumberedCanvas_Documentazionesheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_Documentazioneindex(canvas.Canvas):
@@ -96,7 +97,7 @@ class NumberedCanvas_Documentazioneindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 '''
@@ -123,7 +124,7 @@ class NumberedCanvas_CASSEindex(canvas.Canvas):
 
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 8)
-        self.drawRightString(270*mm, 10*mm, "Pag. %d di %d" % (self._pageNumber, page_count)) #scheda us verticale 200mm x 20 mm
+        self.drawRightString(270*mm, 10*mm, page_label(self._pageNumber, page_count)) #scheda us verticale 200mm x 20 mm
 
 '''
 
@@ -250,12 +251,14 @@ class single_Documentazione_pdf_sheet:
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
+        styNormal.fontName = 'Cambria'
 
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
+        styDescrizione.fontName = 'Cambria'
 
         # format labels
 
@@ -345,12 +348,14 @@ class single_Documentazione_pdf_sheet:
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
+        styNormal.fontName = 'Cambria'
 
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
+        styDescrizione.fontName = 'Cambria'
 
         # format labels
 
@@ -475,6 +480,7 @@ class Box_labels_Campioni_pdf_sheet:
         styNormal.spaceAfter = 10
         styNormal.alignment = 0 #LEFT
         styNormal.fontSize = 14
+        styNormal.fontName = 'Cambria'
         styNormal.leading = 15
 
 
@@ -567,6 +573,7 @@ class CASSE_index_pdf_sheet:
         styNormal.spaceAfter = 20
         styNormal.alignment = 0 #LEFT
         styNormal.fontSize = 10
+        styNormal.fontName = 'Cambria'
 
         #self.unzip_rapporti_stratigrafici()
 
@@ -676,6 +683,7 @@ class Documentazione_index_pdf_sheet:
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
         styNormal.fontSize = 7
+        styNormal.fontName = 'Cambria'
 
         # self.unzip_rapporti_stratigrafici()
 
@@ -734,6 +742,7 @@ class Documentazione_index_pdf_sheet:
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
         styNormal.fontSize = 7
+        styNormal.fontName = 'Cambria'
 
         # self.unzip_rapporti_stratigrafici()
 
@@ -904,6 +913,7 @@ class generate_documentazione_pdf:
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -953,6 +963,7 @@ class generate_documentazione_pdf:
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 

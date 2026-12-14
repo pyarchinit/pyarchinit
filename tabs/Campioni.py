@@ -33,6 +33,7 @@ from ..modules.db.pyarchinit_utility import Utility
 from ..modules.gis.pyarchinit_pyqgis import Pyarchinit_pyqgis
 from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_exp_Campsheet_pdf import generate_campioni_pdf
+from ..modules.utility.pdf_lang_builder import pdf_builder, pdf_message
 from ..gui.sortpanelmain import SortPanelMain
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
@@ -1331,55 +1332,39 @@ class pyarchinit_Campioni(QDialog, MAIN_DIALOG_CLASS):
         pass
 
     def on_pushButton_index_pdf_pressed(self):
-        
-        if self.L=='it':
-            Camp_index_pdf = generate_campioni_pdf()
+        """Sample list, box list and box labels in the user's language
+        (English when the module has no builder for it)."""
+        try:
             data_list = self.generate_list_pdf()
-            Camp_index_pdf.build_index_Campioni(data_list, data_list[0][0])
+            if not data_list:
+                QMessageBox.warning(self, 'PDF', pdf_message('empty', self.L), QMessageBox.StandardButton.Ok)
+                return
+            Camp_index_pdf = generate_campioni_pdf()
+            pdf_builder(Camp_index_pdf, 'build_index_Campioni', self.L)(data_list, data_list[0][0])
 
             sito_ec = str(self.comboBox_sito.currentText())
             Mat_casse_pdf = generate_campioni_pdf()
             data_list = self.generate_el_casse_pdf(sito_ec)
-            Mat_casse_pdf.build_index_Casse(data_list, sito_ec)
-            Mat_casse_pdf.build_box_labels_Campioni(data_list, sito_ec)
-        elif self.L=='de':
-            Camp_index_pdf = generate_campioni_pdf()
-            data_list = self.generate_list_pdf()
-            Camp_index_pdf.build_index_Campioni_de(data_list, data_list[0][0])
-
-            sito_ec = str(self.comboBox_sito.currentText())
-            Mat_casse_pdf = generate_campioni_pdf()
-            data_list = self.generate_el_casse_pdf(sito_ec)
-            Mat_casse_pdf.build_index_Casse_de(data_list, sito_ec)
-            Mat_casse_pdf.build_box_labels_Campioni_de(data_list, sito_ec) 
-        else:
-            Camp_index_pdf = generate_campioni_pdf()
-            data_list = self.generate_list_pdf()
-            Camp_index_pdf.build_index_Campioni_en(data_list, data_list[0][0])
-
-            sito_ec = str(self.comboBox_sito.currentText())
-            Mat_casse_pdf = generate_campioni_pdf()
-            data_list = self.generate_el_casse_pdf(sito_ec)
-            Mat_casse_pdf.build_index_Casse_en(data_list, sito_ec)
-            Mat_casse_pdf.build_box_labels_Campioni_en(data_list, sito_ec) 
+            if data_list:
+                pdf_builder(Mat_casse_pdf, 'build_index_Casse', self.L)(data_list, sito_ec)
+                pdf_builder(Mat_casse_pdf, 'build_box_labels_Campioni', self.L)(data_list, sito_ec)
+            QMessageBox.information(self, 'PDF', pdf_message('done', self.L), QMessageBox.StandardButton.Ok)
+        except Exception as e:
+            QMessageBox.warning(self, 'PDF', '{}: {}'.format(pdf_message('failed', self.L), e),
+                                QMessageBox.StandardButton.Ok)
 
     def on_pushButton_exp_champ_sheet_pdf_pressed(self):
-        #if self.records_equal_check() == 1:
-            #self.update_if(
-                #QMessageBox.warning(self, 'Errore', "Il record è stato modificato. Vuoi salvare le modifiche?",
-                                    #QMessageBox.Ok | QMessageBox.Cancel))
-        if self.L=='it':
-            Champ_pdf_sheet = generate_campioni_pdf()
+        try:
             data_list = self.generate_list_pdf()
-            Champ_pdf_sheet.build_Champ_sheets(data_list)
-        elif self.L=='de':
+            if not data_list:
+                QMessageBox.warning(self, 'PDF', pdf_message('empty', self.L), QMessageBox.StandardButton.Ok)
+                return
             Champ_pdf_sheet = generate_campioni_pdf()
-            data_list = self.generate_list_pdf()
-            Champ_pdf_sheet.build_Champ_sheets_de(data_list)
-        else:
-            Champ_pdf_sheet = generate_campioni_pdf()
-            data_list = self.generate_list_pdf()
-            Champ_pdf_sheet.build_Champ_sheets_en(data_list)       
+            pdf_builder(Champ_pdf_sheet, 'build_Champ_sheets', self.L)(data_list)
+            QMessageBox.information(self, 'PDF', pdf_message('done', self.L), QMessageBox.StandardButton.Ok)
+        except Exception as e:
+            QMessageBox.warning(self, 'PDF', '{}: {}'.format(pdf_message('failed', self.L), e),
+                                QMessageBox.StandardButton.Ok)
 
         # ********************************************************************************
 

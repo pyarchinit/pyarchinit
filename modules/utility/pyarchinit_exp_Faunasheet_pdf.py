@@ -25,6 +25,7 @@ import datetime
 from datetime import date
 import os
 
+from .pdf_page_label import page_label
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4, A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -87,7 +88,7 @@ class NumberedCanvas_Faunasheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 6)
         self.drawRightString(200 * mm, 20 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))
+                             page_label(self._pageNumber, page_count))
 
 
 class NumberedCanvas_Faunaindex(canvas.Canvas):
@@ -114,7 +115,7 @@ class NumberedCanvas_Faunaindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Helvetica", 8)
         self.drawRightString(270 * mm, 10 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))
+                             page_label(self._pageNumber, page_count))
 
 
 class single_Fauna_pdf_sheet(object):

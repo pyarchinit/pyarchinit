@@ -20477,223 +20477,84 @@ DATABASE SCHEMA KNOWLEDGE:
         self.progressBar.setValue(int_value)
         # text = ' di '.join([str(tav), str(tot)])
         # self.countLabel.setText(text)
-    def on_pushButton_print_pressed(self):
-        if self.L=='it':
-            if self.checkBox_s_us.isChecked():
-                US_pdf_sheet = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                US_pdf_sheet.build_US_sheets(data_list)
-                QMessageBox.warning(self, 'Ok',"Esportazione terminata Schede US",QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            if self.checkBox_e_us.isChecked() :
-                US_index_pdf = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        US_index_pdf.build_index_US(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok',"Esportazione terminata Elenco US",QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'ATTENZIONE',"L'elenco US non può essere esportato devi riempire prima le schede US",QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'ATTENZIONE',str(e),QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            if self.checkBox_e_foto_t.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list_foto = self.generate_list_foto()
-                try:
-                        if bool(data_list_foto):
-                            US_index_pdf.build_index_Foto(data_list_foto, data_list_foto[0][0])
-                            QMessageBox.warning(self, 'Ok',"Esportazione terminata Elenco Foto",QMessageBox.StandardButton.Ok)
-                        else:
-                            QMessageBox.warning(self, 'ATTENZIONE',"L'elenco foto non può essere esportato perchè non hai immagini taggate.",QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'ATTENZIONE',str(e),QMessageBox.StandardButton.Ok)
-            if self.checkBox_e_foto.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list_foto = self.generate_list_foto()
-                try:
-                        if bool(data_list_foto):
-                            US_index_pdf.build_index_Foto_2(data_list_foto, data_list_foto[0][0])
-                            QMessageBox.warning(self, 'Ok',"Esportazione terminata Elenco Foto senza thumbanil",QMessageBox.StandardButton.Ok)
-                        else:
-                            QMessageBox.warning(self, 'ATTENZIONE',"L'elenco foto non può essere esportato perchè non hai immagini taggate.",QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'ATTENZIONE',str(e),QMessageBox.StandardButton.Ok)
-        elif self.L=='en':
-            if self.checkBox_s_us.isChecked():
-                US_pdf_sheet = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                US_pdf_sheet.build_US_sheets_en(data_list)
-                QMessageBox.warning(self, 'Ok',"Export finished SU Forms",QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            if self.checkBox_e_us.isChecked() :
-                US_index_pdf = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        US_index_pdf.build_index_US_en(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok',"Export finished SU List",QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'WARNING',"The SU list cannot be exported you have to fill in the SU tabs before",QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'WARNING',str(e),QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            if self.checkBox_e_foto_t.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list_foto = self.generate_list_foto()
-                #QMessageBox.information(self, 'Ok',str(data_list_foto[0][0]),QMessageBox.Ok)
-                try:
-                    if bool(data_list_foto):
-                        US_index_pdf.build_index_Foto_en(data_list_foto, data_list_foto[0][0])
-                        QMessageBox.information(self, 'Ok',"Export finished SU List",QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'WARNING', 'The photo list cannot be exported because you do not have tagged images.',QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'WARNING',str(e),QMessageBox.StandardButton.Ok)
+    #: messages of the PDF export: sheets, list, photo list, photo list
+    #: without thumbnails, empty list, no tagged photo, warning title.
+    _PDF_MESSAGES = {
+        'it': ("Esportazione terminata Schede US", "Esportazione terminata Elenco US",
+               "Esportazione terminata Elenco Foto", "Esportazione terminata Elenco Foto senza thumbnail",
+               "L'elenco US non può essere esportato: devi riempire prima le schede US",
+               "L'elenco foto non può essere esportato perché non hai immagini taggate.", "ATTENZIONE"),
+        'en': ("Export finished: SU forms", "Export finished: SU list", "Export finished: photo list",
+               "Export finished: photo list without thumbnails",
+               "The SU list cannot be exported: fill in the SU forms first",
+               "The photo list cannot be exported because there are no tagged images.", "WARNING"),
+        'de': ("Export beendet: SE-Formulare", "Export beendet: SE-Liste", "Export beendet: Fotoliste",
+               "Export beendet: Fotoliste ohne Miniaturansichten",
+               "Die SE-Liste kann nicht exportiert werden: füllen Sie zuerst die SE-Formulare aus",
+               "Die Fotoliste kann nicht exportiert werden, da keine markierten Bilder vorhanden sind.", "WARNUNG"),
+        'fr': ("Exportation terminée : fiches US", "Exportation terminée : liste US",
+               "Exportation terminée : liste des photos", "Exportation terminée : liste des photos sans vignettes",
+               "La liste US ne peut pas être exportée : remplissez d'abord les fiches US",
+               "La liste des photos ne peut pas être exportée : aucune image n'est étiquetée.", "ATTENTION"),
+        'es': ("Exportación terminada: fichas UE", "Exportación terminada: lista UE",
+               "Exportación terminada: lista de fotos", "Exportación terminada: lista de fotos sin miniaturas",
+               "La lista UE no se puede exportar: primero rellene las fichas UE",
+               "La lista de fotos no se puede exportar: no hay imágenes etiquetadas.", "ATENCIÓN"),
+        'ca': ("Exportació finalitzada: fitxes UE", "Exportació finalitzada: llista UE",
+               "Exportació finalitzada: llista de fotos", "Exportació finalitzada: llista de fotos sense miniatures",
+               "La llista UE no es pot exportar: primer heu d'omplir les fitxes UE",
+               "La llista de fotos no es pot exportar: no hi ha imatges etiquetades.", "ATENCIÓ"),
+        'ro': ("Export finalizat: fișe US", "Export finalizat: listă US", "Export finalizat: listă fotografii",
+               "Export finalizat: listă fotografii fără miniaturi",
+               "Lista US nu poate fi exportată: completați mai întâi fișele US",
+               "Lista de fotografii nu poate fi exportată: nu există imagini etichetate.", "ATENȚIE"),
+        'pt': ("Exportação concluída: fichas UE", "Exportação concluída: lista UE",
+               "Exportação concluída: lista de fotografias", "Exportação concluída: lista de fotografias sem miniaturas",
+               "A lista UE não pode ser exportada: preencha primeiro as fichas UE",
+               "A lista de fotografias não pode ser exportada: não há imagens etiquetadas.", "ATENÇÃO"),
+        'el': ("Η εξαγωγή ολοκληρώθηκε: δελτία ΣΜ", "Η εξαγωγή ολοκληρώθηκε: κατάλογος ΣΜ",
+               "Η εξαγωγή ολοκληρώθηκε: κατάλογος φωτογραφιών",
+               "Η εξαγωγή ολοκληρώθηκε: κατάλογος φωτογραφιών χωρίς μικρογραφίες",
+               "Ο κατάλογος ΣΜ δεν μπορεί να εξαχθεί: συμπληρώστε πρώτα τα δελτία ΣΜ",
+               "Ο κατάλογος φωτογραφιών δεν μπορεί να εξαχθεί: δεν υπάρχουν επισημασμένες εικόνες.", "ΠΡΟΣΟΧΗ"),
+        'ar': ("اكتمل تصدير بطاقات الوحدة الطبقية", "اكتمل تصدير قائمة الوحدات", "اكتمل تصدير قائمة الصور",
+               "اكتمل تصدير قائمة الصور بدون صور مصغرة", "لا يمكن تصدير القائمة، يجب ملء البطاقات أولا",
+               "لا يمكن تصدير قائمة الصور لعدم وجود صور موسومة.", "تحذير"),
+        'pl': ("Eksport zakończony: karty JS", "Eksport zakończony: wykaz JS", "Eksport zakończony: wykaz zdjęć",
+               "Eksport zakończony: wykaz zdjęć bez miniatur",
+               "Wykazu JS nie można wyeksportować: najpierw wypełnij karty JS",
+               "Wykazu zdjęć nie można wyeksportować: brak oznaczonych zdjęć.", "UWAGA"),
+    }
 
-            if self.checkBox_e_foto.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list_foto = self.generate_list_foto()
-                try:
-                        if bool(data_list_foto):
-                            US_index_pdf.build_index_Foto_2_en(data_list_foto, data_list_foto[0][0])
-                            QMessageBox.information(self, 'Ok', "Export finished Photo List without thumbanil",QMessageBox.StandardButton.Ok)
-                        else:
-                            QMessageBox.warning(self, 'WARNING', "The photo list cannot be exported because you do not have tagged images.",QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'WARNING',str(e),QMessageBox.StandardButton.Ok)
-        elif self.L=='de':
-            if self.checkBox_s_us.isChecked():
-                US_pdf_sheet = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                US_pdf_sheet.build_US_sheets_de(data_list)
-                QMessageBox.warning(self, "Okay", "Export beendet",QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            if self.checkBox_e_us.isChecked() :
-                US_index_pdf = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        US_index_pdf.build_index_US_de(data_list, data_list[0][0])
-                        QMessageBox.warning(self, "Okay", "Export beendet",QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'WARNUNG', 'Die SE-Liste kann nicht exportiert werden, Sie müssen zuerst die SE-Formulare ausfüllen',QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'WARNUNG',str(e),QMessageBox.StandardButton.Ok)
-            else:
-                pass
-            if self.checkBox_e_foto_t.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list_foto = self.generate_list_foto()
-                try:
-                        if bool(data_list_foto):
-                            US_index_pdf.build_index_Foto_de(data_list_foto, data_list_foto[0][0])
-                            QMessageBox.warning(self, "Okay", "Fertige Fotoliste exportieren",QMessageBox.StandardButton.Ok)
-                        else:
-                            QMessageBox.warning(self, 'WARNUNG', 'Die Fotoliste kann nicht exportiert werden, da Sie keine markierten Bilder haben.',QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'WARNUNG',str(e),QMessageBox.StandardButton.Ok)
-            if self.checkBox_e_foto.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list_foto = self.generate_list_foto()
-                try:
-                        if bool(data_list_foto):
-                            US_index_pdf.build_index_Foto_2_de(data_list_foto, data_list_foto[0][0])
-                            QMessageBox.warning(self, 'Ok', 'Fertige Fotoliste ohne Daumenballen exportieren',QMessageBox.StandardButton.Ok)
-                        else:
-                            QMessageBox.warning(self, 'WARNUNG', 'Die Fotoliste kann nicht exportiert werden, da Sie keine markierten Bilder haben.',QMessageBox.StandardButton.Ok)
-                except Exception as e :
-                    QMessageBox.warning(self, 'WARNUNG',str(e),QMessageBox.StandardButton.Ok)
-        elif self.L=='fr':
-            if self.checkBox_s_us.isChecked():
-                US_pdf_sheet = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                US_pdf_sheet.build_US_sheets_fr(data_list)
-                QMessageBox.warning(self, 'Ok', "Exportation terminée Fiches US", QMessageBox.StandardButton.Ok)
-            if self.checkBox_e_us.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        US_index_pdf.build_index_US(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok', "Exportation terminée Liste US", QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'ATTENTION', "La liste US ne peut pas être exportée, vous devez d'abord remplir les fiches US", QMessageBox.StandardButton.Ok)
-                except Exception as e:
-                    QMessageBox.warning(self, 'ATTENTION', str(e), QMessageBox.StandardButton.Ok)
-        elif self.L=='es':
-            if self.checkBox_s_us.isChecked():
-                US_pdf_sheet = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                US_pdf_sheet.build_US_sheets_es(data_list)
-                QMessageBox.warning(self, 'Ok', "Exportación terminada Fichas UE", QMessageBox.StandardButton.Ok)
-            if self.checkBox_e_us.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        US_index_pdf.build_index_US(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok', "Exportación terminada Lista UE", QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'ATENCIÓN', "La lista UE no se puede exportar, primero debe completar las fichas UE", QMessageBox.StandardButton.Ok)
-                except Exception as e:
-                    QMessageBox.warning(self, 'ATENCIÓN', str(e), QMessageBox.StandardButton.Ok)
-        elif self.L=='ar':
-            if self.checkBox_s_us.isChecked():
-                US_pdf_sheet = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                US_pdf_sheet.build_US_sheets_ar(data_list)
-                QMessageBox.warning(self, 'حسنا', "اكتمل تصدير بطاقات الوحدة الطبقية", QMessageBox.StandardButton.Ok)
-            if self.checkBox_e_us.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        US_index_pdf.build_index_US(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'حسنا', "اكتمل تصدير قائمة الوحدات", QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'تحذير', "لا يمكن تصدير القائمة، يجب ملء البطاقات أولا", QMessageBox.StandardButton.Ok)
-                except Exception as e:
-                    QMessageBox.warning(self, 'تحذير', str(e), QMessageBox.StandardButton.Ok)
-        elif self.L=='ca':
-            if self.checkBox_s_us.isChecked():
-                US_pdf_sheet = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                US_pdf_sheet.build_US_sheets_ca(data_list)
-                QMessageBox.warning(self, 'Ok', "Exportació finalitzada Fitxes UE", QMessageBox.StandardButton.Ok)
-            if self.checkBox_e_us.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        US_index_pdf.build_index_US(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok', "Exportació finalitzada Llista UE", QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'ATENCIÓ', "La llista UE no es pot exportar, primer heu d'omplir les fitxes UE", QMessageBox.StandardButton.Ok)
-                except Exception as e:
-                    QMessageBox.warning(self, 'ATENCIÓ', str(e), QMessageBox.StandardButton.Ok)
-        elif self.L=='pl':
-            if self.checkBox_s_us.isChecked():
-                US_pdf_sheet = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                US_pdf_sheet.build_US_sheets_pl(data_list)
-                QMessageBox.warning(self, 'Ok', "Eksport zakończony: karty JS", QMessageBox.StandardButton.Ok)
-            if self.checkBox_e_us.isChecked():
-                US_index_pdf = generate_US_pdf()
-                data_list = self.generate_list_pdf()
-                try:
-                    if bool(data_list):
-                        US_index_pdf.build_index_US(data_list, data_list[0][0])
-                        QMessageBox.warning(self, 'Ok', "Eksport zakończony: wykaz JS", QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, 'UWAGA', "Wykazu JS nie można wyeksportować: najpierw wypełnij karty JS", QMessageBox.StandardButton.Ok)
-                except Exception as e:
-                    QMessageBox.warning(self, 'UWAGA', str(e), QMessageBox.StandardButton.Ok)
+    def on_pushButton_print_pressed(self):
+        """SU sheets, SU list and the two photo lists in every UI language
+        (14 Dec 2026): before, ro/pt/el exported nothing, fr/es/ar/ca/pl
+        got the Italian list and no photo list. Languages without their own
+        layout get the English one (see generate_US_pdf.build_*_lang)."""
+        lang = str(self.L or 'en')[:2]
+        done_sheets, done_list, done_foto, done_foto2, empty, no_foto, warn = \
+            self._PDF_MESSAGES.get(lang, self._PDF_MESSAGES['en'])
+        pdf = generate_US_pdf()
+
+        def export(build, data_list, done, missing):
+            try:
+                if data_list:
+                    build(data_list)
+                    QMessageBox.information(self, 'Ok', done, QMessageBox.StandardButton.Ok)
+                else:
+                    QMessageBox.warning(self, warn, missing, QMessageBox.StandardButton.Ok)
+            except Exception as e:  # noqa: BLE001 — shown to the user, never silent
+                QMessageBox.warning(self, warn, str(e), QMessageBox.StandardButton.Ok)
+
+        if self.checkBox_s_us.isChecked():
+            export(lambda d: pdf.build_US_sheets_lang(d, lang), self.generate_list_pdf(), done_sheets, empty)
+        if self.checkBox_e_us.isChecked():
+            export(lambda d: pdf.build_index_US_lang(d, d[0][0], lang), self.generate_list_pdf(), done_list, empty)
+        if self.checkBox_e_foto_t.isChecked():
+            export(lambda d: pdf.build_index_Foto_lang(d, d[0][0], lang), self.generate_list_foto(), done_foto, no_foto)
+        if self.checkBox_e_foto.isChecked():
+            export(lambda d: pdf.build_index_Foto_2_lang(d, d[0][0], lang), self.generate_list_foto(), done_foto2, no_foto)
+
     def setPathpdf(self):
         s = QgsSettings()
         dbpath = QFileDialog.getOpenFileName(

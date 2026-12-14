@@ -53,11 +53,15 @@ LABEL_BG = colors.HexColor('#F8F9FA')  # Very light gray
 BORDER_COLOR = colors.HexColor('#BDC3C7')  # Medium gray
 INFO_BG = colors.HexColor('#EBF5FB')  # Light blue
 
-# Fonts. The standard Helvetica has no glyphs for Polish (ą ć ę ł ń ś ź ż):
-# languages listed in _UNICODE_FONT_LANGS use Cambria (registered under its
-# own family name), every other language keeps Helvetica exactly as before.
+# Fonts. The standard Helvetica has no glyphs for Polish (ą ć ę ł ń ś ź ż),
+# Romanian (ș ț) or Greek, and the record values of any report may hold them:
+# every report uses Cambria (registered under its own family name) when it is
+# installed, Helvetica otherwise.
 _HELVETICA_FONTS = {'regular': 'Helvetica', 'bold': 'Helvetica-Bold'}
-_UNICODE_FONT_LANGS = ('PL',)
+_UNICODE_FONT_LANGS = ('IT', 'EN', 'DE', 'FR', 'ES', 'CA', 'RO', 'PT', 'EL', 'PL')
+# No font here draws Arabic (and reportlab does not shape it): the Arabic UI
+# gets the English report, as the other PDF sheets do.
+_TEXT_LANG = {'AR': 'EN'}
 _unicode_fonts = None
 _report_fonts = dict(_HELVETICA_FONTS)
 
@@ -603,8 +607,9 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
         raise ImportError("ReportLab is required for PDF generation")
 
     # Get labels
-    labels = get_labels(lang)
     lang = lang.upper() if lang else 'IT'
+    lang = _TEXT_LANG.get(lang, lang)
+    labels = get_labels(lang)
     _set_report_fonts(lang)
 
     # Create document

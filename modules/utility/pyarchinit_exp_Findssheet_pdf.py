@@ -23,6 +23,7 @@
 import datetime
 from datetime import date
 from qgis.PyQt.QtWidgets import QDialog, QMessageBox
+from .pdf_page_label import page_label
 from reportlab.lib import colors
 
 # --- Safe eval override (post-2026-05-21 hotfix) ----------------------------
@@ -120,8 +121,8 @@ def _make_qr_image(text, size_cm=5.0):
     return _RLImage(buf, width=size_cm * _cm, height=size_cm * _cm)
 
 
-# i18n strings for box labels (3 languages currently supported by the
-# old code; falls back to 'it' for unknown lang codes).
+# i18n strings for box labels; a language without its own strings (ar)
+# falls back to English.
 TR_LABEL = {
     'it': {
         'sito': 'Sito',
@@ -153,7 +154,78 @@ TR_LABEL = {
         'scan_hint': 'Scan for ID',
         'no_data': '—',
     },
+    'fr': {
+        'sito': 'Site',
+        'cassa': 'Caisse',
+        'luogo': 'Lieu de conservation',
+        'us': 'Unités stratigraphiques',
+        'materiali': 'Liste du mobilier',
+        'generato': 'Généré le',
+        'scan_hint': "Scanner pour l'ID",
+        'no_data': '—',
+    },
+    'es': {
+        'sito': 'Yacimiento',
+        'cassa': 'Caja',
+        'luogo': 'Lugar de conservación',
+        'us': 'Unidades estratigráficas',
+        'materiali': 'Lista de materiales',
+        'generato': 'Generado el',
+        'scan_hint': 'Escanear para ID',
+        'no_data': '—',
+    },
+    'ca': {
+        'sito': 'Jaciment',
+        'cassa': 'Caixa',
+        'luogo': 'Lloc de conservació',
+        'us': 'Unitats estratigràfiques',
+        'materiali': 'Llista de materials',
+        'generato': 'Generat el',
+        'scan_hint': "Escaneja per a l'ID",
+        'no_data': '—',
+    },
+    'ro': {
+        'sito': 'Sit',
+        'cassa': 'Cutie',
+        'luogo': 'Loc de păstrare',
+        'us': 'Unități stratigrafice',
+        'materiali': 'Lista materialelor',
+        'generato': 'Generat la',
+        'scan_hint': 'Scanați pentru ID',
+        'no_data': '—',
+    },
+    'pt': {
+        'sito': 'Sítio',
+        'cassa': 'Caixa',
+        'luogo': 'Local de conservação',
+        'us': 'Unidades estratigráficas',
+        'materiali': 'Lista de materiais',
+        'generato': 'Gerado em',
+        'scan_hint': 'Digitalizar para ID',
+        'no_data': '—',
+    },
+    'el': {
+        'sito': 'Θέση',
+        'cassa': 'Κιβώτιο',
+        'luogo': 'Τόπος φύλαξης',
+        'us': 'Στρωματογραφικές μονάδες',
+        'materiali': 'Κατάλογος ευρημάτων',
+        'generato': 'Δημιουργήθηκε στις',
+        'scan_hint': 'Σάρωση για ID',
+        'no_data': '—',
+    },
+    'pl': {
+        'sito': 'Stanowisko',
+        'cassa': 'Skrzynka',
+        'luogo': 'Miejsce przechowywania',
+        'us': 'Jednostki stratygraficzne',
+        'materiali': 'Wykaz zabytków',
+        'generato': 'Wygenerowano',
+        'scan_hint': 'Zeskanuj, aby odczytać ID',
+        'no_data': '—',
+    },
 }
+# Arabic: Cambria has no Arabic glyphs, so the labels stay English.
 # ----------------------------------------------------------------------------
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -200,7 +272,7 @@ class NumberedCanvas_Findssheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_FINDSindex(canvas.Canvas):
@@ -227,7 +299,7 @@ class NumberedCanvas_FINDSindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_CASSEindex(canvas.Canvas):
@@ -254,7 +326,7 @@ class NumberedCanvas_CASSEindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             "Pag. %d di %d" % (self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
 class single_Finds_pdf_sheet(object):
@@ -1270,7 +1342,7 @@ class Box_labels_Finds_pdf_sheet(object):
     # that future inventory apps can parse.
 
     def _render_label(self, lang='it'):
-        t = TR_LABEL.get(lang, TR_LABEL['it'])
+        t = TR_LABEL.get(lang, TR_LABEL['en'])
 
         # --- Styles ---
         styles = getSampleStyleSheet()
@@ -1318,7 +1390,7 @@ class Box_labels_Finds_pdf_sheet(object):
         )
         styFooter = ParagraphStyle(
             'BoxLabelFooter', parent=styles['Normal'],
-            fontName='VeraIt', fontSize=8, leading=10,
+            fontName='Cambria', fontSize=8, leading=10,
             textColor=colors.HexColor('#888888'),
             alignment=0, spaceBefore=0, spaceAfter=0,
         )
@@ -1527,7 +1599,7 @@ class CASSE_index_pdf_sheet(object):
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
         styNormal.fontSize = 10
-
+        styNormal.fontName = 'Cambria'
         # self.unzip_rapporti_stratigrafici()
 
         num_cassa = Paragraph("<b>Nr.</b><br/>" + str(self.cassa), styNormal)
@@ -1559,7 +1631,7 @@ class CASSE_index_pdf_sheet(object):
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
         styNormal.fontSize = 10
-
+        styNormal.fontName = 'Cambria'
         # self.unzip_rapporti_stratigrafici()
 
         num_cassa = Paragraph("<b>Nr.</b><br/>" + str(self.cassa), styNormal)
@@ -2329,6 +2401,7 @@ class generate_reperti_pdf(object):
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -2392,6 +2465,7 @@ class generate_reperti_pdf(object):
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -2515,6 +2589,7 @@ class generate_reperti_pdf(object):
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -2577,6 +2652,7 @@ class generate_reperti_pdf(object):
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -2618,8 +2694,10 @@ class generate_reperti_pdf(object):
         elements = []
         for i in range(len(records)):
             single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            elements.append(single_finds_sheet.create_sheet())
-            elements.append(PageBreak())
+            sheet = single_finds_sheet.create_sheet()
+            if sheet is None:  # n_reperto 0: no RA sheet
+                continue
+            elements += [sheet, PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep,'Scheda Reperti.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -2629,8 +2707,10 @@ class generate_reperti_pdf(object):
         elements = []
         for i in range(len(records)):
             single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            elements.append(single_finds_sheet.create_sheet_de())
-            elements.append(PageBreak())
+            sheet = single_finds_sheet.create_sheet_de()
+            if sheet is None:  # n_reperto 0: no RA sheet
+                continue
+            elements += [sheet, PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Formular_Finds.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -2640,8 +2720,10 @@ class generate_reperti_pdf(object):
         elements = []
         for i in range(len(records)):
             single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            elements.append(single_finds_sheet.create_sheet_en())
-            elements.append(PageBreak())
+            sheet = single_finds_sheet.create_sheet_en()
+            if sheet is None:  # n_reperto 0: no RA sheet
+                continue
+            elements += [sheet, PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Finds_form.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -2653,8 +2735,10 @@ class generate_reperti_pdf(object):
         elements = []
         for i in range(len(records)):
             single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            elements.append(single_finds_sheet.create_sheet_fr())
-            elements.append(PageBreak())
+            sheet = single_finds_sheet.create_sheet_fr()
+            if sheet is None:  # n_reperto 0: no RA sheet
+                continue
+            elements += [sheet, PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fiche_Materiel.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -2666,8 +2750,10 @@ class generate_reperti_pdf(object):
         elements = []
         for i in range(len(records)):
             single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            elements.append(single_finds_sheet.create_sheet_es())
-            elements.append(PageBreak())
+            sheet = single_finds_sheet.create_sheet_es()
+            if sheet is None:  # n_reperto 0: no RA sheet
+                continue
+            elements += [sheet, PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Ficha_Materiales.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -2679,8 +2765,10 @@ class generate_reperti_pdf(object):
         elements = []
         for i in range(len(records)):
             single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            elements.append(single_finds_sheet.create_sheet_ar())
-            elements.append(PageBreak())
+            sheet = single_finds_sheet.create_sheet_ar()
+            if sheet is None:  # n_reperto 0: no RA sheet
+                continue
+            elements += [sheet, PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Bitaqa_Mawad.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -2692,8 +2780,10 @@ class generate_reperti_pdf(object):
         elements = []
         for i in range(len(records)):
             single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            elements.append(single_finds_sheet.create_sheet_ca())
-            elements.append(PageBreak())
+            sheet = single_finds_sheet.create_sheet_ca()
+            if sheet is None:  # n_reperto 0: no RA sheet
+                continue
+            elements += [sheet, PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fitxa_Materials.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -2705,8 +2795,10 @@ class generate_reperti_pdf(object):
         elements = []
         for i in range(len(records)):
             single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            elements.append(single_finds_sheet.create_sheet_pl())
-            elements.append(PageBreak())
+            sheet = single_finds_sheet.create_sheet_pl()
+            if sheet is None:  # n_reperto 0: no RA sheet
+                continue
+            elements += [sheet, PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Karta_Zabytkow.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -2739,7 +2831,7 @@ class generate_reperti_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>ELENCO MATERIALI</b><br/><b>Scavo: %s</b>" % ('l'), styH1))
+        lst.append(Paragraph("<b>ELENCO MATERIALI</b><br/><b>Scavo: %s</b>" % (sito), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2784,6 +2876,7 @@ class generate_reperti_pdf(object):
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -2834,6 +2927,7 @@ class generate_reperti_pdf(object):
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
 
@@ -2944,10 +3038,11 @@ class generate_reperti_pdf(object):
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
         lst = [logo]
-        lst.append(Paragraph("<b>LISTE BOX MATERIAL</b><br/><b>Scavo: %s,  Data: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>KISTENLISTE</b><br/><b>Fundstelle: %s,  Datum: %s</b>" % (sito, data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2993,10 +3088,11 @@ class generate_reperti_pdf(object):
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
 
         data = self.datestrfdate()
         lst = [logo]
-        lst.append(Paragraph("<b>LISTE BOX MATERIAL</b><br/><b>Scavo: %s,  Data: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>BOX LIST</b><br/><b>Site: %s,  Date: %s</b>" % (sito, data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -3023,39 +3119,37 @@ class generate_reperti_pdf(object):
         doc.build(lst)
 
         f.close()   
-    def build_box_labels_Finds(self, records, sito):
+    # Box labels: one layout, strings per language (TR_LABEL); the file
+    # name follows the language too (it/de/en kept as before).
+    BOX_LABEL_FILES = {
+        'it': 'Etichette Casse Materiali.pdf',
+        'de': 'liste_box_material.pdf',
+        'en': 'list_box_material.pdf',
+        'fr': 'Etiquettes_caisses_mobilier.pdf',
+        'es': 'Etiquetas_cajas_materiales.pdf',
+        'ca': 'Etiquetes_caixes_materials.pdf',
+        'ro': 'Etichete_cutii_materiale.pdf',
+        'pt': 'Etiquetas_caixas_materiais.pdf',
+        'el': 'Box_labels_finds_el.pdf',
+        'pl': 'Etykiety_skrzynek_zabytkow.pdf',
+    }
+
+    def build_box_labels_Finds(self, records, sito, lang='it'):
         elements = []
         for i in range(len(records)):
             single_finds_sheet = Box_labels_Finds_pdf_sheet(records[i], sito)
-            elements.append(single_finds_sheet.create_sheet())
+            elements.append(single_finds_sheet._render_label(lang=lang))
             elements.append(PageBreak())
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Etichette Casse Materiali.pdf')
+        name = self.BOX_LABEL_FILES.get(lang, self.BOX_LABEL_FILES['en'])
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29.7 * cm), showBoundary=0.0, topMargin=20, bottomMargin=20,
                                 leftMargin=20, rightMargin=20)
         doc.build(elements)
         f.close()
+
     def build_box_labels_Finds_de(self, records, sito):
-        elements = []
-        for i in range(len(records)):
-            single_finds_sheet = Box_labels_Finds_pdf_sheet(records[i], sito)
-            elements.append(single_finds_sheet.create_sheet_de())
-            elements.append(PageBreak())
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'liste_box_material.pdf')
-        f = open(filename, "wb")
-        doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29.7 * cm), showBoundary=0.0, topMargin=20, bottomMargin=20,
-                                leftMargin=20, rightMargin=20)
-        doc.build(elements)
-        f.close()
+        self.build_box_labels_Finds(records, sito, 'de')
+
     def build_box_labels_Finds_en(self, records, sito):
-        elements = []
-        for i in range(len(records)):
-            single_finds_sheet = Box_labels_Finds_pdf_sheet(records[i], sito)
-            elements.append(single_finds_sheet.create_sheet_en())
-            elements.append(PageBreak())
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'list_box_material.pdf')
-        f = open(filename, "wb")
-        doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29.7 * cm), showBoundary=0.0, topMargin=20, bottomMargin=20,
-                                leftMargin=20, rightMargin=20)
-        doc.build(elements)
-        f.close()   
+        self.build_box_labels_Finds(records, sito, 'en')
