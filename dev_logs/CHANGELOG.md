@@ -5,6 +5,26 @@
 
 ---
 
+## [feat] - 2026-12-14 — Provenienza dei media nel deposito StratiGraph — 5.23.0-alpha
+
+#### Added / Aggiunto
+- **Ogni file arriva nella stanza con la sua scheda di provenienza** (`POST /v1/rooms/{room}/objects`, profilo `em-bucket-dtc/1`, decisione E.D. 27 nov; esempio di E.D. del 14 dic): autore, licenza, data di acquisizione, tipo (`photo` per le immagini, `field_drawing` per le piante di scavo, `download` con URL/DOI, `local_import` per il resto). Il deposito avviene PRIMA dell'import della stanza di s3dgraphy, che poi trova i byte già lì e non usa più la vecchia `PUT …/asset` (deprecata, tolta in 1.8). Vale per «Invia il sito» e «Invia le modifiche». Nuovo `modules/stratigraph/media_provenance.py`.
+- **Valori predefiniti per sito, non media per media**: fotografo (con ORCID) e licenza del sito; l'EXIF (`Artist`, `DateTimeOriginal`) ha la precedenza; una foto senza data prende quella della scheda US, dichiarandolo nella nota. L'autore NON è lo schedatore (E.D.). I valori usati vengono scritti nel media vuoto, così una licenza cambiata dopo non cambia quella dei file già depositati.
+- **Lotti per tipo, giorno e autore**: il nodo fa UNA acquisizione di un lotto (misurato: 193 file sotto un nome = un atto, una data, una nota).
+- **Scaricamento**: per i media nuovi pyArchInit rilegge dal nodo (`GET …/objects/{sha}/dtc`) licenza, autore e data — solo i nodi di quel file, non del suo lotto — e li scrive nelle colonne vuote.
+- **Interfaccia**: pulsante «Provenienza dei media…» nella scheda Sito e nella finestra della stanza (fotografo, ORCID, licenza, «Applica ora ai media senza valori»); nel Media Manager tasto destro sulle miniature per correggere più media insieme (si scrivono solo i campi compilati; avviso se un nome corrisponde a più file). La finestra della stanza avvisa prima dell'invio se il sito non ha licenza e riporta quanti file sono partiti con la scheda. Testi in 10 lingue.
+
+#### Database
+- `media_table`: `autore`, `autore_orcid`, `licenza`, `data_acquisizione`, `fonte_url` (TEXT); `site_table`: `fotografo`, `fotografo_orcid`, `licenza` (TEXT). Aggiunte su: database SQLite esistenti (`sqlite_db_updater`, rilevate da `needs_update`), PostgreSQL esistenti (`postgres_db_updater.run_essential_migrations`), template vuoti `pyarchinit.sqlite` / `pyarchinit_db.sqlite` / `pyarchinit_db_test.sqlite`, SQL di creazione PostgreSQL (`pyarchinit_schema_updated.sql`, `pyarchinit_schema_clean.sql`), entità e strutture (`MEDIA`, `SITE`, `structures`, `structures_metadata`). Colonne vuote: i database esistenti funzionano senza toccare niente.
+
+#### Verified / Verificato
+- Nodo locale stratigraph-server dev148: due foto nuove (una con EXIF autore/data, una senza) → depositate con la scheda; B da database vuoto riceve autore, licenza e data; secondo invio = tutto «già noto». Andata e ritorno completa a due PC con la provenienza invariata nei risultati. `tests/sync/test_media_provenance.py` (25 test).
+
+#### Note per il nodo
+- Un autore senza ORCID viene scartato dal nodo (l'enunciato d'autore ha come valore l'ORCID): pyArchInit lo conserva come nome nella nota del lotto. Da segnalare a E.D.
+
+---
+
 ## [chore] - 2026-12-14 — s3dgraphy dev194, nomi dei colleghi dal nodo — 5.22.0-alpha
 
 #### Changed / Cambiato

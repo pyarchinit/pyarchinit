@@ -16,7 +16,12 @@ class MEDIA(object):
                  filepath,
                  descrizione,
                  tags,
-                 entity_uuid=None
+                 entity_uuid=None,
+                 autore=None,
+                 autore_orcid=None,
+                 licenza=None,
+                 data_acquisizione=None,
+                 fonte_url=None
                  ):
         self.id_media = id_media  # 0
         self.mediatype = mediatype  # 1
@@ -26,6 +31,13 @@ class MEDIA(object):
         self.descrizione = descrizione  # 5
         self.tags = tags  # 5
         self.entity_uuid = entity_uuid if entity_uuid else str(uuid.uuid4())
+        # provenance of the file (StratiGraph deposit, profile em-bucket-dtc/1):
+        # empty = the site's default, filled in when the medium is first sent
+        self.autore = autore
+        self.autore_orcid = autore_orcid
+        self.licenza = licenza
+        self.data_acquisizione = data_acquisizione
+        self.fonte_url = fonte_url
 
     # def __repr__"
     def __repr__(self):

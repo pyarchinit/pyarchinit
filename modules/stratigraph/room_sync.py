@@ -31,6 +31,7 @@ from __future__ import annotations
 import ast
 import json
 import os
+import time
 import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
@@ -650,6 +651,19 @@ def push_new(found: Dict[str, Any], *, node: str, room: str, token: str) -> Dict
     from s3dgraphy.room_import import node as nodeio
     delta = found["delta"]
     uploaded = 0
+    provenance = None
+    new_files = [n for n in delta.nodes if n.get("node_type") == "resource"
+                 and os.path.isfile(str((n.get("data") or {}).get("url") or ""))]
+    if new_files and found.get("connection_url"):
+        # each new file WITH its story (POST …/objects): the upload below then
+        # finds the bytes in the room and sends nothing
+        try:
+            from .media_provenance import deposit_nodes
+            provenance = deposit_nodes(new_files, found["connection_url"], found["site"],
+                                       node=node, room=room, token=token,
+                                       lot_name=f"pyArchInit · Send changes {time.strftime('%Y-%m-%d')}")
+        except Exception as e:  # noqa: BLE001 — the stories never stop the send
+            provenance = {"error": f"{type(e).__name__}: {e}"}
     for n in delta.nodes:
         data = n.get("data") or {}
         local = str(data.get("url") or "")
@@ -681,6 +695,7 @@ def push_new(found: Dict[str, Any], *, node: str, room: str, token: str) -> Dict
         return {"applied": 0, "refused": [], "requests": 0, "uploaded": 0, "fields": 0, "removals": 0}
     sent = nodeio.send_ops(node_base(node), token, room, ops, graph_id=found["graph_id"])
     sent["uploaded"] = uploaded
+    sent["provenance"] = provenance
     sent["fields"] = len(fields)
     sent["removals"] = len(removals)
     if found.get("base") and found.get("connection_url") and not sent.get("refused"):

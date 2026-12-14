@@ -44,6 +44,12 @@ class Site_table:
                      # StratiGraph persistent identifier (UUID v4)
                      Column('entity_uuid', Text),
 
+                     # Defaults for the provenance of the site's media
+                     # (StratiGraph deposit): photographer and licence
+                     Column('fotografo', Text),
+                     Column('fotografo_orcid', Text),
+                     Column('licenza', Text),
+
                      # Unique constraint ensuring the site name is unique
                      UniqueConstraint('sito', name='ID_sito_unico')
                      )

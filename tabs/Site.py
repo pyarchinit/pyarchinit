@@ -408,6 +408,16 @@ class pyarchinit_Site(QDialog, MAIN_DIALOG_CLASS):
         # Add theme toggle button (positioned in top-right corner)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
 
+        # the site's photographer and licence for its media (StratiGraph deposit)
+        try:
+            from ..gui.media_provenance_dialog import t as _pt
+            self.pushButton_media_provenance = QPushButton(_pt("action"), self)
+            self.pushButton_media_provenance.clicked.connect(self._open_media_provenance)
+            grid = self.gridLayout_6
+            grid.addWidget(self.pushButton_media_provenance, grid.rowCount(), 2, 1, 3)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print(f"media provenance button: {e}")
+
         self.canvas = iface.mapCanvas()
         self.layerid = ''
         #self.layer = None
@@ -631,6 +641,13 @@ class pyarchinit_Site(QDialog, MAIN_DIALOG_CLASS):
         self.pushButton_save.setEnabled(n)
 
         self.pushButton_sort.setEnabled(n)
+
+    def _open_media_provenance(self):
+        site = str(self.comboBox_sito.currentText()).strip()
+        if not site:
+            return
+        from ..gui.media_provenance_dialog import SiteProvenanceDialog
+        SiteProvenanceDialog(Connection().conn_str(), site, self).exec()
 
     def on_pushButton_connect_pressed(self):
         """This method establishes a connection between GUI and database"""

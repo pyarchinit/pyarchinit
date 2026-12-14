@@ -35,6 +35,16 @@ class Media_table:
                      # StratiGraph persistent identifier (UUID v4)
                      Column('entity_uuid', Text),
 
+                     # Provenance of the file, sent with it to a StratiGraph
+                     # room (profile em-bucket-dtc/1): who made it, under which
+                     # licence, when it was captured, where it was retrieved from.
+                     # Empty = the site's default, filled in at the first send.
+                     Column('autore', Text),
+                     Column('autore_orcid', Text),
+                     Column('licenza', Text),
+                     Column('data_acquisizione', Text),
+                     Column('fonte_url', Text),
+
                      # Unique constraint ensuring the filepath is unique
                      UniqueConstraint('filepath', name='ID_media_unico')
                      )

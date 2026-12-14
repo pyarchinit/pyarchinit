@@ -22,6 +22,11 @@ class Media_table:
                         Column('descrizione', Text),
                         Column('tags', Text),
                         Column('entity_uuid', Text),
+                        Column('autore', Text),
+                        Column('autore_orcid', Text),
+                        Column('licenza', Text),
+                        Column('data_acquisizione', Text),
+                        Column('fonte_url', Text),
 
                         # explicit/composite unique constraint.  'name' is optional.
                         UniqueConstraint('filepath', name='ID_media_unico')

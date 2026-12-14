@@ -287,6 +287,17 @@ Fotos, Videos, 3D-Modelle und Dokumente, die mit SE-Datensaetzen verknuepft sind
 
 > **Fig. 10**: Ein Foto, das nach dem Senden der Fundstelle zur SE 3 hinzugefuegt wurde: der Vergleich findet es und Änderungen senden laedt Datei und Verknuepfung hoch
 
+### Herkunft der Medien: Autor, Lizenz, Datum
+
+Jede Datei erreicht den Raum mit ihrem Herkunftsdatensatz (Profil `em-bucket-dtc/1`): wer sie gemacht hat, unter welcher Lizenz, wann. Nichts wird Medium für Medium ausgefüllt: Es wird einmal pro Fundstelle festgelegt, und Drag and Drop bleibt wie immer.
+
+1. Im **Formular Fundstelle** (oder im Raumfenster) auf **Herkunft der Medien…** klicken und den **Standard-Fotografen** (mit ORCID, falls vorhanden) und die **Lizenz** der Fundstelle angeben, zum Beispiel `CC-BY-4.0`. **Jetzt auf Medien ohne Werte anwenden** schreibt sie sofort in die Medien, die keine haben.
+2. Beim Senden übernimmt jedes Medium ohne eigene Werte die der Fundstelle. **Autor** und **Datum** aus der Kamera (EXIF) haben Vorrang; ein Foto ohne Datum erhält das Datum des SE-Formulars, und der Datensatz sagt es. Die verwendeten Werte werden in das Medium geschrieben, damit eine später geänderte Lizenz die bereits hinterlegter Dateien nicht ändert.
+3. Ausnahmen (Fotos eines Kollegen, Archivbilder) werden im **Media Manager** korrigiert: Miniaturen auswählen, Rechtsklick, **Herkunft der Medien…**. Nur ausgefüllte Felder werden geschrieben. Für ein heruntergeladenes Bild URL oder DOI angeben: Es wird als «Download» erklärt.
+4. Grabungspläne gehen als Feldzeichnungen, mit der Lizenz der Fundstelle und dem Datum des Plans (oder des SE-Formulars).
+
+Hat die Fundstelle keine Lizenz, sagt **Fundstelle senden** es vor dem Start: Ohne Lizenz lehnt der Knoten den Datensatz ab, und diese Dateien kommen ohne Herkunft an. **Aus dem Raum holen** liest Autor, Lizenz und Datum der neuen Medien vom Knoten zurück und schreibt sie in die Datenbank. Der Autor bleibt ein Name in der Notiz des Loses, bis er eine ORCID hat: Der Knoten erfasst einen Autor nur mit seiner ORCID.
+
 ### Synchronisation mit Gedächtnis
 
 Nach dem ersten **Aus dem Raum holen** (oder dem ersten **Fundstelle senden**) merkt sich pyArchInit den Raum, wie er in diesem Moment war: die gemeinsame *Basis*, gespeichert im Ordner `stratigraph_rooms` des pyArchInit-Home, eine pro Datenbank, Fundstelle und Raum. Von da an:

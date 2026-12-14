@@ -124,6 +124,9 @@ class Main(QDialog,MAIN_DIALOG_CLASS):
         #self.iconListWidget.itemSelectionChanged.connect(self.remove_all)
         self.iconListWidget.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.iconListWidget.itemDoubleClicked.connect(self.openWide_image)
+        # right click: the provenance of the selected media (StratiGraph deposit)
+        self.iconListWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.iconListWidget.customContextMenuRequested.connect(self._media_menu)
         self.sl.valueChanged.connect(self.valuechange)
         self.iconListWidget.itemSelectionChanged.connect(self.open_tags)
         #self.iconListWidget.itemEntered.connect(self.split_1)
@@ -1712,6 +1715,24 @@ class Main(QDialog,MAIN_DIALOG_CLASS):
         eval(cmd)    
     # def nothing(self,x):
         # pass
+    def _media_menu(self, pos):
+        from ..gui.media_provenance_dialog import t as _pt
+        menu = QMenu(self)
+        action = menu.addAction(_pt("action"))
+        if menu.exec(self.iconListWidget.mapToGlobal(pos)) is action:
+            self._media_provenance()
+
+    def _media_provenance(self):
+        from ..gui.media_provenance_dialog import (MediaProvenanceDialog, media_ids_for_names,
+                                                   t as _pt)
+        names = [i.text() for i in self.iconListWidget.selectedItems()]
+        conn_str = Connection().conn_str()
+        ids = media_ids_for_names(conn_str, names) if names else []
+        if not ids:
+            QMessageBox.information(self, "pyArchInit", _pt("no_selection"))
+            return
+        MediaProvenanceDialog(conn_str, ids, self, names=len(set(names))).exec()
+
     def openWide_image(self):
         items = self.iconListWidget.selectedItems()
         conn = Connection()

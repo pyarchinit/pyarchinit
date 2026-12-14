@@ -290,6 +290,7 @@ def pull_media(connection_url: str, site: str, graph: Any, em_json: str, *, node
             fresh.add(res)
     # the new ones: from the room's store to the room's media folder
     downloaded: Dict[str, str] = {}
+    digests: Dict[str, str] = {}               # resource → sha256, for its story
     for res in sorted(fresh):
         rnode = nodes[res]
         data = rnode.data if isinstance(getattr(rnode, "data", None), dict) else {}
@@ -298,6 +299,9 @@ def pull_media(connection_url: str, site: str, graph: Any, em_json: str, *, node
             report["not_on_node"] += 1
             continue
         target = os.path.join(cache, f"{res[:8]}_{_safe(str(rnode.name or res))}")
+        found_sha = re.search(r"/asset/sha256:([0-9a-f]{64})", url)
+        if found_sha:
+            digests[res] = found_sha.group(1)
         if not dry_run:
             if not os.path.isfile(target):
                 download(url, token, target)
@@ -366,4 +370,19 @@ def pull_media(connection_url: str, site: str, graph: Any, em_json: str, *, node
             for missing in desired - have:
                 _link(conn, engine, missing, id_media, fpath, fname)
     _resync_sequences(engine)
+    # who made each new file, under which licence, when: the node's story of
+    # its bytes (GET …/objects/{sha}/dtc), into the columns still empty
+    shas = {}
+    with engine.connect() as conn:
+        for res, sha in digests.items():
+            row = conn.execute(text("SELECT id_media FROM media_table WHERE entity_uuid = :u"),
+                               {"u": res}).fetchone()
+            if row is not None:
+                shas[int(row[0])] = sha
+    if shas:
+        try:
+            from .media_provenance import pull_facts
+            report["provenance"] = pull_facts(connection_url, node, room, token, shas)
+        except Exception as e:  # noqa: BLE001 — a story missing never stops the pull
+            report["provenance"] = {"error": f"{type(e).__name__}: {e}"}
     return report

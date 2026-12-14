@@ -287,6 +287,17 @@ Les fotos, els videos, els models 3D i els documents vinculats a les fitxes UE v
 
 > **Fig. 10**: Una foto afegida a la UE 3 despres d'enviar el jaciment: la comparacio la troba i Envia els canvis puja el fitxer i el seu vincle
 
+### Procedència dels mitjans: autor, llicència, data
+
+Cada fitxer arriba a la sala amb la seva fitxa de procedència (perfil `em-bucket-dtc/1`): qui l'ha fet, amb quina llicència, quan. No s'omple mitjà per mitjà: s'estableix una vegada per jaciment, i l'arrossegar i deixar anar continua com sempre.
+
+1. A la **fitxa Jaciment** (o a la finestra de la sala) prem **Procedència dels mitjans…** i indica el **fotògraf predeterminat** (amb l'ORCID, si n'hi ha) i la **llicència** del jaciment, per exemple `CC-BY-4.0`. **Aplica ara als mitjans sense valors** els escriu de seguida als mitjans que no en tenen.
+2. En enviar, cada mitjà sense valors propis pren els del jaciment. L'**autor** i la **data** escrits per la càmera (EXIF) tenen prioritat; una foto sense data pren la de la fitxa UE, i la fitxa ho declara. Els valors usats s'escriuen al mitjà, així una llicència canviada després no canvia la dels fitxers ja dipositats.
+3. Les excepcions (fotos d'un col·lega, imatges d'arxiu) es corregeixen des del **Media Manager**: selecciona les miniatures, clic dret, **Procedència dels mitjans…**. Només s'escriuen els camps omplerts. Per a una imatge baixada indica l'URL o el DOI: es declara com a «baixada».
+4. Les plantes d'excavació s'envien com a dibuixos de camp, amb la llicència del jaciment i la data de la planta (o de la fitxa UE).
+
+Si el jaciment no té llicència, **Envia el jaciment** ho diu abans de començar: sense llicència el node rebutja la fitxa, i aquests fitxers arriben sense procedència. **Porta de la sala** rellegeix del node l'autor, la llicència i la data dels mitjans nous i els escriu a la base de dades. L'autor queda com a nom a la nota del lot fins que tingui un ORCID: el node registra un autor només amb el seu ORCID.
+
 ### Sincronització amb memòria
 
 Després del primer **Porta de la sala** (o del primer **Envia el jaciment**) pyArchInit recorda la sala tal com era en aquell moment: la *base* comuna, desada a la carpeta `stratigraph_rooms` del home de pyArchInit, una per base de dades, jaciment i sala. A partir d'aleshores:

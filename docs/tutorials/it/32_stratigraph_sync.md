@@ -287,6 +287,17 @@ Le foto, i video, i modelli 3D e i documenti collegati alle schede US viaggiano 
 
 > **Fig. 10**: Una foto aggiunta alla US 3 dopo l'invio del sito: il confronto la trova e Invia le modifiche carica il file e il suo collegamento
 
+### Provenienza dei media: autore, licenza, data
+
+Ogni file arriva nella stanza con la sua scheda di provenienza (profilo `em-bucket-dtc/1`): chi l'ha fatto, con quale licenza, quando. Non si compila media per media: si imposta una volta per sito, e il drag and drop resta quello di sempre.
+
+1. Nella **scheda Sito** (o nella finestra della stanza) premi **Provenienza dei media…** e indica il **fotografo predefinito** (con l'ORCID, se c'è) e la **licenza** del sito, per esempio `CC-BY-4.0`. **Applica ora ai media senza valori** li scrive subito nei media che non ne hanno.
+2. All'invio ogni media senza valori propri prende quelli del sito. L'**autore** e la **data** scritti dalla fotocamera (EXIF) hanno la precedenza; se una foto non ha data si usa la data della scheda US, e la scheda lo dichiara. I valori usati vengono scritti nel media, così una licenza cambiata dopo non cambia quella dei file già depositati.
+3. Le eccezioni (foto di un collega, immagini d'archivio) si correggono dal **Media Manager**: seleziona le miniature, tasto destro, **Provenienza dei media…**. Vengono scritti solo i campi compilati. Per un'immagine scaricata indica l'URL o il DOI: viene dichiarata come «download».
+4. Le piante di scavo partono come disegni di scavo, con la licenza del sito e la data della pianta (o della scheda US).
+
+Se il sito non ha una licenza, **Invia il sito** lo dice prima di partire: senza licenza il nodo non accetta la scheda, e quei file arrivano senza provenienza. **Porta dalla stanza** rilegge dal nodo autore, licenza e data dei media nuovi e li scrive nel database. L'autore resta come nome nella nota del lotto finché non ha un ORCID: il nodo registra un autore solo con il suo ORCID.
+
 ### Sincronizzazione con memoria
 
 Dopo il primo **Porta dalla stanza** (o il primo **Invia il sito**) pyArchInit ricorda la stanza com'era in quel momento: è la *base* comune, salvata nella cartella `stratigraph_rooms` della home di pyArchInit, una per database, sito e stanza. Da allora:

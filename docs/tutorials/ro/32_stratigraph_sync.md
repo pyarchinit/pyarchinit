@@ -287,6 +287,17 @@ Fotografiile, videoclipurile, modelele 3D si documentele legate de fisele US cal
 
 > **Fig. 10**: O fotografie adaugata la US 3 dupa trimiterea sitului: comparatia o gaseste si Trimite modificările incarca fisierul si legatura
 
+### Proveniența fișierelor media: autor, licență, dată
+
+Fiecare fișier ajunge în cameră cu fișa sa de proveniență (profilul `em-bucket-dtc/1`): cine l-a făcut, sub ce licență, când. Nu se completează fișier cu fișier: se setează o dată pe sit, iar drag and drop rămâne ca întotdeauna.
+
+1. În **fișa Sit** (sau în fereastra camerei) apasă **Proveniența fișierelor media…** și indică **fotograful implicit** (cu ORCID, dacă există) și **licența** sitului, de exemplu `CC-BY-4.0`. **Aplică acum fișierelor fără valori** le scrie imediat în fișierele care nu au.
+2. La trimitere, fiecare fișier fără valori proprii le preia pe cele ale sitului. **Autorul** și **data** scrise de aparat (EXIF) au prioritate; o fotografie fără dată primește data fișei UE, iar fișa o declară. Valorile folosite se scriu în fișier, astfel încât o licență schimbată ulterior nu o schimbă pe cea a fișierelor deja depuse.
+3. Excepțiile (fotografiile unui coleg, imagini de arhivă) se corectează din **Media Manager**: selectează miniaturile, clic dreapta, **Proveniența fișierelor media…**. Se scriu doar câmpurile completate. Pentru o imagine descărcată indică URL-ul sau DOI-ul: este declarată ca „descărcare”.
+4. Planurile de săpătură pleacă drept desene de teren, cu licența sitului și data planului (sau a fișei UE).
+
+Dacă situl nu are licență, **Trimite situl** o spune înainte de pornire: fără licență nodul refuză fișa, iar acele fișiere ajung fără proveniență. **Adu din cameră** recitește de pe nod autorul, licența și data fișierelor noi și le scrie în baza de date. Autorul rămâne un nume în nota lotului până are un ORCID: nodul înregistrează un autor doar cu ORCID-ul său.
+
 ### Sincronizare cu memorie
 
 După prima **Adu din cameră** (sau prima **Trimite situl**) pyArchInit își amintește camera așa cum era în acel moment: *baza* comună, salvată în folderul `stratigraph_rooms` din home-ul pyArchInit, câte una pentru fiecare bază de date, sit și cameră. De atunci:

@@ -286,6 +286,17 @@ As fotografias, os videos, os modelos 3D e os documentos ligados as fichas UE vi
 
 > **Fig. 10**: Uma fotografia acrescentada a UE 3 depois do envio do sitio: a comparacao encontra-a e Enviar as alterações carrega o ficheiro e a sua ligacao
 
+### Proveniência dos media: autor, licença, data
+
+Cada ficheiro chega à sala com a sua ficha de proveniência (perfil `em-bucket-dtc/1`): quem o fez, com que licença, quando. Nada se preenche media a media: define-se uma vez por sítio, e o arrastar e largar continua como sempre.
+
+1. Na **ficha Sítio** (ou na janela da sala) carrega em **Proveniência dos media…** e indica o **fotógrafo predefinido** (com o ORCID, se existir) e a **licença** do sítio, por exemplo `CC-BY-4.0`. **Aplicar agora aos media sem valores** escreve-os logo nos media que não os têm.
+2. No envio, cada media sem valores próprios recebe os do sítio. O **autor** e a **data** escritos pela câmara (EXIF) têm prioridade; uma fotografia sem data recebe a da ficha UE, e a ficha declara-o. Os valores usados são escritos no media, para que uma licença alterada depois não mude a dos ficheiros já depositados.
+3. As exceções (fotografias de um colega, imagens de arquivo) corrigem-se no **Media Manager**: seleciona as miniaturas, botão direito, **Proveniência dos media…**. Só os campos preenchidos são escritos. Para uma imagem descarregada indica o URL ou o DOI: é declarada como «descarga».
+4. As plantas de escavação seguem como desenhos de campo, com a licença do sítio e a data da planta (ou da ficha UE).
+
+Se o sítio não tiver licença, **Enviar o sítio** avisa antes de começar: sem licença o nó recusa a ficha, e esses ficheiros chegam sem proveniência. **Trazer da sala** relê do nó o autor, a licença e a data dos media novos e escreve-os na base de dados. O autor fica como nome na nota do lote até ter um ORCID: o nó regista um autor só com o seu ORCID.
+
 ### Sincronização com memória
 
 Depois do primeiro **Trazer da sala** (ou do primeiro **Enviar o sítio**) o pyArchInit lembra-se da sala tal como era nesse momento: a *base* comum, guardada na pasta `stratigraph_rooms` da home do pyArchInit, uma por base de dados, sítio e sala. A partir daí:

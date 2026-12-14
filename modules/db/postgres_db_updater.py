@@ -71,6 +71,8 @@ class PostgresDbUpdater:
             self.update_us_table()
             # Aggiunge node_uuid (bridge s3dgraphy, Phase 1) se mancante
             self.update_node_uuid_columns()
+            # Provenienza dei media per il deposito StratiGraph (5.23.0)
+            self.update_media_provenance_columns()
         except Exception as e:
             self.log_message(f"Errore durante migrazioni essenziali: {e}")
 
@@ -112,6 +114,20 @@ class PostgresDbUpdater:
                     conn.execute(text("COMMIT"))
             except Exception as e:
                 self.log_message(f"update_node_uuid_columns({table}): {e}")
+
+    def update_media_provenance_columns(self):
+        """Provenienza dei media per il deposito StratiGraph (5.23.0):
+        media_table autore/autore_orcid/licenza/data_acquisizione/fonte_url,
+        site_table fotografo/fotografo_orcid/licenza — TEXT, vuote."""
+        from .sqlite_db_updater import MEDIA_PROVENANCE_COLUMNS
+        for table, cols in MEDIA_PROVENANCE_COLUMNS.items():
+            try:
+                if not self.table_exists(table):
+                    continue
+                for col in cols:
+                    self.add_column_if_missing(table, col, 'TEXT')
+            except Exception as e:
+                self.log_message(f"update_media_provenance_columns({table}): {e}")
 
     def check_and_update_database(self):
         """Controlla e aggiorna il database PostgreSQL"""

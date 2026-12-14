@@ -19,7 +19,10 @@ class SITE(object):
                  definizione_sito,
                  sito_path,
                  find_check,
-                 entity_uuid=None
+                 entity_uuid=None,
+                 fotografo=None,
+                 fotografo_orcid=None,
+                 licenza=None
                  ):
         self.id_sito = id_sito  # 0
         self.sito = sito  # 1
@@ -32,6 +35,10 @@ class SITE(object):
         self.sito_path = sito_path  # 8
         self.find_check = find_check  # 9
         self.entity_uuid = entity_uuid if entity_uuid else str(uuid.uuid4())
+        # defaults for the provenance of the site's media (StratiGraph deposit)
+        self.fotografo = fotografo
+        self.fotografo_orcid = fotografo_orcid
+        self.licenza = licenza
 
     # def __repr__"
     def __repr__(self):

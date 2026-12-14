@@ -287,6 +287,17 @@ Les photos, videos, modeles 3D et documents lies aux fiches US voyagent avec le 
 
 > **Fig. 10**: Une photo ajoutee a l'US 3 apres l'envoi du site : la comparaison la trouve et Envoyer les modifications depose le fichier et son lien
 
+### Provenance des médias : auteur, licence, date
+
+Chaque fichier arrive dans la salle avec sa fiche de provenance (profil `em-bucket-dtc/1`) : qui l'a fait, sous quelle licence, quand. Rien ne se remplit média par média : on le règle une fois par site, et le glisser-déposer reste comme toujours.
+
+1. Dans la **fiche Site** (ou la fenêtre de la salle), cliquez sur **Provenance des médias…** et indiquez le **photographe par défaut** (avec l'ORCID, s'il existe) et la **licence** du site, par exemple `CC-BY-4.0`. **Appliquer maintenant aux médias sans valeurs** les écrit tout de suite dans les médias qui n'en ont pas.
+2. À l'envoi, chaque média sans valeurs propres prend celles du site. L'**auteur** et la **date** écrits par l'appareil (EXIF) passent avant ; une photo sans date prend celle de la fiche US, et la fiche le déclare. Les valeurs utilisées sont écrites dans le média : une licence changée plus tard ne change pas celle des fichiers déjà déposés.
+3. Les exceptions (photos d'un collègue, images d'archives) se corrigent dans le **Media Manager** : sélectionnez les miniatures, clic droit, **Provenance des médias…**. Seuls les champs remplis sont écrits. Pour une image téléchargée, indiquez l'URL ou le DOI : elle est déclarée comme « téléchargement ».
+4. Les plans de fouille partent comme dessins de terrain, avec la licence du site et la date du plan (ou de la fiche US).
+
+Si le site n'a pas de licence, **Envoyer le site** le signale avant de partir : sans licence le nœud refuse la fiche, et ces fichiers arrivent sans provenance. **Récupérer de la salle** relit depuis le nœud l'auteur, la licence et la date des nouveaux médias et les écrit dans la base. L'auteur reste un nom dans la note du lot tant qu'il n'a pas d'ORCID : le nœud n'enregistre un auteur qu'avec son ORCID.
+
 ### Synchronisation avec mémoire
 
 Après la première **Récupérer de la salle** (ou le premier **Envoyer le site**), pyArchInit se souvient de la salle telle qu'elle était à ce moment : la *base* commune, enregistrée dans le dossier `stratigraph_rooms` du home de pyArchInit, une par base de données, site et salle. Dès lors :

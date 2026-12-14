@@ -286,6 +286,17 @@ Photos, videos, 3D models and documents linked to SU records travel with the sit
 
 > **Fig. 10**: A photo added to SU 3 after the site was sent: the comparison finds it and Send changes uploads the file and its link
 
+### Media provenance: author, licence, date
+
+Every file reaches the room with its provenance record (profile `em-bucket-dtc/1`): who made it, under which licence, when. Nothing is filled in medium by medium: it is set once per site, and drag and drop stays as it always was.
+
+1. In the **Site form** (or the room window) press **Media provenance…** and give the site's **default photographer** (with the ORCID, if any) and **licence**, for example `CC-BY-4.0`. **Apply now to the media without values** writes them at once into the media that have none.
+2. On sending, each medium without values of its own takes the site's. The **author** and **date** written by the camera (EXIF) come first; a photo without a date takes the date of the SU record, and the record says so. The values used are written into the medium, so a licence changed later does not change that of files already deposited.
+3. The exceptions (a colleague's photos, archive images) are corrected in the **Media Manager**: select the thumbnails, right click, **Media provenance…**. Only the fields filled in are written. For a downloaded image give its URL or DOI: it is declared as a «download».
+4. Excavation plans go as field drawings, with the site's licence and the plan's date (or the SU record's).
+
+If the site has no licence, **Send site** says so before starting: without a licence the node refuses the record, and those files arrive without provenance. **Pull from room** reads back from the node the author, licence and date of the new media and writes them into the database. The author stays a name in the lot's note until it has an ORCID: the node records an author only with its ORCID.
+
 ### Sync with Memory
 
 After the first **Pull from room** (or the first **Send site**) pyArchInit remembers the room as it was at that moment: the common *base*, saved in the `stratigraph_rooms` folder of the pyArchInit home, one per database, site and room. From then on:

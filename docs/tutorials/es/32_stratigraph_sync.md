@@ -287,6 +287,17 @@ Las fotos, los videos, los modelos 3D y los documentos vinculados a las fichas U
 
 > **Fig. 10**: Una foto anadida a la UE 3 despues de enviar el sitio: la comparacion la encuentra y Enviar los cambios sube el archivo y su vinculo
 
+### Procedencia de los medios: autor, licencia, fecha
+
+Cada archivo llega a la sala con su ficha de procedencia (perfil `em-bucket-dtc/1`): quién lo hizo, con qué licencia, cuándo. No se rellena medio por medio: se establece una vez por sitio, y el arrastrar y soltar sigue como siempre.
+
+1. En la **ficha Sitio** (o en la ventana de la sala) pulsa **Procedencia de los medios…** e indica el **fotógrafo predeterminado** (con el ORCID, si lo hay) y la **licencia** del sitio, por ejemplo `CC-BY-4.0`. **Aplicar ahora a los medios sin valores** los escribe enseguida en los medios que no los tienen.
+2. Al enviar, cada medio sin valores propios toma los del sitio. El **autor** y la **fecha** escritos por la cámara (EXIF) tienen prioridad; una foto sin fecha toma la de la ficha UE, y la ficha lo declara. Los valores usados se escriben en el medio, así una licencia cambiada después no cambia la de los archivos ya depositados.
+3. Las excepciones (fotos de un colega, imágenes de archivo) se corrigen desde el **Media Manager**: selecciona las miniaturas, clic derecho, **Procedencia de los medios…**. Solo se escriben los campos rellenados. Para una imagen descargada indica la URL o el DOI: se declara como «descarga».
+4. Los planos de excavación se envían como dibujos de campo, con la licencia del sitio y la fecha del plano (o de la ficha UE).
+
+Si el sitio no tiene licencia, **Enviar el sitio** lo dice antes de empezar: sin licencia el nodo rechaza la ficha, y esos archivos llegan sin procedencia. **Traer de la sala** relee del nodo autor, licencia y fecha de los medios nuevos y los escribe en la base de datos. El autor queda como nombre en la nota del lote hasta que tenga un ORCID: el nodo registra un autor solo con su ORCID.
+
 ### Sincronización con memoria
 
 Después del primer **Traer de la sala** (o del primer **Enviar el sitio**) pyArchInit recuerda la sala tal como era en ese momento: la *base* común, guardada en la carpeta `stratigraph_rooms` del home de pyArchInit, una por base de datos, sitio y sala. Desde entonces:

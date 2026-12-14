@@ -569,7 +569,12 @@ CREATE TABLE public.media_table (
     filepath text,
     descrizione text,
     tags text,
-    entity_uuid text
+    entity_uuid text,
+    autore text,
+    autore_orcid text,
+    licenza text,
+    data_acquisizione text,
+    fonte_url text
 );
 
 
@@ -2099,7 +2104,10 @@ CREATE TABLE public.site_table (
     provincia character varying DEFAULT 'inserici un valore'::character varying,
     definizione_sito character varying DEFAULT 'inserici un valore'::character varying,
     find_check BIGINT DEFAULT 0,
-    entity_uuid text
+    entity_uuid text,
+    fotografo text,
+    fotografo_orcid text,
+    licenza text
 );
 
 

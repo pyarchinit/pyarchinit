@@ -20,6 +20,14 @@ except ImportError:
     QGIS_AVAILABLE = False
 
 
+
+#: provenance of the media for the StratiGraph deposit (5.23.0) — the same
+#: columns the PostgreSQL updater, the empty templates and the PG schema carry
+MEDIA_PROVENANCE_COLUMNS = {
+    'media_table': ('autore', 'autore_orcid', 'licenza', 'data_acquisizione', 'fonte_url'),
+    'site_table': ('fotografo', 'fotografo_orcid', 'licenza'),
+}
+
 class SQLiteDBUpdater:
     """Gestisce l'aggiornamento automatico dei database SQLite vecchi"""
     
@@ -216,6 +224,19 @@ class SQLiteDBUpdater:
                         self.log_message(f"View pyarchinit_us_view mancante di colonne: {error_msg}")
                         return True
             
+            # Provenance of the media for the StratiGraph deposit (5.23.0)
+            for tbl, cols in MEDIA_PROVENANCE_COLUMNS.items():
+                self.cursor.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+                    (tbl,))
+                if not self.cursor.fetchone():
+                    continue
+                self.cursor.execute(f"PRAGMA table_info({tbl})")
+                present = {column[1] for column in self.cursor.fetchall()}
+                if any(col not in present for col in cols):
+                    self.log_message(f"Colonne di provenienza mancanti in {tbl}")
+                    return True
+
             # Check if required tables exist (v5.0.5+)
             site_mgmt_tables = [
                 'inventario_lapidei_table',
@@ -371,6 +392,7 @@ class SQLiteDBUpdater:
             self.update_us_table()
             self.update_node_uuid_columns()
             self.update_site_table()
+            self.update_media_provenance_columns()
             self.update_ut_table()
             self.update_fauna_table()
             self.update_fauna_thesaurus()
@@ -574,6 +596,19 @@ class SQLiteDBUpdater:
             self.add_column_if_missing('site_table', 'latitudine', 'REAL')
             self.add_column_if_missing('site_table', 'longitudine', 'REAL')
             self.add_column_if_missing('site_table', 'geom', 'TEXT')
+
+    def update_media_provenance_columns(self):
+        """Provenienza dei media per il deposito StratiGraph (5.23.0).
+
+        media_table: autore, ORCID dell'autore, licenza, data di acquisizione,
+        URL/DOI di provenienza; site_table: fotografo e licenza predefiniti.
+        Colonne TEXT vuote: i media già presenti prendono i valori del sito
+        al primo invio.
+        """
+        for tbl, cols in MEDIA_PROVENANCE_COLUMNS.items():
+            if self.table_exists(tbl):
+                for col in cols:
+                    self.add_column_if_missing(tbl, col, 'TEXT')
 
     def update_ut_table(self):
         """Aggiorna la tabella ut_table con i nuovi campi survey (v4.9.21+) e analisi (v4.9.67+)"""

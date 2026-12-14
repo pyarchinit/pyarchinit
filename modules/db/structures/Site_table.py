@@ -25,6 +25,9 @@ class Site_table:
                        Column('sito_path', Text),
                        Column('find_check', Integer),
                        Column('entity_uuid', Text),
+                       Column('fotografo', Text),
+                       Column('fotografo_orcid', Text),
+                       Column('licenza', Text),
 
                        # explicit/composite unique constraint.  'name' is optional.
                        UniqueConstraint('sito', name='ID_sito_unico')

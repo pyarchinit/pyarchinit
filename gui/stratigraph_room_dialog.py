@@ -76,6 +76,9 @@ class StratiGraphRoomDialog(QDialog):
         self.btn_sign = QPushButton(t("sign_in"))
         self.btn_send = QPushButton(t("send_site"))
         self.btn_send.setEnabled(False)
+        # the site's photographer and licence, sent with every file
+        from .media_provenance_dialog import t as pt
+        self.btn_provenance = QPushButton(pt("action"))
         # both directions with a room that already holds data
         self.btn_compare = QPushButton(t("compare"))
         self.btn_push = QPushButton(t("send_changes"))
@@ -102,6 +105,7 @@ class StratiGraphRoomDialog(QDialog):
         buttons = QHBoxLayout()
         buttons.addWidget(self.btn_sign)
         buttons.addWidget(self.btn_send)
+        buttons.addWidget(self.btn_provenance)
         sync = QHBoxLayout()
         sync.addWidget(self.btn_compare)
         sync.addWidget(self.btn_push)
@@ -121,6 +125,7 @@ class StratiGraphRoomDialog(QDialog):
         self.site.currentTextChanged.connect(self._site_changed)
         self.btn_sign.clicked.connect(self._sign_in)
         self.btn_send.clicked.connect(self._send)
+        self.btn_provenance.clicked.connect(self._provenance)
         self.btn_compare.clicked.connect(self._compare)
         self.btn_push.clicked.connect(self._push)
         self.btn_pull.clicked.connect(self._pull_room)
@@ -205,10 +210,46 @@ class StratiGraphRoomDialog(QDialog):
 
         self._run(work, done)
 
+    def _provenance(self):
+        from .media_provenance_dialog import SiteProvenanceDialog
+        SiteProvenanceDialog(self.connection_url, self.site.currentText(), self).exec()
+
+    def _licence_check(self, site: str) -> bool:
+        """A site whose media have no licence, neither their own nor the
+        site's: the node would refuse their story. Asked once, before sending;
+        False = the person chose to set it first."""
+        try:
+            from ..modules.stratigraph.media_provenance import without_licence
+            found = without_licence(self.connection_url, site)
+        except Exception:  # noqa: BLE001 — never in the way of a send
+            return True
+        if not found["without"] or found["site_licence"]:
+            return True
+        answer = QMessageBox.question(
+            self, t("title"), t("provenance_no_licence", n=found["without"]),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if answer == QMessageBox.StandardButton.Yes:
+            self._provenance()
+            return False
+        return True
+
+    def _say_provenance(self, p):
+        if not p:
+            return
+        if p.get("error") or p.get("skipped"):
+            self._say(t("error", why=p.get("error") or p.get("skipped")))
+            return
+        self._say(t("provenance_sent", dep=p.get("deposited", 0) + p.get("described", 0),
+                    told=p.get("told", 0), refused=len(p.get("refused") or [])))
+        for err in (p.get("errors") or [])[:3]:
+            self._say(t("error", why=err))
+
     def _send(self):
         from ..modules.stratigraph import node_client as NC
         node, site = self.node.text().strip(), self.site.currentText()
         room, title, dry = self.room.text().strip(), self.title.text().strip(), self.dry_run.isChecked()
+        if not dry and not self._licence_check(site):
+            return
         workdir = tempfile.mkdtemp(prefix="pyarchinit-room-")
         if not dry:
             # the fields pyArchInit computes, computed BEFORE they travel (GUI
@@ -259,6 +300,7 @@ class StratiGraphRoomDialog(QDialog):
             plans = report.get("plans") or {}
             if plans.get("plans"):
                 self._say(t("plans_sent", n=plans["plans"], units=plans.get("units", 0)))
+            self._say_provenance(report.get("provenance"))
             for refusal in (seeded.get("refusals") or [])[:5]:
                 self._say(t("refused", what=json.dumps(refusal, ensure_ascii=False, default=str)[:200]))
             link = report.get("room_link") or report.get("link")
@@ -365,6 +407,7 @@ class StratiGraphRoomDialog(QDialog):
             self._say(t("changes_sent", applied=result.get('applied', 0),
                         refused=len(result.get('refused') or []), uploaded=result.get('uploaded', 0),
                         fields=result.get('fields', 0), removals=result.get('removals', 0)))
+            self._say_provenance(result.get("provenance"))
             self._found = None
             self._busy(False)
 
@@ -407,6 +450,9 @@ class StratiGraphRoomDialog(QDialog):
             if m:
                 self._say(t("media_pulled", down=m.get('downloaded', 0), imp=m.get('imported', 0),
                             rel=m.get('relinked', 0), known=m.get('known', 0)))
+                prov = m.get("provenance") or {}
+                if prov.get("asked"):
+                    self._say(t("provenance_pulled", n=prov.get("filled", 0), asked=prov["asked"]))
             g = report.get("geometry") or {}
             if g.get("footprints"):
                 self._say(t("geometry_pulled", new=g.get("inserted", 0) + g.get("updated", 0),

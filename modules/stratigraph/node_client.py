@@ -354,6 +354,16 @@ def send_site(connection_url: str, site: str, *, node: str, room: str, token: st
     kept = database_rows(run["plan"]["rows"])
     if kept:
         RI.apply_choices(run, per_item=kept)
+    provenance_report = None
+    if media and not dry_run:
+        # each file WITH its story first (POST …/objects, em-bucket-dtc/1): the
+        # room import below then finds the bytes there and uploads nothing
+        try:
+            from .media_provenance import deposit_site
+            provenance_report = deposit_site(em_json, connection_url, site,
+                                             node=node, room=room, token=token)
+        except Exception as e:  # noqa: BLE001 — the stories never stop the site
+            provenance_report = {"error": f"{type(e).__name__}: {e}"}
     if dry_run:
         report = RI.plan_report(run)
         report["requests"] = nodeio.seen_requests()
@@ -364,7 +374,7 @@ def send_site(connection_url: str, site: str, *, node: str, room: str, token: st
     from .room_checks import ambiguous_numbers
     report["ambiguous_numbers"] = ambiguous_numbers(connection_url, site)
     report.update({"em_json": em_json, "nodes": n_nodes, "edges": n_edges,
-                   "export_warnings": list(warnings or []), "media": media_report, "plans": plans_report, "records": records_report,
+                   "export_warnings": list(warnings or []), "media": media_report, "plans": plans_report, "provenance": provenance_report, "records": records_report,
                    "kept_as_reference": sorted(
                        row.get("path") for row in run["plan"]["rows"] if row["id"] in kept)})
     seeded = report.get("seeded") or {}
