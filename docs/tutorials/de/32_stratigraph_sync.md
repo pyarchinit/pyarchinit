@@ -398,7 +398,7 @@ Das Standard-Konnektivitaetspruefintervall betraegt **30 Sekunden**. Dies kann e
 - Stellen Sie sicher, dass Sie PyArchInit Version **5.0.2-alpha** oder neuer verwenden
 - Pruefen Sie, ob die StratiGraph Sync-Schaltflaeche in der Werkzeugleiste sichtbar ist
 - Versuchen Sie, die Schaltflaeche aus- und wieder einzuschalten
-- Pruefen Sie **Sketchy** -> **Sketchy** in QGIS, ob das Dock-Widget aufgelistet ist
+- Pruefen Sie **Ansicht** -> **Bedienfelder** in QGIS, ob das Dock-Widget aufgelistet ist
 
 ### Die Verbindungsanzeige zeigt immer "Offline"
 

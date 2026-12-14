@@ -101,7 +101,7 @@ Pe 14 decembrie 2026 am pus aceleași întrebări tuturor modelelor serviciului:
 
 ### Limba răspunsurilor
 
-AI-ul răspunde în limba în care scrieți întrebarea, oricare ar fi limba QGIS: pyArchInit o recunoaște și o comunică modelului. Este valabil și pentru poloneză, pe care pyArchInit nu o are încă printre limbile interfeței. Când nu există o întrebare scrisă, de exemplu la explicarea unei interogări, se folosește limba QGIS.
+AI-ul răspunde în limba în care scrieți întrebarea, oricare ar fi limba QGIS: pyArchInit o recunoaște și o comunică modelului. Este valabil și pentru poloneză, a unsprezecea limbă a interfeței de la 5.25.0. Când nu există o întrebare scrisă, de exemplu la explicarea unei interogări, se folosește limba QGIS.
 
 ### Raport
 

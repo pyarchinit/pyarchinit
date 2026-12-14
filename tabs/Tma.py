@@ -196,6 +196,7 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
         "RO": ['ro_RO', 'ro', 'RO', 'RO_RO'],
         "PT": ['pt_PT', 'pt', 'PT', 'PT_PT'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     HOME = os.environ['PYARCHINIT_HOME']
@@ -3748,6 +3749,10 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
                 QMessageBox.information(self, "Exportació completada",
                                         f"Fitxa TMA exportada amb èxit!\nFitxer: {pdf_path}",
                                         QMessageBox.StandardButton.Ok)
+            elif self.L == 'pl':
+                QMessageBox.information(self, "Eksport zakończony",
+                                        f"Karta TMA została wyeksportowana!\nPlik: {pdf_path}",
+                                        QMessageBox.StandardButton.Ok)
             else:
                 QMessageBox.information(self, "Export completed",
                                         f"TMA form exported successfully!\nFile: {pdf_path}",
@@ -5208,6 +5213,8 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
                     pdf_generator.create_sheet_ar()
                 elif self.L == 'ca':
                     pdf_generator.create_sheet_ca()
+                elif self.L == 'pl':
+                    pdf_generator.create_sheet_pl()
                 else:
                     pdf_generator.create_sheet_it()  # Default to Italian
 
@@ -5233,6 +5240,9 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
             elif self.L == 'ca':
                 msg = f"Totes les fitxes TMA exportades a:\n{PDF_path}\n\nTotal fitxes: {len(tma_list)}"
                 QMessageBox.information(self, "Exportació completada", msg, QMessageBox.StandardButton.Ok)
+            elif self.L == 'pl':
+                msg = f"Wszystkie karty TMA wyeksportowano do:\n{PDF_path}\n\nLiczba kart: {len(tma_list)}"
+                QMessageBox.information(self, "Eksport zakończony", msg, QMessageBox.StandardButton.Ok)
             else:
                 msg = f"All TMA forms exported to:\n{PDF_path}\n\nTotal forms: {len(tma_list)}"
                 QMessageBox.information(self, "Export completed", msg, QMessageBox.StandardButton.Ok)

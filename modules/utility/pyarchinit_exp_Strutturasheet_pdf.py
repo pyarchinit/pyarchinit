@@ -340,6 +340,30 @@ class Struttura_index_pdf_sheet(object):
                 periodo_iniziale, fase_iniziale, periodo_finale, fase_finale, datazione_estesa]
         return data
 
+    def getTable_pl(self):
+        styleSheet = getSampleStyleSheet()
+        styNormal = styleSheet['Normal']
+        styNormal.spaceBefore = 20
+        styNormal.spaceAfter = 20
+        styNormal.alignment = 0  # LEFT
+        styNormal.fontSize = 7
+        styNormal.fontName = 'Cambria'
+
+        sigla = Paragraph("<b>Kod</b><br/>" + str(self.sigla_struttura), styNormal)
+        nr_struttura = Paragraph("<b>Nr struktury</b><br/>" + str(self.numero_struttura), styNormal)
+        categoria_struttura = Paragraph("<b>Kategoria</b><br/>" + str(self.categoria_struttura), styNormal)
+        tipologia_struttura = Paragraph("<b>Typologia</b><br/>" + str(self.tipologia_struttura), styNormal)
+        definizione_struttura = Paragraph("<b>Definicja</b><br/>" + str(self.definizione_struttura), styNormal)
+        periodo_iniziale = Paragraph("<b>Okres początkowy</b><br/>" + str(self.periodo_iniziale), styNormal)
+        fase_iniziale = Paragraph("<b>Faza początkowa</b><br/>" + str(self.fase_iniziale), styNormal)
+        periodo_finale = Paragraph("<b>Okres końcowy</b><br/>" + str(self.periodo_finale), styNormal)
+        fase_finale = Paragraph("<b>Faza końcowa</b><br/>" + str(self.fase_finale), styNormal)
+        datazione_estesa = Paragraph("<b>Datowanie rozszerzone</b><br/>" + str(self.datazione_estesa), styNormal)
+
+        data = [sigla, nr_struttura, categoria_struttura, tipologia_struttura, definizione_struttura,
+                periodo_iniziale, fase_iniziale, periodo_finale, fase_finale, datazione_estesa]
+        return data
+
     def makeStyles(self):
         styles = TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')
                              ])  # finale
@@ -1865,6 +1889,195 @@ class single_Struttura_pdf_sheet(object):
         t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
         return t
 
+    def create_sheet_pl(self):
+        """Polish version of Struttura sheet"""
+        styleSheet = getSampleStyleSheet()
+        styNormal = styleSheet['Normal']
+        styNormal.spaceBefore = 20
+        styNormal.spaceAfter = 20
+        styNormal.alignment = 0  # LEFT
+        styNormal.fontSize = 7
+        styNormal.fontName = 'Cambria'
+
+        styleSheet = getSampleStyleSheet()
+        styDescrizione = styleSheet['Normal']
+        styDescrizione.spaceBefore = 20
+        styDescrizione.spaceAfter = 20
+        styDescrizione.alignment = 4  # Justified
+        styDescrizione.fontSize = 7
+        styDescrizione.fontName = 'Cambria'
+
+        # 0 row
+        intestazione = Paragraph("<b>KARTA STRUKTURY<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
+        home = os.environ['PYARCHINIT_HOME']
+        conn = Connection()
+        lo_path = conn.logo_path()
+        lo_path_str = lo_path['logo']
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
+        if not bool(lo_path_str):
+            logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
+        else:
+            logo_path = lo_path_str
+        logo = Image(logo_path)
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+
+        # 1 row
+        sito = Paragraph("<b>Stanowisko</b><br/>" + str(self.sito), styNormal)
+        sigla_struttura = Paragraph("<b>Kod/Nr</b><br/> %s%s" % (str(self.sigla_struttura), str(self.numero_struttura)), styNormal)
+
+        # 2 row
+        categoria = Paragraph("<b>Kategoria</b><br/>" + self.categoria_struttura, styNormal)
+        tipologia = Paragraph("<b>Typologia</b><br/>" + self.tipologia_struttura, styNormal)
+        definizione = Paragraph("<b>Definicja</b><br/>" + self.definizione_struttura, styNormal)
+
+        # 3 row
+        descrizione = ''
+        try:
+            descrizione = Paragraph("<b>Opis</b><br/>" + str(self.descrizione), styDescrizione)
+        except:
+            pass
+
+        interpretazione = ''
+        try:
+            interpretazione = Paragraph("<b>Interpretacja</b><br/>" + str(self.interpretazione), styDescrizione)
+        except:
+            pass
+
+        # 4 row
+        periodizzazione = Paragraph("<b>PERIODYZACJA</b><br/>", styNormal)
+
+        # 5 row
+        iniziale = Paragraph("<b>POCZĄTEK</b>", styNormal)
+        if self.periodo_iniziale == "None":
+            periodo_iniziale = Paragraph("<b>Okres</b><br/>", styNormal)
+        else:
+            periodo_iniziale = Paragraph("<b>Okres</b><br/>" + self.periodo_iniziale, styNormal)
+        if self.fase_iniziale == "None":
+            fase_iniziale = Paragraph("<b>Faza</b><br/>", styNormal)
+        else:
+            fase_iniziale = Paragraph("<b>Faza</b><br/>" + self.fase_iniziale, styNormal)
+
+        finale = Paragraph("<b>KONIEC</b>", styNormal)
+
+        if self.periodo_finale == "None":
+            periodo_finale = Paragraph("<b>Okres</b><br/>", styNormal)
+        else:
+            periodo_finale = Paragraph("<b>Okres</b><br/>" + self.periodo_finale, styNormal)
+        if self.fase_finale == "None":
+            fase_finale = Paragraph("<b>Faza</b><br/>", styNormal)
+        else:
+            fase_finale = Paragraph("<b>Faza</b><br/>" + self.fase_finale, styNormal)
+
+        # 6 row
+        datazione_estesa = Paragraph("<b>DATOWANIE ROZSZERZONE</b><br/>" + self.datazione_estesa, styNormal)
+
+        # 7 row
+        materiali_impiegati = ''
+        if self.materiali_impiegati and eval(self.materiali_impiegati):
+            for i in (eval(self.materiali_impiegati) if self.materiali_impiegati else []):
+                if materiali_impiegati == '':
+                    try:
+                        materiali_impiegati += ("%s") % (str(i[0]))
+                    except:
+                        pass
+                else:
+                    try:
+                        materiali_impiegati += (", %s") % (str(i[0]))
+                    except:
+                        pass
+        materiali_impiegati = Paragraph("<b>Użyte materiały</b><br/>" + materiali_impiegati, styNormal)
+
+        # 8 row
+        elementi_strutturali = ''
+        if self.elementi_strutturali and eval(self.elementi_strutturali):
+            for i in (eval(self.elementi_strutturali) if self.elementi_strutturali else []):
+                if elementi_strutturali == '':
+                    try:
+                        elementi_strutturali += ("Rodzaj elementu: %s, ilość: %s") % (str(i[0]), str(i[1]))
+                    except:
+                        pass
+                else:
+                    try:
+                        elementi_strutturali += ("<br/>Rodzaj elementu: %s, ilość: %s") % (str(i[0]), str(i[1]))
+                    except:
+                        pass
+        elementi_strutturali = Paragraph("<b>Elementy konstrukcyjne</b><br/>" + elementi_strutturali, styNormal)
+
+        # 9 row
+        rapporti_struttura = ''
+        if self.rapporti_struttura and eval(self.rapporti_struttura):
+            for i in (eval(self.rapporti_struttura) if self.rapporti_struttura else []):
+                if rapporti_struttura == '':
+                    try:
+                        rapporti_struttura += ("Rodzaj relacji: %s, stanowisko: %s, kod: %s, nr: %s") % (str(i[0]), str(i[1]), str(i[2]), str(i[3]))
+                    except:
+                        pass
+                else:
+                    try:
+                        rapporti_struttura += ("<br/>Rodzaj relacji: %s, stanowisko: %s, kod: %s, nr: %s") % (str(i[0]), str(i[1]), str(i[2]), str(i[3]))
+                    except:
+                        pass
+        rapporti_struttura = Paragraph("<b>Relacje struktury</b><br/>" + rapporti_struttura, styNormal)
+
+        # 10 row
+        misure_struttura = ''
+        if self.misure_struttura and eval(self.misure_struttura):
+            for i in (eval(self.misure_struttura) if self.misure_struttura else []):
+                if misure_struttura == '':
+                    try:
+                        misure_struttura += ("Rodzaj pomiaru: %s = %s %s") % (str(i[0]), str(i[2]), str(i[1]))
+                    except:
+                        pass
+                else:
+                    try:
+                        misure_struttura += ("<br/>Rodzaj pomiaru: %s = %s %s") % (str(i[0]), str(i[2]), str(i[1]))
+                    except:
+                        pass
+        misure_struttura = Paragraph("<b>Wymiary</b><br/>" + misure_struttura, styNormal)
+
+        # 19 row
+        quote_struttura = Paragraph("<b>RZĘDNE</b><br/>", styNormal)
+
+        # 20 row
+        quota_min = Paragraph("<b>Rzędna min.</b><br/>" + str(self.quota_min), styNormal)
+        quota_max = Paragraph("<b>Rzędna maks.</b><br/>" + str(self.quota_max), styNormal)
+
+        # schema
+        cell_schema = [
+            [intestazione, '01', '02', '03', '04', '05', '06', logo, '08', '09'],
+            [sito, '01', '02', '03', '04', '05', '06', '07', sigla_struttura, '09'],
+            [categoria, '01', '02', '03', tipologia, '05', '06', '07', definizione, '09'],
+            [descrizione, '01', '02', '03', '04', interpretazione, '06', '07', '08', '09'],
+            [periodizzazione, '02', '03', '04', '05', '06', '06', '07', '08', '09'],
+            [iniziale, '01', periodo_iniziale, '03', fase_iniziale, finale, '06', periodo_finale, '08', fase_finale],
+            [datazione_estesa, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [rapporti_struttura, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [materiali_impiegati, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [elementi_strutturali, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [misure_struttura, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [quote_struttura, '01', '02', '03', '04', '07', '06', '07', '08', '09'],
+            [quota_min, '01', '02', '03', quota_max, '06', '07', '08', '09']
+        ]
+
+        table_style = [
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+            ('SPAN', (0, 0), (6, 0)), ('SPAN', (7, 0), (9, 0)),
+            ('SPAN', (0, 1), (7, 1)), ('SPAN', (8, 1), (9, 1)),
+            ('SPAN', (0, 2), (3, 2)), ('SPAN', (4, 2), (7, 2)), ('SPAN', (8, 2), (9, 2)),
+            ('SPAN', (0, 3), (4, 3)), ('SPAN', (5, 3), (9, 3)),
+            ('SPAN', (0, 4), (9, 4)),
+            ('SPAN', (0, 5), (1, 5)), ('SPAN', (2, 5), (3, 5)), ('SPAN', (5, 5), (6, 5)), ('SPAN', (7, 5), (8, 5)),
+            ('VALIGN', (0, 5), (0, 5), 'TOP'), ('VALIGN', (5, 5), (5, 5), 'TOP'),
+            ('SPAN', (0, 6), (9, 6)), ('SPAN', (0, 7), (9, 7)), ('SPAN', (0, 8), (9, 8)),
+            ('SPAN', (0, 9), (9, 9)), ('SPAN', (0, 10), (9, 10)), ('SPAN', (0, 11), (9, 11)),
+            ('SPAN', (0, 12), (3, 12)), ('SPAN', (4, 12), (9, 12)),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP')
+        ]
+
+        t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
+        return t
+
 
 class generate_struttura_pdf(object):
     HOME = os.environ['PYARCHINIT_HOME']
@@ -2057,6 +2270,19 @@ class generate_struttura_pdf(object):
             elements.append(single_struttura_sheet.create_sheet_ca())
             elements.append(PageBreak())
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fitxa_Estructura.pdf')
+        f = open(filename, "wb")
+        doc = SimpleDocTemplate(f)
+        doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        f.close()
+
+    def build_Struttura_sheets_pl(self, records):
+        """Polish version"""
+        elements = []
+        for i in range(len(records)):
+            single_struttura_sheet = single_Struttura_pdf_sheet(records[i])
+            elements.append(single_struttura_sheet.create_sheet_pl())
+            elements.append(PageBreak())
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Karta_Struktury.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
@@ -2297,6 +2523,54 @@ class generate_struttura_pdf(object):
         lst.append(table_data_formatted)
 
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'llista_estructures.pdf')
+        f = open(filename, "wb")
+
+        doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
+        doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+
+        f.close()
+
+    def build_index_Struttura_pl(self, records, sito):
+        """Polish version of structure index"""
+        home = os.environ['PYARCHINIT_HOME']
+        conn = Connection()
+        lo_path = conn.logo_path()
+        lo_path_str = lo_path['logo']
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
+        if not bool(lo_path_str):
+            logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
+        else:
+            logo_path = lo_path_str
+
+        logo = Image(logo_path)
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+        logo.hAlign = "LEFT"
+
+        styleSheet = getSampleStyleSheet()
+        styNormal = styleSheet['Normal']
+        styH1 = styleSheet['Heading3']
+        styH1.fontName = 'Cambria'
+        data = self.datestrfdate()
+
+        lst = []
+        lst.append(logo)
+        lst.append(Paragraph("<b>WYKAZ STRUKTUR</b><br/><b>Stanowisko: %s, Data: %s</b>" % (sito, data), styH1))
+
+        table_data = []
+        for i in range(len(records)):
+            exp_index = Struttura_index_pdf_sheet(records[i])
+            table_data.append(exp_index.getTable_pl())
+
+        styles = exp_index.makeStyles()
+        colWidths = [60, 60, 80, 80, 80, 50, 50, 50, 50, 100]
+
+        table_data_formatted = Table(table_data, colWidths, style=styles)
+        table_data_formatted.hAlign = "LEFT"
+
+        lst.append(table_data_formatted)
+
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'wykaz_struktur.pdf')
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)

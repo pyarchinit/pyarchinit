@@ -21,6 +21,7 @@
  ***************************************************************************/
 """
 
+import ast
 from datetime import date
 
 from reportlab.lib import colors
@@ -930,304 +931,126 @@ class single_Tomba_pdf_sheet(object):
         today = now.strftime("%d-%m-%Y")
         return today
 
-    def create_sheet(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize=7
-        styNormal.fontName='Cambria'
-        styleSheet = getSampleStyleSheet()
-        styDescrizione = styleSheet['Normal']
-        styDescrizione.spaceBefore = 20
-        styDescrizione.spaceAfter = 20
-        styDescrizione.alignment = 4  # Justified
-        styDescrizione.fontSize=7
-        styDescrizione.fontName='Cambria'
-        styleSheet = getSampleStyleSheet()
-        styTitoloComponenti = styleSheet['Normal']
-        styTitoloComponenti.spaceBefore = 20
-        styTitoloComponenti.spaceAfter = 20
-        styTitoloComponenti.alignment = 1  # CENTER
-        styTitoloComponenti.fontSize=7
-        styTitoloComponenti.fontName='Cambria'
-        
-        # format labels
+    # Labels of the tomb sheet, one layout for every language (14 Dec 2026).
+    # The old German/English layouts (and fr/es/ar/ca/pl, which used the
+    # English one) read twelve fields that moved to the Individui form
+    # (orientamento_asse, posizione_cranio, lunghezza_scheletro …) and
+    # crashed with AttributeError. Arabic keeps the English labels: Cambria
+    # has no Arabic glyphs.
+    LABELS = {
+        'it': ("SCHEDA TOMBA", "Sito", "Sigla struttura", "N° individuo", "N° scheda",
+               "PERIODIZZAZIONE DEL RITO DI SEPOLTURA", "Periodo iniziale", "Fase iniziale",
+               "Periodo finale", "Fase finale", "Datazione", "ELEMENTI STRUTTURALI",
+               "Tipo Tomba", "Tipo copertura", "Segnacoli", "Canale libatorio",
+               "DATI DEPOSIZIONALI", "Tipo rituale", "Tipo deposizione", "Tipo sepoltura",
+               "Stato di conservazione", "Descrizione", "Interpretazione", "CORREDO",
+               "Presenza", "Descrizione", "Elementi corredo",
+               "N° reperto %s, N° individuo %s, Materiale: %s, Posizione del corredo: %s, Posizione nel corredo: %s",
+               "QUOTE STRUTTURA", "Quota min struttura", "Quota max struttura"),
+        'en': ("TOMB FORM", "Site", "Structure code", "Individual no.", "Form no.",
+               "PERIODIZATION OF THE BURIAL RITE", "Initial period", "Initial phase",
+               "Final period", "Final phase", "Dating", "STRUCTURAL ELEMENTS",
+               "Tomb type", "Cover type", "Grave markers", "Libation channel",
+               "DEPOSITIONAL DATA", "Ritual type", "Deposition type", "Burial type",
+               "State of preservation", "Description", "Interpretation", "GRAVE GOODS",
+               "Presence", "Description", "Grave goods items",
+               "Find no. %s, Individual no. %s, Material: %s, Position of the grave goods: %s, Position within the grave goods: %s",
+               "STRUCTURE ELEVATIONS", "Min. structure elevation", "Max. structure elevation"),
+        'de': ("GRABFORMULAR", "Fundort", "Strukturkürzel", "Individuum Nr.", "Formular Nr.",
+               "PERIODISIERUNG DES BESTATTUNGSRITUS", "Anfangsperiode", "Anfangsphase",
+               "Endperiode", "Endphase", "Datierung", "BAULICHE ELEMENTE",
+               "Grabtyp", "Abdeckungstyp", "Grabmarkierungen", "Libationskanal",
+               "DEPOSITIONSDATEN", "Ritustyp", "Niederlegungsart", "Bestattungsart",
+               "Erhaltungszustand", "Beschreibung", "Interpretation", "BEIGABEN",
+               "Vorhanden", "Beschreibung", "Beigabenelemente",
+               "Fund Nr. %s, Individuum Nr. %s, Material: %s, Lage der Beigaben: %s, Lage innerhalb der Beigaben: %s",
+               "HÖHEN DER STRUKTUR", "Min. Höhe Struktur", "Max. Höhe Struktur"),
+        'fr': ("FICHE TOMBE", "Site", "Sigle structure", "N° individu", "N° fiche",
+               "PÉRIODISATION DU RITE FUNÉRAIRE", "Période initiale", "Phase initiale",
+               "Période finale", "Phase finale", "Datation", "ÉLÉMENTS STRUCTURELS",
+               "Type de tombe", "Type de couverture", "Signalisations", "Canal à libations",
+               "DONNÉES DE DÉPOSITION", "Type de rite", "Type de dépôt", "Type de sépulture",
+               "État de conservation", "Description", "Interprétation", "MOBILIER FUNÉRAIRE",
+               "Présence", "Description", "Éléments du mobilier",
+               "Objet n° %s, individu n° %s, matériau : %s, position du mobilier : %s, position dans le mobilier : %s",
+               "ALTITUDES DE LA STRUCTURE", "Altitude min. structure", "Altitude max. structure"),
+        'es': ("FICHA TUMBA", "Sitio", "Sigla estructura", "N.º individuo", "N.º ficha",
+               "PERIODIZACIÓN DEL RITO FUNERARIO", "Período inicial", "Fase inicial",
+               "Período final", "Fase final", "Datación", "ELEMENTOS ESTRUCTURALES",
+               "Tipo de tumba", "Tipo de cubierta", "Señalizaciones", "Canal de libación",
+               "DATOS DEPOSICIONALES", "Tipo de rito", "Tipo de deposición", "Tipo de sepultura",
+               "Estado de conservación", "Descripción", "Interpretación", "AJUAR",
+               "Presencia", "Descripción", "Elementos del ajuar",
+               "Hallazgo n.º %s, individuo n.º %s, material: %s, posición del ajuar: %s, posición en el ajuar: %s",
+               "COTAS DE LA ESTRUCTURA", "Cota mín. estructura", "Cota máx. estructura"),
+        'ca': ("FITXA TOMBA", "Jaciment", "Sigla estructura", "Núm. individu", "Núm. fitxa",
+               "PERIODITZACIÓ DEL RITU FUNERARI", "Període inicial", "Fase inicial",
+               "Període final", "Fase final", "Datació", "ELEMENTS ESTRUCTURALS",
+               "Tipus de tomba", "Tipus de coberta", "Senyalitzacions", "Canal de libació",
+               "DADES DEPOSICIONALS", "Tipus de ritu", "Tipus de deposició", "Tipus de sepultura",
+               "Estat de conservació", "Descripció", "Interpretació", "AIXOVAR",
+               "Presència", "Descripció", "Elements de l'aixovar",
+               "Troballa núm. %s, individu núm. %s, material: %s, posició de l'aixovar: %s, posició dins l'aixovar: %s",
+               "COTES DE L'ESTRUCTURA", "Cota mín. estructura", "Cota màx. estructura"),
+        'pl': ("KARTA GROBU", "Stanowisko", "Oznaczenie struktury", "Nr osobnika", "Nr karty",
+               "PERIODYZACJA OBRZĄDKU POGRZEBOWEGO", "Okres początkowy", "Faza początkowa",
+               "Okres końcowy", "Faza końcowa", "Datowanie", "ELEMENTY KONSTRUKCYJNE",
+               "Typ grobu", "Typ przykrycia", "Oznakowanie grobu", "Kanał libacyjny",
+               "DANE DEPOZYCYJNE", "Typ obrządku", "Typ depozycji", "Typ pochówku",
+               "Stan zachowania", "Opis", "Interpretacja", "WYPOSAŻENIE GROBOWE",
+               "Obecność", "Opis", "Elementy wyposażenia",
+               "Zabytek nr %s, osobnik nr %s, materiał: %s, położenie wyposażenia: %s, położenie w wyposażeniu: %s",
+               "RZĘDNE STRUKTURY", "Rzędna min. struktury", "Rzędna maks. struktury"),
+    }
+    _LABEL_KEYS = ("title", "site", "structure", "individual", "sheet_no",
+                   "periodization", "start_period", "start_phase", "end_period",
+                   "end_phase", "dating", "structural", "tomb_type", "cover_type",
+                   "markers", "libation", "depositional", "rite", "deposition",
+                   "burial", "preservation", "description", "interpretation",
+                   "grave_goods", "presence", "gg_description", "gg_elements",
+                   "gg_item", "levels", "min_level", "max_level")
 
-        # 0 row
-        intestazione = Paragraph("<b>SCHEDA TOMBA<br/></b>", styNormal)
+    @staticmethod
+    def _text(value):
+        """A record value for a Paragraph: '' for None/'None', XML-escaped."""
+        if value is None or str(value) == "None":
+            return ""
+        return str(value).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
-        # intestazione2 = Paragraph("<b>pyArchInit</b><br/>pyarchinit", styNormal)
-
-        # intestazione2  = Paragraph("<b>Ditta esecutrice</b><br/>", styNormal)
-        home = os.environ['PYARCHINIT_HOME']
-
-        conn = Connection()
-        lo_path = conn.logo_path()
-        lo_path_str = lo_path['logo']
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-        if not bool(lo_path_str):
-            logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
-        else:
-            logo_path=lo_path_str
-        logo = Image(logo_path)
-
-        ##      if test_image.drawWidth < 800:
-
-        logo.drawHeight = 2.0 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 2.0 * inch
-
-        # 1 row
-        sito = Paragraph("<b>Sito</b><br/>" + str(self.sito), styNormal)
-        sigla_struttura = Paragraph("<b>Sigla struttura</b><br/>" + str(self.sigla_struttura) +'-'+ str(self.nr_struttura),
-                                    styNormal)
-        nr_individuo = Paragraph("<b>N° individuo</b><br/>" + str(self.nr_individuo), styNormal)
-        nr_scheda = Paragraph("<b>N° scheda</b><br/>" + str(self.nr_scheda_taf), styNormal)
-
-        # 2 row
-        periodizzazione = Paragraph("<b>PERIODIZZAZIONE DEL RITO DI SEPOLTURA</b><br/>", styTitoloComponenti)
-
-        # 3 row
-        if str(self.periodo_iniziale) == "None":
-            periodo_iniziale = Paragraph("<b>Periodo iniziale</b><br/>", styNormal)
-        else:
-            periodo_iniziale = Paragraph("<b>Periodo iniziale</b><br/>" + str(self.periodo_iniziale), styNormal)
-
-        if str(self.fase_iniziale) == "None":
-            fase_iniziale = Paragraph("<b>Fase iniziale</b><br/>", styNormal)
-        else:
-            fase_iniziale = Paragraph("<b>Fase iniziale</b><br/>" + str(self.fase_iniziale), styNormal)
-
-        if str(self.periodo_finale) == "None":
-            periodo_finale = Paragraph("<b>Periodo finale</b><br/>", styNormal)
-        else:
-            periodo_finale = Paragraph("<b>Periodo finale</b><br/>" + str(self.periodo_finale), styNormal)
-
-        if str(self.fase_finale) == "None":
-            fase_finale = Paragraph("<b>Fase finale</b><br/>", styNormal)
-        else:
-            fase_finale = Paragraph("<b>Fase finale</b><br/>" + str(self.fase_finale), styNormal)
-
-        # 4 row
-        if str(self.datazione_estesa) == "None":
-            datazione_estesa = Paragraph("<b>Datazione</b><br/>", styNormal)
-        else:
-            datazione_estesa = Paragraph("<b>Datazione</b><br/>" + self.datazione_estesa, styNormal)
-
-        # 5 row
-        elementi_strutturali = Paragraph("<b>ELEMENTI STRUTTURALI</b><br/>", styTitoloComponenti)
-
-        # 6row
-        tipo_contenitore_resti = Paragraph("<b>Tipo Tomba</b><br/>" + self.tipo_contenitore_resti,
-                                           styNormal)
-        tipo_copertura = Paragraph("<b>Tipo copertura</b><br/>" + self.copertura_tipo, styNormal)
-        segnacoli = Paragraph("<b>Segnacoli</b><br/>" + self.segnacoli, styNormal)
-        canale_libatorio = Paragraph("<b>Canale libatorio</b><br/>" + self.canale_libatorio_si_no, styNormal)
-
-        # 7 row
-        dati_deposizionali = Paragraph("<b>DATI DEPOSIZIONALI</b><br/>", styTitoloComponenti)
-
-        # 8 row
-        rito = Paragraph("<b>Tipo rituale</b><br/>" + self.rito, styNormal)
-        deposizione = Paragraph("<b>Tipo deposizione</b><br/>" + str(self.deposizione), styNormal)
-       
-        sepoltura = Paragraph("<b>Tipo sepoltura</b><br/>" + str(self.sepoltura), styNormal)
-       
-     
-
-        # 10 row
-        #dati_postdeposizionali = Paragraph("<b>DATI POSTDEPOSIZIONALI</b><br/>", styTitoloComponenti)
-
-        # 11 row
-        stato_conservazione = Paragraph("<b>Stato di conservazione</b><br/>" + str(self.stato_di_conservazione),
-                                        styNormal)
-       
-        # 12 row
-        
-        descrizione = ''
-        try:
-            descrizione = Paragraph("<b>Descrizione</b><br/>" + self.descrizione_taf, styDescrizione)
-        except:
-            pass
-
-        interpretazione = ''
-        try:
-            interpretazione = Paragraph("<b>Interpretazione</b><br/>" + self.interpretazione_taf, styDescrizione)
-        except:
-            pass
-
-        # 14 row
-        corredo = Paragraph("<b>CORREDO</b><br/>", styTitoloComponenti)
-
-        # 15 row
-        corredo_presente = Paragraph("<b>Presenza</b><br/>" + self.corredo_presenza, styDescrizione)
-
-        # 16 row
-        corredo_descrizione = Paragraph("<b>Descrizione</b><br/>" + self.corredo_descrizione, styDescrizione)
-
-        # 17 row
-        corredo_tipo = ''
-        if len(self.corredo_tipo) > 0:
-            for i in (eval(self.corredo_tipo) if self.corredo_tipo else []):
-                if corredo_tipo == '':
-                    try:
-                        corredo_tipo += ("N° reperto %s, N° individuo %s, Materiale: %s, Posizione del corredo: %s, Posizione nel corredo: %s<br/> ") % (
-                        str(i[0]), str(i[1]), str(i[2]),str(i[3]),str(i[4]))
-                    except:
-                        pass
-                else:
-                    try:
-                        corredo_tipo += ("N° reperto %s, N° individuo %s, Materiale: %s, Posizione del corredo: %s, Posizione nel corredo: %s<br/> ") % (
-                        str(i[0]), str(i[1]), str(i[2]),str(i[3]),str(i[4]))
-                    except:
-                        pass
-
-        corredo_tipo_txt = Paragraph("<b>Elementi corredo</b><br/>" + corredo_tipo, styNormal)
-
-        
-
-        # 19 row
-        quote_tomba = Paragraph("<b>QUOTE STRUTTURA</b><br/>", styTitoloComponenti)
-
-        # 20 row
-       
-        quota_min_strutt = Paragraph("<b>Quota min struttura</b><br/>" + str(self.quota_min_strutt), styNormal)
-        quota_max_strutt = Paragraph("<b>Quota max struttura</b><br/>" + str(self.quota_max_strutt), styNormal)
-
-        # schema
-        cell_schema = [  # 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 rows
-            [intestazione, '01', '02', '03', '04', '05', logo, '07', '08', '09'],  # 0 row  ok
-            [sito, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 1 row ok
-            [sigla_struttura, '01', '02', '03', '04', nr_individuo, '06', '07', nr_scheda, '09'],  # 1 row ok
-            [periodizzazione, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 2 row ok
-            [periodo_iniziale, '01', '02', fase_iniziale, '04', periodo_finale, '06', fase_finale, '08', '09'], # 3 row ok
-            [datazione_estesa, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 4 row ok
-            [elementi_strutturali, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 5 row ok
-            [tipo_contenitore_resti, '01', '02', tipo_copertura, '04', segnacoli, '06', canale_libatorio, '08'], # 6 row ok
-            [dati_deposizionali, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 7 row ok
-            [rito, '01', '02', deposizione, '04', sepoltura, '06', stato_conservazione, '08', '09'],#8
-            
-            
-            
-            [descrizione, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 9 row ok
-            [interpretazione, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 10 row ok
-            [corredo, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 11 row ok
-            [corredo_presente, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 12 ow
-            [corredo_descrizione, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 13 row
-            [corredo_tipo_txt, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 14 row
-            [quote_tomba, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 15 row ok
-            [quota_min_strutt, '01', '02', '03', '04', quota_max_strutt, '06','07' , '08', '09']#16
-           
-        ]
-
-        # table style
-        table_style = [
-            ('GRID', (0, 0), (-1, -1), 0.2, colors.black),
-            # 0 row
-            ('SPAN', (0, 0), (5, 0)),  # intestazione
-            ('SPAN', (6, 0), (9, 0)),  # intestazione
-
-            # 1 row
-            ('SPAN', (0, 1), (9, 1)),  # sito
-
-            # 2
-            ('SPAN', (0, 2), (4, 2)),  # dati identificativi
-            ('SPAN', (5, 2), (7, 2)),  # dati identificativi
-            ('SPAN', (8, 2), (9, 2)),  # dati identificativi
-
-            # 2 row
-            ('SPAN', (0, 3), (9, 3)),  # Periodizzazione
-
-            # 3 row
-            ('SPAN', (0, 4), (2, 4)),  #
-            ('SPAN', (3, 4), (4, 4)),  #
-            ('SPAN', (5, 4), (6, 4)),  #
-            ('SPAN', (7, 4), (9, 4)),  #
-
-            # 4 row
-            ('SPAN', (0, 5), (9, 5)),  # datazione estesa
-            ##################################
-            # 5 row
-            ('SPAN', (0, 6), (9, 6)),  # Elementi strutturali
-
-            # 6 row
-            ('SPAN', (0, 7), (2, 7)),  #
-            ('SPAN', (3, 7), (4, 7)),  #
-            ('SPAN', (5, 7), (6, 7)),  #
-            ('SPAN', (7, 7), (9, 7)),  #
-
-            # 7 row
-            ('SPAN', (0, 8), (9, 8)),  #
-
-            # 8 row
-            ('SPAN', (0, 9), (2, 9)),  #
-            ('SPAN', (3, 9), (4, 9)),  #
-            ('SPAN', (5, 9), (6, 9)),  #
-            ('SPAN', (7, 9), (9, 9)),  #
-
-            # 9 row
-            ('SPAN', (0, 10), (9, 10)),  #
-            
-            # 10 row
-            ('SPAN', (0, 11), (9, 11)),  #
-            
-             # 10 row
-            ('SPAN', (0, 12), (9, 12)),  #
-            
-            ('SPAN', (0, 13), (9, 13)),  #
-
-            
-            ('SPAN', (0, 14), (9, 14)),  #
-            
-            ('SPAN', (0, 15), (9, 15)),  #
-
-           
-
-            # 14 row
-            ('SPAN', (0, 16), (9, 16)),  #
-
-            # 15 row
-            ('SPAN', (0, 17), (4, 17)),  #
-
-            # 16 row
-            ('SPAN', (5, 17), (9, 17)),
-
-            
-
-            ('VALIGN', (0, 0), (-1, -1), 'TOP')
-
-        ]
-
-        t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
-
-        return t
-
-    def create_sheet_de(self):
+    def create_sheet(self, lang='it'):
+        lab = dict(zip(self._LABEL_KEYS, self.LABELS.get(lang, self.LABELS['en'])))
+        v = self._text
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
         styNormal.spaceAfter = 20
         styNormal.alignment = 0  # LEFT
         styNormal.fontSize = 7
-        styNormal.fontName='Cambria'
+        styNormal.fontName = 'Cambria'
         styleSheet = getSampleStyleSheet()
         styDescrizione = styleSheet['Normal']
         styDescrizione.spaceBefore = 20
         styDescrizione.spaceAfter = 20
         styDescrizione.alignment = 4  # Justified
         styDescrizione.fontSize = 7
-        styDescrizione.fontName='Cambria'
-        # format labels
+        styDescrizione.fontName = 'Cambria'
+        styleSheet = getSampleStyleSheet()
+        styTitoloComponenti = styleSheet['Normal']
+        styTitoloComponenti.spaceBefore = 20
+        styTitoloComponenti.spaceAfter = 20
+        styTitoloComponenti.alignment = 1  # CENTER
+        styTitoloComponenti.fontSize = 7
+        styTitoloComponenti.fontName = 'Cambria'
+
+        def field(key, value, style=styNormal):
+            return Paragraph("<b>%s</b><br/>%s" % (lab[key], value), style)
+
+        def heading(key):
+            return Paragraph("<b>%s</b><br/>" % lab[key], styTitoloComponenti)
 
         # 0 row
-        intestazione = Paragraph("<b>FELD THAPHONOMIE<br/></b>", styNormal)
-
-        # intestazione2 = Paragraph("<b>pyArchInit</b><br/>pyarchinit", styNormal)
-
-        # intestazione2  = Paragraph("<b>Ditta esecutrice</b><br/>", styNormal)
+        intestazione = Paragraph("<b>%s<br/></b>" % lab['title'], styNormal)
         home = os.environ['PYARCHINIT_HOME']
-
         conn = Connection()
         lo_path = conn.logo_path()
         lo_path_str = lo_path['logo']
@@ -1235,661 +1058,127 @@ class single_Tomba_pdf_sheet(object):
         if not bool(lo_path_str):
             logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
         else:
-            logo_path=lo_path_str
+            logo_path = lo_path_str
         logo = Image(logo_path)
+        logo.drawHeight = 2.0 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 2.0 * inch
 
-        ##      if test_image.drawWidth < 800:
+        # 1-2 rows
+        sito = field('site', v(self.sito))
+        sigla_struttura = field('structure', v(self.sigla_struttura) + '-' + v(self.nr_struttura))
+        nr_individuo = field('individual', v(self.nr_individuo))
+        nr_scheda = field('sheet_no', v(self.nr_scheda_taf))
 
-        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 1.5 * inch
+        # periodization
+        periodizzazione = heading('periodization')
+        periodo_iniziale = field('start_period', v(self.periodo_iniziale))
+        fase_iniziale = field('start_phase', v(self.fase_iniziale))
+        periodo_finale = field('end_period', v(self.periodo_finale))
+        fase_finale = field('end_phase', v(self.fase_finale))
+        datazione_estesa = field('dating', v(self.datazione_estesa))
 
-        # 1 row
-        sito = Paragraph("<b>Ausgrabungsstätte</b><br/>" + str(self.sito), styNormal)
-        sigla_struttura = Paragraph("<b>Nr struktur</b><br/>" + str(self.sigla_struttura) + str(self.nr_struttura),
-                                    styNormal)
-        nr_individuo = Paragraph("<b>Nr Individuel</b><br/>" + str(self.nr_individuo), styNormal)
-        nr_scheda = Paragraph("<b>N° Feld</b><br/>" + str(self.nr_scheda_taf), styNormal)
+        # structural elements
+        elementi_strutturali = heading('structural')
+        tipo_contenitore_resti = field('tomb_type', v(self.tipo_contenitore_resti))
+        tipo_copertura = field('cover_type', v(self.copertura_tipo))
+        segnacoli = field('markers', v(self.segnacoli))
+        canale_libatorio = field('libation', v(self.canale_libatorio_si_no))
 
-        # 2 row
-        periodizzazione = Paragraph("<b>PERIODISIERUNG BESTATTUNGEN</b><br/>", styNormal)
+        # depositional data
+        dati_deposizionali = heading('depositional')
+        rito = field('rite', v(self.rito))
+        deposizione = field('deposition', v(self.deposizione))
+        sepoltura = field('burial', v(self.sepoltura))
+        stato_conservazione = field('preservation', v(self.stato_di_conservazione))
+        descrizione = field('description', v(self.descrizione_taf), styDescrizione)
+        interpretazione = field('interpretation', v(self.interpretazione_taf), styDescrizione)
 
-        # 3 row
-        if str(self.periodo_iniziale) == "None":
-            periodo_iniziale = Paragraph("<b>Anfangszeitraum</b><br/>", styNormal)
-        else:
-            periodo_iniziale = Paragraph("<b>Anfangszeitraum</b><br/>" + str(self.periodo_iniziale), styNormal)
-
-        if str(self.fase_iniziale) == "None":
-            fase_iniziale = Paragraph("<b>Anfangsphase</b><br/>", styNormal)
-        else:
-            fase_iniziale = Paragraph("<b>Anfangsphase</b><br/>" + str(self.fase_iniziale), styNormal)
-
-        if str(self.periodo_finale) == "None":
-            periodo_finale = Paragraph("<b>Letzte zeitraum</b><br/>", styNormal)
-        else:
-            periodo_finale = Paragraph("<b>Letzte zeitraum</b><br/>" + str(self.periodo_finale), styNormal)
-
-        if str(self.fase_finale) == "None":
-            fase_finale = Paragraph("<b>Letzte phase</b><br/>", styNormal)
-        else:
-            fase_finale = Paragraph("<b>Letzte phase</b><br/>" + str(self.fase_finale), styNormal)
-
-        # 4 row
-        if str(self.datazione_estesa) == "None":
-            datazione_estesa = Paragraph("<b>Erweiterte Datierung</b><br/>", styNormal)
-        else:
-            datazione_estesa = Paragraph("<b>Erweiterte Datierung</b><br/>" + self.datazione_estesa, styNormal)
-
-        # 5 row
-        elementi_strutturali = Paragraph("<b>STRUKTURELLE EIGENSCHAFTEN</b><br/>", styNormal)
-
-        # 6row
-        tipo_contenitore_resti = Paragraph("<b>Funeralbehältnisses</b><br/>" + self.tipo_contenitore_resti,
-                                           styNormal)
-        tipo_copertura = Paragraph("<b>Abdeckung</b><br/>" + self.copertura_tipo, styNormal)
-        segnacoli = Paragraph("<b>Markierung</b><br/>" + self.segnacoli, styNormal)
-        canale_libatorio = Paragraph("<b>Kanaal Libatorio</b><br/>" + self.canale_libatorio_si_no, styNormal)
-
-        # 7 row
-        dati_deposizionali = Paragraph("<b>INHUMIERTE DEPOSITIONSDATEN</b><br/>", styNormal)
-
-        # 8 row
-        rito = Paragraph("<b>Ritus</b><br/>" + self.rito, styNormal)
-        orientamento_asse = Paragraph("<b>Orientierung Achse</b><br/>" + str(self.orientamento_asse), styNormal)
-        if str(self.orientamento_azimut) == "None":
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>", styNormal)
-        else:
-            orientamento_azimut_conv = self.PU.conversione_numeri(self.orientamento_azimut)
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>" + orientamento_azimut_conv + "°", styNormal)
-        posizione_cranio = Paragraph("<b>Schädelposition</b><br/>" + str(self.posizione_cranio), styNormal)
-
-        # 9 row
-        posizione_scheletro = Paragraph("<b>Skelettposition</b><br/>" + str(self.posizione_scheletro), styNormal)
-        if str(self.lunghezza_scheletro) == "None":
-            lunghezza_scheletro = Paragraph("<b>Skelettlänge</b><br/>", styNormal)
-        else:
-            lunghezza_scheletro_conv = self.PU.conversione_numeri(self.lunghezza_scheletro)
-            lunghezza_scheletro = Paragraph("<b>Skelettlänge</b><br/>" + lunghezza_scheletro_conv + " m",
-                                            styNormal)
-        posizione_arti_superiori = Paragraph(
-            "<b>Position der oberen Gliedmaße</b><br/>" + str(self.posizione_arti_superiori), styNormal)
-        posizione_arti_inferiori = Paragraph(
-            "<b>Position der unteren Gliedmaße</b><br/>" + str(self.posizione_arti_inferiori), styNormal)
-
-        # 10 row
-        dati_postdeposizionali = Paragraph("<b>POSTDEPOSITIONALE DATEN</b><br/>", styNormal)
-
-        # 11 row
-        stato_conservazione = Paragraph("<b>Erhaltungszustand</b><br/>" + str(self.stato_di_conservazione),
-                                        styNormal)
-        disturbato = Paragraph("<b>Gestört</b><br/>" + str(self.disturbato_si_no), styNormal)
-        completo = Paragraph("<b>Voll</b><br/>" + str(self.completo_si_no), styNormal)
-        in_connessione = Paragraph("<b>In Verbindung</b><br/>" + str(self.in_connessione_si_no), styNormal)
-
-        # 12 row
-        caratteristiche_tafonomiche = ''
-        caratteristiche_list = eval(self.caratteristiche) if self.caratteristiche else []
-        if len(caratteristiche_list) > 0:
-            for i in caratteristiche_list:
-                if caratteristiche_tafonomiche == '':
-                    caratteristiche_tafonomiche = ("Eigenschaftentyp: %s, position: %s") % (str(i[0]), str(i[1]))
-                else:
-                    caratteristiche_tafonomiche += ("<br/>Eigenschaftentyp: %s, position: %s") % (
-                    str(i[0]), str(i[1]))
-
-        caratteristiche_tafonomiche_txt = Paragraph(
-            "<b>TAFONOMISCHE EIGENSCHAFTEN</b><br/>" + caratteristiche_tafonomiche, styNormal)
-
-        # 13 row
-        descrizione = ''
-        try:
-            descrizione = Paragraph("<b>Beschreibung</b><br/>" + self.descrizione_taf, styDescrizione)
-        except:
-            pass
-
-        interpretazione = ''
-        try:
-            interpretazione = Paragraph("<b>Deutung</b><br/>" + self.interpretazione_taf, styDescrizione)
-        except:
-            pass
-
-        # 14 row
-        corredo = Paragraph("<b>Grabbeigabe</b><br/>", styNormal)
-
-        # 15 row
-        corredo_presente = Paragraph("<b>Präsenz</b><br/>" + self.corredo_presenza, styDescrizione)
-
-        # 16 row
-        corredo_descrizione = Paragraph("<b>Beschreibung</b><br/>" + self.corredo_descrizione, styDescrizione)
-
-        # 17 row
+        # grave goods
+        corredo = heading('grave_goods')
+        corredo_presente = field('presence', v(self.corredo_presenza), styDescrizione)
+        corredo_descrizione = field('gg_description', v(self.corredo_descrizione), styDescrizione)
         corredo_tipo = ''
-        if len(self.corredo_tipo) > 0:
-            for i in (eval(self.corredo_tipo) if self.corredo_tipo else []):
-                if corredo_tipo == '':
-                    try:
-                        corredo_tipo += ("<br/>N° finden %s, Grabbeigabetyp: %s, Beschreibung: %s") % (
-                        str(i[0]), str(i[1]), str(i[2]))
-                    except:
-                        pass
-                else:
-                    try:
-                        corredo_tipo += ("<br/>N° finden %s, Grabbeigabetyp: %s, Beschreibung: %s") % (
-                        str(i[0]), str(i[1]), str(i[2]))
-                    except:
-                        pass
+        try:
+            elementi = ast.literal_eval(self.corredo_tipo) if self.corredo_tipo else []
+        except (ValueError, SyntaxError):
+            elementi = []
+        for i in elementi if isinstance(elementi, (list, tuple)) else []:
+            try:
+                corredo_tipo += (lab['gg_item'] + "<br/> ") % tuple(v(x) for x in list(i)[:5])
+            except (TypeError, IndexError):
+                pass
+        corredo_tipo_txt = field('gg_elements', corredo_tipo)
 
-        corredo_tipo_txt = Paragraph("<b>Einzelne Geräte</b><br/>" + corredo_tipo, styNormal)
+        # structure elevations
+        quote_tomba = heading('levels')
+        quota_min_strutt = field('min_level', v(self.quota_min_strutt))
+        quota_max_strutt = field('max_level', v(self.quota_max_strutt))
 
-        # 18 row
-        misure_tomba = ''
-        if len(self.misure_tomba) > 0:
-            for i in (eval(self.misure_tomba) if self.misure_tomba else []):
-                if misure_tomba == '':
-                    try:
-                        misure_tomba += ("%s: %s %s") % (str(i[0]), str(i[2]), str(i[1]))
-                    except:
-                        pass
-                else:
-                    try:
-                        misure_tomba += ("<br/>%s: %s %s") % (str(i[0]), str(i[2]), str(i[1]))
-                    except:
-                        pass
-
-        misure_tomba_txt = Paragraph("<b>Messungen</b><br/>" + misure_tomba, styNormal)
-
-        # 19 row
-        quote_tomba = Paragraph("<b>INDIVIDUELLES Höhe UND STRUKTUR</b><br/>", styNormal)
-
-        # 20 row
-        quota_min_ind = Paragraph("<b>Höhe min ind.</b><br/>" + str(self.quota_min_ind), styNormal)
-        quota_max_ind = Paragraph("<b>Höhe max ind.</b><br/>" + str(self.quota_max_ind), styNormal)
-        quota_min_strutt = Paragraph("<b>Höhe min str.</b><br/>" + str(self.quota_min_strutt), styNormal)
-        quota_max_strutt = Paragraph("<b>Höhe max str.</b><br/>" + str(self.quota_max_strutt), styNormal)
-
-        # schema
         cell_schema = [  # 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 rows
-            [intestazione, '01', '02', '03', '04', '05', '06', logo, '08', '09'],  # 0 row  ok
-            [sito, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 1 row ok
-            [sigla_struttura, '01', '02', '03', '04', nr_individuo, '06', '07', nr_scheda, '09'],  # 1 row ok
-            [periodizzazione, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 2 row ok
+            [intestazione, '01', '02', '03', '04', '05', logo, '07', '08', '09'],
+            [sito, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [sigla_struttura, '01', '02', '03', '04', nr_individuo, '06', '07', nr_scheda, '09'],
+            [periodizzazione, '01', '02', '03', '04', '07', '06', '07', '08', '09'],
             [periodo_iniziale, '01', '02', fase_iniziale, '04', periodo_finale, '06', fase_finale, '08', '09'],
-            # 3 row ok
-            [datazione_estesa, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 4 row ok
-            [elementi_strutturali, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 5 row ok
+            [datazione_estesa, '01', '02', '03', '04', '07', '06', '07', '08', '09'],
+            [elementi_strutturali, '01', '02', '03', '04', '07', '06', '07', '08', '09'],
             [tipo_contenitore_resti, '01', '02', tipo_copertura, '04', segnacoli, '06', canale_libatorio, '08'],
-            # 6 row ok
-            [dati_deposizionali, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 7 row ok
-            [rito, '01', '02', orientamento_asse, '04', orientamento_azimut, '06', posizione_cranio, '08', '09'],
-            # 8 row ok
-            [posizione_scheletro, '01', lunghezza_scheletro, '03', posizione_arti_superiori, '05', '06',
-             posizione_arti_inferiori, '08', '09'],  # 9 row ok
-            [dati_postdeposizionali, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 10 row ok
-            [stato_conservazione, '01', '02', disturbato, '04', completo, '06', in_connessione, '08'],  # 11 row ok
-            [caratteristiche_tafonomiche_txt, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 12 row ok
-            [descrizione, '01', '02', '03', '04', interpretazione, '06', '07', '08', '09'],  # 13 row ok
-            [corredo, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 14 row ok
-            [corredo_presente, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 15 ow
-            [corredo_descrizione, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 16 row
-            [corredo_tipo_txt, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 17 row
-            [misure_tomba_txt, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 18 row
-            [quote_tomba, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 19 row ok
-            [quota_min_ind, '01', '02', quota_max_ind, '04', quota_min_strutt, '06', quota_max_strutt, '08', '09']
-            # 20 row ok
+            [dati_deposizionali, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [rito, '01', '02', deposizione, '04', sepoltura, '06', stato_conservazione, '08', '09'],
+            [descrizione, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [interpretazione, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [corredo, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [corredo_presente, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [corredo_descrizione, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [corredo_tipo_txt, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [quote_tomba, '01', '02', '03', '04', '07', '06', '07', '08', '09'],
+            [quota_min_strutt, '01', '02', '03', '04', quota_max_strutt, '06', '07', '08', '09'],
         ]
 
-        # table style
         table_style = [
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            # 0 row
-            ('SPAN', (0, 0), (6, 0)),  # intestazione
-            ('SPAN', (7, 0), (9, 0)),  # intestazione
-
-            # 1 row
-            ('SPAN', (0, 1), (9, 1)),  # sito
-
-            # 2
-            ('SPAN', (0, 2), (4, 2)),  # dati identificativi
-            ('SPAN', (5, 2), (7, 2)),  # dati identificativi
-            ('SPAN', (8, 2), (9, 2)),  # dati identificativi
-
-            # 2 row
-            ('SPAN', (0, 3), (9, 3)),  # Periodizzazione
-
-            # 3 row
-            ('SPAN', (0, 4), (2, 4)),  #
-            ('SPAN', (3, 4), (4, 4)),  #
-            ('SPAN', (5, 4), (6, 4)),  #
-            ('SPAN', (7, 4), (9, 4)),  #
-
-            # 4 row
-            ('SPAN', (0, 5), (9, 5)),  # datazione estesa
-            ##################################
-            # 5 row
-            ('SPAN', (0, 6), (9, 6)),  # Elementi strutturali
-
-            # 6 row
-            ('SPAN', (0, 7), (2, 7)),  #
-            ('SPAN', (3, 7), (4, 7)),  #
-            ('SPAN', (5, 7), (6, 7)),  #
-            ('SPAN', (7, 7), (9, 7)),  #
-
-            # 7 row
-            ('SPAN', (0, 8), (9, 8)),  #
-
-            # 8 row
-            ('SPAN', (0, 9), (2, 9)),  #
-            ('SPAN', (3, 9), (4, 9)),  #
-            ('SPAN', (5, 9), (6, 9)),  #
-            ('SPAN', (7, 9), (9, 9)),  #
-
-            # 9 row
-            ('SPAN', (0, 10), (1, 10)),  #
-            ('SPAN', (2, 10), (3, 10)),  #
-            ('SPAN', (4, 10), (6, 10)),  #
-            ('SPAN', (7, 10), (9, 10)),  #
-
-            # 10 row
-            ('SPAN', (0, 11), (9, 11)),  #
-
-            # 11 row
-            ('SPAN', (0, 12), (2, 12)),  #
-            ('SPAN', (3, 12), (4, 12)),  #
-            ('SPAN', (5, 12), (6, 12)),  #
-            ('SPAN', (7, 12), (9, 12)),  #
-
-            # 12 row
-            ('SPAN', (0, 13), (9, 13)),  #
-
-            # 13 row
-            ('SPAN', (0, 14), (4, 14)),  #
-            ('SPAN', (5, 14), (9, 14)),  #
-
-            # 14 row
-            ('SPAN', (0, 15), (9, 15)),  #
-
-            # 15 row
-            ('SPAN', (0, 16), (9, 16)),  #
-
-            # 16 row
-            ('SPAN', (0, 17), (9, 17)),
-
-            # 17 row
-            ('SPAN', (0, 18), (9, 18)),  #
-
-            # 18 row
-            ('SPAN', (0, 19), (9, 19)),  #
-
-            ('SPAN', (0, 20), (9, 20)),  # Periodizzazione
-
-            # 3 row
-            ('SPAN', (0, 21), (2, 21)),  #
-            ('SPAN', (3, 21), (4, 21)),  #
-            ('SPAN', (5, 21), (6, 21)),  #
-            ('SPAN', (7, 21), (9, 21)),  #
-
-            ('VALIGN', (0, 0), (-1, -1), 'TOP')
-
+            ('GRID', (0, 0), (-1, -1), 0.2, colors.black),
+            ('SPAN', (0, 0), (5, 0)), ('SPAN', (6, 0), (9, 0)),
+            ('SPAN', (0, 1), (9, 1)),
+            ('SPAN', (0, 2), (4, 2)), ('SPAN', (5, 2), (7, 2)), ('SPAN', (8, 2), (9, 2)),
+            ('SPAN', (0, 3), (9, 3)),
+            ('SPAN', (0, 4), (2, 4)), ('SPAN', (3, 4), (4, 4)), ('SPAN', (5, 4), (6, 4)), ('SPAN', (7, 4), (9, 4)),
+            ('SPAN', (0, 5), (9, 5)),
+            ('SPAN', (0, 6), (9, 6)),
+            ('SPAN', (0, 7), (2, 7)), ('SPAN', (3, 7), (4, 7)), ('SPAN', (5, 7), (6, 7)), ('SPAN', (7, 7), (9, 7)),
+            ('SPAN', (0, 8), (9, 8)),
+            ('SPAN', (0, 9), (2, 9)), ('SPAN', (3, 9), (4, 9)), ('SPAN', (5, 9), (6, 9)), ('SPAN', (7, 9), (9, 9)),
+            ('SPAN', (0, 10), (9, 10)),
+            ('SPAN', (0, 11), (9, 11)),
+            ('SPAN', (0, 12), (9, 12)),
+            ('SPAN', (0, 13), (9, 13)),
+            ('SPAN', (0, 14), (9, 14)),
+            ('SPAN', (0, 15), (9, 15)),
+            ('SPAN', (0, 16), (9, 16)),
+            ('SPAN', (0, 17), (4, 17)), ('SPAN', (5, 17), (9, 17)),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]
+        return Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
 
-        t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
+    def create_sheet_de(self):
+        return self.create_sheet('de')
 
-        return t
-        
     def create_sheet_en(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-
-        styleSheet = getSampleStyleSheet()
-        styDescrizione = styleSheet['Normal']
-        styDescrizione.spaceBefore = 20
-        styDescrizione.spaceAfter = 20
-        styDescrizione.alignment = 4  # Justified
-
-        # format labels
-
-        # 0 row
-        intestazione = Paragraph("<b>TAPHONOMY FORM<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
-
-        # intestazione2 = Paragraph("<b>pyArchInit</b><br/>pyarchinit", styNormal)
-
-        # intestazione2  = Paragraph("<b>Ditta esecutrice</b><br/>", styNormal)
-        home = os.environ['PYARCHINIT_HOME']
-
-        conn = Connection()
-        lo_path = conn.logo_path()
-        lo_path_str = lo_path['logo']
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-        if not bool(lo_path_str):
-            logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
-        else:
-            logo_path=lo_path_str
-        logo = Image(logo_path)
-
-        ##      if test_image.drawWidth < 800:
-
-        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 1.5 * inch
-
-        # 1 row
-        sito = Paragraph("<b>Site</b><br/>" + str(self.sito), styNormal)
-        sigla_struttura = Paragraph("<b>Structure code</b><br/>" + str(self.sigla_struttura) + str(self.nr_struttura),
-                                    styNormal)
-        nr_individuo = Paragraph("<b>Individual Nr.</b><br/>" + str(self.nr_individuo), styNormal)
-        nr_scheda = Paragraph("<b>Form Nr.</b><br/>" + str(self.nr_scheda_taf), styNormal)
-
-        # 2 row
-        periodizzazione = Paragraph("<b>PERIODIZATION OF RITUAL GRAVE</b><br/>", styNormal)
-
-        # 3 row
-        if str(self.periodo_iniziale) == "None":
-            periodo_iniziale = Paragraph("<b>Starting Period</b><br/>", styNormal)
-        else:
-            periodo_iniziale = Paragraph("<b>Starting Period</b><br/>" + str(self.periodo_iniziale), styNormal)
-
-        if str(self.fase_iniziale) == "None":
-            fase_iniziale = Paragraph("<b>Starting Phase</b><br/>", styNormal)
-        else:
-            fase_iniziale = Paragraph("<b>Starting Phase</b><br/>" + str(self.fase_iniziale), styNormal)
-
-        if str(self.periodo_finale) == "None":
-            periodo_finale = Paragraph("<b>Final Period</b><br/>", styNormal)
-        else:
-            periodo_finale = Paragraph("<b>Final Period</b><br/>" + str(self.periodo_finale), styNormal)
-
-        if str(self.fase_finale) == "None":
-            fase_finale = Paragraph("<b>Final Phase</b><br/>", styNormal)
-        else:
-            fase_finale = Paragraph("<b>Final Phase</b><br/>" + str(self.fase_finale), styNormal)
-
-        # 4 row
-        if str(self.datazione_estesa) == "None":
-            datazione_estesa = Paragraph("<b>Letteral datation</b><br/>", styNormal)
-        else:
-            datazione_estesa = Paragraph("<b>Letteral datation</b><br/>" + self.datazione_estesa, styNormal)
-
-        # 5 row
-        elementi_strutturali = Paragraph("<b>STRUCTURAL ELEMENTS</b><br/>", styNormal)
-
-        # 6row
-        tipo_contenitore_resti = Paragraph("<b>Container type</b><br/>" + self.tipo_contenitore_resti,
-                                           styNormal)
-        tipo_copertura = Paragraph("<b>Covering type</b><br/>" + self.copertura_tipo, styNormal)
-        segnacoli = Paragraph("<b>Marker</b><br/>" + self.segnacoli, styNormal)
-        canale_libatorio = Paragraph("<b>Canal libatorio</b><br/>" + self.canale_libatorio_si_no, styNormal)
-
-        # 7 row
-        dati_deposizionali = Paragraph("<b>INHUMED DEPOSITIONAL DATA</b><br/>", styNormal)
-
-        # 8 row
-        rito = Paragraph("<b>Rite</b><br/>" + self.rito, styNormal)
-        orientamento_asse = Paragraph("<b>Axes orientation</b><br/>" + str(self.orientamento_asse), styNormal)
-        if str(self.orientamento_azimut) == "None":
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>", styNormal)
-        else:
-            orientamento_azimut_conv = self.PU.conversione_numeri(self.orientamento_azimut)
-            orientamento_azimut = Paragraph("<b>Azimut</b><br/>" + orientamento_azimut_conv + "°", styNormal)
-        posizione_cranio = Paragraph("<b>Skull position</b><br/>" + str(self.posizione_cranio), styNormal)
-
-        # 9 row
-        posizione_scheletro = Paragraph("<b>Skeleton position</b><br/>" + str(self.posizione_scheletro), styNormal)
-        if str(self.lunghezza_scheletro) == "None":
-            lunghezza_scheletro = Paragraph("<b>Skeleton length</b><br/>", styNormal)
-        else:
-            lunghezza_scheletro_conv = self.PU.conversione_numeri(self.lunghezza_scheletro)
-            lunghezza_scheletro = Paragraph("<b>Skeleton length</b><br/>" + lunghezza_scheletro_conv + " m",
-                                            styNormal)
-        posizione_arti_superiori = Paragraph(
-            "<b>Upper limb position</b><br/>" + str(self.posizione_arti_superiori), styNormal)
-        posizione_arti_inferiori = Paragraph(
-            "<b>Lower limb position</b><br/>" + str(self.posizione_arti_inferiori), styNormal)
-
-        # 10 row
-        dati_postdeposizionali = Paragraph("<b>POSTDEPOSITIONAL DATA</b><br/>", styNormal)
-
-        # 11 row
-        stato_conservazione = Paragraph("<b>Status of conservation</b><br/>" + str(self.stato_di_conservazione),
-                                        styNormal)
-        disturbato = Paragraph("<b>Hampered</b><br/>" + str(self.disturbato_si_no), styNormal)
-        completo = Paragraph("<b>Complete</b><br/>" + str(self.completo_si_no), styNormal)
-        in_connessione = Paragraph("<b>In connection</b><br/>" + str(self.in_connessione_si_no), styNormal)
-
-        # 12 row
-        caratteristiche_tafonomiche = ''
-        caratteristiche_list = eval(self.caratteristiche) if self.caratteristiche else []
-        if len(caratteristiche_list) > 0:
-            for i in caratteristiche_list:
-                if caratteristiche_tafonomiche == '':
-                    caratteristiche_tafonomiche = ("<br/>Features: %s, position: %s") % (str(i[0]), str(i[1]))
-                else:
-                    caratteristiche_tafonomiche += ("<br/><br/>Features: %s, position: %s") % (
-                    str(i[0]), str(i[1]))
-
-        caratteristiche_tafonomiche_txt = Paragraph(
-            "<b>TAPHONOMIC FEATURES</b><br/>" + caratteristiche_tafonomiche, styNormal)
-
-        # 13 row
-        descrizione = ''
-        try:
-            descrizione = Paragraph("<b>Description</b><br/>" + self.descrizione_taf, styDescrizione)
-        except:
-            pass
-
-        interpretazione = ''
-        try:
-            interpretazione = Paragraph("<b>Interpretation</b><br/>" + self.interpretazione_taf, styDescrizione)
-        except:
-            pass
-
-        # 14 row
-        corredo = Paragraph("<b>TROUSSEAU</b><br/>", styNormal)
-
-        # 15 row
-        corredo_presente = Paragraph("<b>Presenze</b><br/>" + self.corredo_presenza, styDescrizione)
-
-        # 16 row
-        corredo_descrizione = Paragraph("<b>Description</b><br/>" + self.corredo_descrizione, styDescrizione)
-
-        # 17 row
-        corredo_tipo = ''
-        if len(self.corredo_tipo) > 0:
-            for i in (eval(self.corredo_tipo) if self.corredo_tipo else []):
-                if corredo_tipo == '':
-                    try:
-                        corredo_tipo += ("<br/>Artefact N° %s, Trousseau type: %s, Description: %s") % (
-                        str(i[0]), str(i[1]), str(i[2]))
-                    except:
-                        pass
-                else:
-                    try:
-                        corredo_tipo += ("<br/>Artefact N° %s, Trousseau type: %s, Description: %s") % (
-                        str(i[0]), str(i[1]), str(i[2]))
-                    except:
-                        pass
-
-        corredo_tipo_txt = Paragraph("<b>Single items of trousseau</b><br/>" + corredo_tipo, styNormal)
-
-        # 18 row
-        misure_tomba = ''
-        if len(self.misure_tomba) > 0:
-            for i in (eval(self.misure_tomba) if self.misure_tomba else []):
-                if misure_tomba == '':
-                    try:
-                        misure_tomba += ("%s: %s %s") % (str(i[0]), str(i[2]), str(i[1]))
-                    except:
-                        pass
-                else:
-                    try:
-                        misure_tomba += ("<br/>%s: %s %s") % (str(i[0]), str(i[2]), str(i[1]))
-                    except:
-                        pass
-
-        misure_tomba_txt = Paragraph("<b>Measurement</b><br/>" + misure_tomba, styNormal)
-
-        # 19 row
-        quote_tomba = Paragraph("<b>INDIVIDUAL AND STRUCTURE ELEVATION </b><br/>", styNormal)
-
-        # 20 row
-        quota_min_ind = Paragraph("<b>Elev. min ind.</b><br/>" + str(self.quota_min_ind), styNormal)
-        quota_max_ind = Paragraph("<b>Elev. max ind.</b><br/>" + str(self.quota_max_ind), styNormal)
-        quota_min_strutt = Paragraph("<b>Elev. min str.</b><br/>" + str(self.quota_min_strutt), styNormal)
-        quota_max_strutt = Paragraph("<b>Elev. max str.</b><br/>" + str(self.quota_max_strutt), styNormal)
-
-        # schema
-        cell_schema = [  # 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 rows
-            [intestazione, '01', '02', '03', '04', '05', '06', logo, '08', '09'],  # 0 row  ok
-            [sito, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 1 row ok
-            [sigla_struttura, '01', '02', '03', '04', nr_individuo, '06', '07', nr_scheda, '09'],  # 1 row ok
-            [periodizzazione, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 2 row ok
-            [periodo_iniziale, '01', '02', fase_iniziale, '04', periodo_finale, '06', fase_finale, '08', '09'],
-            # 3 row ok
-            [datazione_estesa, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 4 row ok
-            [elementi_strutturali, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 5 row ok
-            [tipo_contenitore_resti, '01', '02', tipo_copertura, '04', segnacoli, '06', canale_libatorio, '08'],
-            # 6 row ok
-            [dati_deposizionali, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 7 row ok
-            [rito, '01', '02', orientamento_asse, '04', orientamento_azimut, '06', posizione_cranio, '08', '09'],
-            # 8 row ok
-            [posizione_scheletro, '01', lunghezza_scheletro, '03', posizione_arti_superiori, '05', '06',
-             posizione_arti_inferiori, '08', '09'],  # 9 row ok
-            [dati_postdeposizionali, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 10 row ok
-            [stato_conservazione, '01', '02', disturbato, '04', completo, '06', in_connessione, '08'],  # 11 row ok
-            [caratteristiche_tafonomiche_txt, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 12 row ok
-            [descrizione, '01', '02', '03', '04', interpretazione, '06', '07', '08', '09'],  # 13 row ok
-            [corredo, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 14 row ok
-            [corredo_presente, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 15 ow
-            [corredo_descrizione, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 16 row
-            [corredo_tipo_txt, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 17 row
-            [misure_tomba_txt, '01', '02', '03', '04', '05', '06', '07', '08', '09'],  # 18 row
-            [quote_tomba, '01', '02', '03', '04', '07', '06', '07', '08', '09'],  # 19 row ok
-            [quota_min_ind, '01', '02', quota_max_ind, '04', quota_min_strutt, '06', quota_max_strutt, '08', '09']
-            # 20 row ok
-        ]
-
-        # table style
-        table_style = [
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            # 0 row
-            ('SPAN', (0, 0), (6, 0)),  # intestazione
-            ('SPAN', (7, 0), (9, 0)),  # intestazione
-
-            # 1 row
-            ('SPAN', (0, 1), (9, 1)),  # sito
-
-            # 2
-            ('SPAN', (0, 2), (4, 2)),  # dati identificativi
-            ('SPAN', (5, 2), (7, 2)),  # dati identificativi
-            ('SPAN', (8, 2), (9, 2)),  # dati identificativi
-
-            # 2 row
-            ('SPAN', (0, 3), (9, 3)),  # Periodizzazione
-
-            # 3 row
-            ('SPAN', (0, 4), (2, 4)),  #
-            ('SPAN', (3, 4), (4, 4)),  #
-            ('SPAN', (5, 4), (6, 4)),  #
-            ('SPAN', (7, 4), (9, 4)),  #
-
-            # 4 row
-            ('SPAN', (0, 5), (9, 5)),  # datazione estesa
-            ##################################
-            # 5 row
-            ('SPAN', (0, 6), (9, 6)),  # Elementi strutturali
-
-            # 6 row
-            ('SPAN', (0, 7), (2, 7)),  #
-            ('SPAN', (3, 7), (4, 7)),  #
-            ('SPAN', (5, 7), (6, 7)),  #
-            ('SPAN', (7, 7), (9, 7)),  #
-
-            # 7 row
-            ('SPAN', (0, 8), (9, 8)),  #
-
-            # 8 row
-            ('SPAN', (0, 9), (2, 9)),  #
-            ('SPAN', (3, 9), (4, 9)),  #
-            ('SPAN', (5, 9), (6, 9)),  #
-            ('SPAN', (7, 9), (9, 9)),  #
-
-            # 9 row
-            ('SPAN', (0, 10), (1, 10)),  #
-            ('SPAN', (2, 10), (3, 10)),  #
-            ('SPAN', (4, 10), (6, 10)),  #
-            ('SPAN', (7, 10), (9, 10)),  #
-
-            # 10 row
-            ('SPAN', (0, 11), (9, 11)),  #
-
-            # 11 row
-            ('SPAN', (0, 12), (2, 12)),  #
-            ('SPAN', (3, 12), (4, 12)),  #
-            ('SPAN', (5, 12), (6, 12)),  #
-            ('SPAN', (7, 12), (9, 12)),  #
-
-            # 12 row
-            ('SPAN', (0, 13), (9, 13)),  #
-
-            # 13 row
-            ('SPAN', (0, 14), (4, 14)),  #
-            ('SPAN', (5, 14), (9, 14)),  #
-
-            # 14 row
-            ('SPAN', (0, 15), (9, 15)),  #
-
-            # 15 row
-            ('SPAN', (0, 16), (9, 16)),  #
-
-            # 16 row
-            ('SPAN', (0, 17), (9, 17)),
-
-            # 17 row
-            ('SPAN', (0, 18), (9, 18)),  #
-
-            # 18 row
-            ('SPAN', (0, 19), (9, 19)),  #
-
-            ('SPAN', (0, 20), (9, 20)),  # Periodizzazione
-
-            # 3 row
-            ('SPAN', (0, 21), (2, 21)),  #
-            ('SPAN', (3, 21), (4, 21)),  #
-            ('SPAN', (5, 21), (6, 21)),  #
-            ('SPAN', (7, 21), (9, 21)),  #
-
-            ('VALIGN', (0, 0), (-1, -1), 'TOP')
-
-        ]
-
-        t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
-
-        return t
+        return self.create_sheet('en')
 
     def create_sheet_fr(self):
-        """French version of Tomba sheet - uses English structure.
-        TODO: Add proper French translations for all labels.
-        """
-        return self.create_sheet_en()
+        return self.create_sheet('fr')
 
     def create_sheet_es(self):
-        """Spanish version of Tomba sheet - uses English structure.
-        TODO: Add proper Spanish translations for all labels.
-        """
-        return self.create_sheet_en()
+        return self.create_sheet('es')
 
     def create_sheet_ar(self):
-        """Arabic version of Tomba sheet - uses English structure.
-        TODO: Add proper Arabic translations for all labels.
-        """
-        return self.create_sheet_en()
+        return self.create_sheet('ar')   # English labels (no Arabic glyphs in Cambria)
 
     def create_sheet_ca(self):
-        """Catalan version of Tomba sheet - uses English structure.
-        TODO: Add proper Catalan translations for all labels.
-        """
-        return self.create_sheet_en()
+        return self.create_sheet('ca')
+
+    def create_sheet_pl(self):
+        return self.create_sheet('pl')
 
 
 class generate_tomba_pdf(object):
@@ -1984,6 +1273,19 @@ class generate_tomba_pdf(object):
             elements.append(single_tomba_sheet.create_sheet_ca())
             elements.append(PageBreak())
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fitxa_Tafonomia.pdf')
+        f = open(filename, "wb")
+        doc = SimpleDocTemplate(f)
+        doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+        f.close()
+
+    def build_Tomba_sheets_pl(self, records):
+        """Polish version"""
+        elements = []
+        for i in range(len(records)):
+            single_tomba_sheet = single_Tomba_pdf_sheet(records[i])
+            elements.append(single_tomba_sheet.create_sheet_pl())
+            elements.append(PageBreak())
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Karta_Tafonomia.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)

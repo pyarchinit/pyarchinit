@@ -190,6 +190,7 @@ class PyArchInitPlugin(object):
             'ro': "Acces Refuzat",
             'pt': "Acesso Negado",
             'el': "Apagoreusi Prosvaseos",
+            'pl': "Odmowa dostępu",
         }
 
         _msgs = {
@@ -233,6 +234,9 @@ class PyArchInitPlugin(object):
                    "Mono oi christes me rolo 'admin' i 'responsabile' mporoun na prosvasoun "
                    "se afti ti leitourgia.\n\n"
                    "Epikoinoniste me ton diacheiristi systimatos gia na zitisete prosvasi."),
+            'pl': ("Nie masz uprawnień wymaganych do zarządzania wykopaliskami.\n\n"
+                   "Dostęp do tej funkcji mają tylko użytkownicy z rolą 'admin' lub 'responsabile'.\n\n"
+                   "Skontaktuj się z administratorem systemu, aby poprosić o dostęp."),
         }
 
         title = _titles.get(l, _titles['en'])
@@ -263,6 +267,7 @@ class PyArchInitPlugin(object):
         'ro': 'ro_RO',  # Romanian
         'pt': 'pt_PT',  # Portuguese
         'el': 'el_GR',  # Greek
+        'pl': 'pl_PL',  # Polish
     }
 
     def __init__(self, iface):

@@ -848,6 +848,79 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
             "Κατασκευή",
             "Έτος"
         ]
+    elif L == 'pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Nr inwentarza": "numero_inventario",
+            "Typ zabytku": "tipo_reperto",
+            "Kategoria materiału": "criterio_schedatura",
+            "Definicja": "definizione",
+            "Opis": "descrizione",
+            "Obszar": "area",
+            "JS": "us",
+            "Umyty": "lavato",
+            "Skrzynka": "nr_cassa",
+            "Miejsce przechowywania": "luogo_conservazione",
+            "Stan zachowania": "stato_conservazione",
+            "Datowanie zabytku": "datazione_reperto",
+            "Min. liczba form": 'forme_minime',
+            "Maks. liczba form": 'forme_massime',
+            "Liczba fragmentów": 'totale_frammenti',
+            "Masa ceramiczna": 'corpo_ceramico',
+            "Powłoka": 'rivestimento',
+            "Średnica wylewu": 'diametro_orlo',
+            "Waga": 'peso',
+            "Typ": 'tipo',
+            "Wartość E.v.e. wylewu": 'eve_orlo',
+            "Zinwentaryzowany": 'repertato',
+            "Diagnostyczny": 'diagnostico',
+            "RA": 'n_reperto',
+            "Typ pojemnika": 'tipo_contenitore',
+            "Struktura": 'struttura',
+            "Rok": 'years'
+        }
+        QUANT_ITEMS = ['Typ zabytku',
+                       'Kategoria materiału',
+                       'Definicja',
+                       'Masa ceramiczna',
+                       'Powłoka',
+                       'Typ',
+                       'Datowanie zabytku',
+                       'RA',
+                       'Rok']
+
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Nr inwentarza",
+            "Typ zabytku",
+            "Kategoria materiału",
+            "Definicja",
+            "Opis",
+            "Obszar",
+            "JS",
+            "Umyty",
+            "Skrzynka",
+            "Miejsce przechowywania",
+            "Stan zachowania",
+            "Datowanie zabytku",
+            "Min. liczba form",
+            "Maks. liczba form",
+            "Liczba fragmentów",
+            "Masa ceramiczna",
+            "Powłoka",
+            "Średnica wylewu",
+            "Waga",
+            "Typ",
+            "Wartość E.v.e. wylewu",
+            "Zinwentaryzowany",
+            "Diagnostyczny",
+            "RA",
+            "Typ pojemnika",
+            "Struktura",
+            "Rok"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -1006,6 +1079,7 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
         "PT_BR": ['pt_BR','PT_BR'],
         "SL": ['sl_SL','sl','SL', 'SL_SL'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     SEARCH_DICT_TEMP = ""
@@ -4892,6 +4966,15 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
                 data_list = self.generate_list_pdf()
                 US_pdf_sheet.build_Finds_sheets_ca(data_list)
                 QMessageBox.warning(self, 'Ok',"Exportació de fitxes completada",QMessageBox.StandardButton.Ok)
+            else:
+                pass
+
+        elif self.L=='pl':
+            if self.checkBox_s_us.isChecked():
+                US_pdf_sheet = generate_reperti_pdf()
+                data_list = self.generate_list_pdf()
+                US_pdf_sheet.build_Finds_sheets_pl(data_list)
+                QMessageBox.warning(self, 'Ok',"Eksport kart zakończony",QMessageBox.StandardButton.Ok)
             else:
                 pass
 

@@ -67,6 +67,8 @@ class pyarchinit_Budget(QDialog, MAIN_DIALOG_CLASS):
         MSG_BOX_TITLE = "PyArchInit - Orçamento de Obra"
     elif L == 'el':
         MSG_BOX_TITLE = "PyArchInit - Προϋπολογισμός Εργοταξίου"
+    elif L == 'pl':
+        MSG_BOX_TITLE = "PyArchInit - Budżet"
     else:
         MSG_BOX_TITLE = "PyArchInit - Budget Form"
 
@@ -95,6 +97,8 @@ class pyarchinit_Budget(QDialog, MAIN_DIALOG_CLASS):
         STATUS_ITEMS = {"b": "navegar", "f": "pesquisar", "n": "novo registo"}
     elif L == 'el':
         STATUS_ITEMS = {"b": "περιήγηση", "f": "αναζήτηση", "n": "νέα εγγραφή"}
+    elif L == 'pl':
+        STATUS_ITEMS = {"b": "Przeglądaj", "f": "Szukaj", "n": "Nowy rekord"}
     else:
         STATUS_ITEMS = {"b": "Current", "f": "Find", "n": "New Record"}
 
@@ -119,6 +123,8 @@ class pyarchinit_Budget(QDialog, MAIN_DIALOG_CLASS):
         SORTED_ITEMS = {"n": "Não ordenados", "o": "Ordenados"}
     elif L == 'el':
         SORTED_ITEMS = {"n": "Μη ταξινομημένα", "o": "Ταξινομημένα"}
+    elif L == 'pl':
+        SORTED_ITEMS = {"n": "Nieposortowane", "o": "Posortowane"}
     else:
         SORTED_ITEMS = {"n": "Not sorted", "o": "Sorted"}
 
@@ -360,6 +366,29 @@ class pyarchinit_Budget(QDialog, MAIN_DIALOG_CLASS):
             "Προμηθευτής",
             "Ημερομηνία δαπάνης"
         ]
+    elif L == 'pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Rok": "anno",
+            "Kategoria": "categoria",
+            "Opis": "descrizione",
+            "Kwota planowana": "importo_previsto",
+            "Kwota rzeczywista": "importo_effettivo",
+            "Data rejestracji": "data_registrazione",
+            "Data wydatku": "data_spesa",
+            "Dostawca": "fornitore",
+            "Numer faktury": "numero_fattura",
+            "Uwagi": "note"
+        }
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Rok",
+            "Kategoria",
+            "Dostawca",
+            "Data wydatku"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -401,7 +430,7 @@ class pyarchinit_Budget(QDialog, MAIN_DIALOG_CLASS):
     LANG_TO_THESAURUS = {
         'it': 'IT', 'en': 'en_US', 'de': 'de_DE', 'es': 'es_ES',
         'fr': 'fr_FR', 'ar': 'ar_AR', 'ca': 'ca_ES', 'ro': 'ro_RO',
-        'pt': 'pt_PT', 'el': 'el_GR'
+        'pt': 'pt_PT', 'el': 'el_GR', 'pl': 'pl_PL'
     }
 
     DB_SERVER = "not defined"
@@ -551,6 +580,17 @@ class pyarchinit_Budget(QDialog, MAIN_DIALOG_CLASS):
                 'importo_effettivo': 'Πραγματικό Ποσό',
                 'note': 'Σημειώσεις', 'ordinamento': 'Ταξινόμηση',
             },
+            'pl': {
+                'title': 'pyArchInit Zarządzanie wykopaliskami - Budżet',
+                'sito': 'Stanowisko', 'anno': 'Rok',
+                'voce_spesa': 'Pozycja wydatków', 'categoria': 'Kategoria',
+                'descrizione': 'Opis', 'fornitore': 'Dostawca',
+                'numero_fattura': 'Numer faktury', 'data_spesa': 'Data wydatku',
+                'data_registrazione': 'Data rejestracji',
+                'importi': 'Kwoty', 'importo_previsto': 'Kwota planowana',
+                'importo_effettivo': 'Kwota rzeczywista',
+                'note': 'Uwagi', 'ordinamento': 'Sortowanie',
+            },
         }
         # Analytics translations for all 10 languages
         analytics_translations = {
@@ -653,6 +693,16 @@ class pyarchinit_Budget(QDialog, MAIN_DIALOG_CLASS):
                 'chart_category_title': 'Δαπάνες ανά Κατηγορία',
                 'chart_timeline_title': 'Μηνιαία Τάση Δαπανών',
                 'chart_variance_title': 'Απόκλιση ανά Κατηγορία',
+            },
+            'pl': {
+                'tab_data': 'Dane', 'tab_analytics': 'Analiza',
+                'total_planned': 'Suma planowana', 'total_actual': 'Suma rzeczywista',
+                'variance': 'Odchylenie', 'budget_usage': 'Wykorzystanie budżetu',
+                'under_budget': 'Poniżej budżetu', 'over_budget': 'Powyżej budżetu', 'on_budget': 'Zgodnie z budżetem',
+                'btn_refresh_analytics': 'Odśwież analizę', 'btn_export_analytics': 'Eksportuj analizę do PDF',
+                'chart_category_title': 'Wydatki według kategorii',
+                'chart_timeline_title': 'Miesięczny trend wydatków',
+                'chart_variance_title': 'Odchylenie według kategorii',
             },
         }
         # Store analytics translations for use in chart methods
@@ -1574,6 +1624,7 @@ class pyarchinit_Budget(QDialog, MAIN_DIALOG_CLASS):
                 'ro': ['Categorie', 'Planificat', 'Efectiv', 'Abatere', '%', 'Stare'],
                 'pt': ['Categoria', 'Previsto', 'Efetivo', 'Desvio', '%', 'Estado'],
                 'el': ['Κατηγορία', 'Προϋπ.', 'Πραγμ.', 'Απόκλιση', '%', 'Κατάσταση'],
+                'pl': ['Kategoria', 'Plan.', 'Rzecz.', 'Odchylenie', '%', 'Stan'],
             }
             headers = headers_map.get(self.L, headers_map['en'])
             table.setHorizontalHeaderLabels(headers)
@@ -1619,7 +1670,7 @@ class pyarchinit_Budget(QDialog, MAIN_DIALOG_CLASS):
             grand_pct = ((grand_actual / grand_planned) * 100) if grand_planned != 0 else 0.0
             totals_label = {'it': 'TOTALE', 'en': 'TOTAL', 'de': 'GESAMT', 'es': 'TOTAL',
                             'fr': 'TOTAL', 'ar': 'المجموع', 'ca': 'TOTAL', 'ro': 'TOTAL',
-                            'pt': 'TOTAL', 'el': 'ΣΥΝΟΛΟ'}
+                            'pt': 'TOTAL', 'el': 'ΣΥΝΟΛΟ', 'pl': 'RAZEM'}
 
             bold_items = [
                 QTableWidgetItem(totals_label.get(self.L, 'TOTAL')),

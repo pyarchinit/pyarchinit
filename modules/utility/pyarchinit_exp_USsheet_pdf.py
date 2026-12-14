@@ -3422,6 +3422,26 @@ class single_US_pdf_sheet(object):
         """
         return self.create_sheet_en()
 
+    #: unit-type codes → the codes the English layout draws ('SU'/'WSU'):
+    #: create_sheet_en returns nothing for any other value.
+    _PL_UNIT_TYPE_TO_EN = {'US': 'SU', 'JS': 'SU', 'SU': 'SU', 'UE': 'SU', 'SE': 'SU',
+                           'USM': 'WSU', 'JSM': 'WSU', 'WSU': 'WSU', 'UEM': 'WSU', 'MSE': 'WSU'}
+
+    def create_sheet_pl(self):
+        """Polish version of US sheet - uses English structure for now.
+        TODO: Add proper Polish translations for all labels.
+
+        The English layout is drawn only for unit type 'SU'/'WSU', so the
+        Polish (JS/JSM) and Italian (US/USM) codes are mapped onto it for
+        the time the sheet is built.
+        """
+        original = self.unita_tipo
+        self.unita_tipo = self._PL_UNIT_TYPE_TO_EN.get(str(original).strip(), original)
+        try:
+            return self.create_sheet_en()
+        finally:
+            self.unita_tipo = original
+
 
 class US_index_pdf_sheet(object):
     si_lega_a = ''
@@ -4023,6 +4043,30 @@ class FOTO_index_pdf_sheet_2(object):
         data = [foto, us, area, d_stratigrafica]
         return data
 
+    def getTable_pl(self):
+        styleSheet = getSampleStyleSheet()
+        styNormal = styleSheet['Normal']
+        styNormal.spaceBefore = 20
+        styNormal.spaceAfter = 20
+        styNormal.alignment = 0  # LEFT
+        styNormal.fontSize = 7
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ć ę ł ń ś ź ż
+
+        conn = Connection()
+        thumb_path = conn.thumb_path()
+        thumb_path_str = thumb_path['thumb_path']
+        area = Paragraph("<b>Obszar</b><br/>" + str(self.area), styNormal)
+        if self.unita_tipo == 'USM':
+            us = Paragraph("<b>JSM</b><br/>" + str(self.us), styNormal)
+        else:
+            us = Paragraph("<b>JS</b><br/>" + str(self.us), styNormal)
+        foto = Paragraph("<b>ID zdjęcia</b><br/>" + str(self.foto), styNormal)
+        d_stratigrafica = Paragraph("<b>Opis</b><br/>" + str(self.d_stratigrafica), styNormal)
+        us_presenti = Paragraph("<b>Obecne JS-JSM</b><br/>", styNormal)
+
+        data = [foto, us, area, d_stratigrafica]
+        return data
+
     def makeStyles(self):
         styles = TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')
                              ])  # finale
@@ -4382,6 +4426,46 @@ class generate_US_pdf(object):
         dt = datetime.datetime.now()
         filename = ('%s%s%s_%s_%s_%s_%s_%s_%s%s') % (
             self.PDF_path, os.sep, 'Fitxa_UE', dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second, ".pdf")
+        f = open(filename, "wb")
+
+        doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm), topMargin=10, bottomMargin=20,
+                                leftMargin=10, rightMargin=10)
+        doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
+
+        f.close()
+
+    def build_US_sheets_pl(self, records):
+        home = os.environ['PYARCHINIT_HOME']
+
+        conn = Connection()
+        lo_path = conn.logo_path()
+        lo_path_str = lo_path['logo']
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
+        if not bool(lo_path_str):
+            logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
+        else:
+            logo_path = lo_path_str
+        logo = Image(logo_path)
+        logo.drawHeight = 2.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 2.5 * inch
+        logo.hAlign = "CENTER"
+
+        elements_us_iccd = []
+        for i in range(len(records)):
+            try:
+                single_us_sheet = single_US_pdf_sheet(records[i])
+                elements_us_iccd.append(logo)
+                elements_us_iccd.append(Spacer(4, 6))
+                elements_us_iccd.append(single_us_sheet.create_sheet_pl())
+                elements_us_iccd.extend(single_us_sheet.create_rapporti_annex('en'))
+                elements_us_iccd.append(PageBreak())
+            except TypeError:
+                QMessageBox.warning(None, 'uwaga', f"Issue with record: {records[i]}")
+                break
+
+        dt = datetime.datetime.now()
+        filename = ('%s%s%s_%s_%s_%s_%s_%s_%s%s') % (
+            self.PDF_path, os.sep, 'Karta_JS', dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second, ".pdf")
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm), topMargin=10, bottomMargin=20,

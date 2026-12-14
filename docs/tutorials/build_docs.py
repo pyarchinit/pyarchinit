@@ -30,7 +30,7 @@ BUILD_DIR = SCRIPT_DIR / "_build"
 SOURCE_DIR = SCRIPT_DIR
 
 # Languages with Latin alphabet (work with pdflatex)
-LANGUAGES = ['it', 'en', 'de', 'fr', 'es', 'ca', 'ro', 'pt', 'el']
+LANGUAGES = ['it', 'en', 'de', 'fr', 'es', 'ca', 'ro', 'pt', 'el', 'pl']
 
 LANGUAGE_NAMES = {
     'it': 'Italiano',
@@ -43,6 +43,7 @@ LANGUAGE_NAMES = {
     'ro': 'Română',
     'pt': 'Português',
     'el': 'Ελληνικά',
+    'pl': 'Polski',
 }
 
 

@@ -16,7 +16,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
+def _with_polish():
+    # Polish (11th language) is grafted by pyArchInit until s3dgraphy carries
+    # it; other tests purge and re-import s3dgraphy, so graft the live copy
+    from modules.s3dgraphy.sync import graft_polish
+    graft_polish()
+
+
 def test_embedded_table_matches_pyarchinit_i18n_exactly():
+    _with_polish()
     from modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS
     from s3dgraphy.rapporti import _REL_TERMS_BY_LANG
     assert set(_REL_TERMS_BY_LANG) == set(RELATIONSHIPS), (
@@ -35,6 +43,7 @@ def test_embedded_table_matches_pyarchinit_i18n_exactly():
 
 
 def test_every_i18n_term_maps_to_correct_edge_type():
+    _with_polish()
     from modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS
     from s3dgraphy.rapporti import (
         RAPPORTI_TO_EDGE_TYPE, _REL_INDEX_EDGE_TYPE)

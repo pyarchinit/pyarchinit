@@ -636,6 +636,7 @@ _LINGUE_THESAURUS = {
     "RO": ("ro_RO", "ro", "RO", "RO_RO"),
     "AR": ("ar_LB", "ar", "AR", "AR_LB", "ar_AR", "AR_AR"),
     "CA": ("ca_ES", "ca", "CA", "CA_ES"), "EL": ("el_GR", "el", "EL", "EL_GR"),
+    "PL": ("pl_PL", "pl", "PL", "PL_PL"),
     "PT_BR": ("pt_BR", "PT_BR"),
 }
 

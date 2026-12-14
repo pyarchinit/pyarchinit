@@ -67,6 +67,7 @@ class PermissionHandler:
         'ro': "Permisiuni Insuficiente",
         'pt': "Permissoes Insuficientes",
         'el': "Aneparkis Dikaiomata",
+        'pl': "Niewystarczające uprawnienia",
     }
 
     # Translations for permission operation messages
@@ -82,6 +83,7 @@ class PermissionHandler:
             'ro': "Nu aveti permisiunea de a insera inregistrari noi in acest tabel.",
             'pt': "Nao tem permissao para inserir novos registos nesta tabela.",
             'el': "Den echete dikaioma na eisagete nees egraphes se afton ton pinaka.",
+            'pl': "Nie masz uprawnień do wstawiania nowych rekordów do tej tabeli.",
         },
         'UPDATE': {
             'it': "Non hai i permessi per modificare record in questa tabella.",
@@ -94,6 +96,7 @@ class PermissionHandler:
             'ro': "Nu aveti permisiunea de a modifica inregistrarile din acest tabel.",
             'pt': "Nao tem permissao para modificar registos nesta tabela.",
             'el': "Den echete dikaioma na tropopoiisete egraphes se afton ton pinaka.",
+            'pl': "Nie masz uprawnień do modyfikowania rekordów w tej tabeli.",
         },
         'DELETE': {
             'it': "Non hai i permessi per eliminare record da questa tabella.",
@@ -106,6 +109,7 @@ class PermissionHandler:
             'ro': "Nu aveti permisiunea de a sterge inregistrari din acest tabel.",
             'pt': "Nao tem permissao para eliminar registos desta tabela.",
             'el': "Den echete dikaioma na diagrapsete egraphes apo afton ton pinaka.",
+            'pl': "Nie masz uprawnień do usuwania rekordów z tej tabeli.",
         },
         'SELECT': {
             'it': "Non hai i permessi per visualizzare record di questa tabella.",
@@ -118,6 +122,7 @@ class PermissionHandler:
             'ro': "Nu aveti permisiunea de a vizualiza inregistrarile din acest tabel.",
             'pt': "Nao tem permissao para visualizar registos desta tabela.",
             'el': "Den echete dikaioma na deite egraphes apo afton ton pinaka.",
+            'pl': "Nie masz uprawnień do wyświetlania rekordów z tej tabeli.",
         },
         'DEFAULT': {
             'it': "Non hai i permessi necessari per questa operazione.",
@@ -130,6 +135,7 @@ class PermissionHandler:
             'ro': "Nu aveti permisiunile necesare pentru aceasta operatiune.",
             'pt': "Nao tem as permissoes necessarias para esta operacao.",
             'el': "Den echete ta aparaitita dikaiomata gia afti tin leitourgia.",
+            'pl': "Nie masz uprawnień wymaganych do tej operacji.",
         },
     }
 
@@ -140,30 +146,35 @@ class PermissionHandler:
             'es': "Error de Caracteres", 'fr': "Erreur de Caracteres", 'ar': "خطا في الاحرف",
             'ca': "Error de Caracters", 'ro': "Eroare de Caractere", 'pt': "Erro de Caracteres",
             'el': "Sfalma Charaktiron",
+            'pl': "Błąd znaków",
         },
         'connection': {
             'it': "Errore Connessione", 'en': "Connection Error", 'de': "Verbindungsfehler",
             'es': "Error de Conexion", 'fr': "Erreur de Connexion", 'ar': "خطا في الاتصال",
             'ca': "Error de Connexio", 'ro': "Eroare de Conexiune", 'pt': "Erro de Conexao",
             'el': "Sfalma Syndesis",
+            'pl': "Błąd połączenia",
         },
         'duplicate': {
             'it': "Record Duplicato", 'en': "Duplicate Record", 'de': "Doppelter Datensatz",
             'es': "Registro Duplicado", 'fr': "Enregistrement En Double", 'ar': "سجل مكرر",
             'ca': "Registre Duplicat", 'ro': "Inregistrare Duplicata", 'pt': "Registo Duplicado",
             'el': "Diplotypi Eggrafi",
+            'pl': "Zduplikowany rekord",
         },
         'foreign_key': {
             'it': "Errore Dipendenze", 'en': "Dependency Error", 'de': "Abhangigkeitsfehler",
             'es': "Error de Dependencias", 'fr': "Erreur de Dependances", 'ar': "خطا في التبعيات",
             'ca': "Error de Dependencies", 'ro': "Eroare de Dependente", 'pt': "Erro de Dependencias",
             'el': "Sfalma Exartiseon",
+            'pl': "Błąd zależności",
         },
         'generic': {
             'it': "Errore Database", 'en': "Database Error", 'de': "Datenbankfehler",
             'es': "Error de Base de Datos", 'fr': "Erreur de Base de Donnees", 'ar': "خطا في قاعدة البيانات",
             'ca': "Error de Base de Dades", 'ro': "Eroare de Baza de Date", 'pt': "Erro de Base de Dados",
             'el': "Sfalma Vasis Dedomenon",
+            'pl': "Błąd bazy danych",
         },
     }
 
@@ -179,6 +190,7 @@ class PermissionHandler:
             'ro': "Unele caractere din inregistrare nu sunt acceptate. Verificati datele introduse.",
             'pt': "Alguns caracteres no registo nao sao suportados. Verifique os dados introduzidos.",
             'el': "Merikoi charaktires stin eggrafi den ypostirizondai. Elegxte ta dedomena eisodou.",
+            'pl': "Niektóre znaki w rekordzie nie są obsługiwane. Sprawdź wprowadzone dane.",
         },
         'connection': {
             'it': "Impossibile connettersi al database. Verificare la connessione.",
@@ -191,6 +203,7 @@ class PermissionHandler:
             'ro': "Nu se poate conecta la baza de date. Verificati conexiunea.",
             'pt': "Nao e possivel conectar-se a base de dados. Verifique a conexao.",
             'el': "Adynati i syndesi me ti vasi dedomenon. Elegxte ti syndesi sas.",
+            'pl': "Nie można połączyć się z bazą danych. Sprawdź połączenie.",
         },
         'duplicate': {
             'it': "Record duplicato. Esiste gia un record con questi valori.",
@@ -203,6 +216,7 @@ class PermissionHandler:
             'ro': "Inregistrare duplicata. Exista deja o inregistrare cu aceste valori.",
             'pt': "Registo duplicado. Ja existe um registo com estes valores.",
             'el': "Diplotypi eggrafi. Yparchi idi mia eggrafi me aftes tis times.",
+            'pl': "Zduplikowany rekord. Rekord z tymi wartościami już istnieje.",
         },
         'foreign_key': {
             'it': "Impossibile completare l'operazione: alcuni dati dipendono da altri record.",
@@ -215,6 +229,7 @@ class PermissionHandler:
             'ro': "Nu se poate finaliza operatiunea: unele date depind de alte inregistrari.",
             'pt': "Nao e possivel completar a operacao: alguns dados dependem de outros registos.",
             'el': "Adynati i oloklirosin tis leitourgias: ta dedomena exartondai apo alles egraphes.",
+            'pl': "Nie można ukończyć operacji: dane zależą od innych rekordów.",
         },
     }
 
@@ -222,32 +237,32 @@ class PermissionHandler:
         'save': {
             'it': 'il salvataggio', 'en': 'save', 'de': 'Speichern', 'es': 'el guardado',
             'fr': 'l\'enregistrement', 'ar': 'الحفظ', 'ca': 'el desament', 'ro': 'salvarea',
-            'pt': 'o salvamento', 'el': 'tin apothikeusi',
+            'pt': 'o salvamento', 'el': 'tin apothikeusi', 'pl': 'zapisywania',
         },
         'delete': {
             'it': 'l\'eliminazione', 'en': 'delete', 'de': 'Loschen', 'es': 'la eliminacion',
             'fr': 'la suppression', 'ar': 'الحذف', 'ca': 'l\'eliminacio', 'ro': 'stergerea',
-            'pt': 'a eliminacao', 'el': 'ti diagrafi',
+            'pt': 'a eliminacao', 'el': 'ti diagrafi', 'pl': 'usuwania',
         },
         'update': {
             'it': 'l\'aggiornamento', 'en': 'update', 'de': 'Aktualisierung', 'es': 'la actualizacion',
             'fr': 'la mise a jour', 'ar': 'التحديث', 'ca': 'l\'actualitzacio', 'ro': 'actualizarea',
-            'pt': 'a atualizacao', 'el': 'tin enimerosin',
+            'pt': 'a atualizacao', 'el': 'tin enimerosin', 'pl': 'aktualizacji',
         },
         'insert': {
             'it': 'l\'inserimento', 'en': 'insert', 'de': 'Einfugen', 'es': 'la insercion',
             'fr': 'l\'insertion', 'ar': 'الادراج', 'ca': 'la insercio', 'ro': 'inserarea',
-            'pt': 'a insercao', 'el': 'tin eisagogi',
+            'pt': 'a insercao', 'el': 'tin eisagogi', 'pl': 'wstawiania',
         },
         'search': {
             'it': 'la ricerca', 'en': 'search', 'de': 'Suche', 'es': 'la busqueda',
             'fr': 'la recherche', 'ar': 'البحث', 'ca': 'la cerca', 'ro': 'cautarea',
-            'pt': 'a pesquisa', 'el': 'tin anazitisi',
+            'pt': 'a pesquisa', 'el': 'tin anazitisi', 'pl': 'wyszukiwania',
         },
         'operation': {
             'it': 'l\'operazione', 'en': 'operation', 'de': 'Vorgang', 'es': 'la operacion',
             'fr': 'l\'operation', 'ar': 'العملية', 'ca': 'l\'operacio', 'ro': 'operatiunea',
-            'pt': 'a operacao', 'el': 'ti leitourgia',
+            'pt': 'a operacao', 'el': 'ti leitourgia', 'pl': 'operacji',
         },
     }
 
@@ -262,11 +277,12 @@ class PermissionHandler:
         'ro': "Eroare in timpul {context}. Daca problema persista, contactati administratorul.",
         'pt': "Erro durante {context}. Se o problema persistir, contacte o administrador.",
         'el': "Sfalma kata ti diarkeia {context}. An to provlima synechisti, epikoinoniste me ton diacheiristi.",
+        'pl': "Błąd podczas {context}. Jeśli problem się powtarza, skontaktuj się z administratorem.",
     }
 
     def _get_lang(self):
         """Get the current language, falling back to 'en' if not supported"""
-        return self.L if self.L in ('it', 'en', 'de', 'es', 'fr', 'ar', 'ca', 'ro', 'pt', 'el') else 'en'
+        return self.L if self.L in ('it', 'en', 'de', 'es', 'fr', 'ar', 'ca', 'ro', 'pt', 'el', 'pl') else 'en'
 
     def handle_permission_error(self, error, operation='operation', show_message=True):
         """

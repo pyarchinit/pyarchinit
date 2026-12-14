@@ -101,7 +101,7 @@ Am 14. Dezember 2026 haben wir allen Modellen des Dienstes dieselben Fragen gest
 
 ### Sprache der Antworten
 
-Die KI antwortet in der Sprache, in der Sie die Frage schreiben, unabhängig von der QGIS-Sprache: pyArchInit erkennt sie und teilt sie dem Modell mit. Das gilt auch für Polnisch, das pyArchInit noch nicht als Oberflächensprache hat. Ohne geschriebene Frage, etwa bei der Erklärung einer Abfrage, wird die QGIS-Sprache verwendet.
+Die KI antwortet in der Sprache, in der Sie die Frage schreiben, unabhängig von der QGIS-Sprache: pyArchInit erkennt sie und teilt sie dem Modell mit. Das gilt auch für Polnisch, seit 5.25.0 die elfte Oberflächensprache. Ohne geschriebene Frage, etwa bei der Erklärung einer Abfrage, wird die QGIS-Sprache verwendet.
 
 ### Bericht
 

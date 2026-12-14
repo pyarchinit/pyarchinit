@@ -398,7 +398,7 @@ L'intervallo di controllo della connettivita predefinito e di **30 secondi**. An
 - Assicurarsi di utilizzare PyArchInit versione **5.0.2-alpha** o successiva
 - Verificare che il pulsante StratiGraph Sync sia visibile nella barra degli strumenti
 - Provare a disattivare e riattivare il pulsante
-- Controllare **Sketchy** -> **Pannelli** in QGIS per vedere se il dock widget e elencato
+- Controllare **Visualizza** -> **Pannelli** in QGIS per vedere se il dock widget e elencato
 
 ### L'indicatore di connessione mostra sempre "Offline"
 

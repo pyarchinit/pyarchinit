@@ -35,7 +35,7 @@ def test_ogni_pagina_dei_codici_si_apre_nella_sua_lingua():
     blocco = blocco[:blocco.index("}")]
     for lingua in LINGUE:
         assert "'%s': 'codici_%s.html'" % (lingua, lingua) in blocco, lingua
-    assert len(LINGUE) == 10
+    assert len(LINGUE) == 11
 
 
 @pytest.mark.parametrize("pagina", PAGINE, ids=LINGUE)

@@ -22,6 +22,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Data completării",
         "pt_PT": "Data de compilação",
         "el_GR": "Ημερομηνία σύνταξης",
+        "pl_PL": "Data wypełnienia",
         "it_IT": "Data compilazione"
     },
     "Nome compilatore": {
@@ -34,6 +35,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Numele compilatorului",
         "pt_PT": "Nome do compilador",
         "el_GR": "Όνομα συντάκτη",
+        "pl_PL": "Imię i nazwisko autora",
         "it_IT": "Nome compilatore"
     },
     "dd/MM/yyyy": {
@@ -46,6 +48,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "dd/MM/yyyy",
         "pt_PT": "dd/MM/yyyy",
         "el_GR": "dd/MM/yyyy",
+        "pl_PL": "dd.MM.yyyy",
         "it_IT": "dd/MM/yyyy"
     },
     "Ubicazione": {
@@ -58,6 +61,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Locație",
         "pt_PT": "Localização",
         "el_GR": "Τοποθεσία",
+        "pl_PL": "Lokalizacja",
         "it_IT": "Ubicazione"
     },
     "Elementi architettonici": {
@@ -70,6 +74,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Elemente arhitecturale",
         "pt_PT": "Elementos arquitetónicos",
         "el_GR": "Αρχιτεκτονικά στοιχεία",
+        "pl_PL": "Elementy architektoniczne",
         "it_IT": "Elementi architettonici"
     },
     "Stato conservazione": {
@@ -82,6 +87,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Stare de conservare",
         "pt_PT": "Estado de conservação",
         "el_GR": "Κατάσταση διατήρησης",
+        "pl_PL": "Stan zachowania",
         "it_IT": "Stato conservazione"
     },
     "Stato": {
@@ -94,6 +100,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Stare",
         "pt_PT": "Estado",
         "el_GR": "Κατάσταση",
+        "pl_PL": "Stan",
         "it_IT": "Stato"
     },
     "Grado": {
@@ -106,6 +113,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Grad",
         "pt_PT": "Grau",
         "el_GR": "Βαθμός",
+        "pl_PL": "Stopień",
         "it_IT": "Grado"
     },
     "Fattori agenti": {
@@ -118,6 +126,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Factori de acțiune",
         "pt_PT": "Fatores de ação",
         "el_GR": "Παράγοντες φθοράς",
+        "pl_PL": "Czynniki oddziałujące",
         "it_IT": "Fattori agenti"
     },
     "Dati architettura": {
@@ -130,6 +139,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Date de arhitectură",
         "pt_PT": "Dados de arquitetura",
         "el_GR": "Αρχιτεκτονικά δεδομένα",
+        "pl_PL": "Dane architektoniczne",
         "it_IT": "Dati architettura"
     },
     "N. ambienti": {
@@ -142,6 +152,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Nr. încăperi",
         "pt_PT": "N.º de compartimentos",
         "el_GR": "Αρ. χώρων",
+        "pl_PL": "Liczba pomieszczeń",
         "it_IT": "N. ambienti"
     },
     "Sviluppo planimetrico": {
@@ -154,6 +165,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Dezvoltare planimetrică",
         "pt_PT": "Desenvolvimento planimétrico",
         "el_GR": "Πλανιμετρική ανάπτυξη",
+        "pl_PL": "Rozwój planu",
         "it_IT": "Sviluppo planimetrico"
     },
     "Elementi costitutivi": {
@@ -166,6 +178,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Elemente constitutive",
         "pt_PT": "Elementos constitutivos",
         "el_GR": "Δομικά στοιχεία",
+        "pl_PL": "Elementy konstrukcyjne",
         "it_IT": "Elementi costitutivi"
     },
     "Prospetto ingresso": {
@@ -178,6 +191,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Fațada de intrare",
         "pt_PT": "Alçado de entrada",
         "el_GR": "Όψη εισόδου",
+        "pl_PL": "Elewacja wejścia",
         "it_IT": "Prospetto ingresso"
     },
     "Orientamento ambienti": {
@@ -190,6 +204,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Orientarea încăperilor",
         "pt_PT": "Orientação dos compartimentos",
         "el_GR": "Προσανατολισμός χώρων",
+        "pl_PL": "Orientacja pomieszczeń",
         "it_IT": "Orientamento ambienti"
     },
     "Relazione topografica": {
@@ -202,6 +217,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Relație topografică",
         "pt_PT": "Relação topográfica",
         "el_GR": "Τοπογραφική σχέση",
+        "pl_PL": "Relacja topograficzna",
         "it_IT": "Relazione topografica"
     },
     "Prospetto": {
@@ -214,6 +230,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Fațadă",
         "pt_PT": "Alçado",
         "el_GR": "Όψη",
+        "pl_PL": "Elewacja",
         "it_IT": "Prospetto"
     },
     "Elemento": {
@@ -226,6 +243,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Element",
         "pt_PT": "Elemento",
         "el_GR": "Στοιχείο",
+        "pl_PL": "Element",
         "it_IT": "Elemento"
     },
     "Articolazione": {
@@ -238,6 +256,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Articulare",
         "pt_PT": "Articulação",
         "el_GR": "Άρθρωση",
+        "pl_PL": "Artykulacja",
         "it_IT": "Articolazione"
     },
     "Orientamento ingresso": {
@@ -250,6 +269,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Orientarea intrării",
         "pt_PT": "Orientação da entrada",
         "el_GR": "Προσανατολισμός εισόδου",
+        "pl_PL": "Orientacja wejścia",
         "it_IT": "Orientamento ingresso"
     },
     "Motivo decorativo": {
@@ -262,6 +282,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Motiv decorativ",
         "pt_PT": "Motivo decorativo",
         "el_GR": "Διακοσμητικό μοτίβο",
+        "pl_PL": "Motyw dekoracyjny",
         "it_IT": "Motivo decorativo"
     },
     "Dati archeologici": {
@@ -274,6 +295,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Date arheologice",
         "pt_PT": "Dados arqueológicos",
         "el_GR": "Αρχαιολογικά δεδομένα",
+        "pl_PL": "Dane archeologiczne",
         "it_IT": "Dati archeologici"
     },
     "Potenzialita' archeologica": {
@@ -286,6 +308,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Potențial arheologic",
         "pt_PT": "Potencial arqueológico",
         "el_GR": "Αρχαιολογικό δυναμικό",
+        "pl_PL": "Potencjał archeologiczny",
         "it_IT": "Potenzialità archeologica"
     },
     "Fasi funzionali": {
@@ -298,6 +321,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Faze funcționale",
         "pt_PT": "Fases funcionais",
         "el_GR": "Λειτουργικές φάσεις",
+        "pl_PL": "Fazy funkcjonalne",
         "it_IT": "Fasi funzionali"
     },
     "Manufatto": {
@@ -310,6 +334,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Artefact",
         "pt_PT": "Artefacto",
         "el_GR": "Τέχνεργο",
+        "pl_PL": "Obiekt",
         "it_IT": "Manufatto"
     },
     "Definizione e fasi funzionali": {
@@ -322,6 +347,7 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Definiție și faze funcționale",
         "pt_PT": "Definição e fases funcionais",
         "el_GR": "Ορισμός και λειτουργικές φάσεις",
+        "pl_PL": "Definicja i fazy funkcjonalne",
         "it_IT": "Definizione e fasi funzionali"
     },
     "Manufatti": {
@@ -334,11 +360,12 @@ STRUTTURA_TRANSLATIONS = {
         "ro_RO": "Artefacte",
         "pt_PT": "Artefactos",
         "el_GR": "Τεχνέργα",
+        "pl_PL": "Obiekty",
         "it_IT": "Manufatti"
     },
 }
 
-TARGET_LANGUAGES = ["en_US", "de_DE", "fr_FR", "es_ES", "ar_LB", "ca_ES", "it_IT", "ro_RO", "pt_PT", "el_GR"]
+TARGET_LANGUAGES = ["en_US", "de_DE", "fr_FR", "es_ES", "ar_LB", "ca_ES", "it_IT", "ro_RO", "pt_PT", "el_GR", "pl_PL"]
 
 
 def escape_xml(text):

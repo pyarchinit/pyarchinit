@@ -102,7 +102,7 @@ Le 14 décembre 2026, nous avons posé les mêmes questions à tous les modèles
 
 ### Langue des réponses
 
-L'IA répond dans la langue dans laquelle vous écrivez la question, quelle que soit la langue de QGIS : pyArchInit la reconnaît et l'indique au modèle. Cela vaut aussi pour le polonais, que pyArchInit n'a pas encore comme langue d'interface. Sans question écrite, par exemple pour l'explication d'une requête, la langue de QGIS est utilisée.
+L'IA répond dans la langue dans laquelle vous écrivez la question, quelle que soit la langue de QGIS : pyArchInit la reconnaît et l'indique au modèle. Cela vaut aussi pour le polonais, onzième langue de l'interface depuis la 5.25.0. Sans question écrite, par exemple pour l'explication d'une requête, la langue de QGIS est utilisée.
 
 ### Rapport
 

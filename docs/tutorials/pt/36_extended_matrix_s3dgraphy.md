@@ -544,7 +544,7 @@ O painel **Verifica rapporti** (verificar relações) reúne as verificações d
 | fases sobrepostas, periodização que começa depois de terminar | **manual**, com uma proposta (por exemplo o sinal menos dos anos a.C.) a assinalar |
 | tipo de relação inválido, fase sem anos | **apenas aviso** |
 
-**Aplicar correções selecionadas** escreve as correções assinaladas depois de uma cópia de segurança, e **Anular última correção** retira-as. Desde a 5.19.3-alpha uma unidade relacionada consigo mesma é um autolaço mesmo quando o grafo não guarda a aresta: antes era tomada por um recíproco em falta, e a correção automática escrevia uma segunda relação da ficha consigo mesma. A correção remove apenas a entrada que nomeia essa linha, não a UE com o mesmo número de outra área. Também desde a 5.19.3-alpha o painel fala as 10 línguas do pyArchInit, botões e explicações dos problemas incluídos.
+**Aplicar correções selecionadas** escreve as correções assinaladas depois de uma cópia de segurança, e **Anular última correção** retira-as. Desde a 5.19.3-alpha uma unidade relacionada consigo mesma é um autolaço mesmo quando o grafo não guarda a aresta: antes era tomada por um recíproco em falta, e a correção automática escrevia uma segunda relação da ficha consigo mesma. A correção remove apenas a entrada que nomeia essa linha, não a UE com o mesmo número de outra área. Também desde a 5.19.3-alpha o painel fala todas as línguas do pyArchInit (11 desde a 5.25.0), botões e explicações dos problemas incluídos.
 
 ---
 

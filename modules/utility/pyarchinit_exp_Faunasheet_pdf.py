@@ -1101,6 +1101,58 @@ class single_Fauna_pdf_sheet(object):
         }
         return self._create_professional_sheet(labels)
 
+    def create_sheet_pl(self):
+        """Polish version of the sheet"""
+        labels = {
+            'title': 'KARTA FAUNY ARCHEOLOGICZNEJ',
+            'section_record': 'DANE IDENTYFIKACYJNE',
+            'section_context': 'KONTEKST I METODYKA',
+            'section_deposit': 'CHARAKTERYSTYKA DEPOZYTU',
+            'section_taxonomy': 'DANE TAKSONOMICZNE',
+            'section_taphonomy': 'TAFONOMIA I STAN ZACHOWANIA',
+            'section_notes': 'UWAGI I INTERPRETACJA',
+            'id': 'ID karty',
+            'site': 'Stanowisko',
+            'area': 'Obszar',
+            'trench': 'Sondaż',
+            'su': 'JS',
+            'su_dating': 'Datowanie JS',
+            'recorder': 'Autor karty',
+            'date': 'Data sporządzenia',
+            'recovery_method': 'Metoda pozyskania',
+            'context': 'Kontekst',
+            'context_desc': 'Opis kontekstu',
+            'photo_doc': 'Dok. fotograficzna',
+            'anatomical_conn': 'Połączenie anatomiczne',
+            'accumulation_type': 'Typ nagromadzenia',
+            'deposition': 'Depozycja',
+            'estimated_number': 'Liczba szacunkowa',
+            'mni': 'MNI',
+            'reliability': 'Wiarygodność strat.',
+            'species': 'Gatunek',
+            'skeletal_parts': 'Elementy szkieletu',
+            'species_psi': 'Gatunek PSI',
+            'element': 'Element',
+            'bone_measurements': 'Pomiary kości',
+            'fragmentation': 'Fragmentacja',
+            'preservation': 'Stan zachowania',
+            'alterations': 'Zmiany morfol.',
+            'burning_traces': 'Ślady przepalenia',
+            'burning_type': 'Rodzaj przepalenia',
+            'other_burned': 'Inne mat. przepalone',
+            'taphonomic_signs': 'Ślady tafonomiczne',
+            'taphonomic_char': 'Charakterystyka tafonomiczna',
+            'position_notes': 'Uwagi o położeniu',
+            'sampling': 'Pobór próbek',
+            'associated_finds': 'Zabytki towarzyszące',
+            'observations': 'Obserwacje',
+            'interpretation': 'Interpretacja',
+            'generated': 'Wygenerowano',
+            'yes': 'Tak',
+            'no': 'Nie'
+        }
+        return self._create_professional_sheet(labels)
+
 
 class generate_fauna_pdf(object):
     """
@@ -1250,6 +1302,26 @@ class generate_fauna_pdf(object):
         for i in range(len(records)):
             single_fauna_sheet = single_Fauna_pdf_sheet(records[i])
             story.append(single_fauna_sheet.create_sheet_ca())
+            story.append(PageBreak())
+
+        doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        f.close()
+
+    def build_Fauna_sheets_pl(self, records):
+        """Build PDF sheets in Polish"""
+        home = self.HOME
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_PDF_folder')
+        filename = '{}{}{}'.format(home_DB_path, os.sep, 'karta_Fauna.pdf')
+
+        f = open(filename, "wb")
+        doc = SimpleDocTemplate(f, pagesize=A4,
+                                leftMargin=MARGIN_LEFT, rightMargin=MARGIN_RIGHT,
+                                topMargin=MARGIN_TOP, bottomMargin=MARGIN_BOTTOM)
+
+        story = []
+        for i in range(len(records)):
+            single_fauna_sheet = single_Fauna_pdf_sheet(records[i])
+            story.append(single_fauna_sheet.create_sheet_pl())
             story.append(PageBreak())
 
         doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)

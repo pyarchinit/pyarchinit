@@ -101,7 +101,7 @@ On 14 December 2026 we asked every model of the service the same questions:
 
 ### Language of the answers
 
-The AI answers in the language you write the question in, whatever the QGIS language: pyArchInit recognises it and tells the model. This includes Polish, which pyArchInit does not yet have as an interface language. When there is no written question, for example when a query is explained, it uses the QGIS language.
+The AI answers in the language you write the question in, whatever the QGIS language: pyArchInit recognises it and tells the model. This includes Polish, the eleventh interface language since 5.25.0. When there is no written question, for example when a query is explained, it uses the QGIS language.
 
 ### Report
 

@@ -543,6 +543,52 @@ class pyarchinit_Inventario_Lapidei(QDialog, MAIN_DIALOG_CLASS):
             "Βιβλιογραφία",
             "Συντάκτης"
         ]
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Nr karty": "scheda_numero",
+            "Lokalizacja": "collocazione",
+            "Obiekt": "oggetto",
+            "Typologia": "tipologia",
+            "Materiał": "materiale",
+            "D (łoże dolne)": "d_letto_posa",
+            "D (łoże górne)": "d_letto_attesa",
+            "Wałek": "toro",
+            "Grubość": "spessore",
+            "Szerokość": "larghezza",
+            "Długość": "lunghezza",
+            "h": 'h',
+            "Opis": 'descrizione',
+            "Obróbka i stan zachowania": 'lavorazione_e_stato_di_conservazione',
+            "Analogie": 'confronti',
+            "Chronologia": 'cronologia',
+            "Bibliografia": 'bibliografia',
+            "Autor karty": 'compilatore'
+        }
+
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Nr karty",
+            "Lokalizacja",
+            "Obiekt",
+            "Typologia",
+            "Materiał",
+            "D (łoże dolne)",
+            "D (łoże górne)",
+            "Wałek",
+            "Grubość",
+            "Szerokość",
+            "Długość",
+            "h",
+            "Opis",
+            "Obróbka i stan zachowania",
+            "Analogie",
+            "Chronologia",
+            "Bibliografia",
+            "Autor karty"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -646,6 +692,7 @@ class pyarchinit_Inventario_Lapidei(QDialog, MAIN_DIALOG_CLASS):
         "PT_BR": ['pt_BR','PT_BR'],
         "SL": ['sl_SL','sl','SL', 'SL_SL'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     SEARCH_DICT_TEMP = ""

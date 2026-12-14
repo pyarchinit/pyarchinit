@@ -58,7 +58,7 @@ class pyarchinit_Fauna(QDialog):
 
     # Supported languages: IT, EN, DE, ES, FR, AR, CA
     # Default to Italian if language not supported
-    SUPPORTED_LANGUAGES = ['it', 'en', 'de', 'es', 'fr', 'ar', 'ca', 'ro', 'pt', 'el']
+    SUPPORTED_LANGUAGES = ['it', 'en', 'de', 'es', 'fr', 'ar', 'ca', 'ro', 'pt', 'el', 'pl']
     _raw_locale = QgsSettings().value("locale/userLocale", "it")[0:2]
     L = _raw_locale if _raw_locale in SUPPORTED_LANGUAGES else 'it'
 
@@ -87,6 +87,10 @@ class pyarchinit_Fauna(QDialog):
         MSG_BOX_TITLE = "PyArchInit - Fitxa Fauna"
         STATUS_ITEMS = {"b": "Usar", "f": "Cercar", "n": "Nou Registre", "x": "Sense registre"}
         SORTED_ITEMS = {"n": "No ordenats", "o": "Ordenats"}
+    elif L == 'pl':
+        MSG_BOX_TITLE = "PyArchInit - Karta fauny"
+        STATUS_ITEMS = {"b": "Przeglądaj", "f": "Szukaj", "n": "Nowy rekord", "x": "Brak rekordu"}
+        SORTED_ITEMS = {"n": "Nieposortowane", "o": "Posortowane"}
     else:  # English as fallback for supported languages
         MSG_BOX_TITLE = "PyArchInit - Fauna Form"
         STATUS_ITEMS = {"b": "Use", "f": "Find", "n": "New Record", "x": "No record"}
@@ -2059,6 +2063,53 @@ class pyarchinit_Fauna(QDialog):
                 'report_generated': "Informe generat el",
                 'error_stats': "Error en calcular estadistiques"
             }
+,
+            'pl': {
+                'title': "STATYSTYKI ZBIORCZE - KARTY FAUNY",
+                'general_stats': "STATYSTYKI OGÓLNE",
+                'total_records': "Łączna liczba rekordów",
+                'unique_sites': "Liczba stanowisk",
+                'sites': "Stanowiska",
+                'unique_areas': "Liczba obszarów",
+                'unique_trenches': "Liczba sondaży",
+                'unique_su': "Liczba JS",
+                'unique_combinations': "Liczba unikalnych kombinacji Stanowisko+Obszar+Sondaż+JS",
+                'numeric_stats': "STATYSTYKI LICZBOWE - PODSUMOWANIE OGÓLNE",
+                'nmi': "Minimalna liczba osobników (NMI)",
+                'records_with_nmi': "Rekordy z NMI",
+                'average': "Średnia",
+                'minimum': "Minimum",
+                'maximum': "Maksimum",
+                'total_sum': "Suma całkowita",
+                'skeletal_parts': "Części szkieletu (PSI) - Rozkład",
+                'total_parts': "Łącznie zidentyfikowanych części",
+                'unique_parts': "Rodzaje części",
+                'measurements': "Pomiary kości (mm) - Podsumowanie",
+                'total_measurements': "Łącznie pomiarów",
+                'stats_by_site': "STATYSTYKI WEDŁUG STANOWISK",
+                'site': "STANOWISKO",
+                'total_records_site': "Łącznie rekordów",
+                'of_total': "całości",
+                'num_areas': "Liczba obszarów",
+                'num_trenches': "Liczba sondaży",
+                'num_su': "Liczba JS",
+                'main_species': "Główne gatunki",
+                'records_label': "rekordów",
+                'nmi_total_site': "Łączne NMI stanowiska",
+                'nmi_average': "Średnie NMI",
+                'main_skeletal_parts': "Główne części szkieletu",
+                'category_distribution': "ROZKŁAD WEDŁUG KATEGORII - PODSUMOWANIE OGÓLNE",
+                'species_top10': "Gatunki (Top 10)",
+                'no_data': "Brak danych",
+                'context': "Kontekst",
+                'preservation': "Stan zachowania",
+                'combustion': "Ślady spalenia",
+                'fragmentation': "Stopień fragmentacji",
+                'anatomical_connection': "Szczątki w układzie anatomicznym",
+                'descriptive_summary': "PODSUMOWANIE OPISOWE",
+                'report_generated': "Raport wygenerowano",
+                'error_stats': "Błąd podczas obliczania statystyk"
+            }
         }
         # Return Italian labels as fallback if language not found
         return labels.get(self.L, labels['it'])
@@ -2077,7 +2128,8 @@ class pyarchinit_Fauna(QDialog):
                     'es': "No hay registros en la base de datos.",
                     'fr': "Aucun enregistrement dans la base de données.",
                     'ar': "لا توجد سجلات في قاعدة البيانات.",
-                    'ca': "No hi ha registres a la base de dades."
+                    'ca': "No hi ha registres a la base de dades.",
+                    'pl': "Brak rekordów w bazie danych."
                 }
                 self.txt_statistiche.setText(no_data_msg.get(self.L, no_data_msg['it']))
                 return
@@ -2489,6 +2541,22 @@ class pyarchinit_Fauna(QDialog):
                 'conclusion_title': "CONCLUSIONS:",
                 'conclusion_text': "El conjunt de dades representa una mostra significativa per a l'analisi arqueozoologica del jaciment. Les dades recollides permeten reconstruir aspectes relacionats amb l'economia, l'alimentacio i les practiques cultuals de les poblacions antigues."
             }
+,
+            'pl': {
+                'intro': "Analiza zbioru danych archeozoologicznych obejmuje {records} rekordów archeologicznych z {sites} stanowisk, {areas} obszarów, {trenches} sondaży i {su} jednostek stratygraficznych.",
+                'site_distribution': "ROZKŁAD WEDŁUG STANOWISK:",
+                'dominant_site': "Najlepiej reprezentowane stanowisko to '{site}' z {count} rekordami ({pct}% całości).",
+                'other_sites': "Pozostałe stanowiska ({count}) dostarczają pozostałe {pct}% danych.",
+                'species_analysis': "ANALIZA GATUNKÓW:",
+                'species_identified': "Zidentyfikowano {count} różnych gatunków. Dominujące gatunki to:",
+                'species_present': "  - {species}: obecny w {count} rekordach ({pct}% całości)",
+                'nmi_title': "MINIMALNA LICZBA OSOBNIKÓW (NMI):",
+                'nmi_text': "Łączna minimalna liczba osobników wynosi {total}, średnio {avg} osobników na rekord. Najmniejsza zarejestrowana wartość to {min}, największa to {max}.",
+                'context_title': "KONTEKSTY ARCHEOLOGICZNE:",
+                'context_text': "Przeważający kontekst to '{context}' z {count} wystąpieniami ({pct}% całości).",
+                'conclusion_title': "WNIOSKI:",
+                'conclusion_text': "Zbiór danych stanowi istotną próbę do analizy archeozoologicznej stanowiska. Zebrane dane pozwalają odtworzyć aspekty gospodarki, diety i praktyk kultowych dawnych społeczności zamieszkujących ten obszar."
+            }
         }
         return texts.get(self.L, texts['it'])
 
@@ -2797,6 +2865,7 @@ class pyarchinit_Fauna(QDialog):
                 'es': 'ficha_Fauna.pdf',
                 'ar': 'fauna_bitaqa.pdf',
                 'ca': 'fitxa_Fauna.pdf',
+                'pl': 'karta_Fauna.pdf',
                 'en': 'Fauna_record.pdf'
             }
             pdf_filename = pdf_filenames.get(self.L, pdf_filenames['en'])
@@ -2841,6 +2910,8 @@ class pyarchinit_Fauna(QDialog):
                 Fauna_pdf_sheet.build_Fauna_sheets_ar(data_list)
             elif self.L == 'ca':
                 Fauna_pdf_sheet.build_Fauna_sheets_ca(data_list)
+            elif self.L == 'pl':
+                Fauna_pdf_sheet.build_Fauna_sheets_pl(data_list)
             else:
                 Fauna_pdf_sheet.build_Fauna_sheets_en(data_list)
 
@@ -2862,6 +2933,8 @@ class pyarchinit_Fauna(QDialog):
                     msg = f"اكتمل التصدير!\n\nتم حفظ الملف في:\n{pdf_path}\n\nالحجم: {file_size} bytes"
                 elif self.L == 'ca':
                     msg = f"Exportacio completada!\n\nFitxer desat a:\n{pdf_path}\n\nMida: {file_size} bytes"
+                elif self.L == 'pl':
+                    msg = f"Eksport kart zakończony!\n\nPlik zapisano w:\n{pdf_path}\n\nRozmiar: {file_size} bytes"
                 else:
                     msg = f"Sheet export completed!\n\nFile saved to:\n{pdf_path}\n\nSize: {file_size} bytes"
 

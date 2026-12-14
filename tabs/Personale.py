@@ -64,6 +64,8 @@ class pyarchinit_Personale(QDialog, MAIN_DIALOG_CLASS):
         MSG_BOX_TITLE = "PyArchInit - Pessoal de Obra"
     elif L == 'el':
         MSG_BOX_TITLE = "PyArchInit - Προσωπικό Εργοταξίου"
+    elif L == 'pl':
+        MSG_BOX_TITLE = "PyArchInit - Personel"
     else:
         MSG_BOX_TITLE = "PyArchInit - Personnel Form"
 
@@ -92,6 +94,8 @@ class pyarchinit_Personale(QDialog, MAIN_DIALOG_CLASS):
         STATUS_ITEMS = {"b": "navegar", "f": "pesquisar", "n": "novo registo"}
     elif L == 'el':
         STATUS_ITEMS = {"b": "περιήγηση", "f": "αναζήτηση", "n": "νέα εγγραφή"}
+    elif L == 'pl':
+        STATUS_ITEMS = {"b": "Przeglądaj", "f": "Szukaj", "n": "Nowy rekord"}
     else:
         STATUS_ITEMS = {"b": "Current", "f": "Find", "n": "New Record"}
 
@@ -116,6 +120,8 @@ class pyarchinit_Personale(QDialog, MAIN_DIALOG_CLASS):
         SORTED_ITEMS = {"n": "Não ordenados", "o": "Ordenados"}
     elif L == 'el':
         SORTED_ITEMS = {"n": "Μη ταξινομημένα", "o": "Ταξινομημένα"}
+    elif L == 'pl':
+        SORTED_ITEMS = {"n": "Nieposortowane", "o": "Posortowane"}
     else:
         SORTED_ITEMS = {"n": "Not sorted", "o": "Sorted"}
 
@@ -437,6 +443,37 @@ class pyarchinit_Personale(QDialog, MAIN_DIALOG_CLASS):
             "Τύπος σύμβασης",
             "Ενεργός"
         ]
+    elif L == 'pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Imię": "nome",
+            "Nazwisko": "cognome",
+            "Rola": "ruolo",
+            "Kwalifikacje": "qualifica",
+            "NIP/PESEL": "codice_fiscale",
+            "Email": "email",
+            "Telefon": "telefono",
+            "Data urodzenia": "data_nascita",
+            "Adres": "indirizzo",
+            "Typ umowy": "tipo_contratto",
+            "Początek umowy": "data_inizio_contratto",
+            "Koniec umowy": "data_fine_contratto",
+            "Stawka godzinowa": "tariffa_oraria",
+            "Stawka dzienna": "tariffa_giornaliera",
+            "IBAN": "iban",
+            "Uwagi": "note",
+            "Aktywny": "attivo"
+        }
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Imię",
+            "Nazwisko",
+            "Rola",
+            "Typ umowy",
+            "Aktywny"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -493,7 +530,7 @@ class pyarchinit_Personale(QDialog, MAIN_DIALOG_CLASS):
     LANG_TO_THESAURUS = {
         'it': 'IT', 'en': 'en_US', 'de': 'de_DE', 'es': 'es_ES',
         'fr': 'fr_FR', 'ar': 'ar_AR', 'ca': 'ca_ES', 'ro': 'ro_RO',
-        'pt': 'pt_PT', 'el': 'el_GR'
+        'pt': 'pt_PT', 'el': 'el_GR', 'pl': 'pl_PL'
     }
 
     DB_SERVER = "not defined"
@@ -645,6 +682,18 @@ class pyarchinit_Personale(QDialog, MAIN_DIALOG_CLASS):
                 'tariffa_oraria': 'Ωριαία Αμοιβή', 'tariffa_giornaliera': 'Ημερήσια Αμοιβή',
                 'iban': 'IBAN', 'stato': 'Κατάσταση', 'attivo': 'Ενεργός', 'note': 'Σημειώσεις',
                 'sito': 'Τοποθεσία', 'ordinamento': 'Ταξινόμηση',
+            },
+            'pl': {
+                'title': 'pyArchInit Zarządzanie wykopaliskami - Personel',
+                'anagrafica': 'Dane osobowe', 'nome': 'Imię', 'cognome': 'Nazwisko',
+                'codice_fiscale': 'NIP/PESEL', 'data_nascita': 'Data urodzenia',
+                'email': 'Email', 'telefono': 'Telefon', 'indirizzo': 'Adres',
+                'ruolo': 'Rola', 'qualifica': 'Kwalifikacje',
+                'contratto': 'Umowa', 'tipo_contratto': 'Typ umowy',
+                'data_inizio': 'Data rozpoczęcia', 'data_fine': 'Data zakończenia',
+                'tariffa_oraria': 'Stawka godzinowa', 'tariffa_giornaliera': 'Stawka dzienna',
+                'iban': 'IBAN', 'stato': 'Stan', 'attivo': 'Aktywny', 'note': 'Uwagi',
+                'sito': 'Stanowisko', 'ordinamento': 'Sortowanie',
             },
         }
         t = translations.get(lang, translations.get('en', translations['it']))

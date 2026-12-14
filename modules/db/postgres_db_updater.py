@@ -1890,7 +1890,7 @@ class PostgresDbUpdater:
 
     def update_site_management_thesaurus(self):
         """Seed thesaurus entries for site management (cantiere) tables.
-        7 codes (14.1-14.7) × 10 languages."""
+        7 codes (14.1-14.7) × 11 languages."""
         try:
             from sqlalchemy import text
 
@@ -1899,8 +1899,16 @@ class PostgresDbUpdater:
                 WHERE tipologia_sigla LIKE '14.%'
             """)
             existing_count = self.db_manager._execute_sql(check_sql).scalar() or 0
+            polish_sql = text("""
+                SELECT COUNT(*) FROM pyarchinit_thesaurus_sigle
+                WHERE tipologia_sigla LIKE '14.%' AND lingua = 'pl_PL'
+            """)
+            polish_count = self.db_manager._execute_sql(polish_sql).scalar() or 0
 
-            if existing_count >= 400:
+            # A database seeded before Polish (11th language) runs once more:
+            # every insert below is guarded by NOT EXISTS, so only the Polish
+            # rows are added.
+            if existing_count >= 400 and polish_count > 0:
                 return
 
             self.log_message("Aggiunta voci thesaurus gestione cantiere (14.x) per PostgreSQL...")
@@ -2007,6 +2015,16 @@ class PostgresDbUpdater:
                 ('cantiere_personale_table', 'schediasitis', 'Σχεδιαστής', '', '14.1', 'el_GR'),
                 ('cantiere_personale_table', 'fotografos', 'Φωτογράφος', '', '14.1', 'el_GR'),
                 ('cantiere_personale_table', 'foititis', 'Φοιτητής', '', '14.1', 'el_GR'),
+                ('cantiere_personale_table', 'kierownik', 'Kierownik', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'kierownik_obszaru', 'Kierownik obszaru', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'archeolog', 'Archeolog', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'technik', 'Technik', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'robotnik', 'Robotnik', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'konserwator', 'Konserwator', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'geodeta', 'Geodeta', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'rysownik', 'Rysownik', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'fotograf_pl', 'Fotograf', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'student_pl', 'Student', '', '14.1', 'pl_PL'),
                 # 14.2 tipo_contratto
                 ('cantiere_personale_table', 'tempo_indeterminato', 'Tempo indeterminato', '', '14.2', 'IT'),
                 ('cantiere_personale_table', 'tempo_determinato', 'Tempo determinato', '', '14.2', 'IT'),
@@ -2068,6 +2086,12 @@ class PostgresDbUpdater:
                 ('cantiere_personale_table', 'eleftheros', 'Ελεύθερος επαγγελματίας', '', '14.2', 'el_GR'),
                 ('cantiere_personale_table', 'ethelontis', 'Εθελοντής', '', '14.2', 'el_GR'),
                 ('cantiere_personale_table', 'praktiki', 'Πρακτική', '', '14.2', 'el_GR'),
+                ('cantiere_personale_table', 'czas_nieokreslony', 'Umowa na czas nieokreślony', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'czas_okreslony', 'Umowa na czas określony', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'wspolpraca', 'Współpraca', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'samozatrudnienie', 'Samozatrudnienie', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'wolontariusz', 'Wolontariusz', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'staz', 'Staż/Praktyka', '', '14.2', 'pl_PL'),
                 # 14.3 tipo_giornata
                 ('cantiere_presenze_table', 'lavorativa', 'Lavorativa', '', '14.3', 'IT'),
                 ('cantiere_presenze_table', 'ferie', 'Ferie', '', '14.3', 'IT'),
@@ -2129,6 +2153,12 @@ class PostgresDbUpdater:
                 ('cantiere_presenze_table', 'adeiopoiisi', 'Αδειοδότηση', '', '14.3', 'el_GR'),
                 ('cantiere_presenze_table', 'anapafsi', 'Ανάπαυση', '', '14.3', 'el_GR'),
                 ('cantiere_presenze_table', 'metakinisi', 'Μετακίνηση', '', '14.3', 'el_GR'),
+                ('cantiere_presenze_table', 'dzien_roboczy', 'Dzień roboczy', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'urlop', 'Urlop', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'zwolnienie_lekarskie', 'Zwolnienie lekarskie', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'zwolnienie_od_pracy', 'Zwolnienie od pracy', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'odpoczynek', 'Odpoczynek', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'delegacja', 'Delegacja', '', '14.3', 'pl_PL'),
                 # 14.4, 14.5, 14.6 attrezzature - stato/proprietà/categoria
                 ('cantiere_attrezzature_table', 'macchinario', 'Macchinario', '', '14.4', 'IT'),
                 ('cantiere_attrezzature_table', 'strumento_topografico', 'Strumento topografico', '', '14.4', 'IT'),

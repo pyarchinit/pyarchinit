@@ -4,7 +4,7 @@
 UT Analysis PDF Report Generator
 
 Generates professional PDF reports for archaeological potential and risk analysis.
-Supports 7 languages: IT, EN, DE, ES, FR, AR, CA
+Supports 8 languages: IT, EN, DE, ES, FR, AR, CA, PL
 Includes descriptive text, factor analysis, and optional heatmap previews.
 
 Created for PyArchInit QGIS Plugin
@@ -52,6 +52,51 @@ SECTION_BG = colors.HexColor('#3498DB')  # Blue
 LABEL_BG = colors.HexColor('#F8F9FA')  # Very light gray
 BORDER_COLOR = colors.HexColor('#BDC3C7')  # Medium gray
 INFO_BG = colors.HexColor('#EBF5FB')  # Light blue
+
+# Fonts. The standard Helvetica has no glyphs for Polish (ą ć ę ł ń ś ź ż):
+# languages listed in _UNICODE_FONT_LANGS use Cambria (registered under its
+# own family name), every other language keeps Helvetica exactly as before.
+_HELVETICA_FONTS = {'regular': 'Helvetica', 'bold': 'Helvetica-Bold'}
+_UNICODE_FONT_LANGS = ('PL',)
+_unicode_fonts = None
+_report_fonts = dict(_HELVETICA_FONTS)
+
+
+def _get_unicode_fonts():
+    """Register Cambria as family 'UTA_Unicode' once; None if unavailable."""
+    global _unicode_fonts
+    if _unicode_fonts is None:
+        _unicode_fonts = False
+        if REPORTLAB_AVAILABLE:
+            try:
+                from reportlab.pdfbase.pdfmetrics import registerFontFamily
+                pdfmetrics.registerFont(TTFont('UTA_Unicode', 'Cambria.ttc'))
+                faces = {'bold': 'UTA_Unicode', 'italic': 'UTA_Unicode', 'boldItalic': 'UTA_Unicode'}
+                for key, name, file_name in (('bold', 'UTA_Unicode_Bd', 'cambriab.ttf'),
+                                             ('italic', 'UTA_Unicode_It', 'cambriai.ttf'),
+                                             ('boldItalic', 'UTA_Unicode_BdIt', 'cambriaz.ttf')):
+                    try:
+                        pdfmetrics.registerFont(TTFont(name, file_name))
+                        faces[key] = name
+                    except Exception:
+                        pass
+                registerFontFamily('UTA_Unicode', normal='UTA_Unicode', **faces)
+                _unicode_fonts = {'regular': 'UTA_Unicode', 'bold': faces['bold']}
+            except Exception:
+                _unicode_fonts = False
+    return _unicode_fonts or None
+
+
+def _set_report_fonts(lang):
+    """Choose the fonts of the report being generated for *lang*."""
+    fonts = _get_unicode_fonts() if lang in _UNICODE_FONT_LANGS else None
+    _report_fonts.clear()
+    _report_fonts.update(fonts or _HELVETICA_FONTS)
+
+
+def _rf(kind='regular'):
+    """Font name ('regular' or 'bold') of the report being generated."""
+    return _report_fonts[kind]
 
 
 def get_labels(lang='IT'):
@@ -461,6 +506,55 @@ Les condicions actuals de l'àrea no presenten amenaces significatives per al pa
 
 Es recomana mantenir un monitoratge ordinari i actualitzar periòdicament l'avaluació.""",
     },
+    'PL': {
+        'potential_high': """Analizowana jednostka topograficzna wykazuje **wysoki potencjał archeologiczny** (wynik: {score:.1f}/100).
+
+Wartość ta wskazuje na znaczne prawdopodobieństwo odkryć archeologicznych na tym obszarze. Główne czynniki wpływające na ten wynik to:
+
+{factors}
+
+Zaleca się zatem przeprowadzenie szczegółowych badań wstępnych przed jakąkolwiek ingerencją w teren.""",
+
+        'potential_medium': """Jednostka topograficzna wykazuje **średni potencjał archeologiczny** (wynik: {score:.1f}/100).
+
+Obszar ma cechy wskazujące na umiarkowane prawdopodobieństwo występowania nawarstwień archeologicznych. Główne czynniki to:
+
+{factors}
+
+Zaleca się zachowanie należytej ostrożności podczas ewentualnych prac oraz zapewnienie nadzoru archeologicznego.""",
+
+        'potential_low': """Jednostka topograficzna wykazuje **niski potencjał archeologiczny** (wynik: {score:.1f}/100).
+
+Na podstawie dostępnych danych prawdopodobieństwo istotnych odkryć archeologicznych na tym obszarze jest ograniczone. Przeanalizowane czynniki wskazują:
+
+{factors}
+
+Mimo to zaleca się weryfikację na etapie projektowania ewentualnych inwestycji.""",
+
+        'risk_high': """Analiza **ryzyka archeologicznego** wskazuje na poziom **wysoki** (wynik: {score:.1f}/100).
+
+Istniejące lub potencjalne dziedzictwo archeologiczne na tym obszarze jest narażone na poważne zagrożenia. Główne czynniki ryzyka to:
+
+{factors}
+
+Konieczne jest pilne wdrożenie działań łagodzących i ochronnych w celu zabezpieczenia dziedzictwa kulturowego.""",
+
+        'risk_medium': """**Ryzyko archeologiczne** jest na poziomie **średnim** (wynik: {score:.1f}/100).
+
+Obszar wykazuje pewne zagrożenia, które mogą naruszyć integralność nawarstwień archeologicznych. Istotne czynniki to:
+
+{factors}
+
+Zaleca się wdrożenie działań zapobiegawczych i okresowe monitorowanie stanu zachowania.""",
+
+        'risk_low': """**Ryzyko archeologiczne** jest **niskie** (wynik: {score:.1f}/100).
+
+Obecne warunki na tym obszarze nie stanowią istotnego zagrożenia dla dziedzictwa archeologicznego. Przeanalizowane czynniki wskazują:
+
+{factors}
+
+Zaleca się jednak utrzymanie rutynowego monitoringu i okresową aktualizację oceny.""",
+    },
 }
 
 
@@ -501,7 +595,7 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
         record_data: Dictionary with UT record data
         potential_result: Dictionary from UTPotentialCalculator
         risk_result: Dictionary from UTRiskAssessor
-        lang: Language code (IT, EN, DE, ES, FR, AR, CA)
+        lang: Language code (IT, EN, DE, ES, FR, AR, CA, PL)
         potential_map_path: Optional path to potential heatmap image
         risk_map_path: Optional path to risk heatmap image
     """
@@ -511,6 +605,7 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
     # Get labels
     labels = get_labels(lang)
     lang = lang.upper() if lang else 'IT'
+    _set_report_fonts(lang)
 
     # Create document
     doc = SimpleDocTemplate(
@@ -530,6 +625,7 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
     title_style = ParagraphStyle(
         'CustomTitle',
         parent=styles['Heading1'],
+        fontName=_rf('bold'),
         fontSize=18,
         textColor=colors.white,
         spaceAfter=0,
@@ -539,6 +635,7 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
     section_style = ParagraphStyle(
         'SectionTitle',
         parent=styles['Heading2'],
+        fontName=_rf('bold'),
         fontSize=14,
         textColor=colors.white,
         spaceAfter=0,
@@ -549,6 +646,7 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
     body_style = ParagraphStyle(
         'BodyText',
         parent=styles['Normal'],
+        fontName=_rf('regular'),
         fontSize=10,
         spaceAfter=6,
         alignment=TA_JUSTIFY,
@@ -558,6 +656,7 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
     narrative_style = ParagraphStyle(
         'NarrativeText',
         parent=styles['Normal'],
+        fontName=_rf('regular'),
         fontSize=10,
         spaceAfter=8,
         alignment=TA_JUSTIFY,
@@ -685,8 +784,9 @@ def _create_identification_section(labels, record_data):
         ('BACKGROUND', (0, 0), (0, -1), LABEL_BG),
         ('BACKGROUND', (2, 0), (2, -1), LABEL_BG),
         ('GRID', (0, 0), (-1, -1), 0.5, BORDER_COLOR),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (2, 0), (2, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 0), (-1, -1), _rf('regular')),
+        ('FONTNAME', (0, 0), (0, -1), _rf('bold')),
+        ('FONTNAME', (2, 0), (2, -1), _rf('bold')),
         ('FONTSIZE', (0, 0), (-1, -1), 9),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -766,8 +866,9 @@ def _create_score_section_enhanced(title, result, color, labels, score_type,
     factor_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), LABEL_BG),
         ('BACKGROUND', (0, -1), (-1, -1), LABEL_BG),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 0), (-1, -1), _rf('regular')),
+        ('FONTNAME', (0, 0), (-1, 0), _rf('bold')),
+        ('FONTNAME', (0, -1), (-1, -1), _rf('bold')),
         ('GRID', (0, 0), (-1, -1), 0.5, BORDER_COLOR),
         ('FONTSIZE', (0, 0), (-1, -1), 9),
         ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
@@ -781,7 +882,7 @@ def _create_score_section_enhanced(title, result, color, labels, score_type,
     interpretation = result.get('interpretation', '')
     if interpretation:
         elements.append(Spacer(1, 0.3 * cm))
-        interp_style = ParagraphStyle('Interpretation', fontSize=9, spaceAfter=6, leading=12)
+        interp_style = ParagraphStyle('Interpretation', fontName=_rf('regular'), fontSize=9, spaceAfter=6, leading=12)
         elements.append(Paragraph(f"<i>{interpretation}</i>", interp_style))
 
     return KeepTogether(elements)
@@ -819,7 +920,7 @@ def _create_score_bar(score, color, labels):
         ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('FONTSIZE', (0, 0), (-1, -1), 14),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 0), (-1, -1), _rf('bold')),
         ('TEXTCOLOR', (0, 0), (-1, -1), color),
         ('TOPPADDING', (0, 0), (-1, -1), 10),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
@@ -875,7 +976,7 @@ def _create_map_section(title, image_path, section_style, color):
         ]))
         elements.append(img_table)
     except Exception as e:
-        error_style = ParagraphStyle('Error', fontSize=9, textColor=colors.red)
+        error_style = ParagraphStyle('Error', fontName=_rf('regular'), fontSize=9, textColor=colors.red)
         elements.append(Paragraph(f"Error loading image: {str(e)}", error_style))
 
     return KeepTogether(elements)
@@ -938,7 +1039,7 @@ def _create_recommendations_section(labels, recommendations, section_style):
     elements.append(header_table)
 
     # Recommendations list
-    rec_style = ParagraphStyle('Recommendation', fontSize=9, spaceAfter=4, leftIndent=10)
+    rec_style = ParagraphStyle('Recommendation', fontName=_rf('regular'), fontSize=9, spaceAfter=4, leftIndent=10)
     for rec in recommendations:
         elements.append(Paragraph(f"<bullet>&bull;</bullet> {rec}", rec_style))
 
@@ -956,6 +1057,7 @@ def _create_footer(labels):
     footer_table.setStyle(TableStyle([
         ('ALIGN', (0, 0), (0, 0), 'LEFT'),
         ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
+        ('FONTNAME', (0, 0), (-1, -1), _rf('regular')),
         ('FONTSIZE', (0, 0), (-1, -1), 8),
         ('TEXTCOLOR', (0, 0), (-1, -1), colors.grey),
         ('TOPPADDING', (0, 0), (-1, -1), 10),

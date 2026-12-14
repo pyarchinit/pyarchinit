@@ -182,6 +182,17 @@ _I18N = {
         'no_3d': 'Η μονάδα QGIS 3D δεν είναι διαθέσιμη σε αυτό το προφίλ.',
         'legend': 'Κόκκινο = εκσκαφή / Μπλε = πλήρωση',
     },
+    'pl': {
+        'title': 'Widok 3D - Obmiar',
+        'exag': 'Przewyższenie pionowe:',
+        'drape_diff': 'Pokaż różnicę DEM (wykop/nasyp)',
+        'show_mesh_pre': 'Pokaż siatkę DEM przed',
+        'show_mesh_post': 'Pokaż siatkę DEM po',
+        'reset': 'Resetuj widok',
+        'close': 'Zamknij',
+        'no_3d': 'Moduł QGIS 3D nie jest dostępny w tym profilu.',
+        'legend': 'Czerwony = wykop / Niebieski = nasyp',
+    },
 }
 
 

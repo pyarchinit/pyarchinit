@@ -55,6 +55,7 @@ UNIT_TYPE_ABBREV = {
     'ro': ('US',  'USZ'),
     'pt': ('UE',  'UEM'),
     'el': ('\u03a3\u039c', '\u03a4\u03a3\u039c'),  # ΣΜ, ΤΣΜ
+    'pl': ('JS',  'JSM'),
 }
 
 # Flat sets for quick membership tests
@@ -314,6 +315,16 @@ _UNIT_TYPE_LABELS = {
         'SF':        '\u03a0\u03b5\u03c1\u03b9\u03b3\u03c1\u03b1\u03c6\u03ae',
         'DOC':       '\u0391\u03bd\u03b1\u03c6\u03bf\u03c1\u03ac \u03c4\u03b5\u03ba\u03bc\u03b7\u03c1\u03af\u03c9\u03c3\u03b7\u03c2',
     },
+    'pl': {
+        'property':  'Opis właściwości',
+        'USV':       'Opis wirtualnej jednostki stratygraficznej',
+        'CON':       'Odniesienie do jednostki ciągłości',
+        'Combinar':  'Opis łącznika',
+        'Extractor': 'Opis ekstraktora',
+        'SUS':       'Opis',
+        'SF':        'Opis',
+        'DOC':       'Odniesienie do dokumentacji',
+    },
 }
 
 
@@ -341,6 +352,7 @@ _OTHER_LOCATIONS_LABEL = {
     'ro': 'Alte activități',
     'pt': 'Outras atividades',
     'el': 'Άλλες δραστηριότητες',
+    'pl': 'Inne działania',
 }
 
 
@@ -353,7 +365,7 @@ def get_other_locations_label(lang):
 
 
 # ---------------------------------------------------------------------------
-# Stratigraphic Relationships (10 terms x 10 languages)
+# Stratigraphic Relationships (10 terms x 11 languages)
 # ---------------------------------------------------------------------------
 # Index:  0=Uguale a  1=Si lega a  2=Copre  3=Coperto da  4=Riempie
 #         5=Riempito da  6=Taglia  7=Tagliato da  8=Si appoggia a  9=Gli si appoggia
@@ -389,6 +401,9 @@ RELATIONSHIPS = {
     'el': ['\u038a\u03c3\u03bf \u03bc\u03b5', '\u03a3\u03c5\u03bd\u03b4\u03ad\u03b5\u03c4\u03b1\u03b9 \u03bc\u03b5', '\u039a\u03b1\u03bb\u03cd\u03c0\u03c4\u03b5\u03b9', '\u039a\u03b1\u03bb\u03cd\u03c0\u03c4\u03b5\u03c4\u03b1\u03b9 \u03b1\u03c0\u03cc',
            '\u0393\u03b5\u03bc\u03af\u03b6\u03b5\u03b9', '\u0393\u03b5\u03bc\u03af\u03b6\u03b5\u03c4\u03b1\u03b9 \u03b1\u03c0\u03cc', '\u03a4\u03ad\u03bc\u03bd\u03b5\u03b9', '\u03a4\u03ad\u03bc\u03bd\u03b5\u03c4\u03b1\u03b9 \u03b1\u03c0\u03cc',
            '\u0395\u03c6\u03ac\u03c0\u03c4\u03b5\u03c4\u03b1\u03b9', '\u03a5\u03c0\u03bf\u03c3\u03c4\u03b7\u03c1\u03af\u03b6\u03b5\u03b9'],
+    'pl': ['Równy', 'Wiąże się z', 'Przykrywa', 'Przykryty przez',
+           'Wypełnia', 'Wypełniony przez', 'Przecina', 'Przecięty przez',
+           'Opiera się o', 'Jest oparty przez'],
 }
 
 # Symbol operators appended after the 10 relationship terms

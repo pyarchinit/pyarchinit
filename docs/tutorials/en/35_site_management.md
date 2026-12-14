@@ -694,7 +694,7 @@ A: No. The Site Management tables (`personale_table`, `presenze_table`, `attrezz
 A: Yes. All records are linked to a site name. Simply change the site selector in the dashboard or filter by site in the CRUD forms to switch between sites.
 
 **Q: Is the module available in languages other than English?**
-A: Yes. The module supports 10 languages (Italian, English, German, Spanish, French, Arabic, Catalan, Romanian, Portuguese, Greek). The interface language follows your QGIS locale setting.
+A: Yes. The module supports 11 languages (Italian, English, German, Spanish, French, Arabic, Catalan, Romanian, Portuguese, Greek, Polish). The interface language follows your QGIS locale setting.
 
 ### Dashboard
 

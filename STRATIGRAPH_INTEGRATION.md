@@ -795,6 +795,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-12-14 | — | 5.23.3-alpha: AI provata con tutti i 15 modelli PCSS a parità di domande (chat EN/PL, Text2SQL, RAG, foto, OCR) e report in 8 lingue; risposte nella lingua della domanda (riconosciuta), RAG sulla domanda vera, finestre immagini dal flag «vision» di PCSS, report solo del sito e titoli tradotti. Prossimo: polacco come lingua dell'interfaccia. |
 | 2026-12-14 | — | 5.23.4-alpha: report AI nella lingua scelta anche con Claude 5 (lingua ripetuta in ogni chiamata); rapporto di prova PCSS in inglese per Marcin (tabelle, tempi contro OpenAI/Claude, screenshot). |
 | 2026-12-14 | — | 5.24.0-alpha: s3dgraphy 1.6.0.dev195 (server dev149): autore senza ORCID registrato per nome (nota solo per nodi vecchi); «Correggi provenienza sul nodo» con l'atto di attribuzione (`POST /v1/corpus/append`); data di scatto letta dall'acquisizione. Verificato su dev-stack dev149/dev195; CNR ancora dev148/dev194. |
+| 2026-12-14 | — | 5.25.0-alpha: polacco (`pl_PL`) undicesima lingua — interfaccia, finestre StratiGraph, sigle JS/JSM e rapporti polacchi (innestati in s3dgraphy finché upstream non li ha, compreso il ritorno dalla stanza in polacco), esportazioni PDF, guida in 38 capitoli. |
 
 ---
 

@@ -101,7 +101,7 @@ A 14 de dezembro de 2026 fizemos as mesmas perguntas a todos os modelos do servi
 
 ### Língua das respostas
 
-A IA responde na língua em que escreve a pergunta, seja qual for a língua do QGIS: o pyArchInit reconhece-a e indica-a ao modelo. Também em polaco, que o pyArchInit ainda não tem como língua da interface. Quando não há uma pergunta escrita, por exemplo na explicação de uma consulta, usa a língua do QGIS.
+A IA responde na língua em que escreve a pergunta, seja qual for a língua do QGIS: o pyArchInit reconhece-a e indica-a ao modelo. Também em polaco, a décima primeira língua da interface desde a 5.25.0. Quando não há uma pergunta escrita, por exemplo na explicação de uma consulta, usa a língua do QGIS.
 
 ### Relatório
 

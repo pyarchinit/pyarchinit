@@ -9,6 +9,26 @@ from reportlab.platypus import Table, PageBreak, SimpleDocTemplate, Spacer, Tabl
 from reportlab.platypus.paragraph import Paragraph
 from .pyarchinit_OS_utility import *
 from ..db.pyarchinit_conn_strings import Connection
+
+# Font for the Polish sheet: the default Helvetica has no glyphs for
+# ą ć ę ł ń ś ź ż, so the Polish version uses Cambria (as the other sheets
+# do), registered under its own family name to leave the global 'Cambria'
+# family mapping of the other modules untouched.
+POLISH_FONT = 'Helvetica'
+try:
+    from reportlab.pdfbase import pdfmetrics as _pl_pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont as _PL_TTFont
+    _pl_pdfmetrics.registerFont(_PL_TTFont('Cambria_PL', 'Cambria.ttc'))
+    try:
+        _pl_pdfmetrics.registerFont(_PL_TTFont('Cambria_PL_Bd', 'cambriab.ttf'))
+        _pl_bold = 'Cambria_PL_Bd'
+    except Exception:
+        _pl_bold = 'Cambria_PL'
+    _pl_pdfmetrics.registerFontFamily('Cambria_PL', normal='Cambria_PL', bold=_pl_bold,
+                                      italic='Cambria_PL', boldItalic=_pl_bold)
+    POLISH_FONT = 'Cambria_PL'
+except Exception:
+    pass
 class NumberedCanvas_USsheet(canvas.Canvas):
     def __init__(self, *args, **kwargs):
         canvas.Canvas.__init__(self, *args, **kwargs)
@@ -1131,6 +1151,157 @@ class single_pottery_pdf_sheet:
         t = Table(cell_schema, colWidths=colWidths, rowHeights=rowHeights, style=table_style)
         return t
 
+    def create_sheet_pl(self):
+        """Polish version of Pottery sheet"""
+        styleSheet = getSampleStyleSheet()
+        stylogo = styleSheet['Normal']
+        stylogo.spaceBefore = 20
+        stylogo.spaceAfter = 20
+        stylogo.alignment = 1  # LEFT
+        stylogo.fontName = POLISH_FONT
+        styleSheet = getSampleStyleSheet()
+        styInt = styleSheet['Normal']
+        styInt.spaceBefore = 20
+        styInt.spaceAfter = 20
+        styInt.fontSize = 8
+        styInt.alignment = 1  # LEFT
+        styInt.fontName = POLISH_FONT
+        styleSheet = getSampleStyleSheet()
+        styNormal = styleSheet['Normal']
+        styNormal.spaceBefore = 20
+        styNormal.spaceAfter = 20
+        styNormal.fontSize = 6
+        styNormal.alignment = 0  # LEFT
+        styNormal.fontName = POLISH_FONT
+        styleSheet = getSampleStyleSheet()
+        styDescrizione = styleSheet['Normal']
+        styDescrizione.spaceBefore = 20
+        styDescrizione.spaceAfter = 20
+        styDescrizione.fontSize = 6
+        styDescrizione.alignment = 4  # Justified
+        styDescrizione.fontName = POLISH_FONT
+        styleSheet = getSampleStyleSheet()
+        styUnitaTipo = styleSheet['Normal']
+        styUnitaTipo.spaceBefore = 20
+        styUnitaTipo.spaceAfter = 20
+        styUnitaTipo.fontSize = 14
+        styUnitaTipo.alignment = 1  # CENTER
+        styUnitaTipo.fontName = POLISH_FONT
+        styleSheet = getSampleStyleSheet()
+        styTitoloComponenti = styleSheet['Normal']
+        styTitoloComponenti.spaceBefore = 20
+        styTitoloComponenti.spaceAfter = 20
+        styTitoloComponenti.fontSize = 6
+        styTitoloComponenti.alignment = 1  # CENTER
+        styTitoloComponenti.fontName = POLISH_FONT
+        intestazione = Paragraph("<b>Podwodna prospekcja archeologiczna - KARTA CERAMIKI<br/>" + "</b>", styInt)
+        home = os.environ['PYARCHINIT_HOME']
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
+        logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.png')
+        logo = Image(logo_path)
+        logo.drawHeight = 0.5*inch*logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 0.5*inch
+        logo_path2 = '{}{}{}'.format(home_DB_path, os.sep, 'logo2.png')
+        logo2 = Image(logo_path2)
+        logo2.drawHeight = 0.5*inch*logo2.drawHeight / logo2.drawWidth
+        logo2.drawWidth = 0.5*inch
+        #1 row
+        divelog_id = Paragraph("<b>ID nurkowania</b><br/>"  + str(self.divelog_id), styNormal)
+        artefact_id = Paragraph("<b>ID zabytku</b><br/>"  + self.artefact_id, styNormal)
+        sito = Paragraph("<b>Stanowisko</b><br/>"  + self.sito, styNormal)
+        area = Paragraph("<b>Obszar</b><br/>"  + self.area, styNormal)
+        fabric = Paragraph("<b>Masa ceramiczna</b><br/>"  + self.fabric, styNormal)
+        specific_shape = Paragraph("<b>Forma</b><br/>"  + self.specific_shape, styNormal)
+        specific_part = Paragraph("<b>Część naczynia</b><br/>"  + self.specific_part, styNormal)
+        category = Paragraph("<b>Kategoria</b><br/>"  + self.category, styNormal)
+        typology = Paragraph("<b>Typologia</b><br/>"  + self.typology, styNormal)
+        depth = Paragraph("<b>Głębokość</b><br/>"  + self.depth, styNormal)
+        retrieved = Paragraph("<b>Wydobyty</b><br/>"  + self.retrieved, styNormal)
+        percent = Paragraph("<b>Udział domieszek (%)</b><br/>"  + self.percent , styNormal)
+        provenience=Paragraph("<b>Pochodzenie</b><br/>"  + self.provenience, styNormal)
+        munsell = Paragraph("<b>Munsell gliny</b><br/>"  + self.munsell, styNormal)
+        munsell_surf = Paragraph("<b>Munsell powierzchni</b><br/>"  + self.munsell_surf, styNormal)
+        surf_trat = Paragraph("<b>Obróbka powierzchni</b><br/>"  + self.surf_trat, styNormal)
+        treatment = Paragraph("<b>Konserwacja</b><br/>"  + self.treatment, styNormal)
+        period = Paragraph("<b>Okres</b><br/>"  + self.period, styNormal)
+        state = Paragraph("<b>Stan</b><br/>"  + self.state, styNormal)
+        samples = Paragraph("<b>Próbki</b><br/>"  + self.samples, styNormal)
+        diametro_max = Paragraph("<b>Średnica maks.</b><br/>"  + str(self.diametro_max), styNormal)
+        diametro_rim = Paragraph("<b>Średnica wylewu</b><br/>"  + str(self.diametro_rim) , styNormal)
+        diametro_bottom = Paragraph("<b>Średnica dna</b><br/>"  + str(self.diametro_bottom), styNormal)
+        total_height = Paragraph("<b>Wysokość całkowita</b><br/>"  + str(self.total_height), styNormal)
+        preserved_height = Paragraph("<b>Wysokość zachowana</b><br/>"  + str(self.preserved_height), styNormal)
+        base_height = Paragraph("<b>Wysokość podstawy</b><br/>"  + str(self.base_height), styNormal)
+        thickmin = Paragraph("<b>Grubość min.</b><br/>"  + str(self.thickmin), styNormal)
+        thickmax = Paragraph("<b>Grubość maks.</b><br/>"  + str(self.thickmax), styNormal)
+        description = Paragraph("<b>Opis</b><br/>"  + self.description, styNormal)
+        data_ = Paragraph("<b>Data</b><br/>"  + self.data_, styNormal)
+        anno = Paragraph("<b>Rok</b><br/>"  + str(self.anno), styNormal)
+        photographed = Paragraph("<b>Sfotografowany</b><br/>"  + self.photographed, styNormal)
+        drawing = Paragraph("<b>Rysunek</b><br/>"  + self.drawing, styNormal)
+        wheel_made = Paragraph("<b>Toczony na kole</b><br/>"  + self.wheel_made, styNormal)
+        #schema
+        cell_schema =  [
+                        [logo2, '01', intestazione,'03' , '04','05', '06', '07', '08', '09','10','11','12','13', '14','15',logo,'17'],
+                        [sito, '01', '02', '03', '04','05', '06', '07', '08',artefact_id,'10','11','12','13', '14','15','16','17'],
+                        [divelog_id, '01', '02', '03', '04','05', area, '07', '08', '09','10','11',anno,'13', '14','15','16','17'],
+                        [fabric, '01', '02', '03', '04','05',specific_part, '07', '08', '09','10','11',category,'13', '14','15','16','17'],
+                        [specific_shape, '01', '02', '03', '04','05',  typology, '07', '08', '09','10','11',depth,'13', '14','15','16','17'],
+                        [retrieved, '01', '02', '03', '04','05', percent, '07', '08', '09','10','11',provenience,'13', '14','15','16','17'],
+                        [munsell, '01', '02', '03', '04','05', munsell_surf, '07', '08', '09','10','11',surf_trat,'13', '14','15','16','17'],
+                        [treatment, '01', '02', '03', '04','05',period, '07', '08', '09','10','11',state,'13', '14','15','16','17'],
+                        [samples, '01', '02', '03', '04','05', photographed, '07', '08', '09','10','11',drawing,'13', '14','15',wheel_made,'17'],
+                        [diametro_max, '01', '02', '03', '04','05', diametro_rim, '07', '08', '09','10','11',diametro_bottom,'13', '14','15','16','17'],
+                        [total_height, '01', '02', '03', '04','05', preserved_height, '07', '08', '09','10','11',base_height,'13', '14','15','16','17'],
+                        [thickmin, '01', '02', '03', '04','05',thickmax , '07', '08', '09','10','11',data_,'13', '14','15','16','17'],
+                        [description, '01', '02', '03', '04','05', '06', '07', '08', '09','10','11','12','13', '14','15','16','17'],
+                        ]
+        #table style
+        table_style=[
+                    ('GRID',(0,0),(-1,-1),0.5,colors.black),
+                    ('SPAN', (0,0),(1,0)),
+                    ('SPAN', (2,0),(15,0)),
+                    ('SPAN', (16,0),(17,0)),
+                    ('SPAN', (0,1),(8,1)),
+                    ('SPAN', (9,1),(17,1)),
+                    ('SPAN', (0,2),(5,2)),
+                    ('SPAN', (6,2),(11,2)),
+                    ('SPAN', (12,2),(17,2)),
+                    ('SPAN', (0,3),(5,3)),
+                    ('SPAN', (6,3),(11,3)),
+                    ('SPAN', (12,3),(17,3)),
+                    ('SPAN', (0,4),(5,4)),
+                    ('SPAN', (6,4),(11,4)),
+                    ('SPAN', (12,4),(17,4)),
+                    ('SPAN', (0,5),(5,5)),
+                    ('SPAN', (6,5),(11,5)),
+                    ('SPAN', (12,5),(17,5)),
+                    ('SPAN', (0,6),(5,6)),
+                    ('SPAN', (6,6),(11,6)),
+                    ('SPAN', (12,6),(17,6)),
+                    ('SPAN', (0,7),(5,7)),
+                    ('SPAN', (6,7),(11,7)),
+                    ('SPAN', (12,7),(17,7)),
+                    ('SPAN', (0,8),(5,8)),
+                    ('SPAN', (6,8),(11,8)),
+                    ('SPAN', (12,8),(15,8)),
+                    ('SPAN', (16,8),(17,8)),
+                    ('SPAN', (0,9),(5,9)),
+                    ('SPAN', (6,9),(11,9)),
+                    ('SPAN', (12,9),(17,9)),
+                    ('SPAN', (0,10),(5,10)),
+                    ('SPAN', (6,10),(11,10)),
+                    ('SPAN', (12,10),(17,10)),
+                    ('SPAN', (0,11),(5,11)),
+                    ('SPAN', (6,11),(11,11)),
+                    ('SPAN', (12,11),(17,11)),
+                    ('SPAN', (0,12),(17,12)),
+                    ]
+        colWidths = (15,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30)
+        rowHeights = None
+        t = Table(cell_schema, colWidths=colWidths, rowHeights=rowHeights, style=table_style)
+        return t
+
 
 class FOTO_index_pdf_sheet_2(object):
     """PDF sheet for pottery list WITH thumbnail"""
@@ -1393,6 +1564,19 @@ class generate_POTTERY_pdf:
             elements.append(single_POTTERY_sheet.create_sheet_ca())
             elements.append(PageBreak())
         filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Fitxa_Ceramica.pdf')
+        f = open(filename, "wb")
+        doc = SimpleDocTemplate(f, pagesize=A4)
+        doc.build(elements, canvasmaker=NumberedCanvas_USsheet)
+        f.close()
+
+    def build_POTTERY_sheets_pl(self, records):
+        """Polish version"""
+        elements = []
+        for i in range(len(records)):
+            single_POTTERY_sheet = single_pottery_pdf_sheet(records[i])
+            elements.append(single_POTTERY_sheet.create_sheet_pl())
+            elements.append(PageBreak())
+        filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Karta_Ceramiki.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=A4)
         doc.build(elements, canvasmaker=NumberedCanvas_USsheet)

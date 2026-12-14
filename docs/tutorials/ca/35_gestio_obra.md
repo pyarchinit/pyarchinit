@@ -765,7 +765,7 @@ El modul Gestio d'Obra segueix el patro MVC (Model-View-Controller) estandard de
 
 ### Idiomes suportats
 
-El modul es completament traduible i admet els 10 idiomes de PyArchInit: italia (it), angles (en), alemany (de), castella (es), frances (fr), arab (ar), catala (ca), romanes (ro), portugues (pt) i grec (el).
+El modul es completament traduible i admet els 11 idiomes de PyArchInit: italia (it), angles (en), alemany (de), castella (es), frances (fr), arab (ar), catala (ca), romanes (ro), portugues (pt), grec (el) i polonès (pl).
 
 ---
 

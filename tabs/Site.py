@@ -342,6 +342,30 @@ class pyarchinit_Site(QDialog, MAIN_DIALOG_CLASS):
             "Ορισμός θέσης",
             "Κατάλογος"
         ]
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Państwo": "nazione",
+            "Region": "regione",
+            "Opis": "descrizione",
+            "Gmina": "comune",
+            "Powiat": "provincia",
+            "Definicja stanowiska": "definizione_sito",
+            "Katalog": "sito_path"
+        }
+
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Państwo",
+            "Region",
+            "Opis",
+            "Gmina",
+            "Powiat",
+            "Definicja stanowiska",
+            "Katalog"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -392,6 +416,7 @@ class pyarchinit_Site(QDialog, MAIN_DIALOG_CLASS):
         "PT_BR": ['pt_BR','PT_BR'],
         "SL": ['sl_SL','sl','SL', 'SL_SL'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     DB_SERVER = "not defined"  ####nuovo sistema sort

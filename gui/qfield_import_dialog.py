@@ -29,37 +29,40 @@ TRANSLATIONS = {
         'ro': "Import din QField - PyArchInit",
         'pt': "Importar do QField - PyArchInit",
         'el': "Εισαγωγή από QField - PyArchInit",
+        'pl': "Import z QField - PyArchInit",
     },
     'qfield_dir': {
         'it': "Cartella progetto QField:", 'en': "QField project folder:",
         'de': "QField-Projektordner:", 'es': "Carpeta del proyecto QField:",
         'fr': "Dossier du projet QField :", 'ar': "مجلد مشروع QField:",
         'ca': "Carpeta del projecte QField:", 'ro': "Folder proiect QField:",
-        'pt': "Pasta do projeto QField:", 'el': "Φάκελος έργου QField:",
+        'pt': "Pasta do projeto QField:", 'el': "Φάκελος έργου QField:", 'pl': "Folder projektu QField:",
     },
     'browse': {
         'it': "Sfoglia…", 'en': "Browse…", 'de': "Durchsuchen…",
         'es': "Examinar…", 'fr': "Parcourir…", 'ar': "تصفح…",
         'ca': "Navega…", 'ro': "Răsfoiește…", 'pt': "Procurar…",
         'el': "Αναζήτηση…",
+        'pl': "Przeglądaj…",
     },
     'zip_browse': {
         'it': "Archivio ZIP…", 'en': "ZIP archive…", 'de': "ZIP-Archiv…",
         'es': "Archivo ZIP…", 'fr': "Archive ZIP…", 'ar': "أرشيف ZIP…",
         'ca': "Arxiu ZIP…", 'ro': "Arhivă ZIP…", 'pt': "Arquivo ZIP…",
         'el': "Αρχείο ZIP…",
+        'pl': "Archiwum ZIP…",
     },
     'zip_filter': {
         'it': "Archivi ZIP (*.zip)", 'en': "ZIP archives (*.zip)",
         'de': "ZIP-Archive (*.zip)", 'es': "Archivos ZIP (*.zip)",
         'fr': "Archives ZIP (*.zip)", 'ar': "أرشيفات ZIP (*.zip)",
         'ca': "Arxius ZIP (*.zip)", 'ro': "Arhive ZIP (*.zip)",
-        'pt': "Arquivos ZIP (*.zip)", 'el': "Αρχεία ZIP (*.zip)",
+        'pt': "Arquivos ZIP (*.zip)", 'el': "Αρχεία ZIP (*.zip)", 'pl': "Archiwa ZIP (*.zip)",
     },
     'site': {
         'it': "Sito:", 'en': "Site:", 'de': "Fundort:", 'es': "Sitio:",
         'fr': "Site :", 'ar': "الموقع:", 'ca': "Jaciment:", 'ro': "Sit:",
-        'pt': "Sítio:", 'el': "Θέση:",
+        'pt': "Sítio:", 'el': "Θέση:", 'pl': "Stanowisko:",
     },
     'all_sites': {
         'it': "Tutti i siti", 'en': "All sites", 'de': "Alle Fundorte",
@@ -67,20 +70,21 @@ TRANSLATIONS = {
         'ar': "كل المواقع", 'ca': "Tots els jaciments",
         'ro': "Toate siturile", 'pt': "Todos os sítios",
         'el': "Όλες οι θέσεις",
+        'pl': "Wszystkie stanowiska",
     },
     'srid': {
         'it': "SRID (vuoto = dal GPKG):", 'en': "SRID (empty = from GPKG):",
         'de': "SRID (leer = aus GPKG):", 'es': "SRID (vacío = del GPKG):",
         'fr': "SRID (vide = du GPKG) :", 'ar': "SRID (فارغ = من GPKG):",
         'ca': "SRID (buit = del GPKG):", 'ro': "SRID (gol = din GPKG):",
-        'pt': "SRID (vazio = do GPKG):", 'el': "SRID (κενό = από GPKG):",
+        'pt': "SRID (vazio = do GPKG):", 'el': "SRID (κενό = από GPKG):", 'pl': "SRID (puste = z GPKG):",
     },
     'media_dest': {
         'it': "Destinazione foto:", 'en': "Photo destination:",
         'de': "Foto-Ziel:", 'es': "Destino de fotos:",
         'fr': "Destination des photos :", 'ar': "وجهة الصور:",
         'ca': "Destinació de fotos:", 'ro': "Destinație foto:",
-        'pt': "Destino das fotos:", 'el': "Προορισμός φωτογραφιών:",
+        'pt': "Destino das fotos:", 'el': "Προορισμός φωτογραφιών:", 'pl': "Miejsce docelowe zdjęć:",
     },
     'opt_geom_dedup': {
         'it': "Deduplica geometrie", 'en': "Deduplicate geometries",
@@ -88,19 +92,20 @@ TRANSLATIONS = {
         'fr': "Dédupliquer les géométries", 'ar': "إزالة تكرار الأشكال",
         'ca': "Dedueix geometries", 'ro': "Deduplică geometriile",
         'pt': "Desduplicar geometrias", 'el': "Αφαίρεση διπλών γεωμετριών",
+        'pl': "Usuń zduplikowane geometrie",
     },
     'opt_copy_media': {
         'it': "Copia foto", 'en': "Copy photos", 'de': "Fotos kopieren",
         'es': "Copiar fotos", 'fr': "Copier les photos", 'ar': "نسخ الصور",
         'ca': "Copia fotos", 'ro': "Copiază fotografiile",
-        'pt': "Copiar fotos", 'el': "Αντιγραφή φωτογραφιών",
+        'pt': "Copiar fotos", 'el': "Αντιγραφή φωτογραφιών", 'pl': "Kopiuj zdjęcia",
     },
     'opt_thumbs': {
         'it': "Genera thumbnail", 'en': "Generate thumbnails",
         'de': "Thumbnails erzeugen", 'es': "Generar miniaturas",
         'fr': "Générer les vignettes", 'ar': "إنشاء مصغرات",
         'ca': "Genera miniatures", 'ro': "Generează miniaturi",
-        'pt': "Gerar miniaturas", 'el': "Δημιουργία μικρογραφιών",
+        'pt': "Gerar miniaturas", 'el': "Δημιουργία μικρογραφιών", 'pl': "Generuj miniatury",
     },
     'preview': {
         'it': "Anteprima (dry-run)", 'en': "Preview (dry-run)",
@@ -108,17 +113,19 @@ TRANSLATIONS = {
         'fr': "Aperçu (simulation)", 'ar': "معاينة (تجريبي)",
         'ca': "Previsualització (simulació)", 'ro': "Previzualizare (test)",
         'pt': "Pré-visualização (simulação)", 'el': "Προεπισκόπηση (δοκιμή)",
+        'pl': "Podgląd (próbny przebieg)",
     },
     'import_btn': {
         'it': "Importa", 'en': "Import", 'de': "Importieren",
         'es': "Importar", 'fr': "Importer", 'ar': "استيراد",
         'ca': "Importa", 'ro': "Importă", 'pt': "Importar",
         'el': "Εισαγωγή",
+        'pl': "Importuj",
     },
     'close': {
         'it': "Chiudi", 'en': "Close", 'de': "Schließen", 'es': "Cerrar",
         'fr': "Fermer", 'ar': "إغلاق", 'ca': "Tanca", 'ro': "Închide",
-        'pt': "Fechar", 'el': "Κλείσιμο",
+        'pt': "Fechar", 'el': "Κλείσιμο", 'pl': "Zamknij",
     },
     'confirm_import': {
         'it': "Confermi l'import nel database corrente? L'operazione "
@@ -145,18 +152,19 @@ TRANSLATIONS = {
               "registos e preenche campos vazios (nunca sobrescreve).",
         'el': "Επιβεβαίωση εισαγωγής στην τρέχουσα βάση; Προσθέτει "
               "εγγραφές και συμπληρώνει κενά πεδία (ποτέ αντικατάσταση).",
+        'pl': "Potwierdzić import do bieżącej bazy danych? Operacja dodaje rekordy i uzupełnia puste pola istniejących kart (nigdy nie nadpisuje wartości).",
     },
     'error': {
         'it': "Errore", 'en': "Error", 'de': "Fehler", 'es': "Error",
         'fr': "Erreur", 'ar': "خطأ", 'ca': "Error", 'ro': "Eroare",
-        'pt': "Erro", 'el': "Σφάλμα",
+        'pt': "Erro", 'el': "Σφάλμα", 'pl': "Błąd",
     },
     'done': {
         'it': "Import completato", 'en': "Import complete",
         'de': "Import abgeschlossen", 'es': "Importación completada",
         'fr': "Import terminé", 'ar': "اكتمل الاستيراد",
         'ca': "Importació completada", 'ro': "Import finalizat",
-        'pt': "Importação concluída", 'el': "Η εισαγωγή ολοκληρώθηκε",
+        'pt': "Importação concluída", 'el': "Η εισαγωγή ολοκληρώθηκε", 'pl': "Import zakończony",
     },
     'choose_dir_first': {
         'it': "Scegli prima la cartella del progetto QField.",
@@ -169,6 +177,7 @@ TRANSLATIONS = {
         'ro': "Alege mai întâi folderul proiectului QField.",
         'pt': "Escolha primeiro a pasta do projeto QField.",
         'el': "Επιλέξτε πρώτα τον φάκελο του έργου QField.",
+        'pl': "Najpierw wybierz folder projektu QField.",
     },
     'srid_invalid': {
         'it': "SRID non valido: inserisci un numero intero (es. 32633) "
@@ -191,6 +200,7 @@ TRANSLATIONS = {
               "ou deixe vazio.",
         'el': "Μη έγκυρο SRID: εισαγάγετε έναν ακέραιο αριθμό (π.χ. "
               "32633) ή αφήστε το κενό.",
+        'pl': "Nieprawidłowy SRID: wpisz liczbę całkowitą (np. 32633) lub pozostaw puste.",
     },
 }
 
@@ -198,7 +208,7 @@ TRANSLATIONS = {
 def _lang():
     code = QgsSettings().value("locale/userLocale", "it", type=str)[:2]
     return code if code in ('it', 'en', 'de', 'es', 'fr',
-                            'ar', 'ca', 'ro', 'pt', 'el') else 'en'
+                            'ar', 'ca', 'ro', 'pt', 'el', 'pl') else 'en'
 
 
 class QFieldImportWorker(QThread):

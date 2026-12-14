@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Populate the template SQLite DB with i18n example data for all 10 languages.
+Populate the template SQLite DB with i18n example data for all 11 languages.
 
 Reads the existing Italian data from site_table, periodizzazione_table, and
-us_table, then inserts translated copies for 9 additional languages.
+us_table, then inserts translated copies for 10 additional languages.
 
 Usage:
     python scripts/populate_i18n_example_data.py
@@ -31,7 +31,7 @@ from modules.utility.pyarchinit_i18n_stratigraphic import (
 
 # Source site (Italian)
 IT_SITE = 'Scavo archeologico'
-LANGS = ['en', 'de', 'es', 'fr', 'ar', 'ca', 'ro', 'pt', 'el']
+LANGS = ['en', 'de', 'es', 'fr', 'ar', 'ca', 'ro', 'pt', 'el', 'pl']
 
 # ---------------------------------------------------------------------------
 # Site names and metadata per language
@@ -46,12 +46,14 @@ SITE_NAMES = {
     'ro': 'Săpătură Arheologică',
     'pt': 'Escavação Arqueológica',
     'el': 'Αρχαιολογική Ανασκαφή',
+    'pl': 'Wykopaliska archeologiczne',
 }
 
 NAZIONE = {
     'en': 'Italy', 'de': 'Italien', 'es': 'Italia', 'fr': 'Italie',
     'ar': 'إيطاليا', 'ca': 'Itàlia', 'ro': 'Italia', 'pt': 'Itália',
     'el': 'Ιταλία',
+    'pl': 'Włochy',
 }
 
 DEFINIZIONE_SITO = {
@@ -60,6 +62,7 @@ DEFINIZIONE_SITO = {
     'ar': 'تنقيب طبقي', 'ca': 'Excavació estratigràfica',
     'ro': 'Săpătură stratigrafică', 'pt': 'Escavação estratigráfica',
     'el': 'Στρωματογραφική ανασκαφή',
+    'pl': 'Wykopaliska stratygraficzne',
 }
 
 SITE_DESCRIZIONE = {
@@ -72,6 +75,7 @@ SITE_DESCRIZIONE = {
     'ro': 'Săpătură stratigrafică (martie-aprilie 2021), adâncime maximă -2,20 m, rezultat pozitiv: frecventare sec. XIII-XIV, edificii sec. XIV-XVI.',
     'pt': 'Escavação estratigráfica (março-abril 2021), profundidade máxima -2,20 m, resultado positivo: frequentação séc. XIII-XIV, edifícios séc. XIV-XVI.',
     'el': 'Στρωματογραφική ανασκαφή (Μάρτιος-Απρίλιος 2021), μέγιστο βάθος -2,20 μ., θετικό αποτέλεσμα: χρήση 13ου-14ου αι., κτίρια 14ου-16ου αι.',
+    'pl': 'Wykopaliska stratygraficzne (marzec–kwiecień 2021), maksymalna głębokość -2,20 m, wynik pozytywny: użytkowanie z XIII–XIV w., zabudowa z XIV–XVI w.',
 }
 
 # ---------------------------------------------------------------------------
@@ -116,12 +120,12 @@ D_STRATIGRAFICA = {
     'Strato di macerie': {
         'en': 'Rubble layer', 'de': 'Trümmerschicht', 'es': 'Estrato de escombros',
         'fr': 'Couche de décombres', 'ar': 'طبقة أنقاض', 'ca': 'Estrat de runes',
-        'ro': 'Strat de moloz', 'pt': 'Camada de entulho', 'el': 'Στρώμα ερειπίων',
+        'ro': 'Strat de moloz', 'pt': 'Camada de entulho', 'el': 'Στρώμα ερειπίων', 'pl': 'Warstwa gruzu',
     },
     'Strato di terra': {
         'en': 'Earth layer', 'de': 'Erdschicht', 'es': 'Estrato de tierra',
         'fr': 'Couche de terre', 'ar': 'طبقة تراب', 'ca': 'Estrat de terra',
-        'ro': 'Strat de pământ', 'pt': 'Camada de terra', 'el': 'Στρώμα χώματος',
+        'ro': 'Strat de pământ', 'pt': 'Camada de terra', 'el': 'Στρώμα χώματος', 'pl': 'Warstwa ziemi',
     },
     'Strato di sabbia e terra': {
         'en': 'Sand and earth layer', 'de': 'Sand- und Erdschicht',
@@ -129,6 +133,7 @@ D_STRATIGRAFICA = {
         'ar': 'طبقة رمل وتراب', 'ca': 'Estrat de sorra i terra',
         'ro': 'Strat de nisip și pământ', 'pt': 'Camada de areia e terra',
         'el': 'Στρώμα άμμου και χώματος',
+        'pl': 'Warstwa piasku i ziemi',
     },
     'Struttura in muratura': {
         'en': 'Masonry structure', 'de': 'Mauerwerksstruktur',
@@ -136,21 +141,25 @@ D_STRATIGRAFICA = {
         'ar': 'بنية بناء', 'ca': 'Estructura de maçoneria',
         'ro': 'Structură din zidărie', 'pt': 'Estrutura em alvenaria',
         'el': 'Κατασκευή τοιχοποιίας',
+        'pl': 'Struktura murowana',
     },
     'Taglio': {
         'en': 'Cut', 'de': 'Schnitt', 'es': 'Corte', 'fr': 'Coupe',
         'ar': 'قطع', 'ca': 'Tall', 'ro': 'Tăietură', 'pt': 'Corte',
         'el': 'Τομή',
+        'pl': 'Wkop',
     },
     'Riempimento': {
         'en': 'Fill', 'de': 'Verfüllung', 'es': 'Relleno', 'fr': 'Remplissage',
         'ar': 'ملء', 'ca': 'Rebliment', 'ro': 'Umplutură', 'pt': 'Enchimento',
         'el': 'Επίχωση',
+        'pl': 'Wypełnisko',
     },
     'Strato di malta': {
         'en': 'Mortar layer', 'de': 'Mörtelschicht', 'es': 'Estrato de mortero',
         'fr': 'Couche de mortier', 'ar': 'طبقة ملاط', 'ca': 'Estrat de morter',
         'ro': 'Strat de mortar', 'pt': 'Camada de argamassa', 'el': 'Στρώμα κονιάματος',
+        'pl': 'Warstwa zaprawy',
     },
     'Strato di terra e carboni': {
         'en': 'Earth and charcoal layer', 'de': 'Erd- und Kohleschicht',
@@ -158,6 +167,7 @@ D_STRATIGRAFICA = {
         'ar': 'طبقة تراب وفحم', 'ca': 'Estrat de terra i carbons',
         'ro': 'Strat de pământ și cărbuni', 'pt': 'Camada de terra e carvões',
         'el': 'Στρώμα χώματος και κάρβουνων',
+        'pl': 'Warstwa ziemi i węgli drzewnych',
     },
     'Strato di sabbia e argilla': {
         'en': 'Sand and clay layer', 'de': 'Sand- und Tonschicht',
@@ -165,6 +175,7 @@ D_STRATIGRAFICA = {
         'ar': 'طبقة رمل وطين', 'ca': 'Estrat de sorra i argila',
         'ro': 'Strat de nisip și argilă', 'pt': 'Camada de areia e argila',
         'el': 'Στρώμα άμμου και αργίλου',
+        'pl': 'Warstwa piasku i gliny',
     },
     'Strato di carbone e cenere': {
         'en': 'Charcoal and ash layer', 'de': 'Kohle- und Ascheschicht',
@@ -172,11 +183,12 @@ D_STRATIGRAFICA = {
         'ar': 'طبقة فحم ورماد', 'ca': 'Estrat de carbó i cendra',
         'ro': 'Strat de cărbune și cenușă', 'pt': 'Camada de carvão e cinza',
         'el': 'Στρώμα κάρβουνου και στάχτης',
+        'pl': 'Warstwa węgla drzewnego i popiołu',
     },
     'Strato di sabbia': {
         'en': 'Sand layer', 'de': 'Sandschicht', 'es': 'Estrato de arena',
         'fr': 'Couche de sable', 'ar': 'طبقة رمل', 'ca': 'Estrat de sorra',
-        'ro': 'Strat de nisip', 'pt': 'Camada de areia', 'el': 'Στρώμα άμμου',
+        'ro': 'Strat de nisip', 'pt': 'Camada de areia', 'el': 'Στρώμα άμμου', 'pl': 'Warstwa piasku',
     },
     'Strato di legno carbonizzato': {
         'en': 'Charred wood layer', 'de': 'Verkohlte Holzschicht',
@@ -184,6 +196,7 @@ D_STRATIGRAFICA = {
         'ar': 'طبقة خشب متفحم', 'ca': 'Estrat de fusta carbonitzada',
         'ro': 'Strat de lemn carbonizat', 'pt': 'Camada de madeira carbonizada',
         'el': 'Στρώμα απανθρακωμένου ξύλου',
+        'pl': 'Warstwa zwęglonego drewna',
     },
     'Strato di malta e ciottoli': {
         'en': 'Mortar and pebble layer', 'de': 'Mörtel- und Kieselschicht',
@@ -191,6 +204,7 @@ D_STRATIGRAFICA = {
         'ar': 'طبقة ملاط وحصى', 'ca': 'Estrat de morter i còdols',
         'ro': 'Strat de mortar și pietriș', 'pt': 'Camada de argamassa e seixos',
         'el': 'Στρώμα κονιάματος και βοτσάλων',
+        'pl': 'Warstwa zaprawy i otoczaków',
     },
     'Strato di sabbia concotta': {
         'en': 'Fired sand layer', 'de': 'Gebrannte Sandschicht',
@@ -198,6 +212,7 @@ D_STRATIGRAFICA = {
         'ar': 'طبقة رمل محروق', 'ca': 'Estrat de sorra cuita',
         'ro': 'Strat de nisip ars', 'pt': 'Camada de areia cozida',
         'el': 'Στρώμα ψημένης άμμου',
+        'pl': 'Warstwa przepalonego piasku',
     },
     'Strato di sabbia e argilla': {
         'en': 'Sand and clay layer', 'de': 'Sand- und Tonschicht',
@@ -205,11 +220,12 @@ D_STRATIGRAFICA = {
         'ar': 'طبقة رمل وطين', 'ca': 'Estrat de sorra i argila',
         'ro': 'Strat de nisip și argilă', 'pt': 'Camada de areia e argila',
         'el': 'Στρώμα άμμου και αργίλου',
+        'pl': 'Warstwa piasku i gliny',
     },
     'Continuity': {
         'en': 'Continuity', 'de': 'Kontinuität', 'es': 'Continuidad',
         'fr': 'Continuité', 'ar': 'استمرارية', 'ca': 'Continuïtat',
-        'ro': 'Continuitate', 'pt': 'Continuidade', 'el': 'Συνέχεια',
+        'ro': 'Continuitate', 'pt': 'Continuidade', 'el': 'Συνέχεια', 'pl': 'Ciągłość',
     },
 }
 
@@ -221,67 +237,69 @@ D_INTERPRETATIVA = {
         'ar': 'أساس بناء', 'ca': 'Fonamentació de maçoneria',
         'ro': 'Fundație din zidărie', 'pt': 'Fundação em alvenaria',
         'el': 'Θεμελίωση τοιχοποιίας',
+        'pl': 'Fundament murowany',
     },
     'Livellamento': {
         'en': 'Levelling', 'de': 'Planierung', 'es': 'Nivelación',
         'fr': 'Nivellement', 'ar': 'تسوية', 'ca': 'Anivellament',
-        'ro': 'Nivelare', 'pt': 'Nivelamento', 'el': 'Ισοπέδωση',
+        'ro': 'Nivelare', 'pt': 'Nivelamento', 'el': 'Ισοπέδωση', 'pl': 'Niwelacja',
     },
     'Abbandono': {
         'en': 'Abandonment', 'de': 'Aufgabe', 'es': 'Abandono',
         'fr': 'Abandon', 'ar': 'هجر', 'ca': 'Abandonament',
-        'ro': 'Abandon', 'pt': 'Abandono', 'el': 'Εγκατάλειψη',
+        'ro': 'Abandon', 'pt': 'Abandono', 'el': 'Εγκατάλειψη', 'pl': 'Porzucenie',
     },
     'Pavimentazione in terra': {
         'en': 'Earth floor', 'de': 'Erdboden', 'es': 'Pavimento de tierra',
         'fr': 'Sol en terre', 'ar': 'أرضية ترابية', 'ca': 'Paviment de terra',
         'ro': 'Pardoseală din pământ', 'pt': 'Pavimento de terra',
         'el': 'Δάπεδο χωμάτινο',
+        'pl': 'Klepisko ziemne',
     },
     'Focolare': {
         'en': 'Hearth', 'de': 'Feuerstelle', 'es': 'Hogar',
         'fr': 'Foyer', 'ar': 'موقد', 'ca': 'Llar de foc',
-        'ro': 'Vatră', 'pt': 'Lareira', 'el': 'Εστία',
+        'ro': 'Vatră', 'pt': 'Lareira', 'el': 'Εστία', 'pl': 'Palenisko',
     },
     'Muro': {
         'en': 'Wall', 'de': 'Mauer', 'es': 'Muro',
         'fr': 'Mur', 'ar': 'جدار', 'ca': 'Mur',
-        'ro': 'Zid', 'pt': 'Muro', 'el': 'Τοίχος',
+        'ro': 'Zid', 'pt': 'Muro', 'el': 'Τοίχος', 'pl': 'Mur',
     },
     'Buca': {
         'en': 'Pit', 'de': 'Grube', 'es': 'Fosa',
         'fr': 'Fosse', 'ar': 'حفرة', 'ca': 'Fossa',
-        'ro': 'Groapă', 'pt': 'Fossa', 'el': 'Λάκκος',
+        'ro': 'Groapă', 'pt': 'Fossa', 'el': 'Λάκκος', 'pl': 'Jama',
     },
     'Palo': {
         'en': 'Post', 'de': 'Pfahl', 'es': 'Poste',
         'fr': 'Poteau', 'ar': 'عمود', 'ca': 'Pal',
-        'ro': 'Stâlp', 'pt': 'Poste', 'el': 'Πάσσαλος',
+        'ro': 'Stâlp', 'pt': 'Poste', 'el': 'Πάσσαλος', 'pl': 'Słup',
     },
     'Punto di fuoco': {
         'en': 'Fire point', 'de': 'Feuerstelle', 'es': 'Punto de fuego',
         'fr': 'Point de feu', 'ar': 'نقطة نار', 'ca': 'Punt de foc',
-        'ro': 'Punct de foc', 'pt': 'Ponto de fogo', 'el': 'Σημείο φωτιάς',
+        'ro': 'Punct de foc', 'pt': 'Ponto de fogo', 'el': 'Σημείο φωτιάς', 'pl': 'Miejsce ogniowe',
     },
     'Disfacimento': {
         'en': 'Decay', 'de': 'Zerfall', 'es': 'Descomposición',
         'fr': 'Dégradation', 'ar': 'تآكل', 'ca': 'Degradació',
-        'ro': 'Degradare', 'pt': 'Degradação', 'el': 'Αποσάθρωση',
+        'ro': 'Degradare', 'pt': 'Degradação', 'el': 'Αποσάθρωση', 'pl': 'Rozpad',
     },
     'Battuto': {
         'en': 'Beaten floor', 'de': 'Stampfboden', 'es': 'Suelo apisonado',
         'fr': 'Sol battu', 'ar': 'أرضية مدكوكة', 'ca': 'Sòl piconat',
-        'ro': 'Pardoseală bătătorită', 'pt': 'Piso batido', 'el': 'Πατημένο δάπεδο',
+        'ro': 'Pardoseală bătătorită', 'pt': 'Piso batido', 'el': 'Πατημένο δάπεδο', 'pl': 'Klepisko ubijane',
     },
     'Preparazione': {
         'en': 'Preparation', 'de': 'Vorbereitung', 'es': 'Preparación',
         'fr': 'Préparation', 'ar': 'تحضير', 'ca': 'Preparació',
-        'ro': 'Pregătire', 'pt': 'Preparação', 'el': 'Προετοιμασία',
+        'ro': 'Pregătire', 'pt': 'Preparação', 'el': 'Προετοιμασία', 'pl': 'Podłoże',
     },
     'Pilastro': {
         'en': 'Pillar', 'de': 'Pfeiler', 'es': 'Pilar',
         'fr': 'Pilier', 'ar': 'عمود', 'ca': 'Pilar',
-        'ro': 'Pilon', 'pt': 'Pilar', 'el': 'Πεσσός',
+        'ro': 'Pilon', 'pt': 'Pilar', 'el': 'Πεσσός', 'pl': 'Filar',
     },
     'Fossa di spoliazione': {
         'en': 'Robber trench', 'de': 'Ausraubungsgrube',
@@ -289,6 +307,7 @@ D_INTERPRETATIVA = {
         'ar': 'حفرة نهب', 'ca': 'Fossa d\'espoli',
         'ro': 'Groapă de spoliere', 'pt': 'Fossa de espoliação',
         'el': 'Τάφρος σύλησης',
+        'pl': 'Wkop rabunkowy',
     },
     # Terms that appear in rapporti2 descriptions for special types - keep as-is
     'test': {l: 'test' for l in LANGS},
@@ -323,6 +342,7 @@ def translate_d_interpretativa(val, lang):
             'ar': 'استمرارية مع ', 'ca': 'continuïtat amb ',
             'ro': 'continuitate cu ', 'pt': 'continuidade com ',
             'el': 'συνέχεια με ',
+            'pl': 'ciągłość z ',
         }
         return cont_word[lang] + rest
     # Also handle DosCo paths - keep as-is
@@ -336,17 +356,17 @@ FORMAZIONE = {
     'Antropica': {
         'en': 'Anthropic', 'de': 'Anthropogen', 'es': 'Antrópica',
         'fr': 'Anthropique', 'ar': 'بشري', 'ca': 'Antròpica',
-        'ro': 'Antropică', 'pt': 'Antrópica', 'el': 'Ανθρωπογενής',
+        'ro': 'Antropică', 'pt': 'Antrópica', 'el': 'Ανθρωπογενής', 'pl': 'Antropogeniczna',
     },
     'Antropico': {
         'en': 'Anthropic', 'de': 'Anthropogen', 'es': 'Antrópico',
         'fr': 'Anthropique', 'ar': 'بشري', 'ca': 'Antròpic',
-        'ro': 'Antropic', 'pt': 'Antrópico', 'el': 'Ανθρωπογενής',
+        'ro': 'Antropic', 'pt': 'Antrópico', 'el': 'Ανθρωπογενής', 'pl': 'Antropogeniczny',
     },
     'Naturale': {
         'en': 'Natural', 'de': 'Natürlich', 'es': 'Natural',
         'fr': 'Naturel', 'ar': 'طبيعي', 'ca': 'Natural',
-        'ro': 'Natural', 'pt': 'Natural', 'el': 'Φυσικός',
+        'ro': 'Natural', 'pt': 'Natural', 'el': 'Φυσικός', 'pl': 'Naturalny',
     },
 }
 
@@ -354,22 +374,24 @@ FORMAZIONE = {
 STATO_CONSERVAZIONE = {
     'Buono': {
         'en': 'Good', 'de': 'Gut', 'es': 'Bueno', 'fr': 'Bon',
-        'ar': 'جيد', 'ca': 'Bo', 'ro': 'Bun', 'pt': 'Bom', 'el': 'Καλή',
+        'ar': 'جيد', 'ca': 'Bo', 'ro': 'Bun', 'pt': 'Bom', 'el': 'Καλή', 'pl': 'Dobry',
     },
     'Ottimo': {
         'en': 'Excellent', 'de': 'Ausgezeichnet', 'es': 'Excelente',
         'fr': 'Excellent', 'ar': 'ممتاز', 'ca': 'Excel·lent',
-        'ro': 'Excelent', 'pt': 'Excelente', 'el': 'Εξαιρετική',
+        'ro': 'Excelent', 'pt': 'Excelente', 'el': 'Εξαιρετική', 'pl': 'Bardzo dobry',
     },
     'Discreto': {
         'en': 'Fair', 'de': 'Mäßig', 'es': 'Discreto', 'fr': 'Correct',
         'ar': 'مقبول', 'ca': 'Discret', 'ro': 'Acceptabil', 'pt': 'Razoável',
         'el': 'Μέτρια',
+        'pl': 'Dostateczny',
     },
     'Scarso': {
         'en': 'Poor', 'de': 'Schlecht', 'es': 'Escaso', 'fr': 'Mauvais',
         'ar': 'ضعيف', 'ca': 'Escàs', 'ro': 'Slab', 'pt': 'Fraco',
         'el': 'Κακή',
+        'pl': 'Słaby',
     },
 }
 
@@ -379,46 +401,48 @@ COLORE = {
         'en': 'Orange', 'de': 'Orange', 'es': 'Naranja', 'fr': 'Orange',
         'ar': 'برتقالي', 'ca': 'Taronja', 'ro': 'Portocaliu', 'pt': 'Laranja',
         'el': 'Πορτοκαλί',
+        'pl': 'Pomarańczowy',
     },
     'Marrone scuro': {
         'en': 'Dark brown', 'de': 'Dunkelbraun', 'es': 'Marrón oscuro',
         'fr': 'Brun foncé', 'ar': 'بني داكن', 'ca': 'Marró fosc',
-        'ro': 'Maro închis', 'pt': 'Castanho escuro', 'el': 'Σκούρο καφέ',
+        'ro': 'Maro închis', 'pt': 'Castanho escuro', 'el': 'Σκούρο καφέ', 'pl': 'Ciemnobrązowy',
     },
     'Marrone chiaro': {
         'en': 'Light brown', 'de': 'Hellbraun', 'es': 'Marrón claro',
         'fr': 'Brun clair', 'ar': 'بني فاتح', 'ca': 'Marró clar',
-        'ro': 'Maro deschis', 'pt': 'Castanho claro', 'el': 'Ανοιχτό καφέ',
+        'ro': 'Maro deschis', 'pt': 'Castanho claro', 'el': 'Ανοιχτό καφέ', 'pl': 'Jasnobrązowy',
     },
     'Biancastro': {
         'en': 'Whitish', 'de': 'Weißlich', 'es': 'Blanquecino',
         'fr': 'Blanchâtre', 'ar': 'أبيض باهت', 'ca': 'Blanquinós',
-        'ro': 'Albicios', 'pt': 'Esbranquiçado', 'el': 'Υπόλευκο',
+        'ro': 'Albicios', 'pt': 'Esbranquiçado', 'el': 'Υπόλευκο', 'pl': 'Białawy',
     },
     'Nerastro': {
         'en': 'Blackish', 'de': 'Schwärzlich', 'es': 'Negruzco',
         'fr': 'Noirâtre', 'ar': 'أسود باهت', 'ca': 'Negrós',
-        'ro': 'Negricios', 'pt': 'Enegrecido', 'el': 'Μαυριδερό',
+        'ro': 'Negricios', 'pt': 'Enegrecido', 'el': 'Μαυριδερό', 'pl': 'Czarniawy',
     },
     'Giallo scuro': {
         'en': 'Dark yellow', 'de': 'Dunkelgelb', 'es': 'Amarillo oscuro',
         'fr': 'Jaune foncé', 'ar': 'أصفر داكن', 'ca': 'Groc fosc',
-        'ro': 'Galben închis', 'pt': 'Amarelo escuro', 'el': 'Σκούρο κίτρινο',
+        'ro': 'Galben închis', 'pt': 'Amarelo escuro', 'el': 'Σκούρο κίτρινο', 'pl': 'Ciemnożółty',
     },
     'Marrone': {
         'en': 'Brown', 'de': 'Braun', 'es': 'Marrón', 'fr': 'Brun',
         'ar': 'بني', 'ca': 'Marró', 'ro': 'Maro', 'pt': 'Castanho',
         'el': 'Καφέ',
+        'pl': 'Brązowy',
     },
     'Grigio scuro': {
         'en': 'Dark grey', 'de': 'Dunkelgrau', 'es': 'Gris oscuro',
         'fr': 'Gris foncé', 'ar': 'رمادي داكن', 'ca': 'Gris fosc',
-        'ro': 'Gri închis', 'pt': 'Cinzento escuro', 'el': 'Σκούρο γκρι',
+        'ro': 'Gri închis', 'pt': 'Cinzento escuro', 'el': 'Σκούρο γκρι', 'pl': 'Ciemnoszary',
     },
     'Marrone/giallastro': {
         'en': 'Brown/yellowish', 'de': 'Braun/gelblich', 'es': 'Marrón/amarillento',
         'fr': 'Brun/jaunâtre', 'ar': 'بني/مصفر', 'ca': 'Marró/groguenc',
-        'ro': 'Maro/gălbui', 'pt': 'Castanho/amarelado', 'el': 'Καφέ/κιτρινωπό',
+        'ro': 'Maro/gălbui', 'pt': 'Castanho/amarelado', 'el': 'Καφέ/κιτρινωπό', 'pl': 'Brązowy/żółtawy',
     },
 }
 
@@ -428,26 +452,30 @@ CONSISTENZA = {
         'en': 'Compact', 'de': 'Kompakt', 'es': 'Compacta', 'fr': 'Compacte',
         'ar': 'متراصة', 'ca': 'Compacta', 'ro': 'Compactă', 'pt': 'Compacta',
         'el': 'Συμπαγής',
+        'pl': 'Zwięzła',
     },
     'Friabile': {
         'en': 'Friable', 'de': 'Bröckelig', 'es': 'Friable', 'fr': 'Friable',
         'ar': 'هشة', 'ca': 'Friable', 'ro': 'Friabilă', 'pt': 'Friável',
         'el': 'Εύθρυπτη',
+        'pl': 'Krucha',
     },
     'Molto friabile': {
         'en': 'Very friable', 'de': 'Sehr bröckelig', 'es': 'Muy friable',
         'fr': 'Très friable', 'ar': 'هشة جداً', 'ca': 'Molt friable',
-        'ro': 'Foarte friabilă', 'pt': 'Muito friável', 'el': 'Πολύ εύθρυπτη',
+        'ro': 'Foarte friabilă', 'pt': 'Muito friável', 'el': 'Πολύ εύθρυπτη', 'pl': 'Bardzo krucha',
     },
     'Sabbiosa': {
         'en': 'Sandy', 'de': 'Sandig', 'es': 'Arenosa', 'fr': 'Sableuse',
         'ar': 'رملية', 'ca': 'Sorrera', 'ro': 'Nisipoasă', 'pt': 'Arenosa',
         'el': 'Αμμώδης',
+        'pl': 'Piaszczysta',
     },
     'Argillosa': {
         'en': 'Clayey', 'de': 'Tonig', 'es': 'Arcillosa', 'fr': 'Argileuse',
         'ar': 'طينية', 'ca': 'Argilosa', 'ro': 'Argiloasă', 'pt': 'Argilosa',
         'el': 'Αργιλώδης',
+        'pl': 'Gliniasta',
     },
 }
 
@@ -457,11 +485,12 @@ METODO_SCAVO = {
         'en': 'Manual', 'de': 'Manuell', 'es': 'Manual', 'fr': 'Manuel',
         'ar': 'يدوي', 'ca': 'Manual', 'ro': 'Manual', 'pt': 'Manual',
         'el': 'Χειροκίνητη',
+        'pl': 'Ręczna',
     },
     'Stratigrafico': {
         'en': 'Stratigraphic', 'de': 'Stratigraphisch', 'es': 'Estratigráfico',
         'fr': 'Stratigraphique', 'ar': 'طبقي', 'ca': 'Estratigràfic',
-        'ro': 'Stratigrafic', 'pt': 'Estratigráfico', 'el': 'Στρωματογραφική',
+        'ro': 'Stratigrafic', 'pt': 'Estratigráfico', 'el': 'Στρωματογραφική', 'pl': 'Stratygraficzna',
     },
 }
 
@@ -469,11 +498,11 @@ METODO_SCAVO = {
 SCAVATO = {
     'Si': {
         'en': 'Yes', 'de': 'Ja', 'es': 'Sí', 'fr': 'Oui',
-        'ar': 'نعم', 'ca': 'Sí', 'ro': 'Da', 'pt': 'Sim', 'el': 'Ναι',
+        'ar': 'نعم', 'ca': 'Sí', 'ro': 'Da', 'pt': 'Sim', 'el': 'Ναι', 'pl': 'Tak',
     },
     'No': {
         'en': 'No', 'de': 'Nein', 'es': 'No', 'fr': 'Non',
-        'ar': 'لا', 'ca': 'No', 'ro': 'Nu', 'pt': 'Não', 'el': 'Όχι',
+        'ar': 'لا', 'ca': 'No', 'ro': 'Nu', 'pt': 'Não', 'el': 'Όχι', 'pl': 'Nie',
     },
 }
 
@@ -481,41 +510,47 @@ SCAVATO = {
 INCLUSI = {
     'Calce': {
         'en': 'Lime', 'de': 'Kalk', 'es': 'Cal', 'fr': 'Chaux',
-        'ar': 'كلس', 'ca': 'Calç', 'ro': 'Var', 'pt': 'Cal', 'el': 'Ite',
+        'ar': 'كلس', 'ca': 'Calç', 'ro': 'Var', 'pt': 'Cal', 'el': 'Ite', 'pl': 'Wapno',
     },
     'Laterizio': {
         'en': 'Brick', 'de': 'Ziegel', 'es': 'Ladrillo', 'fr': 'Brique',
-        'ar': 'آجر', 'ca': 'Maó', 'ro': 'Cărămidă', 'pt': 'Tijolo', 'el': 'Τούβλο',
+        'ar': 'آجر', 'ca': 'Maó', 'ro': 'Cărămidă', 'pt': 'Tijolo', 'el': 'Τούβλο', 'pl': 'Cegła',
     },
     'Malta': {
         'en': 'Mortar', 'de': 'Mörtel', 'es': 'Mortero', 'fr': 'Mortier',
         'ar': 'ملاط', 'ca': 'Morter', 'ro': 'Mortar', 'pt': 'Argamassa',
         'el': 'Κονίαμα',
+        'pl': 'Zaprawa',
     },
     'Carboni': {
         'en': 'Charcoal', 'de': 'Kohle', 'es': 'Carbones', 'fr': 'Charbons',
         'ar': 'فحم', 'ca': 'Carbons', 'ro': 'Cărbuni', 'pt': 'Carvões',
         'el': 'Κάρβουνα',
+        'pl': 'Węgle drzewne',
     },
     'Ciottoli': {
         'en': 'Pebbles', 'de': 'Kiesel', 'es': 'Guijarros', 'fr': 'Galets',
         'ar': 'حصى', 'ca': 'Còdols', 'ro': 'Pietricele', 'pt': 'Seixos',
         'el': 'Βότσαλα',
+        'pl': 'Otoczaki',
     },
     'Pietre': {
         'en': 'Stones', 'de': 'Steine', 'es': 'Piedras', 'fr': 'Pierres',
         'ar': 'حجارة', 'ca': 'Pedres', 'ro': 'Pietre', 'pt': 'Pedras',
         'el': 'Λίθοι',
+        'pl': 'Kamienie',
     },
     'Sabbia': {
         'en': 'Sand', 'de': 'Sand', 'es': 'Arena', 'fr': 'Sable',
         'ar': 'رمل', 'ca': 'Sorra', 'ro': 'Nisip', 'pt': 'Areia',
         'el': 'Άμμος',
+        'pl': 'Piasek',
     },
     'Ghiaia': {
         'en': 'Gravel', 'de': 'Kies', 'es': 'Grava', 'fr': 'Gravier',
         'ar': 'حصى خشن', 'ca': 'Grava', 'ro': 'Pietriș', 'pt': 'Cascalho',
         'el': 'Χαλίκι',
+        'pl': 'Żwir',
     },
 }
 
@@ -524,27 +559,27 @@ DOCUMENTAZIONE = {
     'Fotografie': {
         'en': 'Photographs', 'de': 'Fotografien', 'es': 'Fotografías',
         'fr': 'Photographies', 'ar': 'صور فوتوغرافية', 'ca': 'Fotografies',
-        'ro': 'Fotografii', 'pt': 'Fotografias', 'el': 'Φωτογραφίες',
+        'ro': 'Fotografii', 'pt': 'Fotografias', 'el': 'Φωτογραφίες', 'pl': 'Fotografie',
     },
     'Planimetrie': {
         'en': 'Plans', 'de': 'Pläne', 'es': 'Planimetrías',
         'fr': 'Plans', 'ar': 'مخططات', 'ca': 'Planimetries',
-        'ro': 'Planimetrii', 'pt': 'Planimetrias', 'el': 'Κατόψεις',
+        'ro': 'Planimetrii', 'pt': 'Planimetrias', 'el': 'Κατόψεις', 'pl': 'Plany',
     },
     'Sezioni': {
         'en': 'Sections', 'de': 'Schnitte', 'es': 'Secciones',
         'fr': 'Coupes', 'ar': 'مقاطع', 'ca': 'Seccions',
-        'ro': 'Secțiuni', 'pt': 'Secções', 'el': 'Τομές',
+        'ro': 'Secțiuni', 'pt': 'Secções', 'el': 'Τομές', 'pl': 'Przekroje',
     },
     'Diapositive': {
         'en': 'Slides', 'de': 'Dias', 'es': 'Diapositivas',
         'fr': 'Diapositives', 'ar': 'شرائح', 'ca': 'Diapositives',
-        'ro': 'Diapozitive', 'pt': 'Diapositivos', 'el': 'Διαφάνειες',
+        'ro': 'Diapozitive', 'pt': 'Diapositivos', 'el': 'Διαφάνειες', 'pl': 'Przezrocza',
     },
     'Fotopiano': {
         'en': 'Photoplans', 'de': 'Fotopläne', 'es': 'Fotoplanos',
         'fr': 'Photoplans', 'ar': 'مخططات فوتوغرافية', 'ca': 'Fotoplànols',
-        'ro': 'Fotoplanuri', 'pt': 'Fotoplanos', 'el': 'Φωτοσχέδια',
+        'ro': 'Fotoplanuri', 'pt': 'Fotoplanos', 'el': 'Φωτοσχέδια', 'pl': 'Fotoplany',
     },
 }
 
@@ -558,6 +593,7 @@ PERIOD_DESC = {
         'ar': 'العصر المعاصر', 'ca': 'Edat contemporània',
         'ro': 'Epoca contemporană', 'pt': 'Idade contemporânea',
         'el': 'Σύγχρονη εποχή',
+        'pl': 'Epoka współczesna',
     },
     'Età contemporanea': {  # alternate form
         'en': 'Contemporary era', 'de': 'Zeitgenössische Epoche',
@@ -565,11 +601,12 @@ PERIOD_DESC = {
         'ar': 'العصر المعاصر', 'ca': 'Edat contemporània',
         'ro': 'Epoca contemporană', 'pt': 'Idade contemporânea',
         'el': 'Σύγχρονη εποχή',
+        'pl': 'Epoka współczesna',
     },
     'Età moderna': {
         'en': 'Modern era', 'de': 'Neuzeit', 'es': 'Edad moderna',
         'fr': 'Époque moderne', 'ar': 'العصر الحديث', 'ca': 'Edat moderna',
-        'ro': 'Epoca modernă', 'pt': 'Idade moderna', 'el': 'Νεότερη εποχή',
+        'ro': 'Epoca modernă', 'pt': 'Idade moderna', 'el': 'Νεότερη εποχή', 'pl': 'Epoka nowożytna',
     },
     'Fine XVI secolo - Inizi XVII secolo': {
         'en': 'Late 16th - Early 17th century', 'de': 'Ende 16. - Anfang 17. Jh.',
@@ -580,6 +617,7 @@ PERIOD_DESC = {
         'ro': 'Sfârșitul sec. XVI - Începutul sec. XVII',
         'pt': 'Finais do séc. XVI - Inícios do séc. XVII',
         'el': 'Τέλη 16ου - Αρχές 17ου αι.',
+        'pl': 'Koniec XVI wieku - początek XVII wieku',
     },
     'Prima metà del XVI secolo': {
         'en': 'First half of the 16th century', 'de': 'Erste Hälfte 16. Jh.',
@@ -587,11 +625,12 @@ PERIOD_DESC = {
         'ar': 'النصف الأول من القرن 16', 'ca': 'Primera meitat del s. XVI',
         'ro': 'Prima jumătate a sec. XVI', 'pt': 'Primeira metade do séc. XVI',
         'el': 'Πρώτο μισό 16ου αι.',
+        'pl': 'Pierwsza połowa XVI wieku',
     },
     'XV secolo': {
         'en': '15th century', 'de': '15. Jahrhundert', 'es': 'Siglo XV',
         'fr': 'XVe siècle', 'ar': 'القرن الخامس عشر', 'ca': 'Segle XV',
-        'ro': 'Secolul XV', 'pt': 'Século XV', 'el': '15ος αιώνας',
+        'ro': 'Secolul XV', 'pt': 'Século XV', 'el': '15ος αιώνας', 'pl': 'XV wiek',
     },
     "Prima metà' del XV secolo": {
         'en': 'First half of the 15th century', 'de': 'Erste Hälfte 15. Jh.',
@@ -599,6 +638,7 @@ PERIOD_DESC = {
         'ar': 'النصف الأول من القرن 15', 'ca': 'Primera meitat del s. XV',
         'ro': 'Prima jumătate a sec. XV', 'pt': 'Primeira metade do séc. XV',
         'el': 'Πρώτο μισό 15ου αι.',
+        'pl': 'Pierwsza połowa XV wieku',
     },
     'Inizi XV secolo': {
         'en': 'Early 15th century', 'de': 'Anfang 15. Jh.',
@@ -606,6 +646,7 @@ PERIOD_DESC = {
         'ar': 'بداية القرن 15', 'ca': 'Inicis del s. XV',
         'ro': 'Începutul sec. XV', 'pt': 'Inícios do séc. XV',
         'el': 'Αρχές 15ου αι.',
+        'pl': 'Początek XV wieku',
     },
     'Fine XIV secolo': {
         'en': 'Late 14th century', 'de': 'Ende 14. Jh.',
@@ -613,6 +654,7 @@ PERIOD_DESC = {
         'ar': 'نهاية القرن 14', 'ca': 'Finals del s. XIV',
         'ro': 'Sfârșitul sec. XIV', 'pt': 'Finais do séc. XIV',
         'el': 'Τέλη 14ου αι.',
+        'pl': 'Koniec XIV wieku',
     },
     'Seconda metà del XIV secolo': {
         'en': 'Second half of the 14th century', 'de': 'Zweite Hälfte 14. Jh.',
@@ -620,6 +662,7 @@ PERIOD_DESC = {
         'ar': 'النصف الثاني من القرن 14', 'ca': 'Segona meitat del s. XIV',
         'ro': 'A doua jumătate a sec. XIV', 'pt': 'Segunda metade do séc. XIV',
         'el': 'Δεύτερο μισό 14ου αι.',
+        'pl': 'Druga połowa XIV wieku',
     },
     "Seconda metà' del XIV secolo": {  # alternate form with '
         'en': 'Second half of the 14th century', 'de': 'Zweite Hälfte 14. Jh.',
@@ -627,6 +670,7 @@ PERIOD_DESC = {
         'ar': 'النصف الثاني من القرن 14', 'ca': 'Segona meitat del s. XIV',
         'ro': 'A doua jumătate a sec. XIV', 'pt': 'Segunda metade do séc. XIV',
         'el': 'Δεύτερο μισό 14ου αι.',
+        'pl': 'Druga połowa XIV wieku',
     },
     'Generico XIII secolo - Primi del XIV secolo': {
         'en': 'Generic 13th - Early 14th century', 'de': 'Allgemein 13. - Anfang 14. Jh.',
@@ -637,6 +681,7 @@ PERIOD_DESC = {
         'ro': 'Generic sec. XIII - Începutul sec. XIV',
         'pt': 'Genérico séc. XIII - Inícios do séc. XIV',
         'el': 'Γενικά 13ος - Αρχές 14ου αι.',
+        'pl': 'Ogólnie XIII wiek - początek XIV wieku',
     },
     'XV sec rec': {
         'en': '15th cent. recent', 'de': '15. Jh. rezent',
@@ -644,6 +689,7 @@ PERIOD_DESC = {
         'ar': 'القرن 15 حديث', 'ca': 'S. XV recent',
         'ro': 'Sec. XV recent', 'pt': 'Séc. XV recente',
         'el': '15ος αι. πρόσφατος',
+        'pl': 'XV w. późny',
     },
     "Prima metà del XV secolo rec": {
         'en': 'First half 15th cent. recent', 'de': 'Erste Hälfte 15. Jh. rezent',
@@ -651,6 +697,7 @@ PERIOD_DESC = {
         'ar': 'النصف الأول القرن 15 حديث', 'ca': 'Primera meitat s. XV recent',
         'ro': 'Prima jumătate sec. XV recent', 'pt': 'Primeira metade séc. XV recente',
         'el': 'Πρώτο μισό 15ου αι. πρόσφατος',
+        'pl': 'Pierwsza połowa XV w. późna',
     },
     "Prima metà' del XV secolo rec": {
         'en': 'First half 15th cent. recent', 'de': 'Erste Hälfte 15. Jh. rezent',
@@ -658,6 +705,7 @@ PERIOD_DESC = {
         'ar': 'النصف الأول القرن 15 حديث', 'ca': 'Primera meitat s. XV recent',
         'ro': 'Prima jumătate sec. XV recent', 'pt': 'Primeira metade séc. XV recente',
         'el': 'Πρώτο μισό 15ου αι. πρόσφατος',
+        'pl': 'Pierwsza połowa XV w. późna',
     },
 }
 
@@ -914,6 +962,23 @@ LONG_TEXT_TERMS = {
         ('edificio', 'κτίριο'),
         ('scavo', 'ανασκαφή'),
     ],
+    'pl': [
+        ('Struttura in muratura', 'Struktura murowana'),
+        ('Strato di terra', 'Warstwa ziemi'),
+        ('pavimentazione in terra', 'klepisko ziemne'),
+        ('punto di fuoco', 'miejsce ogniowe'),
+        ('area di scavo', 'obszar wykopu'),
+        ('Pianta e quote', 'Plan i rzędne'),
+        ('focolare', 'palenisko'),
+        ('laterizi', 'cegły'),
+        ('calce', 'wapno'),
+        ('sabbia', 'piasek'),
+        ('terra', 'ziemia'),
+        ('muro', 'mur'),
+        ('strato', 'warstwa'),
+        ('edificio', 'budynek'),
+        ('scavo', 'wykop'),
+    ],
 }
 
 
@@ -1005,57 +1070,61 @@ GIS_TIPO_US = {
     'barba': {
         'en': 'barbican', 'de': 'Barbakane', 'es': 'barbacana',
         'fr': 'barbacane', 'ar': 'حاجز', 'ca': 'barbacana',
-        'ro': 'barbacană', 'pt': 'barbacã', 'el': 'προμαχώνας',
+        'ro': 'barbacană', 'pt': 'barbacã', 'el': 'προμαχώνας', 'pl': 'barbakan',
     },
     'calce': {
         'en': 'lime', 'de': 'Kalk', 'es': 'cal', 'fr': 'chaux',
-        'ar': 'كلس', 'ca': 'calç', 'ro': 'var', 'pt': 'cal', 'el': 'ite',
+        'ar': 'كلس', 'ca': 'calç', 'ro': 'var', 'pt': 'cal', 'el': 'ite', 'pl': 'wapno',
     },
     'carboni': {
         'en': 'charcoal', 'de': 'Kohle', 'es': 'carbones', 'fr': 'charbons',
         'ar': 'فحم', 'ca': 'carbons', 'ro': 'cărbuni', 'pt': 'carvões', 'el': 'κάρβουνα',
+        'pl': 'węgle drzewne',
     },
     'ciottolo': {
         'en': 'pebble', 'de': 'Kiesel', 'es': 'guijarro', 'fr': 'galet',
-        'ar': 'حصاة', 'ca': 'còdol', 'ro': 'pietricică', 'pt': 'seixo', 'el': 'βότσαλο',
+        'ar': 'حصاة', 'ca': 'còdol', 'ro': 'pietricică', 'pt': 'seixo', 'el': 'βότσαλο', 'pl': 'otoczak',
     },
     'coppo': {
         'en': 'roof tile', 'de': 'Dachziegel', 'es': 'teja', 'fr': 'tuile',
-        'ar': 'قرميد', 'ca': 'teula', 'ro': 'țiglă', 'pt': 'telha', 'el': 'κεραμίδι',
+        'ar': 'قرميد', 'ca': 'teula', 'ro': 'țiglă', 'pt': 'telha', 'el': 'κεραμίδι', 'pl': 'dachówka',
     },
     'curva di livello': {
         'en': 'contour line', 'de': 'Höhenlinie', 'es': 'curva de nivel',
         'fr': 'courbe de niveau', 'ar': 'خط كنتور', 'ca': 'corba de nivell',
-        'ro': 'curbă de nivel', 'pt': 'curva de nível', 'el': 'ισοϋψής',
+        'ro': 'curbă de nivel', 'pt': 'curva de nível', 'el': 'ισοϋψής', 'pl': 'warstwica',
     },
     'laterizio': {
         'en': 'brick', 'de': 'Ziegel', 'es': 'ladrillo', 'fr': 'brique',
-        'ar': 'آجر', 'ca': 'maó', 'ro': 'cărămidă', 'pt': 'tijolo', 'el': 'τούβλο',
+        'ar': 'آجر', 'ca': 'maó', 'ro': 'cărămidă', 'pt': 'tijolo', 'el': 'τούβλο', 'pl': 'cegła',
     },
     'malta': {
         'en': 'mortar', 'de': 'Mörtel', 'es': 'mortero', 'fr': 'mortier',
-        'ar': 'ملاط', 'ca': 'morter', 'ro': 'mortar', 'pt': 'argamassa', 'el': 'κονίαμα',
+        'ar': 'ملاط', 'ca': 'morter', 'ro': 'mortar', 'pt': 'argamassa', 'el': 'κονίαμα', 'pl': 'zaprawa',
     },
     'negativa': {
         'en': 'negative', 'de': 'negativ', 'es': 'negativa', 'fr': 'négative',
         'ar': 'سلبي', 'ca': 'negativa', 'ro': 'negativă', 'pt': 'negativa', 'el': 'αρνητική',
+        'pl': 'negatywna',
     },
     'positiva': {
         'en': 'positive', 'de': 'positiv', 'es': 'positiva', 'fr': 'positive',
         'ar': 'إيجابي', 'ca': 'positiva', 'ro': 'pozitivă', 'pt': 'positiva', 'el': 'θετική',
+        'pl': 'pozytywna',
     },
     'sabbia': {
         'en': 'sand', 'de': 'Sand', 'es': 'arena', 'fr': 'sable',
-        'ar': 'رمل', 'ca': 'sorra', 'ro': 'nisip', 'pt': 'areia', 'el': 'άμμος',
+        'ar': 'رمل', 'ca': 'sorra', 'ro': 'nisip', 'pt': 'areia', 'el': 'άμμος', 'pl': 'piasek',
     },
     'sabbia concotta': {
         'en': 'fired sand', 'de': 'gebrannter Sand', 'es': 'arena cocida',
         'fr': 'sable cuit', 'ar': 'رمل محروق', 'ca': 'sorra cuita',
-        'ro': 'nisip ars', 'pt': 'areia cozida', 'el': 'ψημένη άμμος',
+        'ro': 'nisip ars', 'pt': 'areia cozida', 'el': 'ψημένη άμμος', 'pl': 'przepalony piasek',
     },
     'struttura': {
         'en': 'structure', 'de': 'Struktur', 'es': 'estructura', 'fr': 'structure',
         'ar': 'بنية', 'ca': 'estructura', 'ro': 'structură', 'pt': 'estrutura', 'el': 'δομή',
+        'pl': 'struktura',
     },
 }
 
@@ -1065,27 +1134,28 @@ GIS_TIPO_US = {
 STRUTTURA_CATEGORIA = {
     'Edificio': {
         'en': 'Building', 'de': 'Gebäude', 'es': 'Edificio', 'fr': 'Bâtiment',
-        'ar': 'مبنى', 'ca': 'Edifici', 'ro': 'Edificiu', 'pt': 'Edifício', 'el': 'Κτίριο',
+        'ar': 'مبنى', 'ca': 'Edifici', 'ro': 'Edificiu', 'pt': 'Edifício', 'el': 'Κτίριο', 'pl': 'Budynek',
     },
     'Focolare': {
         'en': 'Hearth', 'de': 'Feuerstelle', 'es': 'Hogar', 'fr': 'Foyer',
-        'ar': 'موقد', 'ca': 'Llar de foc', 'ro': 'Vatră', 'pt': 'Lareira', 'el': 'Εστία',
+        'ar': 'موقد', 'ca': 'Llar de foc', 'ro': 'Vatră', 'pt': 'Lareira', 'el': 'Εστία', 'pl': 'Palenisko',
     },
     'Muro': {
         'en': 'Wall', 'de': 'Mauer', 'es': 'Muro', 'fr': 'Mur',
-        'ar': 'جدار', 'ca': 'Mur', 'ro': 'Zid', 'pt': 'Muro', 'el': 'Τοίχος',
+        'ar': 'جدار', 'ca': 'Mur', 'ro': 'Zid', 'pt': 'Muro', 'el': 'Τοίχος', 'pl': 'Mur',
     },
     'Pavimentazione': {
         'en': 'Flooring', 'de': 'Bodenbelag', 'es': 'Pavimentación', 'fr': 'Revêtement de sol',
         'ar': 'أرضية', 'ca': 'Pavimentació', 'ro': 'Pardoseală', 'pt': 'Pavimentação', 'el': 'Δάπεδο',
+        'pl': 'Posadzka',
     },
     'Fossa': {
         'en': 'Pit', 'de': 'Grube', 'es': 'Fosa', 'fr': 'Fosse',
-        'ar': 'حفرة', 'ca': 'Fossa', 'ro': 'Groapă', 'pt': 'Fossa', 'el': 'Λάκκος',
+        'ar': 'حفرة', 'ca': 'Fossa', 'ro': 'Groapă', 'pt': 'Fossa', 'el': 'Λάκκος', 'pl': 'Jama',
     },
     'Spoliazione': {
         'en': 'Robbing', 'de': 'Ausraubung', 'es': 'Expolio', 'fr': 'Récupération',
-        'ar': 'نهب', 'ca': 'Espoli', 'ro': 'Spoliere', 'pt': 'Espoliação', 'el': 'Σύληση',
+        'ar': 'نهب', 'ca': 'Espoli', 'ro': 'Spoliere', 'pt': 'Espoliação', 'el': 'Σύληση', 'pl': 'Rabunek',
     },
 }
 
@@ -1093,80 +1163,84 @@ STRUTTURA_TIPOLOGIA = {
     'Edificio privato': {
         'en': 'Private building', 'de': 'Privatgebäude', 'es': 'Edificio privado',
         'fr': 'Bâtiment privé', 'ar': 'مبنى خاص', 'ca': 'Edifici privat',
-        'ro': 'Edificiu privat', 'pt': 'Edifício privado', 'el': 'Ιδιωτικό κτίριο',
+        'ro': 'Edificiu privat', 'pt': 'Edifício privado', 'el': 'Ιδιωτικό κτίριο', 'pl': 'Budynek prywatny',
     },
     'Focolare domestico': {
         'en': 'Domestic hearth', 'de': 'Häusliche Feuerstelle', 'es': 'Hogar doméstico',
         'fr': 'Foyer domestique', 'ar': 'موقد منزلي', 'ca': 'Llar de foc domèstica',
-        'ro': 'Vatră domestică', 'pt': 'Lareira doméstica', 'el': 'Οικιακή εστία',
+        'ro': 'Vatră domestică', 'pt': 'Lareira doméstica', 'el': 'Οικιακή εστία', 'pl': 'Palenisko domowe',
     },
     'Muro perimetrale': {
         'en': 'Perimeter wall', 'de': 'Umfassungsmauer', 'es': 'Muro perimetral',
         'fr': 'Mur périmétral', 'ar': 'جدار محيطي', 'ca': 'Mur perimetral',
-        'ro': 'Zid perimetral', 'pt': 'Muro perimetral', 'el': 'Περιμετρικός τοίχος',
+        'ro': 'Zid perimetral', 'pt': 'Muro perimetral', 'el': 'Περιμετρικός τοίχος', 'pl': 'Mur obwodowy',
     },
     'Muro interno': {
         'en': 'Internal wall', 'de': 'Innenwand', 'es': 'Muro interno',
         'fr': 'Mur intérieur', 'ar': 'جدار داخلي', 'ca': 'Mur intern',
-        'ro': 'Zid interior', 'pt': 'Muro interno', 'el': 'Εσωτερικός τοίχος',
+        'ro': 'Zid interior', 'pt': 'Muro interno', 'el': 'Εσωτερικός τοίχος', 'pl': 'Mur wewnętrzny',
     },
     'Tramezzo': {
         'en': 'Partition wall', 'de': 'Trennwand', 'es': 'Tabique',
         'fr': 'Cloison', 'ar': 'حاجز', 'ca': 'Envà',
-        'ro': 'Perete despărțitor', 'pt': 'Tabique', 'el': 'Χώρισμα',
+        'ro': 'Perete despărțitor', 'pt': 'Tabique', 'el': 'Χώρισμα', 'pl': 'Ścianka działowa',
     },
     'Pavimentazione in terra': {
         'en': 'Earth floor', 'de': 'Erdboden', 'es': 'Pavimento de tierra',
         'fr': 'Sol en terre', 'ar': 'أرضية ترابية', 'ca': 'Paviment de terra',
         'ro': 'Pardoseală din pământ', 'pt': 'Pavimento de terra', 'el': 'Χωμάτινο δάπεδο',
+        'pl': 'Klepisko ziemne',
     },
     'Fossa': {
         'en': 'Pit', 'de': 'Grube', 'es': 'Fosa', 'fr': 'Fosse',
-        'ar': 'حفرة', 'ca': 'Fossa', 'ro': 'Groapă', 'pt': 'Fossa', 'el': 'Λάκκος',
+        'ar': 'حفرة', 'ca': 'Fossa', 'ro': 'Groapă', 'pt': 'Fossa', 'el': 'Λάκκος', 'pl': 'Jama',
     },
     'Fossa di spoliazione': {
         'en': 'Robber trench', 'de': 'Ausraubungsgrube', 'es': 'Fosa de expolio',
         'fr': 'Fosse de récupération', 'ar': 'حفرة نهب', 'ca': "Fossa d'espoli",
         'ro': 'Groapă de spoliere', 'pt': 'Fossa de espoliação', 'el': 'Τάφρος σύλησης',
+        'pl': 'Wkop rabunkowy',
     },
 }
 
 STRUTTURA_DEFINIZIONE = {
     'Casa': {
         'en': 'House', 'de': 'Haus', 'es': 'Casa', 'fr': 'Maison',
-        'ar': 'منزل', 'ca': 'Casa', 'ro': 'Casă', 'pt': 'Casa', 'el': 'Σπίτι',
+        'ar': 'منزل', 'ca': 'Casa', 'ro': 'Casă', 'pt': 'Casa', 'el': 'Σπίτι', 'pl': 'Dom',
     },
     'Focolare': {
         'en': 'Hearth', 'de': 'Feuerstelle', 'es': 'Hogar', 'fr': 'Foyer',
-        'ar': 'موقد', 'ca': 'Llar de foc', 'ro': 'Vatră', 'pt': 'Lareira', 'el': 'Εστία',
+        'ar': 'موقد', 'ca': 'Llar de foc', 'ro': 'Vatră', 'pt': 'Lareira', 'el': 'Εστία', 'pl': 'Palenisko',
     },
     'Muro perimetrale': {
         'en': 'Perimeter wall', 'de': 'Umfassungsmauer', 'es': 'Muro perimetral',
         'fr': 'Mur périmétral', 'ar': 'جدار محيطي', 'ca': 'Mur perimetral',
-        'ro': 'Zid perimetral', 'pt': 'Muro perimetral', 'el': 'Περιμετρικός τοίχος',
+        'ro': 'Zid perimetral', 'pt': 'Muro perimetral', 'el': 'Περιμετρικός τοίχος', 'pl': 'Mur obwodowy',
     },
     'Muro interno': {
         'en': 'Internal wall', 'de': 'Innenwand', 'es': 'Muro interno',
         'fr': 'Mur intérieur', 'ar': 'جدار داخلي', 'ca': 'Mur intern',
-        'ro': 'Zid interior', 'pt': 'Muro interno', 'el': 'Εσωτερικός τοίχος',
+        'ro': 'Zid interior', 'pt': 'Muro interno', 'el': 'Εσωτερικός τοίχος', 'pl': 'Mur wewnętrzny',
     },
     'Tramezzo': {
         'en': 'Partition wall', 'de': 'Trennwand', 'es': 'Tabique',
         'fr': 'Cloison', 'ar': 'حاجز', 'ca': 'Envà',
-        'ro': 'Perete despărțitor', 'pt': 'Tabique', 'el': 'Χώρισμα',
+        'ro': 'Perete despărțitor', 'pt': 'Tabique', 'el': 'Χώρισμα', 'pl': 'Ścianka działowa',
     },
     'Pavimento': {
         'en': 'Floor', 'de': 'Boden', 'es': 'Pavimento', 'fr': 'Sol',
         'ar': 'أرضية', 'ca': 'Paviment', 'ro': 'Pardoseală', 'pt': 'Pavimento', 'el': 'Δάπεδο',
+        'pl': 'Posadzka',
     },
     'Fossa': {
         'en': 'Pit', 'de': 'Grube', 'es': 'Fosa', 'fr': 'Fosse',
-        'ar': 'حفرة', 'ca': 'Fossa', 'ro': 'Groapă', 'pt': 'Fossa', 'el': 'Λάκκος',
+        'ar': 'حفرة', 'ca': 'Fossa', 'ro': 'Groapă', 'pt': 'Fossa', 'el': 'Λάκκος', 'pl': 'Jama',
     },
     'Fossa di spoliazione': {
         'en': 'Robber trench', 'de': 'Ausraubungsgrube', 'es': 'Fosa de expolio',
         'fr': 'Fosse de récupération', 'ar': 'حفرة نهب', 'ca': "Fossa d'espoli",
         'ro': 'Groapă de spoliere', 'pt': 'Fossa de espoliação', 'el': 'Τάφρος σύλησης',
+        'pl': 'Wkop rabunkowy',
     },
 }
 
@@ -1175,12 +1249,12 @@ STRUTTURA_RAPPORTI_EXTRA = {
     'Fa parte di': {
         'en': 'Part of', 'de': 'Teil von', 'es': 'Parte de',
         'fr': 'Fait partie de', 'ar': 'جزء من', 'ca': 'Part de',
-        'ro': 'Parte din', 'pt': 'Parte de', 'el': 'Μέρος του',
+        'ro': 'Parte din', 'pt': 'Parte de', 'el': 'Μέρος του', 'pl': 'Część',
     },
     'Contiene': {
         'en': 'Contains', 'de': 'Enthält', 'es': 'Contiene',
         'fr': 'Contient', 'ar': 'يحتوي', 'ca': 'Conté',
-        'ro': 'Conține', 'pt': 'Contém', 'el': 'Περιέχει',
+        'ro': 'Conține', 'pt': 'Contém', 'el': 'Περιέχει', 'pl': 'Zawiera',
     },
 }
 
@@ -1190,19 +1264,21 @@ STRUTTURA_ELEMENTI = {
         'en': 'Internal partition', 'de': 'Innere Trennwand', 'es': 'Tabique interno',
         'fr': 'Cloison interne', 'ar': 'حاجز داخلي', 'ca': 'Envà intern',
         'ro': 'Perete despărțitor interior', 'pt': 'Tabique interno', 'el': 'Εσωτερικό χώρισμα',
+        'pl': 'Wewnętrzna ścianka działowa',
     },
     'Focolare': {
         'en': 'Hearth', 'de': 'Feuerstelle', 'es': 'Hogar', 'fr': 'Foyer',
-        'ar': 'موقد', 'ca': 'Llar de foc', 'ro': 'Vatră', 'pt': 'Lareira', 'el': 'Εστία',
+        'ar': 'موقد', 'ca': 'Llar de foc', 'ro': 'Vatră', 'pt': 'Lareira', 'el': 'Εστία', 'pl': 'Palenisko',
     },
     'Muro perimetrale': {
         'en': 'Perimeter wall', 'de': 'Umfassungsmauer', 'es': 'Muro perimetral',
         'fr': 'Mur périmétral', 'ar': 'جدار محيطي', 'ca': 'Mur perimetral',
-        'ro': 'Zid perimetral', 'pt': 'Muro perimetral', 'el': 'Περιμετρικός τοίχος',
+        'ro': 'Zid perimetral', 'pt': 'Muro perimetral', 'el': 'Περιμετρικός τοίχος', 'pl': 'Mur obwodowy',
     },
     'Pavimento': {
         'en': 'Floor', 'de': 'Boden', 'es': 'Pavimento', 'fr': 'Sol',
         'ar': 'أرضية', 'ca': 'Paviment', 'ro': 'Pardoseală', 'pt': 'Pavimento', 'el': 'Δάπεδο',
+        'pl': 'Posadzka',
     },
 }
 
@@ -1213,12 +1289,12 @@ TOMBA_RITO = {
     'Inumazione': {
         'en': 'Inhumation', 'de': 'Körperbestattung', 'es': 'Inhumación',
         'fr': 'Inhumation', 'ar': 'دفن', 'ca': 'Inhumació',
-        'ro': 'Înhumare', 'pt': 'Inumação', 'el': 'Ενταφιασμός',
+        'ro': 'Înhumare', 'pt': 'Inumação', 'el': 'Ενταφιασμός', 'pl': 'Inhumacja',
     },
     'Cremazione': {
         'en': 'Cremation', 'de': 'Brandbestattung', 'es': 'Cremación',
         'fr': 'Crémation', 'ar': 'حرق', 'ca': 'Cremació',
-        'ro': 'Incinerare', 'pt': 'Cremação', 'el': 'Αποτέφρωση',
+        'ro': 'Incinerare', 'pt': 'Cremação', 'el': 'Αποτέφρωση', 'pl': 'Kremacja',
     },
 }
 
@@ -1226,10 +1302,12 @@ TOMBA_TIPO_DEPOSIZIONE = {
     'Primaria': {
         'en': 'Primary', 'de': 'Primär', 'es': 'Primaria', 'fr': 'Primaire',
         'ar': 'أولي', 'ca': 'Primària', 'ro': 'Primară', 'pt': 'Primária', 'el': 'Πρωτογενής',
+        'pl': 'Pierwotny',
     },
     'Secondaria': {
         'en': 'Secondary', 'de': 'Sekundär', 'es': 'Secundaria', 'fr': 'Secondaire',
         'ar': 'ثانوي', 'ca': 'Secundària', 'ro': 'Secundară', 'pt': 'Secundária', 'el': 'Δευτερογενής',
+        'pl': 'Wtórny',
     },
 }
 
@@ -1237,7 +1315,7 @@ TOMBA_TIPO_SEPOLTURA = {
     'Fossa semplice': {
         'en': 'Simple pit', 'de': 'Einfache Grube', 'es': 'Fosa simple',
         'fr': 'Fosse simple', 'ar': 'حفرة بسيطة', 'ca': 'Fossa simple',
-        'ro': 'Groapă simplă', 'pt': 'Fossa simples', 'el': 'Απλός λάκκος',
+        'ro': 'Groapă simplă', 'pt': 'Fossa simples', 'el': 'Απλός λάκκος', 'pl': 'Prosta jama',
     },
     'Fossa con copertura in laterizi': {
         'en': 'Pit with brick cover', 'de': 'Grube mit Ziegelabdeckung',
@@ -1245,6 +1323,7 @@ TOMBA_TIPO_SEPOLTURA = {
         'ar': 'حفرة بغطاء من الآجر', 'ca': 'Fossa amb coberta de maons',
         'ro': 'Groapă cu acoperire din cărămizi', 'pt': 'Fossa com cobertura de tijolos',
         'el': 'Λάκκος με κάλυψη πλίνθων',
+        'pl': 'Jama z przykryciem z cegieł',
     },
     'Fossa con copertura in tegole': {
         'en': 'Pit with tile cover', 'de': 'Grube mit Ziegelplattenabdeckung',
@@ -1252,27 +1331,29 @@ TOMBA_TIPO_SEPOLTURA = {
         'ar': 'حفرة بغطاء من القرميد', 'ca': 'Fossa amb coberta de teules',
         'ro': 'Groapă cu acoperire din țigle', 'pt': 'Fossa com cobertura de telhas',
         'el': 'Λάκκος με κάλυψη κεράμων',
+        'pl': 'Jama z przykryciem z dachówek',
     },
     'Cassa in laterizi': {
         'en': 'Brick coffin', 'de': 'Ziegelkiste', 'es': 'Caja de ladrillos',
         'fr': 'Caisson en briques', 'ar': 'صندوق من الآجر', 'ca': 'Caixa de maons',
         'ro': 'Ladă din cărămizi', 'pt': 'Caixa de tijolos', 'el': 'Κιβώτιο πλίνθων',
+        'pl': 'Skrzynia z cegieł',
     },
 }
 
 TOMBA_COPERTURA_TIPO = {
     'Laterizi': {
         'en': 'Bricks', 'de': 'Ziegel', 'es': 'Ladrillos', 'fr': 'Briques',
-        'ar': 'آجر', 'ca': 'Maons', 'ro': 'Cărămizi', 'pt': 'Tijolos', 'el': 'Πλίνθοι',
+        'ar': 'آجر', 'ca': 'Maons', 'ro': 'Cărămizi', 'pt': 'Tijolos', 'el': 'Πλίνθοι', 'pl': 'Cegły',
     },
     'Tegole': {
         'en': 'Tiles', 'de': 'Dachziegel', 'es': 'Tejas', 'fr': 'Tuiles',
-        'ar': 'قرميد', 'ca': 'Teules', 'ro': 'Țigle', 'pt': 'Telhas', 'el': 'Κέραμοι',
+        'ar': 'قرميد', 'ca': 'Teules', 'ro': 'Țigle', 'pt': 'Telhas', 'el': 'Κέραμοι', 'pl': 'Dachówki',
     },
     'Nuda terra': {
         'en': 'Bare earth', 'de': 'Nackte Erde', 'es': 'Tierra desnuda',
         'fr': 'Terre nue', 'ar': 'تربة عارية', 'ca': 'Terra nua',
-        'ro': 'Pământ gol', 'pt': 'Terra nua', 'el': 'Γυμνό χώμα',
+        'ro': 'Pământ gol', 'pt': 'Terra nua', 'el': 'Γυμνό χώμα', 'pl': 'Goła ziemia',
     },
 }
 
@@ -1280,23 +1361,24 @@ TOMBA_CONTENITORE = {
     'Fossa terragna': {
         'en': 'Earth pit', 'de': 'Erdgrube', 'es': 'Fosa de tierra',
         'fr': 'Fosse en terre', 'ar': 'حفرة ترابية', 'ca': 'Fossa de terra',
-        'ro': 'Groapă de pământ', 'pt': 'Fossa de terra', 'el': 'Χωμάτινος λάκκος',
+        'ro': 'Groapă de pământ', 'pt': 'Fossa de terra', 'el': 'Χωμάτινος λάκκος', 'pl': 'Jama ziemna',
     },
     'Cassa in laterizi': {
         'en': 'Brick coffin', 'de': 'Ziegelkiste', 'es': 'Caja de ladrillos',
         'fr': 'Caisson en briques', 'ar': 'صندوق من الآجر', 'ca': 'Caixa de maons',
         'ro': 'Ladă din cărămizi', 'pt': 'Caixa de tijolos', 'el': 'Κιβώτιο πλίνθων',
+        'pl': 'Skrzynia z cegieł',
     },
 }
 
 TOMBA_SEGNACOLI = {
     'Nessuno': {
         'en': 'None', 'de': 'Keine', 'es': 'Ninguno', 'fr': 'Aucun',
-        'ar': 'لا يوجد', 'ca': 'Cap', 'ro': 'Niciunul', 'pt': 'Nenhum', 'el': 'Κανένα',
+        'ar': 'لا يوجد', 'ca': 'Cap', 'ro': 'Niciunul', 'pt': 'Nenhum', 'el': 'Κανένα', 'pl': 'Brak',
     },
     'Presente': {
         'en': 'Present', 'de': 'Vorhanden', 'es': 'Presente', 'fr': 'Présent',
-        'ar': 'موجود', 'ca': 'Present', 'ro': 'Prezent', 'pt': 'Presente', 'el': 'Παρόν',
+        'ar': 'موجود', 'ca': 'Present', 'ro': 'Prezent', 'pt': 'Presente', 'el': 'Παρόν', 'pl': 'Obecny',
     },
 }
 
@@ -1307,64 +1389,67 @@ INDIVIDUI_SESSO = {
     'Maschio': {
         'en': 'Male', 'de': 'Männlich', 'es': 'Masculino', 'fr': 'Masculin',
         'ar': 'ذكر', 'ca': 'Masculí', 'ro': 'Masculin', 'pt': 'Masculino', 'el': 'Αρσενικό',
+        'pl': 'Mężczyzna',
     },
     'Femmina': {
         'en': 'Female', 'de': 'Weiblich', 'es': 'Femenino', 'fr': 'Féminin',
-        'ar': 'أنثى', 'ca': 'Femení', 'ro': 'Feminin', 'pt': 'Feminino', 'el': 'Θηλυκό',
+        'ar': 'أنثى', 'ca': 'Femení', 'ro': 'Feminin', 'pt': 'Feminino', 'el': 'Θηλυκό', 'pl': 'Kobieta',
     },
     'Indeterminato': {
         'en': 'Indeterminate', 'de': 'Unbestimmt', 'es': 'Indeterminado',
         'fr': 'Indéterminé', 'ar': 'غير محدد', 'ca': 'Indeterminat',
-        'ro': 'Nedeterminat', 'pt': 'Indeterminado', 'el': 'Αδιευκρίνιστο',
+        'ro': 'Nedeterminat', 'pt': 'Indeterminado', 'el': 'Αδιευκρίνιστο', 'pl': 'Nieokreślona',
     },
 }
 
 INDIVIDUI_CLASSI_ETA = {
     'Adulto': {
         'en': 'Adult', 'de': 'Erwachsener', 'es': 'Adulto', 'fr': 'Adulte',
-        'ar': 'بالغ', 'ca': 'Adult', 'ro': 'Adult', 'pt': 'Adulto', 'el': 'Ενήλικας',
+        'ar': 'بالغ', 'ca': 'Adult', 'ro': 'Adult', 'pt': 'Adulto', 'el': 'Ενήλικας', 'pl': 'Dorosły',
     },
     'Giovane adulto': {
         'en': 'Young adult', 'de': 'Junger Erwachsener', 'es': 'Adulto joven',
         'fr': 'Jeune adulte', 'ar': 'شاب بالغ', 'ca': 'Adult jove',
-        'ro': 'Adult tânăr', 'pt': 'Adulto jovem', 'el': 'Νεαρός ενήλικας',
+        'ro': 'Adult tânăr', 'pt': 'Adulto jovem', 'el': 'Νεαρός ενήλικας', 'pl': 'Młody dorosły',
     },
     'Subadulto': {
         'en': 'Subadult', 'de': 'Subadult', 'es': 'Subadulto', 'fr': 'Subadulte',
         'ar': 'يافع', 'ca': 'Subadult', 'ro': 'Subadult', 'pt': 'Subadulto', 'el': 'Υποενήλικας',
+        'pl': 'Niedorosły',
     },
     'Infante': {
         'en': 'Infant', 'de': 'Säugling', 'es': 'Infante', 'fr': 'Nourrisson',
-        'ar': 'رضيع', 'ca': 'Infant', 'ro': 'Sugar', 'pt': 'Infante', 'el': 'Βρέφος',
+        'ar': 'رضيع', 'ca': 'Infant', 'ro': 'Sugar', 'pt': 'Infante', 'el': 'Βρέφος', 'pl': 'Niemowlę',
     },
     'Bambino': {
         'en': 'Child', 'de': 'Kind', 'es': 'Niño', 'fr': 'Enfant',
-        'ar': 'طفل', 'ca': 'Nen', 'ro': 'Copil', 'pt': 'Criança', 'el': 'Παιδί',
+        'ar': 'طفل', 'ca': 'Nen', 'ro': 'Copil', 'pt': 'Criança', 'el': 'Παιδί', 'pl': 'Dziecko',
     },
     'Anziano': {
         'en': 'Elderly', 'de': 'Älterer', 'es': 'Anciano', 'fr': 'Âgé',
         'ar': 'مسن', 'ca': 'Ancià', 'ro': 'Vârstnic', 'pt': 'Idoso', 'el': 'Ηλικιωμένος',
+        'pl': 'Osoba starsza',
     },
 }
 
 INDIVIDUI_POSIZIONE_SCHELETRO = {
     'Supino': {
         'en': 'Supine', 'de': 'Rückenlage', 'es': 'Supino', 'fr': 'Supine',
-        'ar': 'مستلقي', 'ca': 'Supí', 'ro': 'Pe spate', 'pt': 'Supino', 'el': 'Ύπτια',
+        'ar': 'مستلقي', 'ca': 'Supí', 'ro': 'Pe spate', 'pt': 'Supino', 'el': 'Ύπτια', 'pl': 'Na wznak',
     },
     'Prono': {
         'en': 'Prone', 'de': 'Bauchlage', 'es': 'Prono', 'fr': 'Prone',
-        'ar': 'منبطح', 'ca': 'Pron', 'ro': 'Pe burtă', 'pt': 'Prono', 'el': 'Πρηνής',
+        'ar': 'منبطح', 'ca': 'Pron', 'ro': 'Pe burtă', 'pt': 'Prono', 'el': 'Πρηνής', 'pl': 'Na brzuchu',
     },
     'Laterale destro': {
         'en': 'Right lateral', 'de': 'Rechte Seitenlage', 'es': 'Lateral derecho',
         'fr': 'Latéral droit', 'ar': 'جانب أيمن', 'ca': 'Lateral dret',
-        'ro': 'Lateral drept', 'pt': 'Lateral direito', 'el': 'Δεξιά πλευρά',
+        'ro': 'Lateral drept', 'pt': 'Lateral direito', 'el': 'Δεξιά πλευρά', 'pl': 'Na prawym boku',
     },
     'Laterale sinistro': {
         'en': 'Left lateral', 'de': 'Linke Seitenlage', 'es': 'Lateral izquierdo',
         'fr': 'Latéral gauche', 'ar': 'جانب أيسر', 'ca': 'Lateral esquerre',
-        'ro': 'Lateral stâng', 'pt': 'Lateral esquerdo', 'el': 'Αριστερή πλευρά',
+        'ro': 'Lateral stâng', 'pt': 'Lateral esquerdo', 'el': 'Αριστερή πλευρά', 'pl': 'Na lewym boku',
     },
 }
 
@@ -1372,22 +1457,23 @@ INDIVIDUI_POSIZIONE_CRANIO = {
     'Volto a destra': {
         'en': 'Facing right', 'de': 'Nach rechts blickend', 'es': 'Mirando a la derecha',
         'fr': 'Tourné à droite', 'ar': 'وجه لليمين', 'ca': 'Mirant a la dreta',
-        'ro': 'Cu fața la dreapta', 'pt': 'Virado à direita', 'el': 'Στραμμένο δεξιά',
+        'ro': 'Cu fața la dreapta', 'pt': 'Virado à direita', 'el': 'Στραμμένο δεξιά', 'pl': 'Twarzą w prawo',
     },
     'Volto a sinistra': {
         'en': 'Facing left', 'de': 'Nach links blickend', 'es': 'Mirando a la izquierda',
         'fr': 'Tourné à gauche', 'ar': 'وجه لليسار', 'ca': 'Mirant a la esquerra',
         'ro': 'Cu fața la stânga', 'pt': 'Virado à esquerda', 'el': 'Στραμμένο αριστερά',
+        'pl': 'Twarzą w lewo',
     },
     'Volto in alto': {
         'en': 'Facing up', 'de': 'Nach oben blickend', 'es': 'Mirando hacia arriba',
         'fr': 'Tourné vers le haut', 'ar': 'وجه للأعلى', 'ca': 'Mirant amunt',
-        'ro': 'Cu fața în sus', 'pt': 'Virado para cima', 'el': 'Στραμμένο πάνω',
+        'ro': 'Cu fața în sus', 'pt': 'Virado para cima', 'el': 'Στραμμένο πάνω', 'pl': 'Twarzą w górę',
     },
     'Volto in basso': {
         'en': 'Facing down', 'de': 'Nach unten blickend', 'es': 'Mirando hacia abajo',
         'fr': 'Tourné vers le bas', 'ar': 'وجه للأسفل', 'ca': 'Mirant avall',
-        'ro': 'Cu fața în jos', 'pt': 'Virado para baixo', 'el': 'Στραμμένο κάτω',
+        'ro': 'Cu fața în jos', 'pt': 'Virado para baixo', 'el': 'Στραμμένο κάτω', 'pl': 'Twarzą w dół',
     },
 }
 
@@ -1398,6 +1484,7 @@ INDIVIDUI_POSIZIONE_ARTI_SUP = {
         'ar': 'ممتدان على الجانبين', 'ca': 'Estesos als costats',
         'ro': 'Întinse de-a lungul corpului', 'pt': 'Estendidos ao longo do corpo',
         'el': 'Τεντωμένα στα πλάγια',
+        'pl': 'Wyprostowane wzdłuż boków',
     },
     'Incrociati sul petto': {
         'en': 'Crossed on chest', 'de': 'Über der Brust gekreuzt',
@@ -1405,6 +1492,7 @@ INDIVIDUI_POSIZIONE_ARTI_SUP = {
         'ar': 'متقاطعان على الصدر', 'ca': 'Creuats sobre el pit',
         'ro': 'Încrucișate pe piept', 'pt': 'Cruzados sobre o peito',
         'el': 'Σταυρωμένα στο στήθος',
+        'pl': 'Skrzyżowane na piersi',
     },
     'Incrociati sul bacino': {
         'en': 'Crossed on pelvis', 'de': 'Über dem Becken gekreuzt',
@@ -1412,6 +1500,7 @@ INDIVIDUI_POSIZIONE_ARTI_SUP = {
         'ar': 'متقاطعان على الحوض', 'ca': 'Creuats sobre la pelvis',
         'ro': 'Încrucișate pe bazin', 'pt': 'Cruzados sobre a pélvis',
         'el': 'Σταυρωμένα στη λεκάνη',
+        'pl': 'Skrzyżowane na miednicy',
     },
 }
 
@@ -1419,16 +1508,19 @@ INDIVIDUI_POSIZIONE_ARTI_INF = {
     'Distesi': {
         'en': 'Extended', 'de': 'Ausgestreckt', 'es': 'Extendidos', 'fr': 'Étendus',
         'ar': 'ممتدان', 'ca': 'Estesos', 'ro': 'Întinse', 'pt': 'Estendidos', 'el': 'Τεντωμένα',
+        'pl': 'Wyprostowane',
     },
     'Flessi a destra': {
         'en': 'Flexed right', 'de': 'Rechts angewinkelt', 'es': 'Flexionados a la derecha',
         'fr': 'Fléchis à droite', 'ar': 'مثنيان لليمين', 'ca': 'Flexionats a la dreta',
         'ro': 'Flexate la dreapta', 'pt': 'Fletidos à direita', 'el': 'Λυγισμένα δεξιά',
+        'pl': 'Zgięte w prawo',
     },
     'Flessi a sinistra': {
         'en': 'Flexed left', 'de': 'Links angewinkelt', 'es': 'Flexionados a la izquierda',
         'fr': 'Fléchis à gauche', 'ar': 'مثنيان لليسار', 'ca': 'Flexionats a la esquerra',
         'ro': 'Flexate la stânga', 'pt': 'Fletidos à esquerda', 'el': 'Λυγισμένα αριστερά',
+        'pl': 'Zgięte w lewo',
     },
 }
 
@@ -1439,64 +1531,70 @@ POTTERY_WARE = {
     'Maiolica': {
         'en': 'Majolica', 'de': 'Majolika', 'es': 'Mayólica', 'fr': 'Majolique',
         'ar': 'خزف مزجج', 'ca': 'Majòlica', 'ro': 'Maiolică', 'pt': 'Majólica', 'el': 'Μαγιόλικα',
+        'pl': 'Majolika',
     },
     'Invetriata': {
         'en': 'Glazed', 'de': 'Glasiert', 'es': 'Vidriada', 'fr': 'Vernissée',
         'ar': 'مزججة', 'ca': 'Vidriada', 'ro': 'Smălțuită', 'pt': 'Vidrada', 'el': 'Εφυαλωμένη',
+        'pl': 'Szkliwiona',
     },
     'Grezza': {
         'en': 'Coarse', 'de': 'Grobkeramik', 'es': 'Tosca', 'fr': 'Grossière',
         'ar': 'خشنة', 'ca': 'Grollera', 'ro': 'Grosieră', 'pt': 'Grosseira', 'el': 'Χονδροειδής',
+        'pl': 'Prosta',
     },
     'Ingobbiata': {
         'en': 'Slipped', 'de': 'Engobiert', 'es': 'Engobada', 'fr': 'Engobée',
         'ar': 'مطلية', 'ca': 'Engalbada', 'ro': 'Angobată', 'pt': 'Engobada', 'el': 'Επιχρισμένη',
+        'pl': 'Angobowana',
     },
 }
 
 POTTERY_FORM = {
     'Ciotola': {
         'en': 'Bowl', 'de': 'Schale', 'es': 'Cuenco', 'fr': 'Bol',
-        'ar': 'وعاء', 'ca': 'Bol', 'ro': 'Bol', 'pt': 'Tigela', 'el': 'Λεκάνη',
+        'ar': 'وعاء', 'ca': 'Bol', 'ro': 'Bol', 'pt': 'Tigela', 'el': 'Λεκάνη', 'pl': 'Misa',
     },
     'Brocca': {
         'en': 'Jug', 'de': 'Krug', 'es': 'Jarra', 'fr': 'Cruche',
-        'ar': 'إبريق', 'ca': 'Gerra', 'ro': 'Ulcior', 'pt': 'Jarro', 'el': 'Κανάτα',
+        'ar': 'إبريق', 'ca': 'Gerra', 'ro': 'Ulcior', 'pt': 'Jarro', 'el': 'Κανάτα', 'pl': 'Dzban',
     },
     'Piatto': {
         'en': 'Plate', 'de': 'Teller', 'es': 'Plato', 'fr': 'Assiette',
-        'ar': 'صحن', 'ca': 'Plat', 'ro': 'Farfurie', 'pt': 'Prato', 'el': 'Πιάτο',
+        'ar': 'صحن', 'ca': 'Plat', 'ro': 'Farfurie', 'pt': 'Prato', 'el': 'Πιάτο', 'pl': 'Talerz',
     },
     'Olla': {
         'en': 'Pot', 'de': 'Topf', 'es': 'Olla', 'fr': 'Marmite',
-        'ar': 'قدر', 'ca': 'Olla', 'ro': 'Oală', 'pt': 'Panela', 'el': 'Χύτρα',
+        'ar': 'قدر', 'ca': 'Olla', 'ro': 'Oală', 'pt': 'Panela', 'el': 'Χύτρα', 'pl': 'Garnek',
     },
     'Bacino': {
         'en': 'Basin', 'de': 'Becken', 'es': 'Bacín', 'fr': 'Bassin',
-        'ar': 'حوض', 'ca': 'Bacina', 'ro': 'Bazin', 'pt': 'Bacia', 'el': 'Λεκάνη',
+        'ar': 'حوض', 'ca': 'Bacina', 'ro': 'Bazin', 'pt': 'Bacia', 'el': 'Λεκάνη', 'pl': 'Miednica',
     },
     'Scodella': {
         'en': 'Dish', 'de': 'Schüssel', 'es': 'Escudilla', 'fr': 'Écuelle',
-        'ar': 'صحن عميق', 'ca': 'Escudella', 'ro': 'Castron', 'pt': 'Malga', 'el': 'Πινάκιο',
+        'ar': 'صحن عميق', 'ca': 'Escudella', 'ro': 'Castron', 'pt': 'Malga', 'el': 'Πινάκιο', 'pl': 'Miska',
     },
     'Tazza': {
         'en': 'Cup', 'de': 'Tasse', 'es': 'Taza', 'fr': 'Tasse',
-        'ar': 'كأس', 'ca': 'Tassa', 'ro': 'Ceașcă', 'pt': 'Chávena', 'el': 'Φλιτζάνι',
+        'ar': 'كأس', 'ca': 'Tassa', 'ro': 'Ceașcă', 'pt': 'Chávena', 'el': 'Φλιτζάνι', 'pl': 'Kubek',
     },
     'Orciolo': {
         'en': 'Small jug', 'de': 'Kännchen', 'es': 'Orcita', 'fr': 'Petit pot',
         'ar': 'جرة صغيرة', 'ca': 'Orçola', 'ro': 'Ulcioraș', 'pt': 'Púcaro', 'el': 'Αρυβαλλίσκος',
+        'pl': 'Dzbanuszek',
     },
 }
 
 POTTERY_MATERIAL = {
     'Ceramica': {
         'en': 'Ceramic', 'de': 'Keramik', 'es': 'Cerámica', 'fr': 'Céramique',
-        'ar': 'خزف', 'ca': 'Ceràmica', 'ro': 'Ceramică', 'pt': 'Cerâmica', 'el': 'Κεραμική',
+        'ar': 'خزف', 'ca': 'Ceràmica', 'ro': 'Ceramică', 'pt': 'Cerâmica', 'el': 'Κεραμική', 'pl': 'Ceramika',
     },
     'Terracotta': {
         'en': 'Terracotta', 'de': 'Terrakotta', 'es': 'Terracota', 'fr': 'Terre cuite',
         'ar': 'فخار', 'ca': 'Terracuita', 'ro': 'Teracotă', 'pt': 'Terracota', 'el': 'Τερακότα',
+        'pl': 'Terakota',
     },
 }
 
@@ -1504,14 +1602,16 @@ POTTERY_SURF_TRAT = {
     'Invetriatura': {
         'en': 'Glazing', 'de': 'Glasur', 'es': 'Vidriado', 'fr': 'Vernissage',
         'ar': 'تزجيج', 'ca': 'Vidriat', 'ro': 'Smălțuire', 'pt': 'Vidramento', 'el': 'Εφυάλωση',
+        'pl': 'Szkliwienie',
     },
     'Ingobbiatura': {
         'en': 'Slipping', 'de': 'Engobe', 'es': 'Engobado', 'fr': 'Engobage',
         'ar': 'طلاء', 'ca': 'Engalbat', 'ro': 'Angobaj', 'pt': 'Engobe', 'el': 'Επίχριση',
+        'pl': 'Angobowanie',
     },
     'Nessuno': {
         'en': 'None', 'de': 'Keine', 'es': 'Ninguno', 'fr': 'Aucun',
-        'ar': 'لا يوجد', 'ca': 'Cap', 'ro': 'Niciunul', 'pt': 'Nenhum', 'el': 'Κανένα',
+        'ar': 'لا يوجد', 'ca': 'Cap', 'ro': 'Niciunul', 'pt': 'Nenhum', 'el': 'Κανένα', 'pl': 'Brak',
     },
 }
 
@@ -1521,27 +1621,27 @@ POTTERY_SURF_TRAT = {
 INVENTARIO_TIPO_REPERTO = {
     'Ceramica': {
         'en': 'Ceramic', 'de': 'Keramik', 'es': 'Cerámica', 'fr': 'Céramique',
-        'ar': 'خزف', 'ca': 'Ceràmica', 'ro': 'Ceramică', 'pt': 'Cerâmica', 'el': 'Κεραμική',
+        'ar': 'خزف', 'ca': 'Ceràmica', 'ro': 'Ceramică', 'pt': 'Cerâmica', 'el': 'Κεραμική', 'pl': 'Ceramika',
     },
     'Metallo': {
         'en': 'Metal', 'de': 'Metall', 'es': 'Metal', 'fr': 'Métal',
-        'ar': 'معدن', 'ca': 'Metall', 'ro': 'Metal', 'pt': 'Metal', 'el': 'Μέταλλο',
+        'ar': 'معدن', 'ca': 'Metall', 'ro': 'Metal', 'pt': 'Metal', 'el': 'Μέταλλο', 'pl': 'Metal',
     },
     'Vetro': {
         'en': 'Glass', 'de': 'Glas', 'es': 'Vidrio', 'fr': 'Verre',
-        'ar': 'زجاج', 'ca': 'Vidre', 'ro': 'Sticlă', 'pt': 'Vidro', 'el': 'Γυαλί',
+        'ar': 'زجاج', 'ca': 'Vidre', 'ro': 'Sticlă', 'pt': 'Vidro', 'el': 'Γυαλί', 'pl': 'Szkło',
     },
     'Osso': {
         'en': 'Bone', 'de': 'Knochen', 'es': 'Hueso', 'fr': 'Os',
-        'ar': 'عظم', 'ca': 'Os', 'ro': 'Os', 'pt': 'Osso', 'el': 'Οστό',
+        'ar': 'عظم', 'ca': 'Os', 'ro': 'Os', 'pt': 'Osso', 'el': 'Οστό', 'pl': 'Kość',
     },
     'Moneta': {
         'en': 'Coin', 'de': 'Münze', 'es': 'Moneda', 'fr': 'Monnaie',
-        'ar': 'عملة', 'ca': 'Moneda', 'ro': 'Monedă', 'pt': 'Moeda', 'el': 'Νόμισμα',
+        'ar': 'عملة', 'ca': 'Moneda', 'ro': 'Monedă', 'pt': 'Moeda', 'el': 'Νόμισμα', 'pl': 'Moneta',
     },
     'Laterizio': {
         'en': 'Brick', 'de': 'Ziegel', 'es': 'Ladrillo', 'fr': 'Brique',
-        'ar': 'آجر', 'ca': 'Maó', 'ro': 'Cărămidă', 'pt': 'Tijolo', 'el': 'Τούβλο',
+        'ar': 'آجر', 'ca': 'Maó', 'ro': 'Cărămidă', 'pt': 'Tijolo', 'el': 'Τούβλο', 'pl': 'Cegła',
     },
 }
 
@@ -1549,17 +1649,18 @@ INVENTARIO_DEFINIZIONE = {
     'Frammento di ciotola': {
         'en': 'Bowl fragment', 'de': 'Schalenfragment', 'es': 'Fragmento de cuenco',
         'fr': 'Fragment de bol', 'ar': 'شظية وعاء', 'ca': 'Fragment de bol',
-        'ro': 'Fragment de bol', 'pt': 'Fragmento de tigela', 'el': 'Θραύσμα λεκάνης',
+        'ro': 'Fragment de bol', 'pt': 'Fragmento de tigela', 'el': 'Θραύσμα λεκάνης', 'pl': 'Fragment misy',
     },
     'Chiodo in ferro': {
         'en': 'Iron nail', 'de': 'Eisennagel', 'es': 'Clavo de hierro',
         'fr': 'Clou en fer', 'ar': 'مسمار حديدي', 'ca': 'Clau de ferro',
-        'ro': 'Cui de fier', 'pt': 'Prego de ferro', 'el': 'Σιδερένιο καρφί',
+        'ro': 'Cui de fier', 'pt': 'Prego de ferro', 'el': 'Σιδερένιο καρφί', 'pl': 'Gwóźdź żelazny',
     },
     'Frammento di vetro': {
         'en': 'Glass fragment', 'de': 'Glasfragment', 'es': 'Fragmento de vidrio',
         'fr': 'Fragment de verre', 'ar': 'شظية زجاج', 'ca': 'Fragment de vidre',
         'ro': 'Fragment de sticlă', 'pt': 'Fragmento de vidro', 'el': 'Θραύσμα γυαλιού',
+        'pl': 'Fragment szkła',
     },
     'Frammento di osso lavorato': {
         'en': 'Worked bone fragment', 'de': 'Bearbeitetes Knochenfragment',
@@ -1567,37 +1668,42 @@ INVENTARIO_DEFINIZIONE = {
         'ar': 'شظية عظم مشغول', 'ca': "Fragment d'os treballat",
         'ro': 'Fragment de os prelucrat', 'pt': 'Fragmento de osso trabalhado',
         'el': 'Θραύσμα κατεργασμένου οστού',
+        'pl': 'Fragment obrobionej kości',
     },
     'Moneta in bronzo': {
         'en': 'Bronze coin', 'de': 'Bronzemünze', 'es': 'Moneda de bronce',
         'fr': 'Monnaie en bronze', 'ar': 'عملة برونزية', 'ca': 'Moneda de bronze',
-        'ro': 'Monedă de bronz', 'pt': 'Moeda de bronze', 'el': 'Χάλκινο νόμισμα',
+        'ro': 'Monedă de bronz', 'pt': 'Moeda de bronze', 'el': 'Χάλκινο νόμισμα', 'pl': 'Moneta z brązu',
     },
     'Frammento di piatto': {
         'en': 'Plate fragment', 'de': 'Tellerfragment', 'es': 'Fragmento de plato',
         'fr': "Fragment d'assiette", 'ar': 'شظية صحن', 'ca': 'Fragment de plat',
         'ro': 'Fragment de farfurie', 'pt': 'Fragmento de prato', 'el': 'Θραύσμα πιάτου',
+        'pl': 'Fragment talerza',
     },
     'Frammento di laterizio': {
         'en': 'Brick fragment', 'de': 'Ziegelfragment', 'es': 'Fragmento de ladrillo',
         'fr': 'Fragment de brique', 'ar': 'شظية آجر', 'ca': 'Fragment de maó',
         'ro': 'Fragment de cărămidă', 'pt': 'Fragmento de tijolo', 'el': 'Θραύσμα πλίνθου',
+        'pl': 'Fragment cegły',
     },
     'Fibbia in bronzo': {
         'en': 'Bronze buckle', 'de': 'Bronzeschnalle', 'es': 'Hebilla de bronce',
         'fr': 'Boucle en bronze', 'ar': 'إبزيم برونزي', 'ca': 'Sivella de bronze',
-        'ro': 'Cataramă de bronz', 'pt': 'Fivela de bronze', 'el': 'Χάλκινη πόρπη',
+        'ro': 'Cataramă de bronz', 'pt': 'Fivela de bronze', 'el': 'Χάλκινη πόρπη', 'pl': 'Sprzączka z brązu',
     },
     'Frammento di brocca': {
         'en': 'Jug fragment', 'de': 'Krugfragment', 'es': 'Fragmento de jarra',
         'fr': 'Fragment de cruche', 'ar': 'شظية إبريق', 'ca': 'Fragment de gerra',
         'ro': 'Fragment de ulcior', 'pt': 'Fragmento de jarro', 'el': 'Θραύσμα κανάτας',
+        'pl': 'Fragment dzbana',
     },
     'Frammento di bicchiere': {
         'en': 'Drinking glass fragment', 'de': 'Trinkglasfragment',
         'es': 'Fragmento de vaso', 'fr': 'Fragment de verre à boire',
         'ar': 'شظية كأس', 'ca': 'Fragment de got',
         'ro': 'Fragment de pahar', 'pt': 'Fragmento de copo', 'el': 'Θραύσμα ποτηριού',
+        'pl': 'Fragment szklanki',
     },
 }
 
@@ -1605,11 +1711,13 @@ INVENTARIO_CRITERIO = {
     'Per classe': {
         'en': 'By class', 'de': 'Nach Klasse', 'es': 'Por clase', 'fr': 'Par classe',
         'ar': 'حسب الفئة', 'ca': 'Per classe', 'ro': 'Pe clasă', 'pt': 'Por classe', 'el': 'Κατά κατηγορία',
+        'pl': 'Według klasy',
     },
     'Per reperto singolo': {
         'en': 'By single find', 'de': 'Nach Einzelfund', 'es': 'Por hallazgo individual',
         'fr': 'Par objet individuel', 'ar': 'حسب القطعة', 'ca': 'Per objecte individual',
         'ro': 'Pe obiect individual', 'pt': 'Por achado individual', 'el': 'Κατά μεμονωμένο εύρημα',
+        'pl': 'Według pojedynczego zabytku',
     },
 }
 
@@ -1620,24 +1728,25 @@ PERIOD_DESC_EXTRA = {
         'es': 'Siglo XIII-XIV', 'fr': 'XIIIe-XIVe siècle',
         'ar': 'القرن 13-14', 'ca': 'Segle XIII-XIV',
         'ro': 'Secolul XIII-XIV', 'pt': 'Século XIII-XIV', 'el': '13ος-14ος αιώνας',
+        'pl': 'XIII wiek - XIV wiek',
     },
     'XV secolo - XVI secolo': {
         'en': '15th-16th century', 'de': '15.-16. Jahrhundert',
         'es': 'Siglo XV-XVI', 'fr': 'XVe-XVIe siècle',
         'ar': 'القرن 15-16', 'ca': 'Segle XV-XVI',
-        'ro': 'Secolul XV-XVI', 'pt': 'Século XV-XVI', 'el': '15ος-16ος αιώνας',
+        'ro': 'Secolul XV-XVI', 'pt': 'Século XV-XVI', 'el': '15ος-16ος αιώνας', 'pl': 'XV wiek - XVI wiek',
     },
     'XIV secolo': {
         'en': '14th century', 'de': '14. Jahrhundert',
         'es': 'Siglo XIV', 'fr': 'XIVe siècle',
         'ar': 'القرن الرابع عشر', 'ca': 'Segle XIV',
-        'ro': 'Secolul XIV', 'pt': 'Século XIV', 'el': '14ος αιώνας',
+        'ro': 'Secolul XIV', 'pt': 'Século XIV', 'el': '14ος αιώνας', 'pl': 'XIV wiek',
     },
     'XIV-XV secolo': {
         'en': '14th-15th century', 'de': '14.-15. Jahrhundert',
         'es': 'Siglo XIV-XV', 'fr': 'XIVe-XVe siècle',
         'ar': 'القرن 14-15', 'ca': 'Segle XIV-XV',
-        'ro': 'Secolul XIV-XV', 'pt': 'Século XIV-XV', 'el': '14ος-15ος αιώνας',
+        'ro': 'Secolul XIV-XV', 'pt': 'Século XIV-XV', 'el': '14ος-15ος αιώνας', 'pl': 'XIV-XV wiek',
     },
 }
 

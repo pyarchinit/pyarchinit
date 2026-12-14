@@ -69,6 +69,8 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         MSG_BOX_TITLE = "PyArchInit - Painel de Obra"
     elif L == 'el':
         MSG_BOX_TITLE = "PyArchInit - \u03a0\u03af\u03bd\u03b1\u03ba\u03b1\u03c2 \u0395\u03c1\u03b3\u03bf\u03c4\u03b1\u03be\u03af\u03bf\u03c5"
+    elif L == 'pl':
+        MSG_BOX_TITLE = "PyArchInit - Panel wykopalisk"
     else:
         MSG_BOX_TITLE = "PyArchInit - Site Dashboard"
 
@@ -171,6 +173,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 'ro': ('Vezi 2D', 'Vezi 3D', 'Export 2DM + 3D'),
                 'pt': ('Ver 2D', 'Ver 3D', 'Exportar 2DM + 3D'),
                 'el': ('Προβολή 2D', 'Προβολή 3D', 'Εξαγωγή 2DM + 3D'),
+                'pl': ('Pokaż 2D', 'Pokaż 3D', 'Eksportuj 2DM + 3D'),
             }
             lbl_2d, lbl_3d, lbl_mesh = labels.get(self.L, labels['en'])
 
@@ -259,6 +262,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 'ro': 'Ziduri / Structuri:',
                 'pt': 'Muros / Estruturas:',
                 'el': '\u03a4\u03bf\u03af\u03c7\u03bf\u03b9 / \u0394\u03bf\u03bc\u03ad\u03c2:',
+                'pl': 'Mury / Struktury:',
             }
             lbl_text = labels.get(self.L, labels['en'])
 
@@ -479,6 +483,14 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 'days': '\u0395\u03ba\u03c4\u03b9\u03bc\u03ce\u03bc\u03b5\u03bd\u03b5\u03c2 \u03b7\u03bc\u03ad\u03c1\u03b5\u03c2:',
                 'daily_cost': '\u0397\u03bc\u03b5\u03c1\u03ae\u03c3\u03b9\u03bf \u03ba\u03cc\u03c3\u03c4\u03bf\u03c2:',
             },
+            'pl': {
+                'title': 'Analiza kosztów',
+                'cost_m3': 'Koszt jednostkowy:',
+                'prod_rate': 'Wydajność:',
+                'total_cost': 'Koszt całkowity:',
+                'days': 'Szacowana liczba dni:',
+                'daily_cost': 'Koszt dzienny:',
+            },
         }
         return T.get(self.L, T['en'])
 
@@ -567,6 +579,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             'el': ('\u03a3\u03cd\u03bd\u03bf\u03c8\u03b7',
                    '\u0395\u03c0\u03b9\u03bc\u03b5\u03c4\u03c1\u03ae\u03c3\u03b5\u03b9\u03c2',
                    '\u0395\u03be\u03b1\u03b3\u03c9\u03b3\u03ae'),
+            'pl': ('Podsumowanie', 'Obmiar', 'Eksport'),
         }
         return T.get(self.L, T['en'])
 
@@ -687,6 +700,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 'ro': 'Export panou:',
                 'pt': 'Exporta\u00e7\u00e3o do painel:',
                 'el': '\u0395\u03be\u03b1\u03b3\u03c9\u03b3\u03ae \u03c0\u03af\u03bd\u03b1\u03ba\u03b1:',
+                'pl': 'Eksport raportu panelu:',
             }.get(self.L, 'Dashboard report export:'))
             f = export_info.font()
             f.setPointSize(11)
@@ -1090,6 +1104,20 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 'computo_group': 'Επιμετρήσεις',
                 'btn_calcola': 'Υπολογισμός', 'btn_salva': 'Αποθήκευση',
                 'btn_refresh': 'Ανανέωση', 'btn_pdf': 'Εξαγωγή PDF', 'btn_excel': 'Εξαγωγή CSV',
+            },
+            'pl': {
+                'title': 'pyArchInit - Panel wykopalisk',
+                'sito': 'Stanowisko', 'anno': 'Rok',
+                'budget_group': 'Podsumowanie budżetu',
+                'budget_prev': 'Planowane:', 'budget_spent': 'Wydane:',
+                'personnel_group': 'Personel',
+                'presenti': 'Obecni:', 'ferie': 'Urlop:', 'malattia': 'Chorobowe:',
+                'ore_mese': 'Suma godzin:', 'costo_mese': 'Koszt całkowity:',
+                'equip_group': 'Sprzęt',
+                'totali': 'Razem:', 'in_uso': 'W użyciu:', 'manutenzione': 'W konserwacji:',
+                'computo_group': 'Obmiar',
+                'btn_calcola': 'Oblicz', 'btn_salva': 'Zapisz',
+                'btn_refresh': 'Odśwież', 'btn_pdf': 'Eksportuj PDF', 'btn_excel': 'Eksportuj CSV',
             },
         }.get(lang, None)
         if t is None:
@@ -2202,6 +2230,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             'ro': 'Buget pe Categorie',
             'pt': 'Orçamento por Categoria',
             'el': 'Προϋπολογισμός ανά Κατηγορία',
+            'pl': 'Budżet według kategorii',
         }
         return titles.get(self.L, titles['en'])
 
@@ -2750,6 +2779,34 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                     'cut_volume': '\u0395\u03ba\u03c3\u03ba\u03b1\u03c6\u03ae',
                     'fill_volume': '\u03a0\u03bb\u03ae\u03c1\u03c9\u03c3\u03b7',
                     'total_computi': 'N. \u0395\u03b3\u03b3\u03c1\u03b1\u03c6\u03ce\u03bd',
+                },
+                'pl': {
+                    'title': 'Panel wykopalisk',
+                    'subtitle': 'Podsumowanie operacyjne',
+                    'site': 'Stanowisko', 'year': 'Rok', 'generated': 'Wygenerowano',
+                    'budget_section': 'Podsumowanie budżetu',
+                    'budget_headers': ['Kategoria', 'Opis', 'Planowane', 'Rzeczywiste', 'Różnica'],
+                    'total': 'RAZEM', 'budgeted': 'Planowane', 'actual': 'Rzeczywiste',
+                    'personnel_section': 'Personel',
+                    'pers_headers': ['Imię', 'Nazwisko', 'Rola', 'Umowa', 'E-mail', 'Stawka dzienna'],
+                    'equip_section': 'Inwentarz sprzętu',
+                    'equip_headers': ['Kod', 'Nazwa', 'Kategoria', 'Marka', 'Model', 'Stan'],
+                    'statistics': 'Statystyki',
+                    'total_personnel': 'Personel razem',
+                    'total_equipment': 'Sprzęt razem',
+                    'budget_variance': 'Odchylenie budżetu',
+                    'budget_chart': 'Budżet według kategorii',
+                    'page': 'Strona',
+                    'footer': 'pyArchInit - Zarządzanie danymi archeologicznymi',
+                    'no_data': 'Brak dostępnych danych',
+                    'computo_section': 'Obmiar',
+                    'computo_headers': ['Data', 'Typ', 'Nazwa', 'Powierzchnia (m\u00b2)',
+                                         'Objętość (m\u00b3)', 'Rzędna min', 'Rzędna max', 'Uwagi'],
+                    'total_area': 'Powierzchnia całkowita',
+                    'total_volume': 'Objętość całkowita',
+                    'cut_volume': 'Wykop',
+                    'fill_volume': 'Nasyp',
+                    'total_computi': 'Liczba rekordów',
                 },
                 'ar': {
                     'title': '\u0644\u0648\u062d\u0629 \u0627\u0644\u0642\u064a\u0627\u062f\u0629',
@@ -3333,6 +3390,14 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                                         '\u039a\u03cc\u03c3\u03c4\u03bf\u03c2 (\u20ac)',
                                         '\u0397\u03bc\u03ad\u03c1\u03b5\u03c2',
                                         '\u039a\u03cc\u03c3\u03c4\u03bf\u03c2/\u03b7\u03bc (\u20ac)'],
+                },
+                'pl': {
+                    'sec': 'Analiza kosztów', 'cost_m3': 'Koszt jednostkowy',
+                    'prod': 'Wydajność', 'cost_tot': 'Koszt całkowity',
+                    'days': 'Szacowana liczba dni', 'cost_day': 'Koszt dzienny',
+                    'record_headers': ['Data', 'Typ', 'Objętość (m\u00b3)',
+                                        'Koszt (\u20ac)', 'Dni',
+                                        'Koszt/dzień (\u20ac)'],
                 },
                 'ar': {
                     'sec': '\u062a\u062d\u0644\u064a\u0644 \u0627\u0644\u062a\u0643\u0627\u0644\u064a\u0641',

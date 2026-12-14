@@ -26,6 +26,7 @@ Available Languages
    ro/index
    pt/index
    el/index
+   pl/index
 
 About PyArchInit
 ================

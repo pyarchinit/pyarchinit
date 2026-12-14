@@ -90,6 +90,8 @@ latex_documents = [
      'PyArchInit Team', 'manual'),
     ('el/index', 'PyArchInit_Tutorials_EL.tex', 'PyArchInit Tutorials - Ellinika',
      'PyArchInit Team', 'manual'),
+    ('pl/index', 'PyArchInit_Tutorials_PL.tex', 'PyArchInit Tutorials - Polski',
+     'PyArchInit Team', 'manual'),
     ('ar/index', 'PyArchInit_Tutorials_AR.tex', 'PyArchInit Tutorials - Arabi',
      'PyArchInit Team', 'manual'),
 ]

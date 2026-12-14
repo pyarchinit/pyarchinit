@@ -540,7 +540,7 @@ def test_la_lingua_parte_da_quella_della_narrativa_del_file(qgs, tmp_path, monke
     w = _scheda(tab, _file_del_file(tmp_path), monkeypatch)
     lingua = w.findChild(QComboBox, "lingua")
     assert lingua is not None and lingua.currentData() == "en"
-    assert lingua.count() == 10
+    assert lingua.count() == 11
 
 
 def test_senza_narrativa_la_lingua_e_quella_di_qgis(qgs, tmp_path, monkeypatch):

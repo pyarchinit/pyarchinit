@@ -544,7 +544,7 @@ El panel **Verifica rapporti** (verificar relaciones) reúne las verificaciones 
 | fases superpuestas, periodización que empieza después de terminar | **manual**, con una propuesta (por ejemplo el signo menos de los años a. C.) para marcar |
 | tipo de relación no válido, fase sin años | **solo aviso** |
 
-**Aplicar correcciones seleccionadas** escribe las correcciones marcadas tras una copia de seguridad, y **Deshacer última corrección** las quita. Desde la 5.19.3-alpha una unidad relacionada consigo misma es un autobucle aunque el grafo no guarde la arista: antes se tomaba por un recíproco ausente, y la corrección automática escribía una segunda relación de la ficha consigo misma. La corrección quita solo la entrada que nombra esa fila, no la UE con el mismo número de otra área. También desde la 5.19.3-alpha el panel habla los 10 idiomas de pyArchInit, botones y explicaciones de los problemas incluidos.
+**Aplicar correcciones seleccionadas** escribe las correcciones marcadas tras una copia de seguridad, y **Deshacer última corrección** las quita. Desde la 5.19.3-alpha una unidad relacionada consigo misma es un autobucle aunque el grafo no guarde la arista: antes se tomaba por un recíproco ausente, y la corrección automática escribía una segunda relación de la ficha consigo misma. La corrección quita solo la entrada que nombra esa fila, no la UE con el mismo número de otra área. También desde la 5.19.3-alpha el panel habla todos los idiomas de pyArchInit (11 desde la 5.25.0), botones y explicaciones de los problemas incluidos.
 
 ---
 

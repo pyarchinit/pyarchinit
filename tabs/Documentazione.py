@@ -321,6 +321,30 @@ class pyarchinit_Documentazione(QDialog, MAIN_DIALOG_CLASS):
             "Σχεδιαστής",
             "Σημειώσεις",
         ]
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Nazwa dokumentu": "nome_doc",
+            "Data": "data",
+            "Typ dokumentacji": "tipo_documentazione",
+            "Źródło": "sorgente",
+            "Skala": "scala",
+            "Rysownik": "disegnatore",
+            "Uwagi": "note",
+        }
+
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Nazwa dokumentu",
+            "Data",
+            "Typ dokumentacji",
+            "Źródło",
+            "Skala",
+            "Rysownik",
+            "Uwagi",
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -372,6 +396,7 @@ class pyarchinit_Documentazione(QDialog, MAIN_DIALOG_CLASS):
         "PT_BR": ['pt_BR','PT_BR'],
         "SL": ['sl_SL','sl','SL', 'SL_SL'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     HOME = os.environ['PYARCHINIT_HOME']

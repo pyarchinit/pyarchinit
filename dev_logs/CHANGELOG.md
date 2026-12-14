@@ -5,6 +5,36 @@
 
 ---
 
+## [feat] - 2026-12-14 — Polacco, undicesima lingua — 5.25.0-alpha
+
+#### Added / Aggiunto
+- **Polacco (`pl` / `pl_PL` / «Polski»)** in tutto il plugin, accanto alle altre dieci lingue: `i18n/pyarchinit_plugin_pl_PL.ts/.qm` (3373 messaggi), tutte le schede (`tabs/`), le finestre (`gui/`: StratiGraph, stanza, «Cosa è cambiato», provenienza, controllo rapporti, utenti, QField, info), i moduli (relazioni stratigrafiche `RELATIONSHIPS['pl']`, sigle **JS / JSM**, nomi dei livelli GIS, narrativa, matrix), i permessi, i dati d'esempio e gli script di traduzione.
+- **Esportazioni PDF in polacco**: `build_US_sheets_pl`, `build_Finds_sheets_pl`, `build_Tomba_sheets_pl`, `build_Fauna_sheets_pl`, `build_Struttura_sheets_pl` / `build_index_Struttura_pl`, `build_POTTERY_sheets_pl`, `build_UT_sheets_pl`, TMA, analisi UT. Struttura, Fauna, Ceramica, UT e analisi UT hanno etichette polacche; US, Reperti e Tomba usano l'impaginazione inglese, come il catalano. Font Cambria dove Helvetica/Vera non hanno ą ć ę ł ń ó ś ź ż.
+- **Guida in polacco**: 38 capitoli in `docs/tutorials/pl/` (`35_zarzadzanie_wykopaliskami.md`), `pl/index.rst`, `build_docs.py`, `conf.py`; il visualizzatore dei tutorial ha «Polski».
+- Tesauro del cantiere: righe `pl_PL` (SQLite 14.1–14.7, PostgreSQL 14.1–14.3), aggiunte anche ai DB già popolati.
+- Finché s3dgraphy non conosce il polacco, pyArchInit gli insegna le parole delle relazioni e JS/JSM (`modules/s3dgraphy/sync.graft_polish`).
+
+#### Changed / Modificato
+- Visualizzatore dei tutorial: una lingua senza schermate proprie (el, pt, ro, pl) usa quelle inglesi.
+- Tutorial 30 (11 lingue): il polacco ora è lingua dell'interfaccia; tutorial 37: `pl` fra le lingue del report.
+- `room_id_for` trasforma ł/Ł in l/L («Łódź» non perde più la L).
+- Scheda US in polacco: linguette e pulsanti tradotti.
+- Rapporti e sigle polacche riconosciuti ovunque, non solo nelle tendine: una riga portata da una stanza in una scheda JS/JSM riceve «Przykrywa», «Przecięty przez»… e non «Copre» (`_LANG_OF_CODE` JS/JSM → pl); il matrix Graphviz legge i rapporti di ogni lingua (`extended_matrix_renderer._to_italian`); i convertitori yEd (`dot.py`, `dottoxml.py`) conoscono JS/JSM; il colore delle US nel matrix di riserva vale per ogni lingua.
+- Scheda US, per tutte le lingue oltre a it/en/de: il controllo dei rapporti reciproci non salta più in silenzio i rapporti in spagnolo, francese, catalano, romeno, portoghese, greco, arabo e polacco; l'esportazione Excel divide posteriori/anteriori/contemporanei con le parole della lingua della scheda (prima solo inglesi, e «Fill» invece di «Fills»). Controllo definizione→rapporti anche in polacco (warstwa / wypełnisko / wkop).
+
+#### Fixed / Corretto
+- **PDF della scheda Tomba** in tutte le lingue tranne l'italiano: andava in errore (`'single_Tomba_pdf_sheet' object has no attribute 'orientamento_asse'`), perché le versioni tedesca e inglese (usata anche da fr/es/ar/ca/pl) leggevano dodici campi passati alla scheda Individui. Ora una sola impaginazione, quella italiana, con le etichette in it/en/de/fr/es/ca/pl (arabo con le etichette inglesi: Cambria non ha i caratteri arabi); scheda vuota e «&» nel testo non la rompono. `tests/utility/test_tomba_pdf_languages.py`.
+- Tutorial 32 (it, de): «Sketchy → Pannelli» → «Visualizza → Pannelli» / «Ansicht → Bedienfelder».
+
+#### Known / Noto
+- Già prima: romeno, portoghese e greco non hanno l'esportazione PDF dalle schede. Nessuna riga polacca nel tesauro delle schede (come ro/pt/el).
+
+#### Verified / Verificato
+- `tests/sync/test_polish_relations.py`: righe polacche → archi giusti, JS/JSM = US/USM, ritorno dalla stanza in polacco, reciproci, matrix Graphviz, yEd. Suite: 2769 passati.
+- QGIS reale con `userLocale=pl_PL`: schede Sito, US, Reperti, Struttura, Tomba, Fauna, Ceramica, Periodizzazione, Tesauro aperte in polacco; tutorial: 38 capitoli, 36 immagini trovate nel capitolo 02. PDF di prova con testo polacco senza caratteri mancanti (Struttura, Fauna, US, Ceramica, Reperti, UT, analisi UT, TMA).
+
+---
+
 ## [feat] - 2026-12-14 — s3dgraphy dev195: autore per nome e «Correggi provenienza sul nodo» — 5.24.0-alpha
 
 #### Added / Aggiunto

@@ -309,6 +309,7 @@ class pyarchinit_Pottery(QDialog, MAIN_DIALOG_CLASS):
         "RO": ['ro_RO', 'ro', 'RO', 'RO_RO'],
         "PT": ['pt_PT', 'pt', 'PT', 'PT_PT'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
 

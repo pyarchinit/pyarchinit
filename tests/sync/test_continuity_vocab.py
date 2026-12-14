@@ -5,9 +5,9 @@ import pytest
 from modules.s3dgraphy.sync import continuity_label, CONTINUITY_LABELS
 from s3dgraphy.rapporti import parse_rapporti
 
-_LANGS = ["it", "en", "de", "es", "fr", "pt", "ca", "ro", "ar", "el"]
+_LANGS = ["it", "en", "de", "es", "fr", "pt", "ca", "ro", "ar", "el", "pl"]
 
-def test_continuity_labels_cover_ten_languages():
+def test_continuity_labels_cover_eleven_languages():
     assert set(CONTINUITY_LABELS) == set(_LANGS)
     for lang in _LANGS:
         fwd = continuity_label(lang, "forward")

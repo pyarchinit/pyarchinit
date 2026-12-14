@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyArchInit - Kody tezaurusa (PL)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.5;
+            padding: 15px;
+            font-size: 13px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+            font-size: 1.5em;
+        }
+        .nav {
+            background: #2c3e50;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+        .nav a {
+            color: #3498db;
+            text-decoration: none;
+            margin: 3px;
+            padding: 4px 8px;
+            background: #34495e;
+            border-radius: 3px;
+            display: inline-block;
+            font-size: 12px;
+        }
+        .nav a:hover { background: #3498db; color: #fff; }
+        .table-section {
+            background: #fff;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .table-header {
+            background: #3498db;
+            color: #fff;
+            padding: 10px 15px;
+        }
+        .table-header h2 { margin: 0; font-size: 1.2em; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #ecf0f1; color: #2c3e50; font-weight: 600; }
+        tr:hover { background: #f8f9fa; }
+        .code {
+            font-family: 'Courier New', monospace;
+            background: #e8f4fc;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #2980b9;
+            font-weight: bold;
+        }
+        .example { color: #7f8c8d; font-style: italic; font-size: 0.9em; }
+        footer { text-align: center; padding: 15px; color: #7f8c8d; font-size: 0.85em; }
+    </style>
+</head>
+<body>
+    <h1>Kody tezaurusa PyArchInit</h1>
+    <p style="text-align:center; margin-bottom:15px; color:#666;">Język: <strong>Polski (PL)</strong></p>
+
+    <div class="nav">
+        <a href="#site">Stanowisko</a>
+        <a href="#us">JS/JSM</a>
+        <a href="#struttura">Struktura</a>
+        <a href="#tomba">Grób</a>
+        <a href="#materiali">Inw. zabytków</a>
+        <a href="#campioni">Próbki</a>
+        <a href="#individui">Osobniki</a>
+        <a href="#documentazione">Dokumentacja</a>
+        <a href="#tma">TMA</a>
+        <a href="#pottery">Ceramika</a>
+        <a href="#ut">UT</a>
+        <a href="#fauna">Fauna</a>
+    </div>
+
+    <!-- SITE -->
+    <div class="table-section" id="site">
+        <div class="table-header"><h2>Karta stanowiska (site_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">1.1</span></td><td>Definicja stanowiska</td><td>Rodzaj interwencji lub definicja stanowiska archeologicznego</td><td class="example">Wykopaliska stratygraficzne, Sondaż, Prospekcja</td></tr>
+            <tr><td><span class="code">1.2</span></td><td>Państwo</td><td>Państwo, w którym znajduje się stanowisko</td><td class="example">Polska, Włochy, Grecja</td></tr>
+            <tr><td><span class="code">1.3</span></td><td>Region</td><td>Region administracyjny stanowiska</td><td class="example">Mazowsze, Małopolska, Wielkopolska</td></tr>
+            <tr><td><span class="code">1.4</span></td><td>Powiat</td><td>Powiat, w którym leży stanowisko</td><td class="example">Kraków, Poznań, Gdańsk</td></tr>
+            <tr><td><span class="code">1.5</span></td><td>Gmina</td><td>Gmina, w której znajduje się stanowisko</td><td class="example">Biskupin, Kraków, Wiślica</td></tr>
+        </table>
+    </div>
+
+    <!-- SU/WSU -->
+    <div class="table-section" id="us">
+        <div class="table-header"><h2>Karta JS/JSM (us_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">2.1</span></td><td>Sektor</td><td>Sektor wykopu</td><td class="example">A, B, C, 1, 2, 3</td></tr>
+            <tr><td><span class="code">2.2</span></td><td>Urząd konserwatorski</td><td>Właściwy organ</td><td class="example">WUOZ Kraków, WUOZ Poznań</td></tr>
+            <tr><td><span class="code">2.3</span></td><td>Definicja stratygraficzna</td><td>Fizyczna definicja warstwy</td><td class="example">Warstwa, Wkop, Wypełnisko, Depozyt</td></tr>
+            <tr><td><span class="code">2.4</span></td><td>Definicja interpretacyjna</td><td>Interpretacja funkcjonalna</td><td class="example">Rumowisko, Posadzka, Fundament</td></tr>
+            <tr><td><span class="code">2.5</span></td><td>Funkcja statyczna (JSM)</td><td>Funkcja konstrukcyjna murów</td><td class="example">Nośna, Działowa, Fundamentowa</td></tr>
+            <tr><td><span class="code">2.6</span></td><td>Konsystencja spoiwa (JSM)</td><td>Konsystencja spoiwa w murach</td><td class="example">Zwięzła, Krucha, Plastyczna</td></tr>
+            <tr><td><span class="code">2.7</span></td><td>Konsystencja/Tekstura</td><td>Tekstura warstwy</td><td class="example">Zwarta, Luźna, Piaszczysta</td></tr>
+            <tr><td><span class="code">2.8</span></td><td>Metoda eksploracji</td><td>Zastosowana technika eksploracji</td><td class="example">Stratygraficzna, Ręczna, Mechaniczna</td></tr>
+            <tr><td><span class="code">2.9</span></td><td>Formowanie</td><td>Pochodzenie warstwy</td><td class="example">Naturalne, Antropogeniczne, Sztuczne</td></tr>
+            <tr><td><span class="code">2.10</span></td><td>Sposób powstania</td><td>Proces powstania</td><td class="example">Akumulacja, Usunięcie, Budowa</td></tr>
+            <tr><td><span class="code">2.11</span></td><td>Konsystencja</td><td>Konsystencja warstwy</td><td class="example">Zwarta, Krucha, Plastyczna, Luźna</td></tr>
+            <tr><td><span class="code">2.12</span></td><td>Stan zachowania</td><td>Stan zachowania warstwy</td><td class="example">Dobry, Średni, Zły, Bardzo zły</td></tr>
+            <tr><td><span class="code">2.13</span></td><td>Próbki</td><td>Rodzaje pobranych próbek</td><td class="example">Węgiel drzewny, Gleba, Malakofauna</td></tr>
+            <tr><td><span class="code">2.14</span></td><td>Składniki organiczne</td><td>Obecny materiał organiczny</td><td class="example">Kości, Drewno, Nasiona, Węgiel drzewny</td></tr>
+            <tr><td><span class="code">2.15</span></td><td>Wtręty</td><td>Materiały zawarte w warstwie</td><td class="example">Cegły, Ceramika, Kamienie, Zaprawa</td></tr>
+            <tr><td><span class="code">2.16</span></td><td>Autor karty</td><td>Imię i nazwisko autora karty</td><td class="example">Imię i nazwisko operatora</td></tr>
+            <tr><td><span class="code">2.17</span></td><td>Dokumentujący</td><td>Imię i nazwisko dokumentującego</td><td class="example">Imię i nazwisko operatora</td></tr>
+            <tr><td><span class="code">2.18</span></td><td>Kierownik naukowy</td><td>Kierownik naukowy badań</td><td class="example">Imię i nazwisko kierownika</td></tr>
+            <tr><td><span class="code">2.19</span></td><td>Dokumentacja</td><td>Rodzaj dokumentacji</td><td class="example">Zdjęcie, Plan, Przekrój, Widok</td></tr>
+            <tr><td><span class="code">2.20</span></td><td>Typologia wątku</td><td>Typologia wątku murarskiego (JSM)</td><td class="example">Opus quadratum, Opus incertum, Opus reticulatum</td></tr>
+            <tr><td><span class="code">2.21</span></td><td>Przekrój muru</td><td>Przekrój muru (JSM)</td><td class="example">Z rdzeniem z gruzu, Pełny, Skrzynkowy</td></tr>
+            <tr><td><span class="code">2.22</span></td><td>Analizowana powierzchnia</td><td>Analizowana powierzchnia lica muru (JSM)</td><td class="example">Lico zewnętrzne, Lico wewnętrzne</td></tr>
+            <tr><td><span class="code">2.23</span></td><td>Orientacja</td><td>Orientacja jednostki</td><td class="example">N-S, E-W, NE-SW</td></tr>
+            <tr><td><span class="code">2.24</span></td><td>Materiał cegieł</td><td>Materiał cegieł (JSM)</td><td class="example">Cegły, Płytki, Dachówki</td></tr>
+            <tr><td><span class="code">2.25</span></td><td>Obróbka cegieł</td><td>Obróbka cegieł (JSM)</td><td class="example">Ręczne, Formowane</td></tr>
+            <tr><td><span class="code">2.26</span></td><td>Konsystencja cegieł</td><td>Konsystencja cegieł (JSM)</td><td class="example">Zwarta, Krucha</td></tr>
+            <tr><td><span class="code">2.27</span></td><td>Kształt cegieł</td><td>Kształt cegieł (JSM)</td><td class="example">Prostokątny, Kwadratowy, Fragmentaryczny</td></tr>
+            <tr><td><span class="code">2.28</span></td><td>Kolor cegieł</td><td>Kolor cegieł (JSM)</td><td class="example">Czerwony, Żółty, Pomarańczowy</td></tr>
+            <tr><td><span class="code">2.29</span></td><td>Masa cegieł</td><td>Masa cegieł (JSM)</td><td class="example">Drobnoziarnista, Gruboziarnista</td></tr>
+            <tr><td><span class="code">2.30</span></td><td>Materiał kamieni</td><td>Materiał kamieni (JSM)</td><td class="example">Wapień, Piaskowiec, Tuf</td></tr>
+            <tr><td><span class="code">2.31</span></td><td>Konsystencja kamieni</td><td>Konsystencja kamieni (JSM)</td><td class="example">Zwarta, Krucha</td></tr>
+            <tr><td><span class="code">2.32</span></td><td>Kształt kamieni</td><td>Kształt kamieni (JSM)</td><td class="example">Ciosowy, Łamany, Nieregularny</td></tr>
+            <tr><td><span class="code">2.33</span></td><td>Kolor kamieni</td><td>Kolor kamieni (JSM)</td><td class="example">Szary, Biały, Żółtawy</td></tr>
+            <tr><td><span class="code">2.34</span></td><td>Cięcie kamieni</td><td>Cięcie kamieni (JSM)</td><td class="example">Łupany, Cięty piłą, Ciosany dłutem</td></tr>
+            <tr><td><span class="code">2.35</span></td><td>Układ kamieni</td><td>Układ kamieni (JSM)</td><td class="example">Warstwowy, W jodełkę, Nieregularny</td></tr>
+            <tr><td><span class="code">2.36</span></td><td>Układ</td><td>Układ muru (JSM)</td><td class="example">W poziomych warstwach, Nieregularny</td></tr>
+            <tr><td><span class="code">2.37</span></td><td>Technika murarska</td><td>Technika murarska (JSM)</td><td class="example">Mur z rdzeniem z gruzu, Opus listatum, Mur na sucho</td></tr>
+            <tr><td><span class="code">2.38</span></td><td>Moduł</td><td>Moduł muru (JSM)</td><td class="example">4 warstwy na 60 cm</td></tr>
+            <tr><td><span class="code">2.39</span></td><td>Kruszywo</td><td>Kruszywo zaprawy (JSM)</td><td class="example">Piasek, Żwir, Cocciopesto</td></tr>
+            <tr><td><span class="code">2.40</span></td><td>Rodzaj spoiwa</td><td>Rodzaj spoiwa (JSM)</td><td class="example">Zaprawa wapienna, Glina, Cement</td></tr>
+            <tr><td><span class="code">2.41</span></td><td>Wykończenie</td><td>Wykończenie spoin (JSM)</td><td class="example">Fugowane, Licowane, Brak</td></tr>
+            <tr><td><span class="code">2.42</span></td><td>Obróbka</td><td>Obróbka powierzchni (JSM)</td><td class="example">Groszkowana, Dłutowana zębakiem, Gładka</td></tr>
+            <tr><td><span class="code">2.43</span></td><td>Obszar</td><td>Obszar wykopu</td><td class="example">1, 2, 3</td></tr>
+            <tr><td><span class="code">201.201</span></td><td>Kolor</td><td>Kolor warstwy</td><td class="example">Brązowy, Szary, Czarny, Żółty</td></tr>
+            <tr><td><span class="code">202.202</span></td><td>Kruszywa</td><td>Rodzaje kruszywa w spoiwie</td><td class="example">Piasek, Wapno, Cegły</td></tr>
+            <tr><td><span class="code">203.203</span></td><td>Wyeksplorowana</td><td>JS w całości wyeksplorowana</td><td class="example">Tak, Nie</td></tr>
+        </table>
+    </div>
+
+    <!-- STRUCTURE -->
+    <div class="table-section" id="struttura">
+        <div class="table-header"><h2>Karta struktury (struttura_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">6.1</span></td><td>Kod struktury</td><td>Kod identyfikacyjny</td><td class="example">STR, WAL, AMB, TOM, FOR, WEL, CIS, FLR</td></tr>
+            <tr><td><span class="code">6.2</span></td><td>Kategoria struktury</td><td>Kategoria ogólna</td><td class="example">Budowle cywilne, sakralne, grobowe, militarne, produkcyjne, Infrastruktura, Architektura wykuta w skale</td></tr>
+            <tr><td><span class="code">6.3</span></td><td>Typologia struktury</td><td>Typ szczegółowy</td><td class="example">Dom mieszkalny, Kościół, Nekropola, Fortyfikacja, Warsztat, Hypogeum, Jaskinia</td></tr>
+            <tr><td><span class="code">6.4</span></td><td>Definicja</td><td>Definicja struktury</td><td class="example">Mur obwodowy, Ściana działowa, Fundament, Próg, Komora wykuta w skale</td></tr>
+            <tr><td><span class="code">6.5</span></td><td>Użyte materiały</td><td>Materiały budowlane</td><td class="example">Kamień, Cegła, Zaprawa, Drewno, Ziemia, Otoczaki, Skała</td></tr>
+            <tr><td><span class="code">6.6</span></td><td>Typ elementu konstrukcyjnego</td><td>Elementy konstrukcyjne</td><td class="example">Łuk, Kolumna, Filar, Sklepienie, Posadzka, Próg</td></tr>
+            <tr><td><span class="code">6.7</span></td><td>Rodzaj pomiaru</td><td>Rodzaj pomiaru</td><td class="example">Długość, Szerokość, Wysokość, Grubość, Średnica, Głębokość</td></tr>
+            <tr><td><span class="code">6.8</span></td><td>Jednostka miary</td><td>Jednostki metryczne</td><td class="example">m, cm, mm</td></tr>
+            <tr><td><span class="code">6.9</span></td><td>Elementy architektoniczne AR</td><td>Elementy architektoniczne architektury wykutej w skale</td><td class="example">Łuk, Kolumna, Filar, Sklepienie, Nisza, Ława, Stopień, Wejście</td></tr>
+            <tr><td><span class="code">6.10</span></td><td>Czynniki oddziałujące</td><td>Czynniki degradacji</td><td class="example">Czynniki atmosferyczne, Działalność człowieka, Roślinność, Wilgoć, Zawalenie</td></tr>
+            <tr><td><span class="code">6.11</span></td><td>Fasada wejścia</td><td>Typ fasady wejścia</td><td class="example">W licu skały, Cofnięta, Wysunięta</td></tr>
+            <tr><td><span class="code">6.12</span></td><td>Elementy składowe</td><td>Części składowe struktury</td><td class="example">Dromos, Westybul, Cella, Przedsionek</td></tr>
+            <tr><td><span class="code">6.13</span></td><td>Artefakty</td><td>Rodzaj znalezionych artefaktów</td><td class="example">Ceramika, Metal, Szkło, Krzemień/kamień, Kość</td></tr>
+            <tr><td><span class="code">6.14</span></td><td>Definicja faz funkcjonalnych</td><td>Fazy użytkowania struktury</td><td class="example">Mieszkalna, Kultowa, Grobowa, Produkcyjna, Magazynowa, Pomieszczenie dla zwierząt</td></tr>
+            <tr><td><span class="code">6.15</span></td><td>Układ planu</td><td>Typ układu planu</td><td class="example">Osiowy, Poprzeczny, Krzyżowy, Kolisty, Nieregularny</td></tr>
+        </table>
+    </div>
+
+    <!-- BURIAL -->
+    <div class="table-section" id="tomba">
+        <div class="table-header"><h2>Karta grobu (tomba_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">7.1</span></td><td>Obrządek</td><td>Obrządek pogrzebowy</td><td class="example">Inhumacja, Kremacja</td></tr>
+            <tr><td><span class="code">7.2</span></td><td>Stan zachowania</td><td>Stan zachowania grobu</td><td class="example">Bardzo dobry, Dobry, Średni, Zły</td></tr>
+            <tr><td><span class="code">7.3</span></td><td>Przykrycie</td><td>Rodzaj przykrycia</td><td class="example">Dachówki, Płyta, Cappuccina</td></tr>
+            <tr><td><span class="code">7.4</span></td><td>Typ grobu</td><td>Typologia pochówku</td><td class="example">Cappuccina, Skrzynia, Enchytrismos</td></tr>
+            <tr><td><span class="code">7.5</span></td><td>Oznaczenie grobu</td><td>Obecność oznaczenia grobu</td><td class="example">Cippus, Stela</td></tr>
+            <tr><td><span class="code">7.6</span></td><td>Depozycja</td><td>Rodzaj depozycji</td><td class="example">Pierwotna, Wtórna</td></tr>
+            <tr><td><span class="code">7.7</span></td><td>Grób</td><td>Rodzaj pochówku</td><td class="example">Pojedynczy, Podwójny</td></tr>
+            <tr><td><span class="code">7.8</span></td><td>Obszar</td><td>Obszar wykopu</td><td class="example">1, 2, 3</td></tr>
+            <tr><td><span class="code">701.701</span></td><td>Brak przedmiotów</td><td>Grób bez przedmiotów</td><td class="example">Tak, Nie</td></tr>
+            <tr><td><span class="code">702.702</span></td><td>Wyposażenie grobowe</td><td>Obecność wyposażenia grobowego</td><td class="example">Tak, Nie</td></tr>
+        </table>
+    </div>
+
+    <!-- FINDS INVENTORY -->
+    <div class="table-section" id="materiali">
+        <div class="table-header"><h2>Karta inwentarza zabytków (inventario_materiali_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">3.1</span></td><td>Typ zabytku</td><td>Ogólny typ zabytku</td><td class="example">Zabytek ceramiczny, Zabytek metalowy, Zabytek szklany, Zabytek kamienny</td></tr>
+            <tr><td><span class="code">3.2</span></td><td>Klasa materiału</td><td>Klasa materiału</td><td class="example">Ceramika użytkowa, Ceramika kuchenna, Amfory, Ceramika cienkościenna</td></tr>
+            <tr><td><span class="code">3.3</span></td><td>Definicja</td><td>Definicja przedmiotu</td><td class="example">Amfora, Czarka, Talerz, Dzban</td></tr>
+            <tr><td><span class="code">3.4</span></td><td>Ilość</td><td>Liczba fragmentów</td><td class="example">1, 5, 10</td></tr>
+            <tr><td><span class="code">3.5</span></td><td>Rodzaj pomiaru</td><td>Rodzaj pomiaru</td><td class="example">Długość, Średnica, Grubość</td></tr>
+            <tr><td><span class="code">3.6</span></td><td>Jednostka miary</td><td>Jednostki metryczne</td><td class="example">mm, cm</td></tr>
+            <tr><td><span class="code">3.11</span></td><td>Obszar</td><td>Obszar wykopu</td><td class="example">1, 2, 3</td></tr>
+            <tr><td><span class="code">3.13</span></td><td>Datowanie</td><td>Datowanie zabytku</td><td class="example">I w. n.e., IV-V w.</td></tr>
+            <tr><td><span class="code">3.14</span></td><td>Autor karty</td><td>Imię i nazwisko autora karty</td><td class="example">Imię i nazwisko operatora</td></tr>
+            <tr><td><span class="code">301.301</span></td><td>Kompletny</td><td>Zabytek kompletny</td><td class="example">Tak, Nie</td></tr>
+        </table>
+    </div>
+
+    <!-- SAMPLES -->
+    <div class="table-section" id="campioni">
+        <div class="table-header"><h2>Karta próbek (campioni_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">4.1</span></td><td>Typ próbki</td><td>Rodzaj pobranej próbki</td><td class="example">Węgiel drzewny, Gleba, Malakofauna, Pyłki</td></tr>
+        </table>
+    </div>
+
+    <!-- INDIVIDUALS -->
+    <div class="table-section" id="individui">
+        <div class="table-header"><h2>Karta osobników (individui_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">8.1</span></td><td>Pozycja czaszki</td><td>Ułożenie czaszki</td><td class="example">Na prawo, Na lewo, Na wznak, Na twarz</td></tr>
+            <tr><td><span class="code">8.2</span></td><td>Pozycja szkieletu</td><td>Ogólne ułożenie szkieletu</td><td class="example">Na wznak, Na brzuchu, Na boku</td></tr>
+            <tr><td><span class="code">8.3</span></td><td>Orientacja osi</td><td>Orientacja osi ciała</td><td class="example">N-S, E-W, NE-SW</td></tr>
+            <tr><td><span class="code">8.4</span></td><td>Kończyny górne</td><td>Ułożenie kończyn górnych</td><td class="example">Wyprostowane, Zgięte, Na miednicy</td></tr>
+            <tr><td><span class="code">8.5</span></td><td>Kończyny dolne</td><td>Ułożenie kończyn dolnych</td><td class="example">Wyprostowane, Zgięte</td></tr>
+            <tr><td><span class="code">8.6</span></td><td>Obszar</td><td>Obszar wykopu</td><td class="example">A, B, 1, 2</td></tr>
+            <tr><td><span class="code">801.801</span></td><td>Tak/Nie</td><td>Wartości logiczne (Naruszony, Kompletny, W układzie anatomicznym)</td><td class="example">Tak, Nie</td></tr>
+        </table>
+    </div>
+
+    <!-- DOCUMENTATION -->
+    <div class="table-section" id="documentazione">
+        <div class="table-header"><h2>Karta dokumentacji (documentazione_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">9.1</span></td><td>Typ dokumentu</td><td>Typologia dokumentu</td><td class="example">Zdjęcie, Rysunek, Pomiar</td></tr>
+            <tr><td><span class="code">9.2</span></td><td>Źródło</td><td>Metoda lub źródło dokumentacji</td><td class="example">Pomiar bezpośredni, Fotogrametria, Skaner laserowy, Tachimetr</td></tr>
+        </table>
+    </div>
+
+    <!-- TMA -->
+    <div class="table-section" id="tma">
+        <div class="table-header"><h2>Karta TMA (tma_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">10.1</span></td><td>Nazwa miejsca</td><td>Miejsce przechowywania</td><td class="example">Muzeum, Magazyn</td></tr>
+            <tr><td><span class="code">10.2</span></td><td>Typ miejsca (LDCT)</td><td>Typ miejsca przechowywania materiału</td><td class="example">Magazyn, Składnica, Muzeum, Laboratorium</td></tr>
+            <tr><td><span class="code">10.3</span></td><td>Miejscowość</td><td>Miejscowość pochodzenia</td><td class="example">Akropol, Teatr rzymski, Nekropola</td></tr>
+            <tr><td><span class="code">10.4</span></td><td>Zakres chronologiczny (DTZG)</td><td>Ogólna chronologia materiału</td><td class="example">Okres rzymski, Epoka żelaza, Wczesne średniowiecze</td></tr>
+            <tr><td><span class="code">10.5</span></td><td>Rodzaj interwencji (SCAN)</td><td>Wykopaliska lub interwencja, z której pochodzi materiał</td><td class="example">Wykopaliska archeologiczne, Wykop sondażowy, Prospekcja powierzchniowa</td></tr>
+            <tr><td><span class="code">10.6</span></td><td>Sposób pozyskania (AINT)</td><td>Sposób pozyskania materiału</td><td class="example">Wykopaliska stratygraficzne, Odzysk, Darowizna, Zakup</td></tr>
+            <tr><td><span class="code">10.7</span></td><td>Obszar</td><td>Obszar pochodzenia</td><td class="example">Obszar 1, Sektor A</td></tr>
+            <tr><td><span class="code">10.8</span></td><td>Klasa</td><td>Klasa materiału</td><td class="example">Ceramika, Metal</td></tr>
+            <tr><td><span class="code">10.9</span></td><td>Kategoria</td><td>Kategoria przedmiotu</td><td class="example">Naczynia, Narzędzia</td></tr>
+            <tr><td><span class="code">10.12</span></td><td>Doprecyzowanie typologiczne</td><td>Typologia materiału powtarzalnego, używana także przez kartę inwentarza zabytków</td><td class="example">Amfora, Dzban, Czarka, Lampka</td></tr>
+            <tr><td><span class="code">10.15</span></td><td>Sektor</td><td>Sektor wykopu</td><td class="example">A, B, C</td></tr>
+        </table>
+    </div>
+
+    <!-- POTTERY -->
+    <div class="table-section" id="pottery">
+        <div class="table-header"><h2>Karta ceramiki (pottery_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">11.1</span></td><td>Masa ceramiczna</td><td>Typ masy ceramicznej</td><td class="example">Drobnoziarnista, Gruboziarnista</td></tr>
+            <tr><td><span class="code">11.2</span></td><td>Procent</td><td>Procent domieszek</td><td class="example">5%, 10%, 20%</td></tr>
+            <tr><td><span class="code">11.3</span></td><td>Materiał</td><td>Materiał ceramiczny</td><td class="example">Glina, Kaolin</td></tr>
+            <tr><td><span class="code">11.4</span></td><td>Forma</td><td>Forma naczynia</td><td class="example">Otwarta, Zamknięta</td></tr>
+            <tr><td><span class="code">11.5</span></td><td>Forma szczegółowa</td><td>Forma szczegółowa</td><td class="example">Czarka, Dzban, Amfora</td></tr>
+            <tr><td><span class="code">11.6</span></td><td>Rodzaj ceramiki</td><td>Typ ceramiki</td><td class="example">Terra sigillata, Ceramika użytkowa</td></tr>
+            <tr><td><span class="code">11.7</span></td><td>Munsell</td><td>Kolor Munsella</td><td class="example">7.5YR 6/4</td></tr>
+            <tr><td><span class="code">11.8</span></td><td>Opracowanie powierzchni</td><td>Opracowanie powierzchni</td><td class="example">Wygładzana, Angobowana</td></tr>
+            <tr><td><span class="code">11.9</span></td><td>Zdobienie zewnętrzne</td><td>Zdobienie zewnętrzne</td><td class="example">Malowane, Rytowane</td></tr>
+            <tr><td><span class="code">11.10</span></td><td>Zdobienie wewnętrzne</td><td>Zdobienie wewnętrzne</td><td class="example">Malowane, Wygładzane</td></tr>
+            <tr><td><span class="code">11.11</span></td><td>Koło garncarskie</td><td>Toczona na kole</td><td class="example">Tak, Nie</td></tr>
+            <tr><td><span class="code">11.12</span></td><td>Forma naczynia</td><td>Szczegółowa forma naczynia</td><td class="example">Misa, Pokrywka, Duży dzban, Czarka</td></tr>
+            <tr><td><span class="code">11.13</span></td><td>Obszar</td><td>Obszar wykopu</td><td class="example">Obszar A, Obszar B</td></tr>
+            <tr><td><span class="code">11.14</span></td><td>Rodzaj zdobienia</td><td>Technika zdobienia</td><td class="example">Malowane, Rytowane, Odciskane, Stemplowane</td></tr>
+            <tr><td><span class="code">11.15</span></td><td>Motyw zdobniczy</td><td>Motyw zdobienia</td><td class="example">Pasy, Linie, Geometryczny, Roślinny</td></tr>
+            <tr><td><span class="code">11.16</span></td><td>Położenie zdobienia</td><td>Zdobiona część naczynia</td><td class="example">Wylew, Szyjka, Bark, Brzusiec</td></tr>
+        </table>
+    </div>
+
+    <!-- UT -->
+    <div class="table-section" id="ut">
+        <div class="table-header"><h2>Karta UT (ut_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">12.1</span></td><td>Typ prospekcji</td><td>Rodzaj prospekcji</td><td class="example">Systematyczna, Intensywna</td></tr>
+            <tr><td><span class="code">12.2</span></td><td>Roślinność</td><td>Pokrycie roślinnością</td><td class="example">Zaorane, Ugór, Las</td></tr>
+            <tr><td><span class="code">12.3</span></td><td>Metoda GPS</td><td>Metoda pomiaru</td><td class="example">RTK, DGPS, Ręczny odbiornik</td></tr>
+            <tr><td><span class="code">12.4</span></td><td>Powierzchnia</td><td>Stan powierzchni</td><td class="example">Widoczna, Zakryta</td></tr>
+            <tr><td><span class="code">12.5</span></td><td>Dostępność</td><td>Dostępność terenu</td><td class="example">Dobra, Ograniczona</td></tr>
+            <tr><td><span class="code">12.6</span></td><td>Warunki pogodowe</td><td>Warunki pogodowe</td><td class="example">Pogodnie, Pochmurno</td></tr>
+            <tr><td><span class="code">12.7</span></td><td>Definicja UT</td><td>Definicja jednostki topograficznej</td><td class="example">Skupisko fragmentów ceramiki, Odsłonięta struktura</td></tr>
+        </table>
+    </div>
+
+    <!-- FAUNA -->
+    <div class="table-section" id="fauna">
+        <div class="table-header"><h2>Karta fauny (fauna_table)</h2></div>
+        <table>
+            <tr><th>Kod</th><th>Pole</th><th>Opis</th><th>Przykłady</th></tr>
+            <tr><td><span class="code">13.1</span></td><td>Kontekst</td><td>Kontekst odkrycia</td><td class="example">Domowy, Rytualny, Grobowy, Produkcyjny</td></tr>
+            <tr><td><span class="code">13.2</span></td><td>Metoda pozyskania</td><td>Metoda pozyskania kości</td><td class="example">Zbieranie ręczne, Przesiewanie, Flotacja</td></tr>
+            <tr><td><span class="code">13.3</span></td><td>Typ nagromadzenia</td><td>Typ nagromadzenia kości</td><td class="example">Pierwotne, Wtórne, Mieszane</td></tr>
+            <tr><td><span class="code">13.4</span></td><td>Typ depozycji</td><td>Sposób depozycji</td><td class="example">Intencjonalna, Naturalna, Nieznana</td></tr>
+            <tr><td><span class="code">13.5</span></td><td>Fragmentacja</td><td>Stopień fragmentacji kości</td><td class="example">Kompletne, Fragmentaryczne, Silnie rozdrobnione</td></tr>
+            <tr><td><span class="code">13.6</span></td><td>Stan zachowania</td><td>Stan zachowania kości (0=Bardzo dobry, 5=Zły)</td><td class="example">0 (Bardzo dobry), 1, 2, 3, 4, 5 (Zły)</td></tr>
+            <tr><td><span class="code">13.7</span></td><td>Wiarygodność stratygraficzna</td><td>Wiarygodność określenia</td><td class="example">Wysoka, Średnia, Niska</td></tr>
+            <tr><td><span class="code">13.8</span></td><td>Ślady spalenia</td><td>Obecność śladów spalenia</td><td class="example">Brak, Zwęglone, Przepalone (kalcynowane)</td></tr>
+            <tr><td><span class="code">13.9</span></td><td>Rodzaj spalenia</td><td>Rodzaj/przyczyna spalenia</td><td class="example">Gotowanie, Kremacja, Utylizacja</td></tr>
+            <tr><td><span class="code">13.10</span></td><td>Układ anatomiczny</td><td>Obecność układu anatomicznego</td><td class="example">W układzie, Częściowo w układzie, Poza układem</td></tr>
+            <tr><td><span class="code">13.11</span></td><td>Gatunek</td><td>Zidentyfikowany gatunek zwierzęcia</td><td class="example">Bos taurus, Ovis aries, Sus domesticus, Cervus elaphus</td></tr>
+            <tr><td><span class="code">13.12</span></td><td>Części szkieletu (PSI)</td><td>Zidentyfikowane części szkieletu</td><td class="example">Czaszka, Żuchwa, Kość ramienna, Kość udowa, Piszczel, Paliczki</td></tr>
+            <tr><td><span class="code">13.13</span></td><td>Element anatomiczny</td><td>Element anatomiczny do pomiarów</td><td class="example">Prawa kość ramienna, Lewa kość udowa, Prawa piszczel, Kość śródręcza</td></tr>
+            <tr><td><span class="code">13.14</span></td><td>Ślady tafonomiczne</td><td>Widoczne ślady tafonomiczne na kościach</td><td class="example">Ślady rzeźnicze, Ślady obgryzania, Wietrzenie, Ślady korzeni</td></tr>
+            <tr><td><span class="code">13.15</span></td><td>Charakterystyka tafonomiczna</td><td>Szczegółowy opis śladów tafonomicznych</td><td class="example">Ślady cięcia, Ślady rąbania, Złamania udarowe, Ślady zębów</td></tr>
+            <tr><td><span class="code">13.16</span></td><td>Szacowana liczba szczątków</td><td>Ilościowe oszacowanie szczątków kostnych</td><td class="example">Bardzo nieliczne (&lt;5), Nieliczne (5-20), Umiarkowane (21-50), Liczne</td></tr>
+        </table>
+    </div>
+
+    <footer>
+        <p>PyArchInit - Dokumentacja kodów tezaurusa v4.9</p>
+    </footer>
+</body>
+</html>

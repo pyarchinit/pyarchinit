@@ -280,7 +280,7 @@ def test_clear_form_state_survives_failing_counter():
 
 # ---- lingue ---------------------------------------------------------------
 
-_LANGS = ["it", "en", "de", "fr", "es", "ca", "ar", "pt", "ro", "el"]
+_LANGS = ["it", "en", "de", "fr", "es", "ca", "ar", "pt", "ro", "el", "pl"]
 
 
 def _fauna_status_x():
@@ -314,17 +314,17 @@ def _fauna_status_x():
     return out
 
 
-def test_all_ten_languages_have_both_texts():
+def test_all_eleven_languages_have_both_texts():
     for lang in _LANGS:
         tab = type("T", (), {"L": lang})()
         msg, label = SR.no_records_texts(tab)
         assert msg.strip() and label.strip(), lang
-    assert len(set(SR._TESTI)) == 10
+    assert len(set(SR._TESTI)) == 11
 
 
-def test_status_label_matches_fauna_for_its_seven_languages():
+def test_status_label_matches_fauna_for_its_eight_languages():
     fauna = _fauna_status_x()
-    assert set(fauna) == {"it", "de", "fr", "es", "ar", "ca", "en"}
+    assert set(fauna) == {"it", "de", "fr", "es", "ar", "ca", "en", "pl"}
     for lang, voce in fauna.items():
         assert SR._TESTI[lang][1] == voce, lang
 

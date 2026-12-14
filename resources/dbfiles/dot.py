@@ -22,8 +22,8 @@ import random
 import X11Colors
 
 # i18n unit type abbreviations — all language equivalents
-_ALL_US = ('US', 'SU', 'SE', 'UE', '\u03a3\u039c')  # ΣΜ
-_ALL_USM = ('USM', 'WSU', 'MSE', 'UEM', 'USZ', '\u03a4\u03a3\u039c')  # ΤΣΜ
+_ALL_US = ('US', 'SU', 'SE', 'UE', '\u03a3\u039c', 'JS')  # ΣΜ, JS (pl)
+_ALL_USM = ('USM', 'WSU', 'MSE', 'UEM', 'USZ', '\u03a4\u03a3\u039c', 'JSM')  # ΤΣΜ, JSM (pl)
 
 def _is_us(a):
     """Check if node label contains any US-type abbreviation."""

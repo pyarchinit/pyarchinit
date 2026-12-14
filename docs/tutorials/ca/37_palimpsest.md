@@ -152,7 +152,7 @@ Procediment:
 
 1. Tria el **Proveïdor AI** i el model al selector.
 2. Tria la **Llengua de l'informe** (totes les llengües de pyArchInit:
-   it, en, de, es, fr, pt, ca, ro, el, ar).
+   it, en, de, es, fr, pt, ca, ro, el, pl, ar).
 3. Prem **Genera report AI** (Genera informe AI): el text apareix en temps real.
 4. Desa com a **DOCX** (amb les figures incorporades) o **Markdown**.
 

@@ -544,7 +544,7 @@ El tauler **Verifica rapporti** (verificar relacions) reuneix les verificacions 
 | fases superposades, periodització que comença després d'acabar | **manual**, amb una proposta (per exemple el signe menys dels anys aC) per marcar |
 | tipus de relació no vàlid, fase sense anys | **només avís** |
 
-**Aplica les correccions seleccionades** escriu les correccions marcades després d'una còpia de seguretat, i **Desfés l'última correcció** les treu. Des de la 5.19.3-alpha una unitat relacionada amb ella mateixa és un autobucle encara que el graf no en guardi l'aresta: abans es prenia per un recíproc absent, i la correcció automàtica escrivia una segona relació de la fitxa amb ella mateixa. La correcció treu només l'entrada que anomena aquella fila, no la UE amb el mateix número d'una altra àrea. També des de la 5.19.3-alpha el tauler parla els 10 idiomes de pyArchInit, botons i explicacions dels problemes inclosos.
+**Aplica les correccions seleccionades** escriu les correccions marcades després d'una còpia de seguretat, i **Desfés l'última correcció** les treu. Des de la 5.19.3-alpha una unitat relacionada amb ella mateixa és un autobucle encara que el graf no en guardi l'aresta: abans es prenia per un recíproc absent, i la correcció automàtica escrivia una segona relació de la fitxa amb ella mateixa. La correcció treu només l'entrada que anomena aquella fila, no la UE amb el mateix número d'una altra àrea. També des de la 5.19.3-alpha el tauler parla tots els idiomes de pyArchInit (11 des de la 5.25.0), botons i explicacions dels problemes inclosos.
 
 ---
 

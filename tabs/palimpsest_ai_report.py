@@ -44,7 +44,7 @@ from modules.utility.llm_selector_widget import LLMSelectorWidget
 AI_LANGUAGES = [
     ("it", "Italiano"), ("en", "English"), ("de", "Deutsch"),
     ("es", "Español"), ("fr", "Français"), ("pt", "Português"),
-    ("ca", "Català"), ("ro", "Română"), ("el", "Ελληνικά"),
+    ("ca", "Català"), ("ro", "Română"), ("el", "Ελληνικά"), ("pl", "Polski"),
     ("ar", "العربية"),
 ]
 

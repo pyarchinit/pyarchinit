@@ -48,7 +48,9 @@ def room_id_for(site: str) -> str:
     with no Latin letters (Greek, Arabic) gets a short id stable for that name."""
     import hashlib
     import unicodedata
-    ascii_name = unicodedata.normalize("NFKD", site).encode("ascii", "ignore").decode()
+    # Polish ł/Ł has no NFKD decomposition: without this «Łódź» lost its L
+    site_latin = site.replace("ł", "l").replace("Ł", "L")
+    ascii_name = unicodedata.normalize("NFKD", site_latin).encode("ascii", "ignore").decode()
     slug = re.sub(r"[^a-z0-9.-]+", "-", ascii_name.strip().lower()).strip("-")
     if slug:
         return slug

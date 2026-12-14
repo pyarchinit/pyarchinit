@@ -1240,6 +1240,12 @@ class single_Finds_pdf_sheet(object):
         """
         return self.create_sheet_en()
 
+    def create_sheet_pl(self):
+        """Polish version of Finds sheet - uses English structure.
+        TODO: Add proper Polish translations for all labels.
+        """
+        return self.create_sheet_en()
+
 
 class Box_labels_Finds_pdf_sheet(object):
     def __init__(self, data, sito):
@@ -2689,6 +2695,19 @@ class generate_reperti_pdf(object):
             elements.append(single_finds_sheet.create_sheet_ca())
             elements.append(PageBreak())
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fitxa_Materials.pdf')
+        f = open(filename, "wb")
+        doc = SimpleDocTemplate(f)
+        doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
+        f.close()
+
+    def build_Finds_sheets_pl(self, records):
+        """Polish version"""
+        elements = []
+        for i in range(len(records)):
+            single_finds_sheet = single_Finds_pdf_sheet(records[i])
+            elements.append(single_finds_sheet.create_sheet_pl())
+            elements.append(PageBreak())
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Karta_Zabytkow.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)

@@ -387,7 +387,7 @@ def test_the_room_window_offers_the_correction():
     from gui.stratigraph_i18n import TEXTS
     for key in ("fix_provenance", "fix_provenance_tip", "fix_provenance_none", "fix_provenance_ask",
                 "fix_provenance_held", "fix_provenance_done", "fix_provenance_no_orcid"):
-        assert len(TEXTS[key]) == 10, key
+        assert len(TEXTS[key]) == 11, key
 
 
 def test_a_corrected_licence_does_not_move_the_day_the_photo_was_taken():

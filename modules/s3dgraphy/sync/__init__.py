@@ -87,6 +87,7 @@ CONTINUITY_LABELS: dict = {
     "ro": ("Continuitate ulterioară a", "Continuitate anterioară a"),
     "ar": ("استمرارية لاحقة لـ", "استمرارية سابقة لـ"),
     "el": ("Μεταγενέστερη συνέχεια του", "Προγενέστερη συνέχεια του"),
+    "pl": ("Ciągłość późniejsza wobec", "Ciągłość wcześniejsza wobec"),
 }
 
 
@@ -107,6 +108,102 @@ for _fwd, _rev in CONTINUITY_LABELS.values():
     _rapporti.RAPPORTI_SHORTHAND.setdefault(_fwd.lower(), ("is_after", False))
     _rapporti.RAPPORTI_SHORTHAND.setdefault(_rev, ("is_after", True))
     _rapporti.RAPPORTI_SHORTHAND.setdefault(_rev.lower(), ("is_after", True))
+
+# Polish (pl, 11th pyArchInit language, Dec 2026): the library's table of
+# relationship words (``_REL_TERMS_BY_LANG``) knows ten languages. Until
+# upstream carries Polish too (upstream candidate), the words the Polish
+# Scheda US writes — same indices, same order as the other languages, see
+# ``modules/utility/pyarchinit_i18n_stratigraphic.RELATIONSHIPS`` — are
+# grafted here so parse_rapporti and the inverse lookup recognise them.
+POLISH_REL_TERMS = (
+    "Równy", "Wiąże się z", "Przykrywa", "Przykryty przez",
+    "Wypełnia", "Wypełniony przez", "Przecina", "Przecięty przez",
+    "Opiera się o", "Jest oparty przez",
+) + tuple(CONTINUITY_LABELS["pl"])
+
+
+def _graft_polish_terms(rapporti_mod) -> None:
+    terms_by_lang = getattr(rapporti_mod, "_REL_TERMS_BY_LANG", None)
+    index_edge = getattr(rapporti_mod, "_REL_INDEX_EDGE_TYPE", None)
+    if not (isinstance(terms_by_lang, dict) and index_edge):
+        return
+    terms_by_lang.setdefault("pl", POLISH_REL_TERMS[:len(index_edge)])
+    for i, term in enumerate(terms_by_lang["pl"][:len(index_edge)]):
+        rapporti_mod.RAPPORTI_TO_EDGE_TYPE.setdefault(term.lower(), index_edge[i])
+
+
+def _graft_polish_unit_codes(rapporti_mod) -> None:
+    """Polish unit codes JS / JSM (``UNIT_TYPE_ABBREV['pl']``) next to the
+    other languages' SU / SE / UE / ΣΜ … in the library's tables, until
+    upstream carries them (upstream candidate): canonical form, the gating
+    set, the name-prefix regex and the masonry kind."""
+    extra = {"JS": "US", "JSM": "USM"}
+    table = getattr(rapporti_mod, "UNITA_TIPO_CANONICAL", None)
+    if not isinstance(table, dict):
+        return
+    for code, canonical in extra.items():
+        table.setdefault(code, canonical)
+    canonical_set = frozenset(table)
+    rapporti_mod.CANONICAL_UNIT_TYPES = canonical_set
+    from sys import modules as loaded_modules
+    if "s3dgraphy.sync.graph_ingestor" not in loaded_modules:
+        try:
+            import s3dgraphy.sync.graph_ingestor  # noqa: F401
+        except Exception:                           # noqa: BLE001
+            pass
+    ingestor = loaded_modules.get("s3dgraphy.sync.graph_ingestor")
+    if ingestor is not None and hasattr(ingestor, "_CANONICAL_UNIT_TYPES"):
+        ingestor._CANONICAL_UNIT_TYPES = canonical_set
+    # the language a row's relations are said in, when the row has none yet:
+    # read from its unit code (SU → en, UE → es …; JS / JSM → pl). Without
+    # it a Polish row pulled from a room got «Copre».
+    lang_of_code = getattr(ingestor, "_LANG_OF_CODE", None)
+    if isinstance(lang_of_code, dict):
+        lang_of_code.setdefault("JS", "pl")
+        lang_of_code.setdefault("JSM", "pl")
+    pattern = getattr(rapporti_mod, "_US_PREFIX_PATTERN", None)
+    if pattern is not None and "JSM|JS|" not in pattern.pattern \
+            and "UEM|USZ|" in pattern.pattern:
+        import re as _re
+        rapporti_mod._US_PREFIX_PATTERN = _re.compile(
+            pattern.pattern.replace("UEM|USZ|", "JSM|UEM|USZ|", 1)
+            .replace("US|SU|SE", "US|SU|SE|JS", 1), pattern.flags)
+    # s3dgraphy.sync.rapporti copies the names of s3dgraphy.rapporti at
+    # import: the two names rebound above must follow there too
+    shim = loaded_modules.get("s3dgraphy.sync.rapporti")
+    if shim is not None and shim is not rapporti_mod:
+        shim.CANONICAL_UNIT_TYPES = rapporti_mod.CANONICAL_UNIT_TYPES
+        if hasattr(rapporti_mod, "_US_PREFIX_PATTERN"):
+            shim._US_PREFIX_PATTERN = rapporti_mod._US_PREFIX_PATTERN
+    try:
+        from s3dgraphy.nodes import stratigraphic_node as _sn
+        masonry = getattr(_sn, "MASONRY", None)
+        codes = _sn.KIND_TYPE_CODES.get(masonry)
+        if codes is not None and "JSM" not in codes:
+            _sn.KIND_TYPE_CODES[masonry] = tuple(codes) + ("JSM",)
+            _sn.KIND_OF_CODE["JSM"] = masonry
+        from s3dgraphy.utils import utils as _ut
+        if hasattr(_ut, "MASONRY_TYPE_CODES"):
+            _ut.MASONRY_TYPE_CODES = frozenset(_sn.KIND_TYPE_CODES[masonry])
+        if hasattr(_ut, "KIND_OF_CODE") and _ut.KIND_OF_CODE is not _sn.KIND_OF_CODE:
+            _ut.KIND_OF_CODE.setdefault("JSM", masonry)
+    except Exception:                               # noqa: BLE001 — older library
+        pass
+
+
+def graft_polish() -> None:
+    """Polish relationship words and unit codes into the s3dgraphy library
+    loaded NOW (idempotent). Run at import; call it again after anything
+    reloads s3dgraphy (the test suite purges and re-imports it)."""
+    try:
+        import s3dgraphy.rapporti as rapporti_mod
+    except Exception:                               # noqa: BLE001
+        return
+    _graft_polish_terms(rapporti_mod)
+    _graft_polish_unit_codes(rapporti_mod)
+
+
+graft_polish()
 del _rapporti, _sync_rapporti, _fwd, _rev, _mod
 
 

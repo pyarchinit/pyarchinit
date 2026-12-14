@@ -28,7 +28,8 @@ from typing import Dict, List, Optional, Tuple
 
 #: «Indice» nelle lingue di pyArchInit
 _INDICE = {"it": "Indice", "en": "Contents", "de": "Inhalt", "fr": "Sommaire", "es": "Índice",
-           "ca": "Índex", "pt": "Índice", "ro": "Cuprins", "el": "Περιεχόμενα", "ar": "المحتويات"}
+           "ca": "Índex", "pt": "Índice", "ro": "Cuprins", "el": "Περιεχόμενα", "pl": "Spis treści",
+           "ar": "المحتويات"}
 
 #: la parte e il capitolo, nei titoli che la dicono: «Rilievo e analisi — Introduction»
 _SEPARATORE = " — "

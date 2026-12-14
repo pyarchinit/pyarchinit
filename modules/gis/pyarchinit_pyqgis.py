@@ -469,6 +469,41 @@ class Pyarchinit_pyqgis(QDialog):
                               "pyarchinit_ut_line": "UT Γραμμές σχέδιο",
                               "pyarchinit_ut_polygon": "UT Πολύγωνα σχέδιο"
                               }
+    elif L=='pl':
+        LAYERS_CONVERT_DIZ = {"pyarchinit_campionature": "Punkty pobrania próbek",
+                              "pyarchinit_individui": "Osobniki",
+                              "pyarchinit_linee_rif": "Linie odniesienia",
+                              "pyarchinit_punti_rif": "Punkty odniesienia",
+                              "pyarchinit_quote": "Rzędne JS rysunek",
+                              "pyarchinit_quote_view": "Rzędne JS widok",
+                              "pyarchinit_ripartizioni_spaziali": "Podziały przestrzenne",
+                              "pyarchinit_sezioni": "Przekroje wykopaliskowe",
+                              "pyarchinit_siti": "Punktowa lokalizacja stanowisk",
+                              "pyarchinit_strutture_ipotesi": "Hipotezy struktur wykopaliskowych",
+                              "pyarchinit_us_view": "JS widok",
+                              "pyunitastratigrafiche": "Jednostki stratygraficzne rysunek",
+                              "pyarchinit_documentazione": "Rejestr dokumentacji",
+                              "pyarchinit_doc_view": "Dokumentacja widok",
+                              "pyarchinit_us_negative_doc": "Negatywne JS dla przekrojów/elewacji",
+                              "pyarchinit_us_negative_doc_view": "Widok negatywnych JS dla przekrojów/elewacji",
+                              "pyarchinit_siti_polygonal": "Obwód stanowisk poligonalnych",
+                              "pyarchinit_siti_polygonal_view": "Obwód stanowisk poligonalnych widok",
+                              "pyarchinit_site_view": "Lokalizacja punktowa widok",
+                              "pyarchinit_strutture_view": "Hipotezy struktur widok",
+                              "pyarchinit_tomba_view": "Widok tafonomii",
+                              "pyarchinit_tafonomia": "Tafonomia",
+                              "pyarchinit_doc_view_b": "Dokumentacja widok B",
+                              "pyarchinit_reperti": "Zabytki",
+                              "pyarchinit_reperti_view": "Zabytki widok",
+                              "pyarchinit_sezioni_view": "Przekroje wykopaliskowe widok",
+                              "pyunitastratigrafiche_usm": "JSM rysunek",
+                              "pyarchinit_usm_view": "JSM widok",
+                              "pyarchinit_quote_usm": "Rzędne JSM",
+                              "pyarchinit_quote_usm_view": "Rzędne JSM widok",
+                              "pyarchinit_ut_point": "UT Punkty rysunek",
+                              "pyarchinit_ut_line": "UT Linie rysunek",
+                              "pyarchinit_ut_polygon": "UT Poligony rysunek"
+                              }
     else:
         LAYERS_CONVERT_DIZ = {"pyarchinit_campionature": "Samples point",
                               "pyarchinit_individui": "Individual",
@@ -513,6 +548,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue US-Individus", 'ar': "عرض وحدة طبقية-أفراد",
             'ca': "Vista UE-Individus", 'ro': "Vizualizare US-Indivizi",
             'pt': "Vista UE-Indivíduos", 'el': "Προβολή ΣΕ-Ατόμων",
+            'pl': "Widok JS-Osobniki",
         },
         'view_us_matrix': {
             'it': "View scheda US-Matrix", 'de': "Ansicht SE-Matrix",
@@ -520,6 +556,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue US-Matrice", 'ar': "عرض وحدة طبقية-مصفوفة",
             'ca': "Vista UE-Matriu", 'ro': "Vizualizare US-Matrice",
             'pt': "Vista UE-Matriz", 'el': "Προβολή ΣΕ-Μήτρα",
+            'pl': "Widok JS-Macierz",
         },
         'view_documentazione': {
             'it': "View scheda Documentazione", 'de': "Ansicht Dokumentation",
@@ -527,6 +564,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue Documentation", 'ar': "عرض التوثيق",
             'ca': "Vista Documentació", 'ro': "Vizualizare Documentație",
             'pt': "Vista Documentação", 'el': "Προβολή Τεκμηρίωσης",
+            'pl': "Widok Dokumentacja",
         },
         'view_us_documentazione': {
             'it': "View scheda US-Documentazione", 'de': "Ansicht SE-Dokumentation",
@@ -534,6 +572,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue US-Documentation", 'ar': "عرض وحدة طبقية-توثيق",
             'ca': "Vista UE-Documentació", 'ro': "Vizualizare US-Documentație",
             'pt': "Vista UE-Documentação", 'el': "Προβολή ΣΕ-Τεκμηρίωσης",
+            'pl': "Widok JS-Dokumentacja",
         },
         'view_us': {
             'it': "View scheda US", 'de': "Ansicht SE Formular",
@@ -541,6 +580,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue fiche US", 'ar': "عرض بطاقة وحدة طبقية",
             'ca': "Vista fitxa UE", 'ro': "Vizualizare fișă US",
             'pt': "Vista ficha UE", 'el': "Προβολή δελτίου ΣΕ",
+            'pl': "Widok karty JS",
         },
         'view_usm': {
             'it': "View scheda USM", 'de': "Ansicht SEW Formular",
@@ -548,6 +588,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue fiche USM", 'ar': "عرض بطاقة وحدة جدارية",
             'ca': "Vista fitxa UEM", 'ro': "Vizualizare fișă USZ",
             'pt': "Vista ficha UEP", 'el': "Προβολή δελτίου ΤΚΕ",
+            'pl': "Widok karty JSM",
         },
         'strat_orizzontali': {
             'it': "Stratigrafie Orizzontali  - %s", 'de': "Horizontale Stratigraphien - %s",
@@ -555,6 +596,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Stratigraphies horizontales - %s", 'ar': "طبقات أفقية - %s",
             'ca': "Estratigrafies horitzontals - %s", 'ro': "Stratigrafii orizontale - %s",
             'pt': "Estratigrafias horizontais - %s", 'el': "Οριζόντιες στρωματογραφίες - %s",
+            'pl': "Stratygrafie poziome - %s",
         },
         'strat_verticali': {
             'it': "Stratigrafie Verticali - %s", 'de': "Vertikale Stratigraphien - %s",
@@ -562,6 +604,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Stratigraphies verticales - %s", 'ar': "طبقات عمودية - %s",
             'ca': "Estratigrafies verticals - %s", 'ro': "Stratigrafii verticale - %s",
             'pt': "Estratigrafias verticais - %s", 'el': "Κάθετες στρωματογραφίες - %s",
+            'pl': "Stratygrafie pionowe - %s",
         },
         'layer_archeologici': {
             'it': "Layer Archeologici", 'de': "Archäologische Schichten",
@@ -569,6 +612,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Couches archéologiques", 'ar': "طبقات أثرية",
             'ca': "Capes arqueològiques", 'ro': "Straturi arheologice",
             'pt': "Camadas arqueológicas", 'el': "Αρχαιολογικά στρώματα",
+            'pl': "Warstwy archeologiczne",
         },
         'layer_archeologici_val': {
             'it': "Layer Archeologici(%s)", 'de': "Archäologische Schichten(%s)",
@@ -576,6 +620,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Couches archéologiques(%s)", 'ar': "طبقات أثرية(%s)",
             'ca': "Capes arqueològiques(%s)", 'ro': "Straturi arheologice(%s)",
             'pt': "Camadas arqueológicas(%s)", 'el': "Αρχαιολογικά στρώματα(%s)",
+            'pl': "Warstwy archeologiczne(%s)",
         },
         'rif_localizzazione': {
             'it': "Riferimenti di localizzazione", 'de': "Lokalisierungsreferenzen",
@@ -583,6 +628,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Références de localisation", 'ar': "مراجع تحديد الموقع",
             'ca': "Referències de localització", 'ro': "Referințe de localizare",
             'pt': "Referências de localização", 'el': "Αναφορές εντοπισμού",
+            'pl': "Odniesienia lokalizacyjne",
         },
         'linee_riferimento': {
             'it': "Linee di riferimento", 'de': "Bezugslinien",
@@ -590,6 +636,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Lignes de référence", 'ar': "خطوط مرجعية",
             'ca': "Línies de referència", 'ro': "Linii de referință",
             'pt': "Linhas de referência", 'el': "Γραμμές αναφοράς",
+            'pl': "Linie odniesienia",
         },
         'ingombri': {
             'it': "Ingombri", 'de': "Umrisse",
@@ -597,6 +644,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Encombrements", 'ar': "الامتدادات المكانية",
             'ca': "Extensions espacials", 'ro': "Extensii spațiale",
             'pt': "Extensões espaciais", 'el': "Χωρικές εκτάσεις",
+            'pl': "Zasięgi przestrzenne",
         },
         'view_sito': {
             'it': "View Localizzazione Sito archeologico", 'de': "Ansicht Archäologische Fundstätte",
@@ -604,6 +652,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue localisation site archéologique", 'ar': "عرض موقع أثري",
             'ca': "Vista localització jaciment arqueològic", 'ro': "Vizualizare localizare sit arheologic",
             'pt': "Vista localização sítio arqueológico", 'el': "Προβολή εντοπισμού αρχαιολ. θέσης",
+            'pl': "Widok lokalizacji stanowiska archeologicznego",
         },
         'view_reperti': {
             'it': "View scheda Reperti", 'de': "Ansicht Artefakte",
@@ -611,6 +660,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue Objets", 'ar': "عرض اللقى",
             'ca': "Vista Troballes", 'ro': "Vizualizare Artefacte",
             'pt': "Vista Achados", 'el': "Προβολή Ευρημάτων",
+            'pl': "Widok Zabytki",
         },
         'view_tomba': {
             'it': "View scheda Tomba", 'de': "Ansicht Taphonomie",
@@ -618,6 +668,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue Tombe", 'ar': "عرض المدفن",
             'ca': "Vista Tomba", 'ro': "Vizualizare Mormânt",
             'pt': "Vista Sepultura", 'el': "Προβολή Ταφής",
+            'pl': "Widok Grób",
         },
         'view_struttura_detail': {
             'it': "View scheda Struttura  - Sigla: %s / Num: %s", 'de': "Ansicht Struktur - Code: %s / Nr: %s",
@@ -625,6 +676,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue Structure - Code: %s / Nº: %s", 'ar': "عرض هيكل - رمز: %s / رقم: %s",
             'ca': "Vista Estructura - Codi: %s / Nº: %s", 'ro': "Vizualizare Structură - Cod: %s / Nr: %s",
             'pt': "Vista Estrutura - Código: %s / Nº: %s", 'el': "Προβολή Κατασκευής - Κωδ: %s / Αρ: %s",
+            'pl': "Widok Struktura - Kod: %s / Nr: %s",
         },
         'view_struttura': {
             'it': "View scheda Struttura", 'de': "Ansicht Struktur",
@@ -632,6 +684,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue Structure", 'ar': "عرض الهيكل",
             'ca': "Vista Estructura", 'ro': "Vizualizare Structură",
             'pt': "Vista Estrutura", 'el': "Προβολή Κατασκευής",
+            'pl': "Widok Struktura",
         },
         'view_individui': {
             'it': "View scheda Individui", 'de': "Ansicht Individuen",
@@ -639,6 +692,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue Individus", 'ar': "عرض الأفراد",
             'ca': "Vista Individus", 'ro': "Vizualizare Indivizi",
             'pt': "Vista Indivíduos", 'el': "Προβολή Ατόμων",
+            'pl': "Widok Osobniki",
         },
         'view_ut': {
             'it': "View scheda UT", 'de': "Ansicht TU Formular",
@@ -646,6 +700,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "Vue fiche UT", 'ar': "عرض بطاقة UT",
             'ca': "Vista fitxa UT", 'ro': "Vizualizare fișă UT",
             'pt': "Vista ficha UT", 'el': "Προβολή δελτίου UT",
+            'pl': "Widok karty UT",
         },
         'us_orizzontali': {
             'it': "US orizzontali - %s: %s", 'de': "Horizontale SE - %s: %s",
@@ -653,6 +708,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "US horizontales - %s: %s", 'ar': "وحدات أفقية - %s: %s",
             'ca': "UE horitzontals - %s: %s", 'ro': "US orizontale - %s: %s",
             'pt': "UE horizontais - %s: %s", 'el': "Οριζόντιες ΣΕ - %s: %s",
+            'pl': "JS poziome - %s: %s",
         },
         'us_verticali': {
             'it': "US Verticali - %s: %s", 'de': "Vertikale SE - %s: %s",
@@ -660,6 +716,7 @@ class Pyarchinit_pyqgis(QDialog):
             'fr': "US verticales - %s: %s", 'ar': "وحدات عمودية - %s: %s",
             'ca': "UE verticals - %s: %s", 'ro': "US verticale - %s: %s",
             'pt': "UE verticais - %s: %s", 'el': "Κάθετες ΣΕ - %s: %s",
+            'pl': "JS pionowe - %s: %s",
         },
     }
 
@@ -2259,6 +2316,7 @@ class Pyarchinit_pyqgis(QDialog):
             'ro': ('UT Puncte vizualizare', 'UT Linii vizualizare', 'UT Poligoane vizualizare'),
             'pt': ('UT Pontos vista', 'UT Linhas vista', 'UT Polígonos vista'),
             'el': ('UT Σημεία προβολή', 'UT Γραμμές προβολή', 'UT Πολύγωνα προβολή'),
+            'pl': ('UT Punkty widok', 'UT Linie widok', 'UT Poligony widok'),
         }
         _default_ut = ('TU Points view', 'TU Lines view', 'TU Polygons view')
         name_layer_point, name_layer_line, name_layer_polygon = _ut_layer_names.get(self.L, _default_ut)

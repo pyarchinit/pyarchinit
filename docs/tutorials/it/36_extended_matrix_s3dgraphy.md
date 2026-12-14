@@ -544,7 +544,7 @@ Il pannello **Verifica rapporti** mette insieme le verifiche delle sezioni 6–8
 | fasi sovrapposte, periodizzazione che comincia dopo la fine | **manuale**, con una proposta (per esempio il segno meno degli anni a.C.) da spuntare |
 | tipo di rapporto non valido, fase senza anni | **solo segnalazione** |
 
-**Applica fix selezionati** scrive le correzioni spuntate dopo un backup, e **Annulla ultimo fix** le toglie. Dalla 5.19.3-alpha l'unità in rapporto con sé stessa è un self-loop anche quando il grafo non ne tiene l'arco: prima veniva presa per un reciproco mancante, e la correzione automatica scriveva un secondo rapporto della scheda con sé stessa. La correzione toglie solo la voce che nomina quella riga, non la US con lo stesso numero di un'altra area. Sempre dalla 5.19.3-alpha il pannello è nelle 10 lingue di pyArchInit, pulsanti e spiegazioni dei problemi compresi.
+**Applica fix selezionati** scrive le correzioni spuntate dopo un backup, e **Annulla ultimo fix** le toglie. Dalla 5.19.3-alpha l'unità in rapporto con sé stessa è un self-loop anche quando il grafo non ne tiene l'arco: prima veniva presa per un reciproco mancante, e la correzione automatica scriveva un secondo rapporto della scheda con sé stessa. La correzione toglie solo la voce che nomina quella riga, non la US con lo stesso numero di un'altra area. Sempre dalla 5.19.3-alpha il pannello è in tutte le lingue di pyArchInit (11 dalla 5.25.0), pulsanti e spiegazioni dei problemi compresi.
 
 ---
 

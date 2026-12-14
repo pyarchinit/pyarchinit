@@ -1142,16 +1142,24 @@ class SQLiteDBUpdater:
 
     def update_site_management_thesaurus(self):
         """Seed thesaurus entries for site management (cantiere) tables.
-        7 codes (14.1-14.7) × 10 languages = ~470 entries."""
+        7 codes (14.1-14.7) × 11 languages = ~510 entries."""
         try:
             self.cursor.execute("""
                 SELECT COUNT(*) FROM pyarchinit_thesaurus_sigle
                 WHERE tipologia_sigla LIKE '14.%'
             """)
             existing_count = self.cursor.fetchone()[0]
+            self.cursor.execute("""
+                SELECT COUNT(*) FROM pyarchinit_thesaurus_sigle
+                WHERE tipologia_sigla LIKE '14.%' AND lingua = 'pl_PL'
+            """)
+            polish_count = self.cursor.fetchone()[0]
 
-            if existing_count >= 400:
+            if existing_count >= 400 and polish_count > 0:
                 return
+            # A database seeded before Polish (11th language) only gets the
+            # Polish rows: the others are there already.
+            only_polish = existing_count >= 400
 
             self.log_message("Aggiunta voci thesaurus gestione cantiere (14.x)...")
 
@@ -1268,6 +1276,17 @@ class SQLiteDBUpdater:
                 ('cantiere_personale_table', 'schediasitis', 'Σχεδιαστής', '', '14.1', 'el_GR'),
                 ('cantiere_personale_table', 'fotografos', 'Φωτογράφος', '', '14.1', 'el_GR'),
                 ('cantiere_personale_table', 'foititis', 'Φοιτητής', '', '14.1', 'el_GR'),
+                # PL
+                ('cantiere_personale_table', 'kierownik', 'Kierownik', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'kierownik_obszaru', 'Kierownik obszaru', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'archeolog', 'Archeolog', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'technik', 'Technik', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'robotnik', 'Robotnik', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'konserwator', 'Konserwator', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'geodeta', 'Geodeta', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'rysownik', 'Rysownik', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'fotograf_pl', 'Fotograf', '', '14.1', 'pl_PL'),
+                ('cantiere_personale_table', 'student_pl', 'Student', '', '14.1', 'pl_PL'),
 
                 # ── 14.2 tipo_contratto (cantiere_personale_table) ──
                 # IT
@@ -1340,6 +1359,13 @@ class SQLiteDBUpdater:
                 ('cantiere_personale_table', 'eleftheros', 'Ελεύθερος επαγγελματίας', '', '14.2', 'el_GR'),
                 ('cantiere_personale_table', 'ethelontis', 'Εθελοντής', '', '14.2', 'el_GR'),
                 ('cantiere_personale_table', 'praktiki', 'Πρακτική', '', '14.2', 'el_GR'),
+                # PL
+                ('cantiere_personale_table', 'czas_nieokreslony', 'Umowa na czas nieokreślony', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'czas_okreslony', 'Umowa na czas określony', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'wspolpraca', 'Współpraca', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'samozatrudnienie', 'Samozatrudnienie', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'wolontariusz', 'Wolontariusz', '', '14.2', 'pl_PL'),
+                ('cantiere_personale_table', 'staz', 'Staż/Praktyka', '', '14.2', 'pl_PL'),
 
                 # ── 14.3 tipo_giornata (cantiere_presenze_table) ──
                 # IT
@@ -1412,6 +1438,13 @@ class SQLiteDBUpdater:
                 ('cantiere_presenze_table', 'adeiopoiisi', 'Αδειοδότηση', '', '14.3', 'el_GR'),
                 ('cantiere_presenze_table', 'anapafsi', 'Ανάπαυση', '', '14.3', 'el_GR'),
                 ('cantiere_presenze_table', 'metakinisi', 'Μετακίνηση', '', '14.3', 'el_GR'),
+                # PL
+                ('cantiere_presenze_table', 'dzien_roboczy', 'Dzień roboczy', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'urlop', 'Urlop', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'zwolnienie_lekarskie', 'Zwolnienie lekarskie', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'zwolnienie_od_pracy', 'Zwolnienie od pracy', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'odpoczynek', 'Odpoczynek', '', '14.3', 'pl_PL'),
+                ('cantiere_presenze_table', 'delegacja', 'Delegacja', '', '14.3', 'pl_PL'),
 
                 # ── 14.4 categoria_attrezzature (cantiere_attrezzature_table) ──
                 # IT
@@ -1494,6 +1527,14 @@ class SQLiteDBUpdater:
                 ('cantiere_attrezzature_table', 'exoplismos_asfaleias', 'Εξοπλισμός ασφαλείας', '', '14.4', 'el_GR'),
                 ('cantiere_attrezzature_table', 'exoplismos_ergastiriou', 'Εξοπλισμός εργαστηρίου', '', '14.4', 'el_GR'),
                 ('cantiere_attrezzature_table', 'ochima', 'Όχημα', '', '14.4', 'el_GR'),
+                # PL
+                ('cantiere_attrezzature_table', 'maszyny', 'Maszyny', '', '14.4', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'instrument_pomiarowy', 'Instrument pomiarowy', '', '14.4', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'sprzet_fotograficzny', 'Sprzęt fotograficzny', '', '14.4', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'narzedzie_reczne', 'Narzędzie ręczne', '', '14.4', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'sprzet_ochronny', 'Sprzęt ochronny', '', '14.4', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'sprzet_laboratoryjny', 'Sprzęt laboratoryjny', '', '14.4', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'pojazd', 'Pojazd', '', '14.4', 'pl_PL'),
 
                 # ── 14.5 stato (cantiere_attrezzature_table) ──
                 # IT
@@ -1546,6 +1587,11 @@ class SQLiteDBUpdater:
                 ('cantiere_attrezzature_table', 'se_syntirisi', 'Σε συντήρηση', '', '14.5', 'el_GR'),
                 ('cantiere_attrezzature_table', 'ektos_leitourgias', 'Εκτός λειτουργίας', '', '14.5', 'el_GR'),
                 ('cantiere_attrezzature_table', 'diathesimo', 'Διαθέσιμο', '', '14.5', 'el_GR'),
+                # PL
+                ('cantiere_attrezzature_table', 'w_uzyciu', 'W użyciu', '', '14.5', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'w_serwisie', 'W serwisie', '', '14.5', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'niesprawny', 'Niesprawny', '', '14.5', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'dostepny', 'Dostępny', '', '14.5', 'pl_PL'),
 
                 # ── 14.6 proprieta (cantiere_attrezzature_table) ──
                 # IT
@@ -1598,6 +1644,11 @@ class SQLiteDBUpdater:
                 ('cantiere_attrezzature_table', 'enoikiasi', 'Ενοικίαση', '', '14.6', 'el_GR'),
                 ('cantiere_attrezzature_table', 'chrisimodaneio', 'Χρησιδάνειο', '', '14.6', 'el_GR'),
                 ('cantiere_attrezzature_table', 'daneismo', 'Δανεισμός', '', '14.6', 'el_GR'),
+                # PL
+                ('cantiere_attrezzature_table', 'wlasny', 'Własny', '', '14.6', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'wynajety', 'Wynajęty', '', '14.6', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'uzyczenie', 'Użyczenie (bezpłatne)', '', '14.6', 'pl_PL'),
+                ('cantiere_attrezzature_table', 'wypozyczony', 'Wypożyczony', '', '14.6', 'pl_PL'),
 
                 # ── 14.7 categoria_budget (cantiere_budget_table) ──
                 # IT
@@ -1680,7 +1731,18 @@ class SQLiteDBUpdater:
                 ('cantiere_budget_table', 'tekmiriosi', 'Τεκμηρίωση', '', '14.7', 'el_GR'),
                 ('cantiere_budget_table', 'ergastirio', 'Εργαστήριο', '', '14.7', 'el_GR'),
                 ('cantiere_budget_table', 'allo', 'Άλλο', '', '14.7', 'el_GR'),
+                # PL
+                ('cantiere_budget_table', 'personel', 'Personel', '', '14.7', 'pl_PL'),
+                ('cantiere_budget_table', 'materialy', 'Materiały', '', '14.7', 'pl_PL'),
+                ('cantiere_budget_table', 'sprzet', 'Sprzęt', '', '14.7', 'pl_PL'),
+                ('cantiere_budget_table', 'logistyka', 'Logistyka', '', '14.7', 'pl_PL'),
+                ('cantiere_budget_table', 'dokumentacja', 'Dokumentacja', '', '14.7', 'pl_PL'),
+                ('cantiere_budget_table', 'laboratorium', 'Laboratorium', '', '14.7', 'pl_PL'),
+                ('cantiere_budget_table', 'inne', 'Inne', '', '14.7', 'pl_PL'),
             ]
+
+            if only_polish:
+                entries = [e for e in entries if e[5] == 'pl_PL']
 
             inserted_count = 0
             for entry in entries:

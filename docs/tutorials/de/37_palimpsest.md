@@ -154,7 +154,7 @@ Vorgehen:
 
 1. Wähle den **KI-Provider** und das Modell in der Auswahl.
 2. Wähle die **Berichtssprache** (alle Sprachen von pyArchInit:
-   it, en, de, es, fr, pt, ca, ro, el, ar).
+   it, en, de, es, fr, pt, ca, ro, el, pl, ar).
 3. Drücke **Genera report AI**: Der Text erscheint in Echtzeit.
 4. Speichere als **DOCX** (mit eingebetteten Abbildungen) oder **Markdown**.
 

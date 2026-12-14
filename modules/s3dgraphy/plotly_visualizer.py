@@ -224,10 +224,11 @@ class PlotlyMatrixVisualizer:
         _legacy_color_map = {
             # US equivalents (all languages) - Green
             'US': '#4CAF50', 'SU': '#4CAF50', 'SE': '#4CAF50',
-            'UE': '#4CAF50', '\u03a3\u039c': '#4CAF50',
+            'UE': '#4CAF50', '\u03a3\u039c': '#4CAF50', 'JS': '#4CAF50',
             # USM equivalents (all languages) - Orange
             'USM': '#FF9800', 'WSU': '#FF9800', 'MSE': '#FF9800',
             'UEM': '#FF9800', 'USZ': '#FF9800', '\u03a4\u03a3\u039c': '#FF9800',
+            'JSM': '#FF9800',
             # Other types
             'USF': '#2196F3', 'USD': '#795548', 'USR': '#9C27B0',
             'CON': '#FFA07A', 'SF': '#F0E68C', 'USN': '#E91E63',

@@ -246,16 +246,17 @@ _TITOLI_FISSI = {
     "presentation": {"en": "Presentation", "it": "Presentazione", "de": "Präsentation",
                      "fr": "Présentation", "es": "Presentación", "ca": "Presentació",
                      "pt": "Apresentação", "ro": "Prezentare", "el": "Παρουσίαση",
-                     "ar": "تقديم"},
+                     "pl": "Prezentacja", "ar": "تقديم"},
     "where": {"en": "Where it is", "it": "Dove si trova", "de": "Wo es liegt",
               "fr": "Où il se trouve", "es": "Dónde se encuentra", "ca": "On es troba",
               "pt": "Onde se encontra", "ro": "Unde se află", "el": "Πού βρίσκεται",
-              "ar": "أين يقع"},
+              "pl": "Gdzie się znajduje", "ar": "أين يقع"},
 }
 _STORIA_DEL_SITO = {"de": "{site} — die Geschichte des Ortes", "fr": "{site} — l'histoire du site",
                     "es": "{site} — la historia del sitio", "ca": "{site} — la història del jaciment",
                     "pt": "{site} — a história do sítio", "ro": "{site} — povestea sitului",
-                    "el": "{site} — η ιστορία του χώρου", "ar": "{site} — قصة الموقع"}
+                    "el": "{site} — η ιστορία του χώρου",
+                    "pl": "{site} — historia stanowiska", "ar": "{site} — قصة الموقع"}
 _LINGUE_DEL_TEMPLATE = ("it", "en")
 
 
@@ -717,7 +718,8 @@ def _prompt_lang(lang: Optional[str]) -> str:
 #: Le lingue di pyArchInit che non hanno istruzioni proprie: si danno
 #: quelle inglesi, chiedendo la lingua per nome.
 _NOMI_DELLE_LINGUE = {"de": "German", "fr": "French", "es": "Spanish", "ca": "Catalan",
-                      "pt": "Portuguese", "ro": "Romanian", "el": "Greek", "ar": "Arabic"}
+                      "pt": "Portuguese", "ro": "Romanian", "el": "Greek", "pl": "Polish",
+                      "ar": "Arabic"}
 
 
 def _scrivi_in(testo: str, lang: Optional[str]) -> str:

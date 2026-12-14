@@ -123,7 +123,7 @@ def _t(key: str, **kw) -> str:
 #: Le lingue in cui l'AI può scrivere: quelle di pyArchInit, col loro nome.
 _LINGUE = (("it", "Italiano"), ("en", "English"), ("de", "Deutsch"), ("fr", "Français"),
            ("es", "Español"), ("ca", "Català"), ("pt", "Português"), ("ro", "Română"),
-           ("el", "Ελληνικά"), ("ar", "العربية"))
+           ("el", "Ελληνικά"), ("pl", "Polski"), ("ar", "العربية"))
 
 
 def _chiedi_capitoli(parent, quanti: int) -> Optional[str]:

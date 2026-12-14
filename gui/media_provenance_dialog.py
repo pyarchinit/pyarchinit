@@ -21,7 +21,8 @@ TEXTS = {
         "de": "Herkunft der Medien der Fundstelle", "es": "Procedencia de los medios del sitio",
         "fr": "Provenance des médias du site", "ar": "مصدر وسائط الموقع",
         "ca": "Procedència dels mitjans del jaciment", "ro": "Proveniența fișierelor media ale sitului",
-        "pt": "Proveniência dos media do sítio", "el": "Προέλευση των πολυμέσων της θέσης"},
+        "pt": "Proveniência dos media do sítio", "el": "Προέλευση των πολυμέσων της θέσης",
+        "pl": "Pochodzenie mediów stanowiska"},
     "site_intro": {
         "it": "Valori predefiniti per le foto e i file del sito «{site}». Al primo invio a una stanza "
               "StratiGraph ogni media senza valori propri prende questi; l'autore e la data scritti "
@@ -51,20 +52,24 @@ TEXTS = {
               "pela câmara (EXIF) têm prioridade.",
         "el": "Προεπιλογές για τις φωτογραφίες και τα αρχεία της θέσης «{site}». Στην πρώτη αποστολή σε "
               "αίθουσα StratiGraph κάθε πολυμέσο χωρίς δικές του τιμές παίρνει αυτές· ο δημιουργός και η "
-              "ημερομηνία της φωτογραφικής μηχανής (EXIF) προηγούνται."},
+              "ημερομηνία της φωτογραφικής μηχανής (EXIF) προηγούνται.",
+        "pl": "Wartości domyślne dla zdjęć i plików stanowiska «{site}». Przy pierwszym wysłaniu do pokoju StratiGraph każde medium bez własnych wartości otrzymuje te; autor i data zapisane przez aparat (EXIF) mają pierwszeństwo."},
     "photographer": {
         "it": "Fotografo predefinito", "en": "Default photographer", "de": "Standard-Fotograf",
         "es": "Fotógrafo predeterminado", "fr": "Photographe par défaut", "ar": "المصوّر الافتراضي",
         "ca": "Fotògraf predeterminat", "ro": "Fotograf implicit", "pt": "Fotógrafo predefinido",
-        "el": "Προεπιλεγμένος φωτογράφος"},
+        "el": "Προεπιλεγμένος φωτογράφος",
+        "pl": "Domyślny fotograf"},
     "orcid": {
         "it": "ORCID (se c'è)", "en": "ORCID (if any)", "de": "ORCID (falls vorhanden)",
         "es": "ORCID (si lo hay)", "fr": "ORCID (s'il existe)", "ar": "ORCID (إن وُجد)",
         "ca": "ORCID (si n'hi ha)", "ro": "ORCID (dacă există)", "pt": "ORCID (se existir)",
-        "el": "ORCID (αν υπάρχει)"},
+        "el": "ORCID (αν υπάρχει)",
+        "pl": "ORCID (jeśli jest)"},
     "licence": {
         "it": "Licenza", "en": "Licence", "de": "Lizenz", "es": "Licencia", "fr": "Licence",
-        "ar": "الترخيص", "ca": "Llicència", "ro": "Licență", "pt": "Licença", "el": "Άδεια"},
+        "ar": "الترخيص", "ca": "Llicència", "ro": "Licență", "pt": "Licença", "el": "Άδεια",
+        "pl": "Licencja"},
     "counts": {
         "it": "{n} media del sito, {w} senza licenza propria.",
         "en": "{n} media of the site, {w} without a licence of their own.",
@@ -75,24 +80,27 @@ TEXTS = {
         "ca": "{n} mitjans del jaciment, {w} sense llicència pròpia.",
         "ro": "{n} fișiere media ale sitului, {w} fără licență proprie.",
         "pt": "{n} media do sítio, {w} sem licença própria.",
-        "el": "{n} πολυμέσα της θέσης, {w} χωρίς δική τους άδεια."},
+        "el": "{n} πολυμέσα της θέσης, {w} χωρίς δική τους άδεια.",
+        "pl": "Media stanowiska: {n}, bez własnej licencji: {w}."},
     "apply": {
         "it": "Applica ora ai media senza valori", "en": "Apply now to the media without values",
         "de": "Jetzt auf Medien ohne Werte anwenden", "es": "Aplicar ahora a los medios sin valores",
         "fr": "Appliquer maintenant aux médias sans valeurs", "ar": "طبّق الآن على الوسائط بلا قيم",
         "ca": "Aplica ara als mitjans sense valors", "ro": "Aplică acum fișierelor fără valori",
-        "pt": "Aplicar agora aos media sem valores", "el": "Εφαρμογή τώρα στα πολυμέσα χωρίς τιμές"},
+        "pt": "Aplicar agora aos media sem valores", "el": "Εφαρμογή τώρα στα πολυμέσα χωρίς τιμές",
+        "pl": "Zastosuj teraz do mediów bez wartości"},
     "applied": {
         "it": "Valori del sito scritti in {n} media.", "en": "Site values written into {n} media.",
         "de": "Werte der Fundstelle in {n} Medien geschrieben.", "es": "Valores del sitio escritos en {n} medios.",
         "fr": "Valeurs du site écrites dans {n} médias.", "ar": "كُتبت قيم الموقع في {n} وسيطًا.",
         "ca": "Valors del jaciment escrits en {n} mitjans.", "ro": "Valorile sitului scrise în {n} fișiere.",
-        "pt": "Valores do sítio escritos em {n} media.", "el": "Οι τιμές της θέσης γράφτηκαν σε {n} πολυμέσα."},
+        "pt": "Valores do sítio escritos em {n} media.", "el": "Οι τιμές της θέσης γράφτηκαν σε {n} πολυμέσα.",
+        "pl": "Wartości stanowiska zapisane w mediach: {n}."},
     "media_title": {
         "it": "Provenienza di {n} media", "en": "Provenance of {n} media", "de": "Herkunft von {n} Medien",
         "es": "Procedencia de {n} medios", "fr": "Provenance de {n} médias", "ar": "مصدر {n} وسيطًا",
         "ca": "Procedència de {n} mitjans", "ro": "Proveniența a {n} fișiere media",
-        "pt": "Proveniência de {n} media", "el": "Προέλευση {n} πολυμέσων"},
+        "pt": "Proveniência de {n} media", "el": "Προέλευση {n} πολυμέσων", "pl": "Pochodzenie mediów: {n}"},
     "media_intro": {
         "it": "Solo i campi compilati vengono scritti; quelli vuoti restano come sono.",
         "en": "Only the fields filled in are written; the empty ones stay as they are.",
@@ -103,16 +111,18 @@ TEXTS = {
         "ca": "Només s'escriuen els camps omplerts; els buits queden com estan.",
         "ro": "Se scriu doar câmpurile completate; cele goale rămân neschimbate.",
         "pt": "Só os campos preenchidos são escritos; os vazios ficam como estão.",
-        "el": "Γράφονται μόνο τα συμπληρωμένα πεδία· τα κενά μένουν ως έχουν."},
+        "el": "Γράφονται μόνο τα συμπληρωμένα πεδία· τα κενά μένουν ως έχουν.",
+        "pl": "Zapisywane są tylko wypełnione pola; puste pozostają bez zmian."},
     "author": {
         "it": "Autore", "en": "Author", "de": "Autor", "es": "Autor", "fr": "Auteur", "ar": "المؤلف",
-        "ca": "Autor", "ro": "Autor", "pt": "Autor", "el": "Δημιουργός"},
+        "ca": "Autor", "ro": "Autor", "pt": "Autor", "el": "Δημιουργός", "pl": "Autor"},
     "date": {
         "it": "Data di acquisizione (AAAA-MM-GG)", "en": "Date taken (YYYY-MM-DD)",
         "de": "Aufnahmedatum (JJJJ-MM-TT)", "es": "Fecha de captura (AAAA-MM-DD)",
         "fr": "Date de prise de vue (AAAA-MM-JJ)", "ar": "تاريخ الالتقاط (YYYY-MM-DD)",
         "ca": "Data de captura (AAAA-MM-DD)", "ro": "Data capturii (AAAA-LL-ZZ)",
-        "pt": "Data de captura (AAAA-MM-DD)", "el": "Ημερομηνία λήψης (ΕΕΕΕ-ΜΜ-ΗΗ)"},
+        "pt": "Data de captura (AAAA-MM-DD)", "el": "Ημερομηνία λήψης (ΕΕΕΕ-ΜΜ-ΗΗ)",
+        "pl": "Data wykonania (RRRR-MM-DD)"},
     "source": {
         "it": "Fonte (URL o DOI, per immagini d'archivio o scaricate)",
         "en": "Source (URL or DOI, for archive or downloaded images)",
@@ -123,19 +133,22 @@ TEXTS = {
         "ca": "Font (URL o DOI, per a imatges d'arxiu o baixades)",
         "ro": "Sursă (URL sau DOI, pentru imagini de arhivă sau descărcate)",
         "pt": "Fonte (URL ou DOI, para imagens de arquivo ou descarregadas)",
-        "el": "Πηγή (URL ή DOI, για εικόνες αρχείου ή που κατέβηκαν)"},
+        "el": "Πηγή (URL ή DOI, για εικόνες αρχείου ή που κατέβηκαν)",
+        "pl": "Źródło (URL lub DOI, dla obrazów archiwalnych lub pobranych)"},
     "written": {
         "it": "Provenienza scritta in {n} media.", "en": "Provenance written into {n} media.",
         "de": "Herkunft in {n} Medien geschrieben.", "es": "Procedencia escrita en {n} medios.",
         "fr": "Provenance écrite dans {n} médias.", "ar": "كُتب المصدر في {n} وسيطًا.",
         "ca": "Procedència escrita en {n} mitjans.", "ro": "Proveniența scrisă în {n} fișiere media.",
-        "pt": "Proveniência escrita em {n} media.", "el": "Η προέλευση γράφτηκε σε {n} πολυμέσα."},
+        "pt": "Proveniência escrita em {n} media.", "el": "Η προέλευση γράφτηκε σε {n} πολυμέσα.",
+        "pl": "Pochodzenie zapisane w mediach: {n}."},
     "no_selection": {
         "it": "Seleziona prima uno o più media.", "en": "Select one or more media first.",
         "de": "Zuerst ein oder mehrere Medien auswählen.", "es": "Selecciona primero uno o más medios.",
         "fr": "Sélectionnez d'abord un ou plusieurs médias.", "ar": "اختر وسيطًا واحدًا أو أكثر أولًا.",
         "ca": "Selecciona primer un o més mitjans.", "ro": "Selectează mai întâi unul sau mai multe fișiere.",
-        "pt": "Seleciona primeiro um ou mais media.", "el": "Επιλέξτε πρώτα ένα ή περισσότερα πολυμέσα."},
+        "pt": "Seleciona primeiro um ou mais media.", "el": "Επιλέξτε πρώτα ένα ή περισσότερα πολυμέσα.",
+        "pl": "Najpierw wybierz jedno lub więcej mediów."},
     "same_names": {
         "it": "Attenzione: {names} nomi selezionati corrispondono a {n} media nel database (file diversi con lo stesso nome). Verranno modificati tutti.",
         "en": "Note: {names} selected names match {n} media in the database (different files with the same name). All of them will be changed.",
@@ -146,12 +159,13 @@ TEXTS = {
         "ca": "Atenció: {names} noms seleccionats corresponen a {n} mitjans a la base de dades (fitxers diferents amb el mateix nom). Es modificaran tots.",
         "ro": "Atenție: {names} nume selectate corespund la {n} fișiere media în baza de date (fișiere diferite cu același nume). Vor fi modificate toate.",
         "pt": "Atenção: {names} nomes selecionados correspondem a {n} media na base de dados (ficheiros diferentes com o mesmo nome). Serão todos alterados.",
-        "el": "Προσοχή: {names} επιλεγμένα ονόματα αντιστοιχούν σε {n} πολυμέσα στη βάση (διαφορετικά αρχεία με το ίδιο όνομα). Θα αλλάξουν όλα."},
+        "el": "Προσοχή: {names} επιλεγμένα ονόματα αντιστοιχούν σε {n} πολυμέσα στη βάση (διαφορετικά αρχεία με το ίδιο όνομα). Θα αλλάξουν όλα.",
+        "pl": "Uwaga: wybrane nazwy ({names}) odpowiadają {n} mediom w bazie danych (różne pliki o tej samej nazwie). Wszystkie zostaną zmienione."},
     "action": {
         "it": "Provenienza dei media…", "en": "Media provenance…", "de": "Herkunft der Medien…",
         "es": "Procedencia de los medios…", "fr": "Provenance des médias…", "ar": "مصدر الوسائط…",
         "ca": "Procedència dels mitjans…", "ro": "Proveniența fișierelor media…",
-        "pt": "Proveniência dos media…", "el": "Προέλευση πολυμέσων…"},
+        "pt": "Proveniência dos media…", "el": "Προέλευση πολυμέσων…", "pl": "Pochodzenie mediów…"},
 }
 
 

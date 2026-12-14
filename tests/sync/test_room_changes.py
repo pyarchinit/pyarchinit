@@ -118,10 +118,10 @@ def test_the_page_says_it_plainly(monkeypatch):
     assert "not synced" in D.render({"state": "no_base"}, room="r", code="en")
 
 
-def test_every_text_and_field_in_ten_languages():
+def test_every_text_and_field_in_eleven_languages():
     from gui import stratigraph_changes_i18n as C
     for key, entry in list(C.TEXTS.items()) + list(C.FIELDS.items()):
-        assert len(entry) == 10 and all(entry), key
+        assert len(entry) == 11 and all(entry), key
     assert C.field("quota_relativa", "it") == "Quota relativa"
 
 

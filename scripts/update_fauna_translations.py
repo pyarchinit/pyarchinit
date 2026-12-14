@@ -27,6 +27,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Date de Identificare",
         "pt_PT": "Dados de Identificação",
         "el_GR": "Δεδομένα Ταυτοποίησης",
+        "pl_PL": "Dane identyfikacyjne",
         "it_IT": "Dati Identificativi"
     },
     "Dati Archeozoologici": {
@@ -39,6 +40,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Date Arheozoologice",
         "pt_PT": "Dados Arqueozoológicos",
         "el_GR": "Αρχαιοζωολογικά Δεδομένα",
+        "pl_PL": "Dane archeozoologiczne",
         "it_IT": "Dati Archeozoologici"
     },
     "Dati Tafonomici": {
@@ -51,6 +53,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Date Tafonomice",
         "pt_PT": "Dados Tafonómicos",
         "el_GR": "Ταφονομικά Δεδομένα",
+        "pl_PL": "Dane tafonomiczne",
         "it_IT": "Dati Tafonomici"
     },
     "Dati Contestuali": {
@@ -63,6 +66,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Date Contextuale",
         "pt_PT": "Dados Contextuais",
         "el_GR": "Συμφραζόμενα Δεδομένα",
+        "pl_PL": "Dane kontekstowe",
         "it_IT": "Dati Contestuali"
     },
     "Statistiche": {
@@ -75,6 +79,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Statistici",
         "pt_PT": "Estatísticas",
         "el_GR": "Στατιστικά",
+        "pl_PL": "Statystyki",
         "it_IT": "Statistiche"
     },
 
@@ -89,6 +94,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Prima înregistrare",
         "pt_PT": "Primeiro registo",
         "el_GR": "Πρώτη εγγραφή",
+        "pl_PL": "Pierwszy rekord",
         "it_IT": "Primo record"
     },
     "Previous record": {
@@ -101,6 +107,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Înregistrarea anterioară",
         "pt_PT": "Registo anterior",
         "el_GR": "Προηγούμενη εγγραφή",
+        "pl_PL": "Poprzedni rekord",
         "it_IT": "Record precedente"
     },
     "Next record": {
@@ -113,6 +120,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Înregistrarea următoare",
         "pt_PT": "Registo seguinte",
         "el_GR": "Επόμενη εγγραφή",
+        "pl_PL": "Następny rekord",
         "it_IT": "Record successivo"
     },
     "Last record": {
@@ -125,6 +133,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Ultima înregistrare",
         "pt_PT": "Último registo",
         "el_GR": "Τελευταία εγγραφή",
+        "pl_PL": "Ostatni rekord",
         "it_IT": "Ultimo record"
     },
     "New record": {
@@ -137,6 +146,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Înregistrare nouă",
         "pt_PT": "Novo registo",
         "el_GR": "Νέα εγγραφή",
+        "pl_PL": "Nowy rekord",
         "it_IT": "Nuovo record"
     },
     "Save": {
@@ -149,6 +159,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Salvare",
         "pt_PT": "Guardar",
         "el_GR": "Αποθήκευση",
+        "pl_PL": "Zapisz",
         "it_IT": "Salva"
     },
     "Delete record": {
@@ -161,6 +172,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Șterge înregistrarea",
         "pt_PT": "Eliminar registo",
         "el_GR": "Διαγραφή εγγραφής",
+        "pl_PL": "Usuń rekord",
         "it_IT": "Elimina record"
     },
     "View all records": {
@@ -173,6 +185,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Vizualizare toate înregistrările",
         "pt_PT": "Ver todos os registos",
         "el_GR": "Προβολή όλων των εγγραφών",
+        "pl_PL": "Pokaż wszystkie rekordy",
         "it_IT": "Visualizza tutti i record"
     },
     "New search": {
@@ -185,6 +198,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Căutare nouă",
         "pt_PT": "Nova pesquisa",
         "el_GR": "Νέα αναζήτηση",
+        "pl_PL": "Nowe wyszukiwanie",
         "it_IT": "Nuova ricerca"
     },
     "Execute search": {
@@ -197,6 +211,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Execută căutarea",
         "pt_PT": "Executar pesquisa",
         "el_GR": "Εκτέλεση αναζήτησης",
+        "pl_PL": "Wykonaj wyszukiwanie",
         "it_IT": "Esegui ricerca"
     },
     "Export PDF sheets": {
@@ -209,6 +224,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Exportă fișe PDF",
         "pt_PT": "Exportar fichas PDF",
         "el_GR": "Εξαγωγή δελτίων PDF",
+        "pl_PL": "Eksportuj karty PDF",
         "it_IT": "Esporta schede PDF"
     },
 
@@ -223,6 +239,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Date de Identificare (de la US)",
         "pt_PT": "Dados de Identificação (de US)",
         "el_GR": "Δεδομένα Ταυτοποίησης (από ΣΕ)",
+        "pl_PL": "Dane identyfikacyjne (z JS)",
         "it_IT": "Dati Identificativi (da US)"
     },
     "Seleziona US": {
@@ -235,6 +252,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Selectează US",
         "pt_PT": "Selecionar US",
         "el_GR": "Επιλογή ΣΕ",
+        "pl_PL": "Wybierz JS",
         "it_IT": "Seleziona US"
     },
     "Sito": {
@@ -247,6 +265,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Sit",
         "pt_PT": "Sítio",
         "el_GR": "Θέση",
+        "pl_PL": "Stanowisko",
         "it_IT": "Sito"
     },
     "Area": {
@@ -259,6 +278,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Zonă",
         "pt_PT": "Área",
         "el_GR": "Περιοχή",
+        "pl_PL": "Obszar",
         "it_IT": "Area"
     },
     "Saggio": {
@@ -271,6 +291,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Sondaj",
         "pt_PT": "Sondagem",
         "el_GR": "Δοκιμαστική τομή",
+        "pl_PL": "Sondaż",
         "it_IT": "Saggio"
     },
     "Datazione US": {
@@ -283,6 +304,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Datarea US",
         "pt_PT": "Datação US",
         "el_GR": "Χρονολόγηση ΣΕ",
+        "pl_PL": "Datowanie JS",
         "it_IT": "Datazione US"
     },
     "Dati Deposizionali": {
@@ -295,6 +317,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Date Depoziționale",
         "pt_PT": "Dados Deposicionais",
         "el_GR": "Δεδομένα Απόθεσης",
+        "pl_PL": "Dane depozycyjne",
         "it_IT": "Dati Deposizionali"
     },
     "Responsabile": {
@@ -307,6 +330,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Responsabil",
         "pt_PT": "Responsável",
         "el_GR": "Υπεύθυνος",
+        "pl_PL": "Odpowiedzialny",
         "it_IT": "Responsabile"
     },
     "Data Compilazione": {
@@ -319,6 +343,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Data Completării",
         "pt_PT": "Data de Compilação",
         "el_GR": "Ημερομηνία Σύνταξης",
+        "pl_PL": "Data wypełnienia",
         "it_IT": "Data Compilazione"
     },
     "Doc. Fotografica": {
@@ -331,6 +356,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Doc. Fotografică",
         "pt_PT": "Doc. Fotográfica",
         "el_GR": "Φωτ. Τεκμηρίωση",
+        "pl_PL": "Dokumentacja fotograficzna",
         "it_IT": "Doc. Fotografica"
     },
     "Metodologia Recupero": {
@@ -343,6 +369,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Metodologia de Recuperare",
         "pt_PT": "Metodologia de Recuperação",
         "el_GR": "Μεθοδολογία Ανάκτησης",
+        "pl_PL": "Metodyka pozyskania",
         "it_IT": "Metodologia Recupero"
     },
     "Contesto": {
@@ -355,6 +382,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Context",
         "pt_PT": "Contexto",
         "el_GR": "Πλαίσιο",
+        "pl_PL": "Kontekst",
         "it_IT": "Contesto"
     },
     "Descrizione Contesto": {
@@ -367,6 +395,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Descrierea Contextului",
         "pt_PT": "Descrição do Contexto",
         "el_GR": "Περιγραφή Πλαισίου",
+        "pl_PL": "Opis kontekstu",
         "it_IT": "Descrizione Contesto"
     },
 
@@ -381,6 +410,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Conexiune Anatomică",
         "pt_PT": "Conexão Anatómica",
         "el_GR": "Ανατομική Σύνδεση",
+        "pl_PL": "Połączenie anatomiczne",
         "it_IT": "Connessione Anatomica"
     },
     "Tipologia Accumulo": {
@@ -393,6 +423,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Tipologia Acumulării",
         "pt_PT": "Tipologia de Acumulação",
         "el_GR": "Τύπος Συσσώρευσης",
+        "pl_PL": "Typ nagromadzenia",
         "it_IT": "Tipologia Accumulo"
     },
     "Deposizione": {
@@ -405,6 +436,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Depunere",
         "pt_PT": "Deposição",
         "el_GR": "Απόθεση",
+        "pl_PL": "Depozycja",
         "it_IT": "Deposizione"
     },
     "Numero Stimato Resti": {
@@ -417,6 +449,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Număr Estimat de Resturi",
         "pt_PT": "Número Estimado de Restos",
         "el_GR": "Εκτιμώμενος Αριθμός Καταλοίπων",
+        "pl_PL": "Szacunkowa liczba szczątków",
         "it_IT": "Numero Stimato Resti"
     },
     "Specie e Parti Scheletriche (PSI)": {
@@ -429,6 +462,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Specii și Părți Scheletice (PSI)",
         "pt_PT": "Espécies e Partes Esqueléticas (PSI)",
         "el_GR": "Είδη και Σκελετικά Μέρη (PSI)",
+        "pl_PL": "Gatunki i części szkieletu (PSI)",
         "it_IT": "Specie e Parti Scheletriche (PSI)"
     },
     "Aggiungi Riga": {
@@ -441,6 +475,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Adaugă Rând",
         "pt_PT": "Adicionar Linha",
         "el_GR": "Προσθήκη Γραμμής",
+        "pl_PL": "Dodaj wiersz",
         "it_IT": "Aggiungi Riga"
     },
     "Rimuovi Riga": {
@@ -453,6 +488,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Elimină Rând",
         "pt_PT": "Remover Linha",
         "el_GR": "Αφαίρεση Γραμμής",
+        "pl_PL": "Usuń wiersz",
         "it_IT": "Rimuovi Riga"
     },
     "Specie": {
@@ -465,6 +501,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Specie",
         "pt_PT": "Espécie",
         "el_GR": "Είδος",
+        "pl_PL": "Gatunek",
         "it_IT": "Specie"
     },
     "PSI (Parti Scheletriche)": {
@@ -477,6 +514,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "PSI (Părți Scheletice)",
         "pt_PT": "PSI (Partes Esqueléticas)",
         "el_GR": "PSI (Σκελετικά Μέρη)",
+        "pl_PL": "PSI (części szkieletu)",
         "it_IT": "PSI (Parti Scheletriche)"
     },
     "Misure Ossa": {
@@ -489,6 +527,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Măsurători Oase",
         "pt_PT": "Medidas Ósseas",
         "el_GR": "Μετρήσεις Οστών",
+        "pl_PL": "Pomiary kości",
         "it_IT": "Misure Ossa"
     },
     "Elemento Anatomico": {
@@ -501,6 +540,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Element Anatomic",
         "pt_PT": "Elemento Anatómico",
         "el_GR": "Ανατομικό Στοιχείο",
+        "pl_PL": "Element anatomiczny",
         "it_IT": "Elemento Anatomico"
     },
 
@@ -515,6 +555,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Starea de Fragmentare",
         "pt_PT": "Estado de Fragmentação",
         "el_GR": "Κατάσταση Θραυσματοποίησης",
+        "pl_PL": "Stan fragmentacji",
         "it_IT": "Stato Frammentazione"
     },
     "Tracce Combustione": {
@@ -527,6 +568,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Urme de Combustie",
         "pt_PT": "Vestígios de Combustão",
         "el_GR": "Ίχνη Καύσης",
+        "pl_PL": "Ślady spalenia",
         "it_IT": "Tracce Combustione"
     },
     "Combustione Altri Materiali US": {
@@ -539,6 +581,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Combustie Alte Materiale US",
         "pt_PT": "Combustão Outros Materiais US",
         "el_GR": "Καύση Λοιπών Υλικών ΣΕ",
+        "pl_PL": "Spalenie innych materiałów JS",
         "it_IT": "Combustione Altri Materiali US"
     },
     "Tipo Combustione": {
@@ -551,6 +594,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Tip de Combustie",
         "pt_PT": "Tipo de Combustão",
         "el_GR": "Τύπος Καύσης",
+        "pl_PL": "Typ spalenia",
         "it_IT": "Tipo Combustione"
     },
     "Segni Tafonomici": {
@@ -563,6 +607,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Semne Tafonomice",
         "pt_PT": "Sinais Tafonómicos",
         "el_GR": "Ταφονομικά Σημάδια",
+        "pl_PL": "Ślady tafonomiczne",
         "it_IT": "Segni Tafonomici"
     },
     "Caratterizzazione": {
@@ -575,6 +620,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Caracterizare",
         "pt_PT": "Caracterização",
         "el_GR": "Χαρακτηρισμός",
+        "pl_PL": "Charakterystyka",
         "it_IT": "Caratterizzazione"
     },
     "Stato Conservazione": {
@@ -587,6 +633,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Stare de Conservare",
         "pt_PT": "Estado de Conservação",
         "el_GR": "Κατάσταση Διατήρησης",
+        "pl_PL": "Stan zachowania",
         "it_IT": "Stato Conservazione"
     },
     "Alterazioni Morfologiche": {
@@ -599,6 +646,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Alterări Morfologice",
         "pt_PT": "Alterações Morfológicas",
         "el_GR": "Μορφολογικές Αλλοιώσεις",
+        "pl_PL": "Zmiany morfologiczne",
         "it_IT": "Alterazioni Morfologiche"
     },
 
@@ -613,6 +661,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Note Teren și Poziție",
         "pt_PT": "Notas Terreno e Posição",
         "el_GR": "Σημειώσεις Εδάφους και Θέσης",
+        "pl_PL": "Uwagi o gruncie i położeniu",
         "it_IT": "Note Terreno Giacitura"
     },
     "Campionature Effettuate": {
@@ -625,6 +674,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Eșantionări Efectuate",
         "pt_PT": "Amostragens Realizadas",
         "el_GR": "Δειγματοληψίες",
+        "pl_PL": "Pobrane próbki",
         "it_IT": "Campionature Effettuate"
     },
     "Affidabilità Stratigrafica": {
@@ -637,6 +687,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Fiabilitate Stratigrafică",
         "pt_PT": "Fiabilidade Estratigráfica",
         "el_GR": "Στρωματογραφική Αξιοπιστία",
+        "pl_PL": "Wiarygodność stratygraficzna",
         "it_IT": "Affidabilità Stratigrafica"
     },
     "Classi Reperti Associazione": {
@@ -649,6 +700,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Clase de Descoperiri Asociate",
         "pt_PT": "Classes de Achados Associados",
         "el_GR": "Κατηγορίες Συσχετιζόμενων Ευρημάτων",
+        "pl_PL": "Klasy zabytków w asocjacji",
         "it_IT": "Classi Reperti Associazione"
     },
     "Osservazioni": {
@@ -661,6 +713,7 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Observații",
         "pt_PT": "Observações",
         "el_GR": "Παρατηρήσεις",
+        "pl_PL": "Obserwacje",
         "it_IT": "Osservazioni"
     },
     "Interpretazione": {
@@ -673,12 +726,13 @@ FAUNA_TRANSLATIONS = {
         "ro_RO": "Interpretare",
         "pt_PT": "Interpretação",
         "el_GR": "Ερμηνεία",
+        "pl_PL": "Interpretacja",
         "it_IT": "Interpretazione"
     },
 }
 
 # Lingue target (escludendo italiano che è la sorgente)
-TARGET_LANGUAGES = ["en_US", "de_DE", "fr_FR", "es_ES", "ar_LB", "ca_ES", "it_IT", "ro_RO", "pt_PT", "el_GR"]
+TARGET_LANGUAGES = ["en_US", "de_DE", "fr_FR", "es_ES", "ar_LB", "ca_ES", "it_IT", "ro_RO", "pt_PT", "el_GR", "pl_PL"]
 
 
 def escape_xml(text):

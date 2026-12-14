@@ -544,7 +544,7 @@ Le panneau **Verifica rapporti** (vérifier les rapports) réunit les vérificat
 | phases qui se chevauchent, périodisation qui commence après sa fin | **manuelle**, avec une proposition (par exemple le signe moins des années av. J.-C.) à cocher |
 | type de rapport non valide, phase sans années | **signalement seulement** |
 
-**Appliquer les corrections sélectionnées** écrit les corrections cochées après une sauvegarde, et **Annuler la dernière correction** les retire. Depuis la 5.19.3-alpha, une unité en rapport avec elle-même est une auto-boucle même quand le graphe n'en garde pas l'arc : avant, elle était prise pour un réciproque manquant, et la correction automatique écrivait un second rapport de la fiche avec elle-même. La correction retire seulement l'entrée qui nomme cette ligne, pas l'US de même numéro d'un autre secteur. Depuis la 5.19.3-alpha aussi, le panneau parle les 10 langues de pyArchInit, boutons et explications des problèmes compris.
+**Appliquer les corrections sélectionnées** écrit les corrections cochées après une sauvegarde, et **Annuler la dernière correction** les retire. Depuis la 5.19.3-alpha, une unité en rapport avec elle-même est une auto-boucle même quand le graphe n'en garde pas l'arc : avant, elle était prise pour un réciproque manquant, et la correction automatique écrivait un second rapport de la fiche avec elle-même. La correction retire seulement l'entrée qui nomme cette ligne, pas l'US de même numéro d'un autre secteur. Depuis la 5.19.3-alpha aussi, le panneau parle toutes les langues de pyArchInit (11 depuis la 5.25.0), boutons et explications des problèmes compris.
 
 ---
 

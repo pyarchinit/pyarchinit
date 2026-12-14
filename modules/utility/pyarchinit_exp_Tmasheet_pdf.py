@@ -202,6 +202,31 @@ class generate_tma_pdf:
         """
         return self.create_sheet()
 
+    def create_sheet_pl(self):
+        """Polish version of TMA sheet - uses Italian structure.
+        TODO: Add proper Polish translations for all labels.
+
+        The record values are drawn in Cambria: the Helvetica of the
+        Italian layout has no glyphs for ą ć ę ł ń ś ź ż.
+        """
+        self._use_unicode_font()
+        return self.create_sheet()
+
+    def _use_unicode_font(self):
+        """Draw this sheet's paragraph and table styles in Cambria, when registered."""
+        registered = pdfmetrics.getRegisteredFontNames()
+        if 'Cambria' not in registered:
+            return
+        bold = 'cambriab' if 'cambriab' in registered else 'Cambria'
+        for name in ('Normal', 'Normal_small', 'Center'):
+            self.styles[name].fontName = 'Cambria'
+        for name in ('Bold', 'Bold_large'):
+            self.styles[name].fontName = bold
+        # plain-string cells (several record values) take the table font
+        self.table_style.add('FONTNAME', (0, 0), (-1, -1), 'Cambria')
+        self.table_style_blue_header.add('FONTNAME', (0, 0), (-1, -1), 'Cambria')
+        self.table_style_blue_header.add('FONTNAME', (0, 0), (-1, 0), bold)
+
     def _create_header(self):
         """Create header with title and optional image"""
         elements = []
@@ -585,7 +610,7 @@ def single_TMA_pdf(data, lang='it'):
 
     Args:
         data: TMA data for the PDF
-        lang: Language code ('it', 'de', 'en', 'fr', 'es', 'ar', 'ca')
+        lang: Language code ('it', 'de', 'en', 'fr', 'es', 'ar', 'ca', 'pl')
     """
     tma_pdf = generate_tma_pdf(data)
 
@@ -604,6 +629,8 @@ def single_TMA_pdf(data, lang='it'):
         tma_pdf.create_sheet_ar()
     elif lang == 'ca':
         tma_pdf.create_sheet_ca()
+    elif lang == 'pl':
+        tma_pdf.create_sheet_pl()
     else:
         tma_pdf.create_sheet_it()  # Default to Italian
 

@@ -94,6 +94,12 @@ LANGUAGES = {
         "file": "pyarchinit_plugin_el_GR.ts",
         "action": "translate"
     },
+    "pl_PL": {
+        "name": "Polacco",
+        "code": "pl",
+        "file": "pyarchinit_plugin_pl_PL.ts",
+        "action": "translate"
+    },
 }
 
 # Modello OpenAI (gpt-5.4 supporta temperature custom per determinismo nelle traduzioni)

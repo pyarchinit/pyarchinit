@@ -283,6 +283,26 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             "Ορισμός",
             "Γλώσσα"
         ]
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Nazwa tabeli": "nome_tabella",
+            "Kod": "sigla",
+            "Pełna nazwa kodu": "sigla_estesa",
+            "Opis": "descrizione",
+            "Typologia kodu": "tipologia_sigla",
+            "Język": "lingua"
+        }
+
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Nazwa tabeli",
+            "Kod",
+            "Pełna nazwa kodu",
+            "Opis",
+            "Typologia kodu",
+            "Język"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -319,6 +339,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
         "PT_BR": ['pt_BR', 'PT_BR'],
         "SL": ['sl_SL', 'sl', 'SL', 'SL_SL'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     TABLE_FIELDS = [
@@ -891,6 +912,26 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                 'Εξοπλισμός': 'cantiere_attrezzature_table',
                 'Προϋπολογισμός': 'cantiere_budget_table',
             },
+            'pl': {
+                'Stanowisko': 'site_table',
+                'JS': 'us_table',
+                'UT': 'ut_table',
+                'Fauna': 'fauna_table',
+                'Inwentarz zabytków': 'inventario_materiali_table',
+                'Próbki': 'campioni_table',
+                'Inwentarz kamieni': 'inventario_lapidei_table',
+                'Struktura': 'struttura_table',
+                'Grób': 'tomba_table',
+                'Osobniki': 'individui_table',
+                'Dokumentacja': 'documentazione_table',
+                'TMA Materiały archeologiczne': 'tma_materiali_archeologici',
+                'TMA Materiały powtarzalne': 'tma_materiali_ripetibili',
+                'Ceramika': 'pottery_table',
+                'Personel': 'cantiere_personale_table',
+                'Obecności': 'cantiere_presenze_table',
+                'Sprzęt': 'cantiere_attrezzature_table',
+                'Budżet': 'cantiere_budget_table',
+            },
         }
 
         # Select mapping based on current language, fallback to English then Italian
@@ -1138,27 +1179,27 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                 '13.8': {'it': 'Tracce Combustione', 'en': 'Burning traces', 'de': 'Verbrennungsspuren', 'es': 'Trazas de combustión', 'fr': 'Traces de combustion', 'ar': 'آثار الاحتراق'},
                 '13.9': {'it': 'Tipo Combustione', 'en': 'Combustion type', 'de': 'Verbrennungstyp', 'es': 'Tipo de combustión', 'fr': 'Type de combustion', 'ar': 'نوع الاحتراق'},
                 '13.10': {'it': 'Connessione Anatomica', 'en': 'Anatomical connection', 'de': 'Anatomische Verbindung', 'es': 'Conexión anatómica', 'fr': 'Connexion anatomique', 'ar': 'الاتصال التشريحي'},
-                '13.11': {'it': 'Specie', 'en': 'Species', 'de': 'Spezies', 'es': 'Especie', 'fr': 'Espèce', 'ar': 'النوع', 'ca': 'Espècie'},
-                '13.12': {'it': 'Parti Scheletriche (PSI)', 'en': 'Skeletal Parts (PSI)', 'de': 'Skelettteile (PSI)', 'es': 'Partes esqueléticas (PSI)', 'fr': 'Parties squelettiques (PSI)', 'ar': 'أجزاء الهيكل العظمي', 'ca': 'Parts esquelètiques (PSI)'},
-                '13.13': {'it': 'Elemento Anatomico', 'en': 'Anatomical Element', 'de': 'Anatomisches Element', 'es': 'Elemento anatómico', 'fr': 'Élément anatomique', 'ar': 'العنصر التشريحي', 'ca': 'Element anatòmic'},
-                '13.14': {'it': 'Segni Tafonomici', 'en': 'Taphonomic Signs', 'de': 'Taphonomische Zeichen', 'es': 'Signos tafonómicos', 'fr': 'Signes taphonomiques', 'ar': 'علامات التافونومية', 'ca': 'Signes tafonòmics'},
-                '13.15': {'it': 'Caratterizzazione Tafonomica', 'en': 'Taphonomic Characterization', 'de': 'Taphonomische Charakterisierung', 'es': 'Caracterización tafonómica', 'fr': 'Caractérisation taphonomique', 'ar': 'وصف التافونومية', 'ca': 'Caracterització tafonòmica'},
-                '13.16': {'it': 'Numero Stimato Resti', 'en': 'Estimated Number of Remains', 'de': 'Geschätzte Anzahl der Reste', 'es': 'Número estimado de restos', 'fr': 'Nombre estimé de restes', 'ar': 'العدد المقدر للبقايا', 'ca': 'Nombre estimat de restes'}
+                '13.11': {'it': 'Specie', 'en': 'Species', 'de': 'Spezies', 'es': 'Especie', 'fr': 'Espèce', 'ar': 'النوع', 'ca': 'Espècie', 'pl': 'Gatunek'},
+                '13.12': {'it': 'Parti Scheletriche (PSI)', 'en': 'Skeletal Parts (PSI)', 'de': 'Skelettteile (PSI)', 'es': 'Partes esqueléticas (PSI)', 'fr': 'Parties squelettiques (PSI)', 'ar': 'أجزاء الهيكل العظمي', 'ca': 'Parts esquelètiques (PSI)', 'pl': 'Części szkieletu (PSI)'},
+                '13.13': {'it': 'Elemento Anatomico', 'en': 'Anatomical Element', 'de': 'Anatomisches Element', 'es': 'Elemento anatómico', 'fr': 'Élément anatomique', 'ar': 'العنصر التشريحي', 'ca': 'Element anatòmic', 'pl': 'Element anatomiczny'},
+                '13.14': {'it': 'Segni Tafonomici', 'en': 'Taphonomic Signs', 'de': 'Taphonomische Zeichen', 'es': 'Signos tafonómicos', 'fr': 'Signes taphonomiques', 'ar': 'علامات التافونومية', 'ca': 'Signes tafonòmics', 'pl': 'Ślady tafonomiczne'},
+                '13.15': {'it': 'Caratterizzazione Tafonomica', 'en': 'Taphonomic Characterization', 'de': 'Taphonomische Charakterisierung', 'es': 'Caracterización tafonómica', 'fr': 'Caractérisation taphonomique', 'ar': 'وصف التافونومية', 'ca': 'Caracterització tafonòmica', 'pl': 'Charakterystyka tafonomiczna'},
+                '13.16': {'it': 'Numero Stimato Resti', 'en': 'Estimated Number of Remains', 'de': 'Geschätzte Anzahl der Reste', 'es': 'Número estimado de restos', 'fr': 'Nombre estimé de restes', 'ar': 'العدد المقدر للبقايا', 'ca': 'Nombre estimat de restes', 'pl': 'Szacowana liczba szczątków'}
             },
             'cantiere_personale_table': {
-                '14.1': {'it': 'Ruolo', 'en': 'Role', 'de': 'Rolle', 'es': 'Rol', 'fr': 'Rôle', 'ar': 'الدور', 'ca': 'Rol', 'ro': 'Rol', 'pt': 'Função', 'el': 'Ρόλος'},
-                '14.2': {'it': 'Tipo Contratto', 'en': 'Contract Type', 'de': 'Vertragstyp', 'es': 'Tipo de Contrato', 'fr': 'Type de Contrat', 'ar': 'نوع العقد', 'ca': 'Tipus de Contracte', 'ro': 'Tip Contract', 'pt': 'Tipo de Contrato', 'el': 'Τύπος Σύμβασης'}
+                '14.1': {'it': 'Ruolo', 'en': 'Role', 'de': 'Rolle', 'es': 'Rol', 'fr': 'Rôle', 'ar': 'الدور', 'ca': 'Rol', 'ro': 'Rol', 'pt': 'Função', 'el': 'Ρόλος', 'pl': 'Rola'},
+                '14.2': {'it': 'Tipo Contratto', 'en': 'Contract Type', 'de': 'Vertragstyp', 'es': 'Tipo de Contrato', 'fr': 'Type de Contrat', 'ar': 'نوع العقد', 'ca': 'Tipus de Contracte', 'ro': 'Tip Contract', 'pt': 'Tipo de Contrato', 'el': 'Τύπος Σύμβασης', 'pl': 'Typ umowy'}
             },
             'cantiere_presenze_table': {
-                '14.3': {'it': 'Tipo Giornata', 'en': 'Day Type', 'de': 'Tagestyp', 'es': 'Tipo de Jornada', 'fr': 'Type de Journée', 'ar': 'نوع اليوم', 'ca': 'Tipus de Jornada', 'ro': 'Tip Zi', 'pt': 'Tipo de Dia', 'el': 'Τύπος Ημέρας'}
+                '14.3': {'it': 'Tipo Giornata', 'en': 'Day Type', 'de': 'Tagestyp', 'es': 'Tipo de Jornada', 'fr': 'Type de Journée', 'ar': 'نوع اليوم', 'ca': 'Tipus de Jornada', 'ro': 'Tip Zi', 'pt': 'Tipo de Dia', 'el': 'Τύπος Ημέρας', 'pl': 'Typ dnia'}
             },
             'cantiere_attrezzature_table': {
-                '14.4': {'it': 'Categoria', 'en': 'Category', 'de': 'Kategorie', 'es': 'Categoría', 'fr': 'Catégorie', 'ar': 'الفئة', 'ca': 'Categoria', 'ro': 'Categorie', 'pt': 'Categoria', 'el': 'Κατηγορία'},
-                '14.5': {'it': 'Stato', 'en': 'Status', 'de': 'Status', 'es': 'Estado', 'fr': 'État', 'ar': 'الحالة', 'ca': 'Estat', 'ro': 'Stare', 'pt': 'Estado', 'el': 'Κατάσταση'},
-                '14.6': {'it': 'Proprietà', 'en': 'Ownership', 'de': 'Eigentum', 'es': 'Propiedad', 'fr': 'Propriété', 'ar': 'الملكية', 'ca': 'Propietat', 'ro': 'Proprietate', 'pt': 'Propriedade', 'el': 'Ιδιοκτησία'}
+                '14.4': {'it': 'Categoria', 'en': 'Category', 'de': 'Kategorie', 'es': 'Categoría', 'fr': 'Catégorie', 'ar': 'الفئة', 'ca': 'Categoria', 'ro': 'Categorie', 'pt': 'Categoria', 'el': 'Κατηγορία', 'pl': 'Kategoria'},
+                '14.5': {'it': 'Stato', 'en': 'Status', 'de': 'Status', 'es': 'Estado', 'fr': 'État', 'ar': 'الحالة', 'ca': 'Estat', 'ro': 'Stare', 'pt': 'Estado', 'el': 'Κατάσταση', 'pl': 'Stan'},
+                '14.6': {'it': 'Proprietà', 'en': 'Ownership', 'de': 'Eigentum', 'es': 'Propiedad', 'fr': 'Propriété', 'ar': 'الملكية', 'ca': 'Propietat', 'ro': 'Proprietate', 'pt': 'Propriedade', 'el': 'Ιδιοκτησία', 'pl': 'Własność'}
             },
             'cantiere_budget_table': {
-                '14.7': {'it': 'Categoria', 'en': 'Category', 'de': 'Kategorie', 'es': 'Categoría', 'fr': 'Catégorie', 'ar': 'الفئة', 'ca': 'Categoria', 'ro': 'Categorie', 'pt': 'Categoria', 'el': 'Κατηγορία'}
+                '14.7': {'it': 'Categoria', 'en': 'Category', 'de': 'Kategorie', 'es': 'Categoría', 'fr': 'Catégorie', 'ar': 'الفئة', 'ca': 'Categoria', 'ro': 'Categorie', 'pt': 'Categoria', 'el': 'Κατηγορία', 'pl': 'Kategoria'}
             }
         }
 
@@ -1174,7 +1215,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             # Map QGIS locale to PyArchInit supported languages
             lang = self.L.lower() if hasattr(self, 'L') else 'it'
             # Fallback to 'it' if language not supported
-            supported_langs = ['it', 'en', 'de', 'es', 'fr', 'ar', 'ca']
+            supported_langs = ['it', 'en', 'de', 'es', 'fr', 'ar', 'ca', 'pl']
             if lang not in supported_langs:
                 lang = 'it'
 
@@ -2284,6 +2325,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             # le pagine c'erano, ma l'elenco no: chi usava queste lingue
             # vedeva la pagina inglese (17 ottobre 2026)
             'el': 'codici_el.html',
+            'pl': 'codici_pl.html',
             'pt': 'codici_pt.html',
             'ro': 'codici_ro.html',
         }

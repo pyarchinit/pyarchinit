@@ -120,6 +120,22 @@ _REVERSED_RELATIONS = {"<<", "Coperto da", "Tagliato da",
 _SYMMETRIC_RELATIONS = {"Uguale a", "Si lega a"}
 
 
+def _to_italian(tipo: str) -> str:
+    """The same relationship in Italian, the vocabulary of the tables above:
+    a record written in Polish says «Przykrywa», in English «Covers»."""
+    try:
+        from .pyarchinit_i18n_stratigraphic import RELATIONSHIPS
+    except ImportError:                              # loaded outside the package
+        try:
+            from modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS
+        except ImportError:
+            return tipo
+    for terms in RELATIONSHIPS.values():
+        if tipo in terms:
+            return RELATIONSHIPS["it"][terms.index(tipo)]
+    return tipo
+
+
 # ----------------------------------------------------------------------
 # EM-palette icon resolution (paradata nodes use the official PNG icons
 # shipped by s3dgraphy, NOT generic box/parallelogram shapes).
@@ -480,7 +496,7 @@ def _parse_graphml(graphml_path: Path) -> _Scene:
             for entry in rap_list:
                 if not isinstance(entry, (list, tuple)) or len(entry) < 4:
                     continue
-                tipo = str(entry[0])
+                tipo = _to_italian(str(entry[0]))
                 target_us, target_area, target_sito = (
                     str(entry[1]), str(entry[2]), str(entry[3])
                 )

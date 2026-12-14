@@ -242,10 +242,11 @@ class MatrixGraphVisualizer:
         _legacy_color_map = {
             # US equivalents (all languages) - Green
             'US': '#4CAF50', 'SU': '#4CAF50', 'SE': '#4CAF50',
-            'UE': '#4CAF50', '\u03a3\u039c': '#4CAF50',
+            'UE': '#4CAF50', '\u03a3\u039c': '#4CAF50', 'JS': '#4CAF50',
             # USM equivalents (all languages) - Orange
             'USM': '#FF9800', 'WSU': '#FF9800', 'MSE': '#FF9800',
             'UEM': '#FF9800', 'USZ': '#FF9800', '\u03a4\u03a3\u039c': '#FF9800',
+            'JSM': '#FF9800',
             # Other types
             'USF': '#2196F3', 'USD': '#795548', 'USR': '#9C27B0',
             'virtual_reconstruction': '#E91E63',
@@ -386,7 +387,11 @@ class MatrixGraphVisualizer:
                     for node_id in self.graph.nodes():
                         node_data = self.graph.nodes[node_id]
                         label = node_data.get('label', node_id)
-                        color = '#4CAF50' if node_data.get('unita_tipo') == 'US' else '#FF9800'
+                        try:   # US of every language: SU, SE, UE, ΣΜ, JS …
+                            from ..utility.pyarchinit_i18n_stratigraphic import ALL_US_ABBREVS as _us_codes
+                        except ImportError:
+                            _us_codes = {'US'}
+                        color = '#4CAF50' if node_data.get('unita_tipo') in _us_codes else '#FF9800'
                         f.write(f'  "{node_id}" [label="{label}", fillcolor="{color}"];\n')
 
                     # Write edges

@@ -149,7 +149,7 @@ Procedură:
 
 1. Alege **Furnizorul AI** și modelul în selector.
 2. Alege **Limba raportului** (toate limbile pyArchInit:
-   it, en, de, es, fr, pt, ca, ro, el, ar).
+   it, en, de, es, fr, pt, ca, ro, el, pl, ar).
 3. Apasă **Genera report AI** (Generează raport AI): textul apare în timp real.
 4. Salvează ca **DOCX** (cu figurile încorporate) sau **Markdown**.
 

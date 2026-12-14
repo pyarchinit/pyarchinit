@@ -235,11 +235,83 @@ LABELS = {
         'generated': 'Erstellt am',
         'yes': 'Ja',
         'no': 'Nein',
+    },
+    'PL': {
+        'title': 'KARTA JEDNOSTKI TOPOGRAFICZNEJ',
+        'list_title': 'WYKAZ JEDNOSTEK TOPOGRAFICZNYCH',
+        'section_id': 'IDENTYFIKACJA',
+        'section_location': 'LOKALIZACJA',
+        'section_terrain': 'CHARAKTERYSTYKA TERENU',
+        'section_survey': 'DANE Z PROSPEKCJI',
+        'section_chronology': 'CHRONOLOGIA I INTERPRETACJA',
+        'section_analysis': 'ANALIZA POTENCJAŁU/RYZYKA',
+        'section_docs': 'DOKUMENTACJA',
+        'project': 'Projekt',
+        'ut_number': 'Nr UT',
+        'ut_literal': 'Oznaczenie literowe UT',
+        'definition': 'Definicja',
+        'description': 'Opis',
+        'interpretation': 'Interpretacja',
+        'nation': 'Państwo',
+        'region': 'Region',
+        'province': 'Prowincja',
+        'municipality': 'Gmina',
+        'hamlet': 'Przysiółek',
+        'locality': 'Miejscowość',
+        'address': 'Adres',
+        'civic_number': 'Nr domu',
+        'igm_map': 'Mapa IGM',
+        'ctr_map': 'Mapa CTR',
+        'cadastral_sheet': 'Arkusz katastralny',
+        'geo_coords': 'Współrzędne geograficzne',
+        'plane_coords': 'Współrzędne prostokątne',
+        'altitude': 'Wysokość (m)',
+        'slope': 'Nachylenie',
+        'land_use': 'Użytkowanie terenu',
+        'soil_desc': 'Opis gleby',
+        'place_desc': 'Opis miejsca',
+        'survey_method': 'Metoda prospekcji',
+        'geometry': 'Geometria',
+        'dimensions': 'Wymiary',
+        'date': 'Data',
+        'time_weather': 'Godzina i pogoda',
+        'responsible': 'Odpowiedzialny',
+        'visibility': 'Widoczność (%)',
+        'vegetation': 'Pokrywa roślinna',
+        'gps_method': 'Metoda GPS',
+        'gps_precision': 'Dokładność GPS (m)',
+        'survey_type': 'Rodzaj prospekcji',
+        'surface_cond': 'Stan powierzchni',
+        'accessibility': 'Dostępność',
+        'photo_doc': 'Dok. fotograficzna',
+        'weather': 'Warunki pogodowe',
+        'team': 'Zespół prospekcji',
+        'finds_sqm': 'Zabytki na m²',
+        'dating_finds': 'Zabytki datujące',
+        'period_1': 'Okres I',
+        'dating_1': 'Datowanie I',
+        'interp_1': 'Interpretacja I',
+        'period_2': 'Okres II',
+        'dating_2': 'Datowanie II',
+        'interp_2': 'Interpretacja II',
+        'potential_score': 'Potencjał archeologiczny',
+        'risk_score': 'Ryzyko archeologiczne',
+        'analysis_date': 'Data analizy',
+        'analysis_method': 'Metoda analizy',
+        'bibliography': 'Bibliografia',
+        'documentation': 'Dokumentacja',
+        'protection': 'Ochrona i ograniczenia',
+        'prelim_surveys': 'Badania wstępne',
+        'page': 'Str.',
+        'of': 'z',
+        'generated': 'Wygenerowano',
+        'yes': 'Tak',
+        'no': 'Nie',
     }
 }
 
 # Add missing keys with Italian fallback
-for lang in ['DE', 'ES', 'FR', 'AR', 'CA']:
+for lang in ['DE', 'ES', 'FR', 'AR', 'CA', 'PL']:
     if lang not in LABELS:
         LABELS[lang] = LABELS['IT'].copy()
     else:
@@ -676,6 +748,7 @@ class generate_pdf:
             'ES': 'Ficha_UT.pdf',
             'AR': 'Bitaqa_UT.pdf',
             'CA': 'Fitxa_UT.pdf',
+            'PL': 'Karta_UT.pdf',
         }
         filename = filenames.get(lang, 'scheda_UT.pdf')
         self._build_sheets(records, filename, lang)
@@ -703,6 +776,10 @@ class generate_pdf:
     def build_UT_sheets_ca(self, records):
         """Build PDF sheets for multiple UT records (Catalan)."""
         self._build_sheets(records, 'Fitxa_UT.pdf', 'CA')
+
+    def build_UT_sheets_pl(self, records):
+        """Build PDF sheets for multiple UT records (Polish)."""
+        self._build_sheets(records, 'Karta_UT.pdf', 'PL')
 
     def _build_sheets(self, records, filename, lang='IT'):
         """Build PDF sheets for records."""

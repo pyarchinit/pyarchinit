@@ -170,6 +170,21 @@ LANGUAGES = {
             "Lista USM": "Κατάλογος ΤΣΕ",
         }
     },
+    "pl_PL": {
+        "name": "Polish",
+        "code": "pl",
+        "file": "pyarchinit_plugin_pl_PL.ts",
+        "terminology": {
+            "US": "JS",
+            "USM": "JSM",
+            "Unità Stratigrafica": "Jednostka stratygraficzna",
+            "Unità Stratigrafica Muraria": "Jednostka stratygraficzna muru",
+            "Scheda US": "Karta JS",
+            "Scheda USM": "Karta JSM",
+            "Lista US": "Lista JS",
+            "Lista USM": "Lista JSM",
+        }
+    },
 }
 
 MODEL = "gpt-5.4"

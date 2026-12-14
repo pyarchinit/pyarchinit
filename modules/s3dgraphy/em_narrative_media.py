@@ -42,7 +42,8 @@ _IMMAGINI = ("jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff")
 _VIDEO = ("mp4", "mov", "avi", "mkv", "webm", "m4v")
 
 _LINGUE = {"it": "italiano", "en": "English", "de": "German", "fr": "French", "es": "Spanish",
-           "ca": "Catalan", "pt": "Portuguese", "ro": "Romanian", "el": "Greek", "ar": "Arabic"}
+           "ca": "Catalan", "pt": "Portuguese", "ro": "Romanian", "el": "Greek", "pl": "Polish",
+           "ar": "Arabic"}
 
 
 @dataclass

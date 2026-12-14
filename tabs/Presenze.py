@@ -64,6 +64,8 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         MSG_BOX_TITLE = "PyArchInit - Presenças de Obra"
     elif L == 'el':
         MSG_BOX_TITLE = "PyArchInit - Παρουσίες Εργοταξίου"
+    elif L == 'pl':
+        MSG_BOX_TITLE = "PyArchInit - Obecności"
     else:
         MSG_BOX_TITLE = "PyArchInit - Attendance Form"
 
@@ -92,6 +94,8 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         STATUS_ITEMS = {"b": "navegar", "f": "pesquisar", "n": "novo registo"}
     elif L == 'el':
         STATUS_ITEMS = {"b": "περιήγηση", "f": "αναζήτηση", "n": "νέα εγγραφή"}
+    elif L == 'pl':
+        STATUS_ITEMS = {"b": "Przeglądaj", "f": "Szukaj", "n": "Nowy rekord"}
     else:
         STATUS_ITEMS = {"b": "Current", "f": "Find", "n": "New Record"}
 
@@ -116,6 +120,8 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         SORTED_ITEMS = {"n": "Não ordenados", "o": "Ordenados"}
     elif L == 'el':
         SORTED_ITEMS = {"n": "Μη ταξινομημένα", "o": "Ταξινομημένα"}
+    elif L == 'pl':
+        SORTED_ITEMS = {"n": "Nieposortowane", "o": "Posortowane"}
     else:
         SORTED_ITEMS = {"n": "Not sorted", "o": "Sorted"}
 
@@ -377,6 +383,31 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
             "Βάρδια",
             "Περιοχή εργασίας"
         ]
+    elif L == 'pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "ID personelu": "id_personale",
+            "Data": "data",
+            "Godzina wejścia": "ora_ingresso",
+            "Godzina wyjścia": "ora_uscita",
+            "Godziny zwykłe": "ore_ordinarie",
+            "Nadgodziny": "ore_straordinario",
+            "Typ dnia": "tipo_giornata",
+            "Zmiana": "turno",
+            "Obszar pracy": "area_lavoro",
+            "Uwagi": "note",
+            "Koszt dnia": "costo_giornata"
+        }
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "ID personelu",
+            "Data",
+            "Typ dnia",
+            "Zmiana",
+            "Obszar pracy"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -421,7 +452,7 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
     LANG_TO_THESAURUS = {
         'it': 'IT', 'en': 'en_US', 'de': 'de_DE', 'es': 'es_ES',
         'fr': 'fr_FR', 'ar': 'ar_AR', 'ca': 'ca_ES', 'ro': 'ro_RO',
-        'pt': 'pt_PT', 'el': 'el_GR'
+        'pt': 'pt_PT', 'el': 'el_GR', 'pl': 'pl_PL'
     }
 
     DB_SERVER = "not defined"
@@ -476,16 +507,16 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         type_map = {
             'regular': {'it': 'Ordinaria', 'en': 'Regular Day', 'de': 'Regulärer Tag',
                         'es': 'Jornada Ordinaria', 'fr': 'Journée Ordinaire', 'ar': 'يوم عادي',
-                        'ca': 'Jornada Ordinària', 'ro': 'Zi Normală', 'pt': 'Dia Regular', 'el': 'Κανονική Ημέρα'},
+                        'ca': 'Jornada Ordinària', 'ro': 'Zi Normală', 'pt': 'Dia Regular', 'el': 'Κανονική Ημέρα', 'pl': 'Dzień zwykły'},
             'holiday': {'it': 'Ferie', 'en': 'Holiday/Leave', 'de': 'Urlaub',
                         'es': 'Vacaciones', 'fr': 'Congé', 'ar': 'إجازة',
-                        'ca': 'Vacances', 'ro': 'Concediu', 'pt': 'Férias', 'el': 'Άδεια'},
+                        'ca': 'Vacances', 'ro': 'Concediu', 'pt': 'Férias', 'el': 'Άδεια', 'pl': 'Urlop'},
             'sick': {'it': 'Malattia', 'en': 'Sick Leave', 'de': 'Krankheit',
                      'es': 'Baja Médica', 'fr': 'Maladie', 'ar': 'إجازة مرضية',
-                     'ca': 'Malaltia', 'ro': 'Concediu Medical', 'pt': 'Baixa Médica', 'el': 'Αναρρωτική'},
+                     'ca': 'Malaltia', 'ro': 'Concediu Medical', 'pt': 'Baixa Médica', 'el': 'Αναρρωτική', 'pl': 'Zwolnienie lekarskie'},
             'dayoff': {'it': 'Permesso', 'en': 'Day Off', 'de': 'Freistellung',
                        'es': 'Permiso', 'fr': 'Permission', 'ar': 'إذن',
-                       'ca': 'Permís', 'ro': 'Permisie', 'pt': 'Licença', 'el': 'Ρεπό'},
+                       'ca': 'Permís', 'ro': 'Permisie', 'pt': 'Licença', 'el': 'Ρεπό', 'pl': 'Dzień wolny'},
         }
 
         tipo_vals = type_map.get(reg_type, type_map['regular'])
@@ -650,6 +681,18 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                 'btn_oggi': 'Καταχώρηση Σήμερα', 'btn_ferie': 'Άδεια',
                 'btn_malattia': 'Αναρρωτική', 'btn_permesso': 'Ρεπό',
                 'btn_export_pdf': 'Εξαγωγή PDF', 'btn_export_excel': 'Εξαγωγή Excel',
+            },
+            'pl': {
+                'title': 'pyArchInit Zarządzanie wykopaliskami - Obecności',
+                'sito': 'Stanowisko', 'personale': 'Personel', 'data': 'Data',
+                'turno': 'Zmiana', 'area_lavoro': 'Obszar pracy',
+                'ora_ingresso': 'Godzina wejścia', 'ora_uscita': 'Godzina wyjścia',
+                'ore_ordinarie': 'Godziny zwykłe', 'ore_straordinario': 'Nadgodziny',
+                'tipo_giornata': 'Typ dnia', 'costo_giornata': 'Koszt dnia',
+                'note': 'Uwagi', 'ordinamento': 'Sortowanie',
+                'btn_oggi': 'Zarejestruj dziś', 'btn_ferie': 'Urlop',
+                'btn_malattia': 'Zwolnienie lekarskie', 'btn_permesso': 'Dzień wolny',
+                'btn_export_pdf': 'Eksportuj PDF', 'btn_export_excel': 'Eksportuj Excel',
             },
         }
         t = translations.get(lang, translations.get('en', translations['it']))

@@ -438,6 +438,39 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
             "Τελική φάση",
             "Εκτεταμένη χρονολόγηση"
         ]
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Kod struktury": "sigla_struttura",
+            "Numer struktury": "numero_struttura",
+            "Kategoria struktury": "categoria_struttura",
+            "Typologia struktury": "tipologia_struttura",
+            "Definicja": "definizione_struttura",
+            "Opis": "descrizione",
+            "Interpretacja": "interpretazione",
+            "Okres początkowy": "periodo_iniziale",
+            "Faza początkowa": "fase_iniziale",
+            "Okres końcowy": "periodo_finale",
+            "Faza końcowa": "fase_finale",
+            "Datowanie opisowe": "datazione_estesa"
+        }
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Kod struktury",
+            "Numer struktury",
+            "Kategoria struktury",
+            "Typologia struktury",
+            "Definicja",
+            "Opis",
+            "Interpretacja",
+            "Okres początkowy",
+            "Faza początkowa",
+            "Okres końcowy",
+            "Faza końcowa",
+            "Datowanie opisowe"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -524,6 +557,7 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
         "PT_BR": ['pt_BR','PT_BR'],
         "SL": ['sl_SL','sl','SL', 'SL_SL'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     DB_SERVER = "not defined"  ####nuovo sistema sort
@@ -1885,6 +1919,29 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
             else:
                 pass
 
+        elif self.L=='pl':
+            if self.checkBox_s_us.isChecked():
+                # AR layout: no Polish AR sheet yet - falls back to English
+                Struttura_pdf_sheet = generate_struttura_AR_pdf()
+                data_list = self.generate_list_pdf_ar()
+                Struttura_pdf_sheet.build_Struttura_AR_sheets_en(data_list)
+                QMessageBox.warning(self, 'Ok', "Eksport zakończony: karta struktury (układ AR)", QMessageBox.StandardButton.Ok)
+            else:
+                pass
+            if self.checkBox_e_us.isChecked() :
+                Struttura_index_pdf = generate_struttura_pdf()
+                data_list = self.generate_list_pdf()
+                try:
+                    if bool(data_list):
+                        Struttura_index_pdf.build_index_Struttura_pl(data_list, data_list[0][0])
+                        QMessageBox.warning(self, 'Ok',"Eksport zakończony: wykaz struktur",QMessageBox.StandardButton.Ok)
+                    else:
+                        QMessageBox.warning(self, 'Uwaga',"Wykazu struktur nie można wyeksportować: najpierw wypełnij karty struktur",QMessageBox.StandardButton.Ok)
+                except Exception as e :
+                    QMessageBox.warning(self, 'Uwaga',str(e),QMessageBox.StandardButton.Ok)
+            else:
+                pass
+
         else:  # English and other languages
             if self.checkBox_s_us.isChecked():
                 # Use AR layout with extended fields and image support
@@ -2250,6 +2307,8 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
                    "Ampliado por", "Amplia"],
             'el': ["Συνδεδεμένο με", "Επικαλύπτει", "Επικαλύπτεται από",
                    "Επεκτείνεται από", "Επεκτείνει"],
+            'pl': ["Połączony z", "Nakłada się na", "Nakładany przez",
+                   "Poszerzony przez", "Poszerza"],
             'en': ["Connected with", "Overlaps", "Overlaid by",
                    "Extend by", "Extend"],
         }

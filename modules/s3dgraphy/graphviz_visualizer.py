@@ -180,10 +180,11 @@ class GraphvizVisualizer:
                     _legacy_color_map = {
                         # US equivalents (all languages)
                         'US': '#90EE90', 'SU': '#90EE90', 'SE': '#90EE90',
-                        'UE': '#90EE90', '\u03a3\u039c': '#90EE90',
+                        'UE': '#90EE90', '\u03a3\u039c': '#90EE90', 'JS': '#90EE90',
                         # USM equivalents (all languages)
                         'USM': '#FFD700', 'WSU': '#FFD700', 'MSE': '#FFD700',
                         'UEM': '#FFD700', 'USZ': '#FFD700', '\u03a4\u03a3\u039c': '#FFD700',
+                        'JSM': '#FFD700',
                         # Other types
                         'USF': '#87CEEB', 'USD': '#DEB887', 'USR': '#DDA0DD',
                         'CON': '#FFA07A', 'SF': '#F0E68C',

@@ -64,6 +64,8 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
         MSG_BOX_TITLE = "PyArchInit - Equipamentos de Obra"
     elif L == 'el':
         MSG_BOX_TITLE = "PyArchInit - Εξοπλισμός Εργοταξίου"
+    elif L == 'pl':
+        MSG_BOX_TITLE = "PyArchInit - Sprzęt"
     else:
         MSG_BOX_TITLE = "PyArchInit - Equipment Form"
 
@@ -92,6 +94,8 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
         STATUS_ITEMS = {"b": "navegar", "f": "pesquisar", "n": "novo registo"}
     elif L == 'el':
         STATUS_ITEMS = {"b": "περιήγηση", "f": "αναζήτηση", "n": "νέα εγγραφή"}
+    elif L == 'pl':
+        STATUS_ITEMS = {"b": "Przeglądaj", "f": "Szukaj", "n": "Nowy rekord"}
     else:
         STATUS_ITEMS = {"b": "Current", "f": "Find", "n": "New Record"}
 
@@ -116,6 +120,8 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
         SORTED_ITEMS = {"n": "Não ordenados", "o": "Ordenados"}
     elif L == 'el':
         SORTED_ITEMS = {"n": "Μη ταξινομημένα", "o": "Ταξινομημένα"}
+    elif L == 'pl':
+        SORTED_ITEMS = {"n": "Nieposortowane", "o": "Posortowane"}
     else:
         SORTED_ITEMS = {"n": "Not sorted", "o": "Sorted"}
 
@@ -417,6 +423,35 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
             "Κατάσταση",
             "Ανατέθηκε σε"
         ]
+    elif L == 'pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Kod inwentarzowy": "codice_inventario",
+            "Nazwa": "nome",
+            "Kategoria": "categoria",
+            "Marka": "marca",
+            "Model": "modello",
+            "Numer seryjny": "numero_serie",
+            "Własność": "proprieta",
+            "Data zakupu": "data_acquisto",
+            "Koszt zakupu": "costo_acquisto",
+            "Koszt wynajmu/dzień": "costo_noleggio_giorno",
+            "Stan": "stato",
+            "Przypisano do": "assegnato_a",
+            "Ostatni przegląd": "data_ultima_manutenzione",
+            "Następny przegląd": "data_prossima_manutenzione",
+            "Uwagi": "note"
+        }
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Kod inwentarzowy",
+            "Nazwa",
+            "Kategoria",
+            "Stan",
+            "Przypisano do"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -469,7 +504,7 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
     LANG_TO_THESAURUS = {
         'it': 'IT', 'en': 'en_US', 'de': 'de_DE', 'es': 'es_ES',
         'fr': 'fr_FR', 'ar': 'ar_AR', 'ca': 'ca_ES', 'ro': 'ro_RO',
-        'pt': 'pt_PT', 'el': 'el_GR'
+        'pt': 'pt_PT', 'el': 'el_GR', 'pl': 'pl_PL'
     }
 
     DB_SERVER = "not defined"
@@ -660,6 +695,22 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
                 'ultima_manutenzione': 'Τελευταία Συντήρηση',
                 'prossima_manutenzione': 'Επόμενη Συντήρηση',
                 'note': 'Σημειώσεις', 'ordinamento': 'Ταξινόμηση',
+            },
+            'pl': {
+                'title': 'pyArchInit Zarządzanie wykopaliskami - Sprzęt',
+                'sito': 'Stanowisko', 'identificazione': 'Identyfikacja',
+                'codice_inventario': 'Kod inwentarzowy', 'nome': 'Nazwa',
+                'categoria': 'Kategoria', 'marca': 'Marka', 'modello': 'Model',
+                'numero_serie': 'Numer seryjny',
+                'proprieta_costi': 'Własność i koszty', 'proprieta': 'Własność',
+                'data_acquisto': 'Data zakupu', 'costo_acquisto': 'Koszt zakupu',
+                'costo_noleggio': 'Koszt wynajmu/dzień',
+                'stato_assegnazione': 'Stan i przypisanie',
+                'stato': 'Stan', 'assegnato_a': 'Przypisano do',
+                'manutenzione': 'Konserwacja',
+                'ultima_manutenzione': 'Ostatni przegląd',
+                'prossima_manutenzione': 'Następny przegląd',
+                'note': 'Uwagi', 'ordinamento': 'Sortowanie',
             },
         }
         t = translations.get(lang, translations.get('en', translations['it']))

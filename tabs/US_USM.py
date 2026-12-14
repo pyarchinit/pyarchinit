@@ -433,7 +433,7 @@ class ReportGeneratorDialog(QDialog):
             'Português',  # Portuguese
             'Català',  # Catalan
             'Română',  # Romanian
-            'Polski',  # Polish (14 Dec 2026: the AI writes it, the interface not yet)
+            'Polski',  # Polish
         ])
         language_layout.addWidget(language_label)
         language_layout.addWidget(self.language_combo)
@@ -3834,6 +3834,7 @@ Provide detailed answers for each question, clearly numbered."""
             'Deutsch': "Antworte auf Deutsch.",
             'العربية': "أجب باللغة العربية. Reply in Arabic language.",
             'Ελληνικά': "Απαντήστε στα ελληνικά.",
+            'Polski': "Odpowiadaj wyłącznie po polsku.",
             'Русский': "Ответьте на русском языке.",
             'Português': "Responda em português."
         }
@@ -4675,6 +4676,48 @@ class RAGQueryDialog(QDialog):
             'close': "Κλείσιμο",
             'auto_update_disabled': "Αυτο-ενημέρωση RAG απενεργοποιημένη",
             'checking_updates': "Έλεγχος ενημερώσεων βάσης δεδομένων...",
+        },
+        'pl': {
+            'window_title': "Zapytanie AI do bazy danych (RAG)",
+            'instructions': "Zadawaj pytania archeologicznej bazie danych w języku naturalnym. Możesz prosić o analizy, statystyki, wykresy i tabele.",
+            'query_group': "Zapytanie",
+            'placeholder': "Przykłady:\n- Pokaż tabelę wszystkich JS ze stanowiska X posortowanych według okresu\n- Utwórz wykres słupkowy zabytków według typologii\n- Oblicz statystyki ceramiki według obszaru wykopu\n- Przeanalizuj relacje stratygraficzne obszaru A",
+            'execute': "Wykonaj zapytanie",
+            'clear': "Wyczyść",
+            'model_label': "Model:",
+            'streaming': "Streaming",
+            'streaming_tip': "Włącz streaming, aby otrzymywać odpowiedzi w czasie rzeczywistym",
+            'auto_update': "Autoaktualizacja",
+            'auto_update_tip': "Automatycznie aktualizuj RAG, gdy zmieniają się dane",
+            'reload_db': "Przeładuj bazę",
+            'reload_db_tip': "Wymuś ponowne wczytanie wszystkich tabel i przebudowę vectorstore",
+            'tab_text': "Wyniki tekstowe",
+            'tab_table': "Tabela",
+            'tab_chart': "Wykres",
+            'tab_media': "Media",
+            'tab_map': "Mapa",
+            'media_label': "Media powiązane ze znalezionymi JS:",
+            'no_media': "Nie znaleziono mediów.\n\nMedia pojawią się, gdy zapytanie AI\nznajdzie JS z powiązanymi obrazami w bazie danych\n(tabela MEDIATOENTITY).",
+            'show_on_map': "Pokaż na mapie głównej",
+            'show_on_map_tip': "Wyróżnij wyniki na mapie QGIS",
+            'dedicated_map': "Osobne okno mapy",
+            'dedicated_map_tip': "Pokaż wyniki w osobnym oknie mapy",
+            'zoom_results': "Przybliż do wyników",
+            'highlight': "Wyróżnij",
+            'clear_highlight': "Usuń wyróżnienie",
+            'map_info': "Wyniki zapytania zostaną pokazane na mapie głównej QGIS.\nZaznacz powyższe opcje, aby sterować wizualizacją.\n\nUżyj 'Przybliż do wyników', aby wyśrodkować mapę na rekordach.\nUżyj 'Wyróżnij', aby zaznaczyć JS na mapie.",
+            'us_col_us': "JS", 'us_col_area': "Obszar", 'us_col_type': "Typ", 'us_col_period': "Okres",
+            'export_text': "Eksportuj tekst",
+            'export_csv': "Eksportuj tabelę (CSV)",
+            'export_excel': "Eksportuj Excel",
+            'export_chart': "Eksportuj wykres",
+            'export_pdf': "Raport PDF",
+            'export_pdf_tip': "Eksportuj pełny raport z tekstem, tabelami i wykresami",
+            'export_excel_complete': "Pełny Excel",
+            'export_excel_complete_tip': "Eksportuj wieloarkuszowy plik Excel ze wszystkimi danymi",
+            'close': "Zamknij",
+            'auto_update_disabled': "Autoaktualizacja RAG wyłączona",
+            'checking_updates': "Sprawdzanie aktualizacji bazy danych...",
         },
     }
 
@@ -9123,6 +9166,92 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             "Κριτήρια διάκρισης ΤΚΕ": "criteri_distinzione_usm",
             "Πρωτογενής χρήση ΤΚΕ": "uso_primario_usm"
         }
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Obszar": "area",
+            "JS": "us",
+            "Definicja stratygraficzna": "d_stratigrafica",
+            "Definicja interpretacyjna": "d_interpretativa",
+            "Opis": "descrizione",
+            "Interpretacja": "interpretazione",
+            "Okres początkowy": "periodo_iniziale",
+            "Okres końcowy": "periodo_finale",
+            "Faza początkowa": "fase_iniziale",
+            "Faza końcowa": "fase_finale",
+            "Działalność": "attivita",
+            "Rok wykopalisk": "anno_scavo",
+            "Kod struktury": "struttura",
+            "Wyeksplorowana": "scavato",
+            "Kod okresu": "cont_per",
+            "Indeks sortowania": "order_layer",
+            "Typ jednostki": "unita_tipo",
+            "Sektor": "settore",
+            "Ar/Ściana": "quad_par",
+            "Pomieszczenie": "ambient",
+            "Sondaż": "saggio",
+            "Elementy datujące": "elem_datanti",
+            "Funkcja statyczna": "funz_statica",
+            "Obróbka": "lavorazione",
+            "Grubość spoin": "spess_giunti",
+            "Łoża zaprawy": "letti_posa",
+            "Wysokość modułu": "alt_mod",
+            "Zbiorcza jednostka budowlana": "un_ed_riass",
+            "Wtórne użycie": "reimp",
+            "Sposób ułożenia": "posa_opera",
+            "Rzędna min. JSM": "quota_min_usm",
+            "Rzędna maks. JSM": "quota_max_usm",
+            "Konsystencja spoiwa": "cons_legante",
+            "Kolor spoiwa": "col_legante",
+            "Kruszywo spoiwa": "aggreg_legante",
+            "Konsystencja-tekstura": "con_text_mat",
+            "Kolor materiału": "col_materiale",
+            "Wtręty materiałowe JSM": "inclusi_materiali_usm",
+            "Nr katalogu ogólnego": "n_catalogo_generale",
+            "Nr katalogu wewnętrznego": "n_catalogo_interno",
+            "Nr katalogu międzynarodowego": "n_catalogo_internazionale",
+            "Urząd konserwatorski": "soprintendenza",
+            "Rzędna względna": "quota_relativa",
+            "Rzędna bezwzględna": "quota_abs",
+            "Odn. TM": "ref_tm",
+            "Odn. RA": "ref_ra",
+            "Odn. N": "ref_n",
+            "Pozycja": "posizione",
+            "Kryteria wyróżnienia": "criteri_distinzione",
+            "Sposób powstania": "modo_formazione",
+            "Długość maks.": "lunghezza_max",
+            "Wysokość maks.": "altezza_max",
+            "Wysokość min.": "altezza_min",
+            "Głębokość maks.": "profondita_max",
+            "Głębokość min.": "profondita_min",
+            "Szerokość średnia": "larghezza_media",
+            "Rzędna maks. bezwzgl.": "quota_max_abs",
+            "Rzędna maks. wzgl.": "quota_max_rel",
+            "Rzędna min. bezwzgl.": "quota_min_abs",
+            "Rzędna min. wzgl.": "quota_min_rel",
+            "Uwagi": "osservazioni",
+            "Datowanie": "datazione",
+            "Flotacja": "flottazione",
+            "Przesiewanie": "setacciatura",
+            "Wiarygodność": "affidabilita",
+            "Kierownik JS": "direttore_us",
+            "Odpowiedzialny za JS": "responsabile_us",
+            "Kod instytucji": "cod_ente_schedatore",
+            "Data pomiaru": "data_rilevazione",
+            "Data opracowania": "data_rielaborazione",
+            "Długość JSM": "lunghezza_usm",
+            "Wysokość JSM": "altezza_usm",
+            "Grubość JSM": "spessore_usm",
+            "Technika murarska JSM": "tecnica_muraria_usm",
+            "Moduł JSM": "modulo_usm",
+            "Próbki zaprawy JSM": "campioni_malta_usm",
+            "Próbki cegły JSM": "campioni_mattone_usm",
+            "Próbki kamienia JSM": "campioni_pietra_usm",
+            "Pochodzenie materiałów JSM": "provenienza_materiali_usm",
+            "Kryteria wyróżnienia JSM": "criteri_distinzione_usm",
+            "Pierwotne użycie JSM": "uso_primario_usm"
+        }
     else:  # default to English
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -10071,6 +10200,92 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             "Κριτήρια διάκρισης ΤΚΕ",
             "Πρωτογενής χρήση ΤΚΕ",
     ]
+    elif L == 'pl':
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Obszar",
+            "JS",
+            "Definicja stratygraficzna",
+            "Definicja interpretacyjna",
+            "Opis",
+            "Interpretacja",
+            "Okres początkowy",
+            "Okres końcowy",
+            "Faza początkowa",
+            "Faza końcowa",
+            "Działalność",
+            "Rok wykopalisk",
+            "Kod struktury",
+            "Wyeksplorowana",
+            "Kod okresu",
+            "Indeks sortowania",
+            "Typ jednostki",
+            "Sektor",
+            "Ar/Ściana",
+            "Pomieszczenie",
+            "Sondaż",
+            "Elementy datujące",
+            "Funkcja statyczna",
+            "Obróbka",
+            "Grubość spoin",
+            "Łoża zaprawy",
+            "Wysokość modułu",
+            "Zbiorcza jednostka budowlana",
+            "Wtórne użycie",
+            "Sposób ułożenia",
+            "Rzędna min. JSM",
+            "Rzędna maks. JSM",
+            "Konsystencja spoiwa",
+            "Kolor spoiwa",
+            "Kruszywo spoiwa",
+            "Konsystencja-tekstura",
+            "Kolor materiału",
+            "Wtręty materiałowe JSM",
+            "Nr katalogu ogólnego",
+            "Nr katalogu wewnętrznego",
+            "Nr katalogu międzynarodowego",
+            "Urząd konserwatorski",
+            "Rzędna względna",
+            "Rzędna bezwzględna",
+            "Odn. TM",
+            "Odn. RA",
+            "Odn. N",
+            "Pozycja",
+            "Kryteria wyróżnienia",
+            "Sposób powstania",
+            "Długość maks.",
+            "Wysokość maks.",
+            "Wysokość min.",
+            "Głębokość maks.",
+            "Głębokość min.",
+            "Szerokość średnia",
+            "Rzędna maks. bezwzgl.",
+            "Rzędna maks. wzgl.",
+            "Rzędna min. bezwzgl.",
+            "Rzędna min. wzgl.",
+            "Uwagi",
+            "Datowanie",
+            "Flotacja",
+            "Przesiewanie",
+            "Wiarygodność",
+            "Kierownik JS",
+            "Odpowiedzialny za JS",
+            "Kod instytucji",
+            "Data pomiaru",
+            "Data opracowania",
+            "Długość JSM",
+            "Wysokość JSM",
+            "Grubość JSM",
+            "Technika murarska JSM",
+            "Moduł JSM",
+            "Próbki zaprawy JSM",
+            "Próbki cegły JSM",
+            "Próbki kamienia JSM",
+            "Pochodzenie materiałów JSM",
+            "Kryteria wyróżnienia JSM",
+            "Pierwotne użycie JSM",
+    ]
     else:  # default to English
         SORT_ITEMS = [
             ID_TABLE,
@@ -10288,6 +10503,7 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
         "RO": ['ro_RO', 'ro', 'RO', 'RO_RO'],
         "PT": ['pt_PT', 'pt', 'PT', 'PT_PT'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     REPORT_PATH = '{}{}{}'.format(HOME, os.sep, "pyarchinit_Report_folder")
@@ -10360,6 +10576,7 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
                     'fr': "Ordre : Ancien → Récent", 'ar': "الترتيب: من القديم إلى الحديث",
                     'ca': "Ordre: Antic → Recent", 'ro': "Ordine: Antic → Recent",
                     'pt': "Ordem: Antigo → Recente", 'el': "Σειρά: Παλαιό → Νεότερο",
+                    'pl': "Kolejność: Najstarsze → Najmłodsze",
                 }
                 order_tips = {
                     'it': "Se attivo, ordina da antico (livello 0) a recente (livello N).\n"
@@ -10382,6 +10599,8 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
                           "Se desativado, ordena do recente (nível 0) ao antigo (nível N).",
                     'el': "Αν είναι ενεργό, ταξινομεί από το παλαιότερο (επίπεδο 0) στο νεότερο (επίπεδο N).\n"
                           "Αν είναι ανενεργό, ταξινομεί από το νεότερο (επίπεδο 0) στο παλαιότερο (επίπεδο N).",
+                    'pl': "Gdy zaznaczone, porządkuje od najstarszych (poziom 0) do najmłodszych (poziom N).\n"
+                          "Gdy odznaczone, porządkuje od najmłodszych (poziom 0) do najstarszych (poziom N).",
                 }
                 self.checkBox_reverse_order.setText(order_labels.get(self.L, order_labels['en']))
                 self.checkBox_reverse_order.setChecked(True)  # Default: reverse order (ancient to recent)
@@ -11881,6 +12100,7 @@ DATABASE SCHEMA KNOWLEDGE:
             'Deutsch': "Erstellen Sie einen detaillierten archäologischen Bericht auf DEUTSCH",
             'العربية': "قم بإنشاء تقرير أثري مفصل باللغة العربية",
             'Ελληνικά': "Δημιουργήστε μια λεπτομερή αρχαιολογική αναφορά στα ΕΛΛΗΝΙΚΑ",
+            'Polski': "Wygeneruj szczegółowy raport archeologiczny w języku POLSKIM",
             'Русский': "Создайте подробный археологический отчет на РУССКОМ языке",
             'Português': "Gere um relatório arqueológico detalhado em PORTUGUÊS"
         }
@@ -17832,6 +18052,22 @@ DATABASE SCHEMA KNOWLEDGE:
             if hasattr(self, 'pushButton_sync_all'):
                 self.pushButton_sync_all.setText("Alle DB synchronisieren")
                 self.pushButton_sync_all.setToolTip("Synchronisiert TM, RA und N für alle Datensätze der Site")
+        elif self.L == 'pl':
+            for i, text in enumerate((
+                    "Dane opisowe", "Periodyzacja", "Relacje stratygraficzne",
+                    "Relacje stratygraficzne EM", "Dane fizyczne", "Dane rejestracji",
+                    "Pomiary JS", "Dokumentacja", "Technika budowlana JSM",
+                    "Spoiwa JSM", "Inne cechy JSM", "Media", "Pomoc")):
+                self.tabWidget.setTabText(i, text)
+            if hasattr(self, 'pushButton_load_media'):
+                self.pushButton_load_media.setText("Wczytaj media")
+                self.pushButton_load_media.setToolTip("Wczytuje podgląd mediów tego rekordu")
+            if hasattr(self, 'pushButton_sync_record'):
+                self.pushButton_sync_record.setText("Synchronizuj rekord")
+                self.pushButton_sync_record.setToolTip("Synchronizuje pola TM, RA i N tego rekordu")
+            if hasattr(self, 'pushButton_sync_all'):
+                self.pushButton_sync_all.setText("Synchronizuj całą BD")
+                self.pushButton_sync_all.setToolTip("Synchronizuje TM, RA i N wszystkich rekordów stanowiska")
         else:  # English and other languages
             self.tabWidget.setTabText(0, "Descriptive Data")
             self.tabWidget.setTabText(1, "Periodization")
@@ -20441,6 +20677,23 @@ DATABASE SCHEMA KNOWLEDGE:
                         QMessageBox.warning(self, 'ATENCIÓ', "La llista UE no es pot exportar, primer heu d'omplir les fitxes UE", QMessageBox.StandardButton.Ok)
                 except Exception as e:
                     QMessageBox.warning(self, 'ATENCIÓ', str(e), QMessageBox.StandardButton.Ok)
+        elif self.L=='pl':
+            if self.checkBox_s_us.isChecked():
+                US_pdf_sheet = generate_US_pdf()
+                data_list = self.generate_list_pdf()
+                US_pdf_sheet.build_US_sheets_pl(data_list)
+                QMessageBox.warning(self, 'Ok', "Eksport zakończony: karty JS", QMessageBox.StandardButton.Ok)
+            if self.checkBox_e_us.isChecked():
+                US_index_pdf = generate_US_pdf()
+                data_list = self.generate_list_pdf()
+                try:
+                    if bool(data_list):
+                        US_index_pdf.build_index_US(data_list, data_list[0][0])
+                        QMessageBox.warning(self, 'Ok', "Eksport zakończony: wykaz JS", QMessageBox.StandardButton.Ok)
+                    else:
+                        QMessageBox.warning(self, 'UWAGA', "Wykazu JS nie można wyeksportować: najpierw wypełnij karty JS", QMessageBox.StandardButton.Ok)
+                except Exception as e:
+                    QMessageBox.warning(self, 'UWAGA', str(e), QMessageBox.StandardButton.Ok)
     def setPathpdf(self):
         s = QgsSettings()
         dbpath = QFileDialog.getOpenFileName(
@@ -20695,6 +20948,17 @@ DATABASE SCHEMA KNOWLEDGE:
                         FROM cte GROUP BY rowid order by rowid""")
 
                 else:
+                    # the relationship words of the form's language (every
+                    # language but Italian): Covers/Fills/Cuts/Abuts are
+                    # «post», their inverses «ante», Same as/Connected to
+                    # «contemp». Before, English words only (and 'Fill').
+                    from modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS as _RELS
+                    _terms = _RELS.get(self.L, _RELS['en'])
+
+                    def _rel_like(indices):
+                        return " OR ".join(
+                            "col LIKE '[''" + _terms[i].replace("'", "''") + "'',%'"
+                            for i in indices)
                     cur2.execute("""WITH cte AS
                         ( SELECT rowid ,
                        SUBSTR(rapporti,  1, INSTR(rapporti || ';', ';') -1) col,
@@ -20706,18 +20970,16 @@ DATABASE SCHEMA KNOWLEDGE:
                        SUBSTR(rest, 1, INSTR(rest || ';', ';')  -1),
                        SUBSTR(rest, INSTR(rest || ';', ';') + 1)   FROM cte   WHERE LENGTH(rest) > 0 )
                        SELECT
-                       GROUP_CONCAT(CASE 
-                           WHEN col LIKE '[''Covers'',%' OR col LIKE '[''Cuts'',%'
-                           OR col LIKE '[''Fill'',%' OR col LIKE '[''Abuts'',%'
+                       GROUP_CONCAT(CASE
+                           WHEN """ + _rel_like((2, 4, 6, 8)) + """
                            THEN SUBSTR(col, INSTR(col, ',') + 1)
                        END) post,
-                       GROUP_CONCAT(CASE 
-                           WHEN col LIKE '[''Covered by'',%' OR col LIKE '[''Filled by'',%'
-                           OR col LIKE '[''Cut by'',%' OR col LIKE '[''Supports'',%'
+                       GROUP_CONCAT(CASE
+                           WHEN """ + _rel_like((3, 5, 7, 9)) + """
                            THEN SUBSTR(col, INSTR(col, ',') + 1)
                        END) ante,
-                       GROUP_CONCAT(CASE 
-                           WHEN col LIKE '[''Connected to'',%' or col LIKE '[''Same as'',%'
+                       GROUP_CONCAT(CASE
+                           WHEN """ + _rel_like((0, 1)) + """
                            THEN SUBSTR(col, INSTR(col, ',') + 1)
                        END) contemp
                         FROM cte GROUP BY rowid order by rowid""")
@@ -22808,6 +23070,10 @@ DATABASE SCHEMA KNOWLEDGE:
             'Bindet an': 'Bindet an', 'Entspricht': 'Entspricht',
             '>>': '<<', '<<': '>>', '<': '>', '>': '<', '<->': '<->'
         }
+        # every language's reciprocals (es, fr, ca, ro, pt, el, ar, pl …):
+        # before, their relations were skipped without a word
+        from modules.utility.pyarchinit_i18n_stratigraphic import INVERSE_MAP as _ALL_INVERSES
+        conversion_dict = {**_ALL_INVERSES, **conversion_dict}
 
         # Get all records for the site
         search_dict = {'sito': "'" + str(sito_check) + "'"}
@@ -23390,6 +23656,23 @@ DATABASE SCHEMA KNOWLEDGE:
                             # sito, area, int(us), def_stratigrafica, sing_rapp[0], int(sing_rapp[1]))
                 if report != "":
                     report_rapporti1 = report_rapporti1 + report + '\n'
+                # wersja polska: warstwa / wypełnisko / wkop
+                elif self.L == 'pl' and sing_rapp:
+                    from modules.utility.pyarchinit_i18n_stratigraphic import (
+                        is_connected_group, is_cuts_group, is_fills_group,
+                        is_abuts_group, is_supports_group)
+                    rel = sing_rapp[0]
+                    definicja = def_stratigrafica.lower()
+                    zle = ((('warstw' in definicja) and is_connected_group(rel))
+                           or (('wypełnisk' in definicja) and (
+                               is_cuts_group(rel) or is_connected_group(rel)
+                               or is_abuts_group(rel) or is_supports_group(rel)))
+                           or (('wkop' in definicja) and (
+                               is_fills_group(rel) or is_connected_group(rel)
+                               or is_abuts_group(rel) or is_supports_group(rel))))
+                    if zle:
+                        report_rapporti1 += 'Stanowisko: %s, Obszar: %s, JS: %s - %s: %s JS: %s\n' % (
+                            sito, area, us.strip("'"), def_stratigrafica, rel, sing_rapp[1])
 
         self.listWidget_rapp.addItem(report_rapporti1)
 

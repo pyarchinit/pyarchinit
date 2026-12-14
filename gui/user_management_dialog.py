@@ -64,6 +64,7 @@ class UserManagementDialog(QDialog):
             'ro': "Gestionarea Utilizatorilor si Permisiunilor - PyArchInit",
             'pt': "Gestao de Utilizadores e Permissoes - PyArchInit",
             'el': "Diacheirisi Christon kai Dikaiomadon - PyArchInit",
+            'pl': "Zarządzanie użytkownikami i uprawnieniami - PyArchInit",
         },
         'header_title': {
             'it': "GESTIONE UTENTI E PERMESSI",
@@ -76,6 +77,7 @@ class UserManagementDialog(QDialog):
             'ro': "GESTIONAREA UTILIZATORILOR SI PERMISIUNILOR",
             'pt': "GESTAO DE UTILIZADORES E PERMISSOES",
             'el': "DIACHEIRISI CHRISTON KAI DIKAIOMADON",
+            'pl': "ZARZĄDZANIE UŻYTKOWNIKAMI I UPRAWNIENIAMI",
         },
         'connected_as': {
             'it': "Connesso come",
@@ -88,6 +90,7 @@ class UserManagementDialog(QDialog):
             'ro': "Conectat ca",
             'pt': "Conectado como",
             'el': "Syndedemenos os",
+            'pl': "Połączono jako",
         },
         'tab_users': {
             'it': "Utenti",
@@ -100,6 +103,7 @@ class UserManagementDialog(QDialog):
             'ro': "Utilizatori",
             'pt': "Utilizadores",
             'el': "Christes",
+            'pl': "Użytkownicy",
         },
         'tab_permissions': {
             'it': "Permessi",
@@ -112,6 +116,7 @@ class UserManagementDialog(QDialog):
             'ro': "Permisiuni",
             'pt': "Permissoes",
             'el': "Dikaiomata",
+            'pl': "Uprawnienia",
         },
         'tab_monitor': {
             'it': "Monitor",
@@ -124,6 +129,7 @@ class UserManagementDialog(QDialog):
             'ro': "Monitor",
             'pt': "Monitor",
             'el': "Parakolouthisi",
+            'pl': "Monitor",
         },
         'tab_roles': {
             'it': "Ruoli",
@@ -136,6 +142,7 @@ class UserManagementDialog(QDialog):
             'ro': "Roluri",
             'pt': "Papeis",
             'el': "Roloi",
+            'pl': "Role",
         },
         'btn_init_db': {
             'it': "Inizializza Database Utenti",
@@ -148,6 +155,7 @@ class UserManagementDialog(QDialog):
             'ro': "Initializeaza Baza de Date Utilizatori",
             'pt': "Inicializar Base de Dados de Utilizadores",
             'el': "Archikopoisisi Vasis Dedomenon Christon",
+            'pl': "Inicjalizuj bazę danych użytkowników",
         },
         'btn_refresh': {
             'it': "Aggiorna",
@@ -160,6 +168,7 @@ class UserManagementDialog(QDialog):
             'ro': "Actualizeaza",
             'pt': "Atualizar",
             'el': "Ananeosin",
+            'pl': "Odśwież",
         },
         'btn_close': {
             'it': "Chiudi",
@@ -172,6 +181,7 @@ class UserManagementDialog(QDialog):
             'ro': "Inchide",
             'pt': "Fechar",
             'el': "Kleisimo",
+            'pl': "Zamknij",
         },
         'user_list': {
             'it': "Lista Utenti",
@@ -184,31 +194,32 @@ class UserManagementDialog(QDialog):
             'ro': "Lista Utilizatorilor",
             'pt': "Lista de Utilizadores",
             'el': "Lista Christon",
+            'pl': "Lista użytkowników",
         },
         'col_username': {
             'it': "Username", 'en': "Username", 'de': "Benutzername", 'es': "Usuario",
             'fr': "Identifiant", 'ar': "اسم المستخدم", 'ca': "Usuari", 'ro': "Utilizator",
-            'pt': "Utilizador", 'el': "Onoma Christi",
+            'pt': "Utilizador", 'el': "Onoma Christi", 'pl': "Nazwa użytkownika",
         },
         'col_name': {
             'it': "Nome", 'en': "Name", 'de': "Name", 'es': "Nombre",
             'fr': "Nom", 'ar': "الاسم", 'ca': "Nom", 'ro': "Nume",
-            'pt': "Nome", 'el': "Onoma",
+            'pt': "Nome", 'el': "Onoma", 'pl': "Imię i nazwisko",
         },
         'col_role': {
             'it': "Ruolo", 'en': "Role", 'de': "Rolle", 'es': "Rol",
             'fr': "Role", 'ar': "الدور", 'ca': "Rol", 'ro': "Rol",
-            'pt': "Papel", 'el': "Rolos",
+            'pt': "Papel", 'el': "Rolos", 'pl': "Rola",
         },
         'col_email': {
             'it': "Email", 'en': "Email", 'de': "E-Mail", 'es': "Email",
             'fr': "Email", 'ar': "البريد الالكتروني", 'ca': "Correu", 'ro': "Email",
-            'pt': "Email", 'el': "Email",
+            'pt': "Email", 'el': "Email", 'pl': "E-mail",
         },
         'col_active': {
             'it': "Attivo", 'en': "Active", 'de': "Aktiv", 'es': "Activo",
             'fr': "Actif", 'ar': "نشط", 'ca': "Actiu", 'ro': "Activ",
-            'pt': "Ativo", 'el': "Energos",
+            'pt': "Ativo", 'el': "Energos", 'pl': "Aktywny",
         },
         'btn_new_user': {
             'it': "Nuovo Utente",
@@ -221,6 +232,7 @@ class UserManagementDialog(QDialog):
             'ro': "Utilizator Nou",
             'pt': "Novo Utilizador",
             'el': "Neos Christis",
+            'pl': "Nowy użytkownik",
         },
         'btn_delete': {
             'it': "Elimina",
@@ -233,6 +245,7 @@ class UserManagementDialog(QDialog):
             'ro': "Sterge",
             'pt': "Eliminar",
             'el': "Diagrafi",
+            'pl': "Usuń",
         },
         'user_details': {
             'it': "Dettagli Utente",
@@ -245,46 +258,47 @@ class UserManagementDialog(QDialog):
             'ro': "Detalii Utilizator",
             'pt': "Detalhes do Utilizador",
             'el': "Stoicheia Christi",
+            'pl': "Szczegóły użytkownika",
         },
         'lbl_username': {
             'it': "Username:", 'en': "Username:", 'de': "Benutzername:", 'es': "Usuario:",
             'fr': "Identifiant:", 'ar': "اسم المستخدم:", 'ca': "Usuari:", 'ro': "Utilizator:",
-            'pt': "Utilizador:", 'el': "Onoma Christi:",
+            'pt': "Utilizador:", 'el': "Onoma Christi:", 'pl': "Nazwa użytkownika:",
         },
         'lbl_password': {
             'it': "Password:", 'en': "Password:", 'de': "Passwort:", 'es': "Contrasena:",
             'fr': "Mot de passe:", 'ar': "كلمة المرور:", 'ca': "Contrasenya:", 'ro': "Parola:",
-            'pt': "Palavra-passe:", 'el': "Kodikos:",
+            'pt': "Palavra-passe:", 'el': "Kodikos:", 'pl': "Hasło:",
         },
         'lbl_fullname': {
             'it': "Nome Completo:", 'en': "Full Name:", 'de': "Vollstandiger Name:", 'es': "Nombre Completo:",
             'fr': "Nom Complet:", 'ar': "الاسم الكامل:", 'ca': "Nom Complet:", 'ro': "Nume Complet:",
-            'pt': "Nome Completo:", 'el': "Plires Onoma:",
+            'pt': "Nome Completo:", 'el': "Plires Onoma:", 'pl': "Imię i nazwisko:",
         },
         'lbl_email': {
             'it': "Email:", 'en': "Email:", 'de': "E-Mail:", 'es': "Email:",
             'fr': "Email:", 'ar': "البريد الالكتروني:", 'ca': "Correu:", 'ro': "Email:",
-            'pt': "Email:", 'el': "Email:",
+            'pt': "Email:", 'el': "Email:", 'pl': "E-mail:",
         },
         'lbl_role': {
             'it': "Ruolo:", 'en': "Role:", 'de': "Rolle:", 'es': "Rol:",
             'fr': "Role:", 'ar': "الدور:", 'ca': "Rol:", 'ro': "Rol:",
-            'pt': "Papel:", 'el': "Rolos:",
+            'pt': "Papel:", 'el': "Rolos:", 'pl': "Rola:",
         },
         'lbl_status': {
             'it': "Stato:", 'en': "Status:", 'de': "Status:", 'es': "Estado:",
             'fr': "Statut:", 'ar': "الحالة:", 'ca': "Estat:", 'ro': "Stare:",
-            'pt': "Estado:", 'el': "Katastasi:",
+            'pt': "Estado:", 'el': "Katastasi:", 'pl': "Status:",
         },
         'lbl_notes': {
             'it': "Note:", 'en': "Notes:", 'de': "Notizen:", 'es': "Notas:",
             'fr': "Notes:", 'ar': "ملاحظات:", 'ca': "Notes:", 'ro': "Note:",
-            'pt': "Notas:", 'el': "Simeiosis:",
+            'pt': "Notas:", 'el': "Simeiosis:", 'pl': "Uwagi:",
         },
         'lbl_last_login': {
             'it': "Ultimo Accesso:", 'en': "Last Login:", 'de': "Letzter Zugriff:", 'es': "Ultimo Acceso:",
             'fr': "Derniere Connexion:", 'ar': "اخر دخول:", 'ca': "Ultim Acces:", 'ro': "Ultima Autentificare:",
-            'pt': "Ultimo Acesso:", 'el': "Teleftaia Syndesi:",
+            'pt': "Ultimo Acesso:", 'el': "Teleftaia Syndesi:", 'pl': "Ostatnie logowanie:",
         },
         'user_active': {
             'it': "Utente Attivo",
@@ -297,6 +311,7 @@ class UserManagementDialog(QDialog):
             'ro': "Utilizator Activ",
             'pt': "Utilizador Ativo",
             'el': "Energos Christis",
+            'pl': "Użytkownik aktywny",
         },
         'password_placeholder': {
             'it': "Lascia vuoto per non cambiare",
@@ -309,6 +324,7 @@ class UserManagementDialog(QDialog):
             'ro': "Lasati gol pentru a nu schimba",
             'pt': "Deixar vazio para nao alterar",
             'el': "Afiste keno gia na min allaxei",
+            'pl': "Pozostaw puste, aby zachować obecne",
         },
         'btn_save_user': {
             'it': "Salva Utente",
@@ -321,11 +337,12 @@ class UserManagementDialog(QDialog):
             'ro': "Salveaza Utilizator",
             'pt': "Guardar Utilizador",
             'el': "Apothikefsi Christi",
+            'pl': "Zapisz użytkownika",
         },
         'lbl_user': {
             'it': "Utente:", 'en': "User:", 'de': "Benutzer:", 'es': "Usuario:",
             'fr': "Utilisateur:", 'ar': "المستخدم:", 'ca': "Usuari:", 'ro': "Utilizator:",
-            'pt': "Utilizador:", 'el': "Christis:",
+            'pt': "Utilizador:", 'el': "Christis:", 'pl': "Użytkownik:",
         },
         'btn_apply_all': {
             'it': "Applica a Tutte le Tabelle",
@@ -338,6 +355,7 @@ class UserManagementDialog(QDialog):
             'ro': "Aplica la Toate Tabelele",
             'pt': "Aplicar a Todas as Tabelas",
             'el': "Efarmogi se Olous tous Pinakes",
+            'pl': "Zastosuj do wszystkich tabel",
         },
         'btn_save_permissions': {
             'it': "Salva Permessi",
@@ -350,42 +368,44 @@ class UserManagementDialog(QDialog):
             'ro': "Salveaza Permisiuni",
             'pt': "Guardar Permissoes",
             'el': "Apothikefsi Dikaiomaton",
+            'pl': "Zapisz uprawnienia",
         },
         'col_table': {
             'it': "Tabella", 'en': "Table", 'de': "Tabelle", 'es': "Tabla",
             'fr': "Table", 'ar': "الجدول", 'ca': "Taula", 'ro': "Tabel",
-            'pt': "Tabela", 'el': "Pinakas",
+            'pt': "Tabela", 'el': "Pinakas", 'pl': "Tabela",
         },
         'col_view': {
             'it': "Visualizza", 'en': "View", 'de': "Anzeigen", 'es': "Ver",
             'fr': "Voir", 'ar': "عرض", 'ca': "Veure", 'ro': "Vizualizeaza",
-            'pt': "Ver", 'el': "Provoli",
+            'pt': "Ver", 'el': "Provoli", 'pl': "Podgląd",
         },
         'col_insert': {
             'it': "Inserisci", 'en': "Insert", 'de': "Einfugen", 'es': "Insertar",
             'fr': "Inserer", 'ar': "ادراج", 'ca': "Inserir", 'ro': "Insereaza",
-            'pt': "Inserir", 'el': "Eisagogi",
+            'pt': "Inserir", 'el': "Eisagogi", 'pl': "Wstawianie",
         },
         'col_update': {
             'it': "Modifica", 'en': "Update", 'de': "Andern", 'es': "Modificar",
             'fr': "Modifier", 'ar': "تعديل", 'ca': "Modificar", 'ro': "Modifica",
-            'pt': "Modificar", 'el': "Enimerosin",
+            'pt': "Modificar", 'el': "Enimerosin", 'pl': "Aktualizacja",
         },
         'col_delete': {
             'it': "Elimina", 'en': "Delete", 'de': "Loschen", 'es': "Eliminar",
             'fr': "Supprimer", 'ar': "حذف", 'ca': "Eliminar", 'ro': "Sterge",
-            'pt': "Eliminar", 'el': "Diagrafi",
+            'pt': "Eliminar", 'el': "Diagrafi", 'pl': "Usuwanie",
         },
         'col_type': {
             'it': "Tipo", 'en': "Type", 'de': "Typ", 'es': "Tipo",
             'fr': "Type", 'ar': "النوع", 'ca': "Tipus", 'ro': "Tip",
-            'pt': "Tipo", 'el': "Typos",
+            'pt': "Tipo", 'el': "Typos", 'pl': "Typ",
         },
         'quick_permissions': {
             'it': "Permessi Rapidi:", 'en': "Quick Permissions:", 'de': "Schnellberechtigungen:",
             'es': "Permisos Rapidos:", 'fr': "Permissions Rapides:", 'ar': "صلاحيات سريعة:",
             'ca': "Permisos Rapids:", 'ro': "Permisiuni Rapide:", 'pt': "Permissoes Rapidas:",
             'el': "Grigora Dikaiomata:",
+            'pl': "Szybkie uprawnienia:",
         },
         'realtime_monitor': {
             'it': "Monitor Real-Time",
@@ -398,41 +418,42 @@ class UserManagementDialog(QDialog):
             'ro': "Monitor in Timp Real",
             'pt': "Monitor em Tempo Real",
             'el': "Parakolouthisi Pragmatikou Chronou",
+            'pl': "Monitor w czasie rzeczywistym",
         },
         'col_user_monitor': {
             'it': "Utente", 'en': "User", 'de': "Benutzer", 'es': "Usuario",
             'fr': "Utilisateur", 'ar': "المستخدم", 'ca': "Usuari", 'ro': "Utilizator",
-            'pt': "Utilizador", 'el': "Christis",
+            'pt': "Utilizador", 'el': "Christis", 'pl': "Użytkownik",
         },
         'col_table_monitor': {
             'it': "Tabella", 'en': "Table", 'de': "Tabelle", 'es': "Tabla",
             'fr': "Table", 'ar': "الجدول", 'ca': "Taula", 'ro': "Tabel",
-            'pt': "Tabela", 'el': "Pinakas",
+            'pt': "Tabela", 'el': "Pinakas", 'pl': "Tabela",
         },
         'col_record': {
             'it': "Record", 'en': "Record", 'de': "Datensatz", 'es': "Registro",
             'fr': "Enregistrement", 'ar': "سجل", 'ca': "Registre", 'ro': "Inregistrare",
-            'pt': "Registo", 'el': "Eggraphi",
+            'pt': "Registo", 'el': "Eggraphi", 'pl': "Rekord",
         },
         'col_action': {
             'it': "Azione", 'en': "Action", 'de': "Aktion", 'es': "Accion",
             'fr': "Action", 'ar': "اجراء", 'ca': "Accio", 'ro': "Actiune",
-            'pt': "Acao", 'el': "Energeia",
+            'pt': "Acao", 'el': "Energeia", 'pl': "Akcja",
         },
         'col_minutes': {
             'it': "Da Minuti", 'en': "Minutes", 'de': "Seit Minuten", 'es': "Minutos",
             'fr': "Depuis Minutes", 'ar': "دقائق", 'ca': "Des de Minuts", 'ro': "De Minute",
-            'pt': "Minutos", 'el': "Lepta",
+            'pt': "Minutos", 'el': "Lepta", 'pl': "Minuty",
         },
         'col_ip': {
             'it': "IP", 'en': "IP", 'de': "IP", 'es': "IP",
             'fr': "IP", 'ar': "IP", 'ca': "IP", 'ro': "IP",
-            'pt': "IP", 'el': "IP",
+            'pt': "IP", 'el': "IP", 'pl': "IP",
         },
         'col_status': {
             'it': "Stato", 'en': "Status", 'de': "Status", 'es': "Estado",
             'fr': "Statut", 'ar': "الحالة", 'ca': "Estat", 'ro': "Stare",
-            'pt': "Estado", 'el': "Katastasi",
+            'pt': "Estado", 'el': "Katastasi", 'pl': "Status",
         },
         'auto_refresh': {
             'it': "Auto-refresh ogni 10 secondi",
@@ -445,6 +466,7 @@ class UserManagementDialog(QDialog):
             'ro': "Actualizare automata la fiecare 10 secunde",
             'pt': "Atualizacao automatica a cada 10 segundos",
             'el': "Aftomati ananeosin kathe 10 defterolepdo",
+            'pl': "Automatyczne odświeżanie co 10 sekund",
         },
         'btn_unlock': {
             'it': "Sblocca Record Selezionato",
@@ -457,6 +479,7 @@ class UserManagementDialog(QDialog):
             'ro': "Deblocheaza Inregistrarea Selectata",
             'pt': "Desbloquear Registo Selecionado",
             'el': "Xekleidoma Epilegmenis Eggrafis",
+            'pl': "Odblokuj wybrany rekord",
         },
         'access_log': {
             'it': "Log Accessi (ultime 24 ore)",
@@ -469,36 +492,37 @@ class UserManagementDialog(QDialog):
             'ro': "Jurnal Acces (ultimele 24 ore)",
             'pt': "Registo de Acessos (ultimas 24 horas)",
             'el': "Archeio Prosvaseon (teleftaies 24 ores)",
+            'pl': "Dziennik dostępu (ostatnie 24 godziny)",
         },
         'col_timestamp': {
             'it': "Timestamp", 'en': "Timestamp", 'de': "Zeitstempel", 'es': "Marca de Tiempo",
             'fr': "Horodatage", 'ar': "الطابع الزمني", 'ca': "Marca de Temps", 'ro': "Marca Temporala",
-            'pt': "Marca Temporal", 'el': "Chronosfragida",
+            'pt': "Marca Temporal", 'el': "Chronosfragida", 'pl': "Znacznik czasu",
         },
         'col_success': {
             'it': "Successo", 'en': "Success", 'de': "Erfolg", 'es': "Exito",
             'fr': "Succes", 'ar': "نجاح", 'ca': "Exit", 'ro': "Succes",
-            'pt': "Sucesso", 'el': "Epitichia",
+            'pt': "Sucesso", 'el': "Epitichia", 'pl': "Sukces",
         },
         'col_error': {
             'it': "Errore", 'en': "Error", 'de': "Fehler", 'es': "Error",
             'fr': "Erreur", 'ar': "خطا", 'ca': "Error", 'ro': "Eroare",
-            'pt': "Erro", 'el': "Sfalma",
+            'pt': "Erro", 'el': "Sfalma", 'pl': "Błąd",
         },
         'col_role_table': {
             'it': "Ruolo", 'en': "Role", 'de': "Rolle", 'es': "Rol",
             'fr': "Role", 'ar': "الدور", 'ca': "Rol", 'ro': "Rol",
-            'pt': "Papel", 'el': "Rolos",
+            'pt': "Papel", 'el': "Rolos", 'pl': "Rola",
         },
         'col_description': {
             'it': "Descrizione", 'en': "Description", 'de': "Beschreibung", 'es': "Descripcion",
             'fr': "Description", 'ar': "الوصف", 'ca': "Descripcio", 'ro': "Descriere",
-            'pt': "Descricao", 'el': "Perigrafi",
+            'pt': "Descricao", 'el': "Perigrafi", 'pl': "Opis",
         },
         'col_system': {
             'it': "Sistema", 'en': "System", 'de': "System", 'es': "Sistema",
             'fr': "Systeme", 'ar': "النظام", 'ca': "Sistema", 'ro': "Sistem",
-            'pt': "Sistema", 'el': "Systima",
+            'pt': "Sistema", 'el': "Systima", 'pl': "Systemowa",
         },
         'roles_info': {
             'it': "I ruoli di sistema (admin) non possono essere modificati.\nI permessi dei ruoli sono i default applicati agli utenti con quel ruolo.",
@@ -511,6 +535,7 @@ class UserManagementDialog(QDialog):
             'ro': "Rolurile de sistem (admin) nu pot fi modificate.\nPermisiunile rolurilor sunt valorile implicite aplicate utilizatorilor cu acel rol.",
             'pt': "Os papeis de sistema (admin) nao podem ser modificados.\nAs permissoes de papel sao os valores predefinidos aplicados aos utilizadores com esse papel.",
             'el': "Oi roloi systimatos (admin) den mporoun na tropopoiithoun.\nTa dikaiomata rolon einai ta proepilogi pou efarmozondai stous christes me afton ton rolo.",
+            'pl': "Ról systemowych (admin) nie można modyfikować.\nUprawnienia roli to wartości domyślne stosowane do użytkowników z tą rolą.",
         },
         'access_denied': {
             'it': "Accesso Negato",
@@ -523,6 +548,7 @@ class UserManagementDialog(QDialog):
             'ro': "Acces Refuzat",
             'pt': "Acesso Negado",
             'el': "Apagoreusi Prosvaseos",
+            'pl': "Odmowa dostępu",
         },
         'admin_only': {
             'it': "Solo gli amministratori possono accedere a questa funzione",
@@ -535,21 +561,22 @@ class UserManagementDialog(QDialog):
             'ro': "Doar administratorii pot accesa aceasta functie",
             'pt': "Apenas os administradores podem aceder a esta funcao",
             'el': "Mono oi diacheiristes mporoun na prosvasoun afti ti leitourgia",
+            'pl': "Tylko administratorzy mają dostęp do tej funkcji",
         },
         'error': {
             'it': "Errore", 'en': "Error", 'de': "Fehler", 'es': "Error",
             'fr': "Erreur", 'ar': "خطا", 'ca': "Error", 'ro': "Eroare",
-            'pt': "Erro", 'el': "Sfalma",
+            'pt': "Erro", 'el': "Sfalma", 'pl': "Błąd",
         },
         'success': {
             'it': "Successo", 'en': "Success", 'de': "Erfolg", 'es': "Exito",
             'fr': "Succes", 'ar': "نجاح", 'ca': "Exit", 'ro': "Succes",
-            'pt': "Sucesso", 'el': "Epitichia",
+            'pt': "Sucesso", 'el': "Epitichia", 'pl': "Sukces",
         },
         'confirm': {
             'it': "Conferma", 'en': "Confirm", 'de': "Bestatigen", 'es': "Confirmar",
             'fr': "Confirmer", 'ar': "تاكيد", 'ca': "Confirma", 'ro': "Confirma",
-            'pt': "Confirmar", 'el': "Epivevaiosin",
+            'pt': "Confirmar", 'el': "Epivevaiosin", 'pl': "Potwierdź",
         },
         'table_not_found': {
             'it': "Tabella utenti non trovata",
@@ -562,6 +589,7 @@ class UserManagementDialog(QDialog):
             'ro': "Tabelul utilizatorilor nu a fost gasit",
             'pt': "Tabela de utilizadores nao encontrada",
             'el': "O pinakas christon den vrethike",
+            'pl': "Nie znaleziono tabeli użytkowników",
         },
         'run_update_script': {
             'it': "Esegui prima lo script di aggiornamento database",
@@ -574,6 +602,7 @@ class UserManagementDialog(QDialog):
             'ro': "Rulati mai intai scriptul de actualizare a bazei de date",
             'pt': "Execute primeiro o script de atualizacao da base de dados",
             'el': "Ekteleste proto to senario enimeroseon vaseon dedomenon",
+            'pl': "Najpierw uruchom skrypt aktualizacji bazy danych",
         },
         'loading_users_error': {
             'it': "Errore caricamento utenti",
@@ -586,6 +615,7 @@ class UserManagementDialog(QDialog):
             'ro': "Eroare la incarcarea utilizatorilor",
             'pt': "Erro ao carregar utilizadores",
             'el': "Sfalma fortosis christon",
+            'pl': "Błąd wczytywania użytkowników",
         },
         'loading_perms_error': {
             'it': "Errore caricamento permessi",
@@ -598,16 +628,17 @@ class UserManagementDialog(QDialog):
             'ro': "Eroare la incarcarea permisiunilor",
             'pt': "Erro ao carregar permissoes",
             'el': "Sfalma fortosis dikaiomaton",
+            'pl': "Błąd wczytywania uprawnień",
         },
         'custom': {
             'it': "Personalizzato", 'en': "Custom", 'de': "Benutzerdefiniert", 'es': "Personalizado",
             'fr': "Personnalise", 'ar': "مخصص", 'ca': "Personalitzat", 'ro': "Personalizat",
-            'pt': "Personalizado", 'el': "Prosarmosmeno",
+            'pt': "Personalizado", 'el': "Prosarmosmeno", 'pl': "Niestandardowe",
         },
         'default': {
             'it': "Default", 'en': "Default", 'de': "Standard", 'es': "Predeterminado",
             'fr': "Par defaut", 'ar': "افتراضي", 'ca': "Predeterminat", 'ro': "Implicit",
-            'pt': "Predefinido", 'el': "Proepilogi",
+            'pt': "Predefinido", 'el': "Proepilogi", 'pl': "Domyślne",
         },
         'view_not_exists': {
             'it': "La vista active_editing_sessions non esiste. Eseguire 'Applica Sistema Concorrenza' dalla configurazione.",
@@ -620,6 +651,7 @@ class UserManagementDialog(QDialog):
             'ro': "Vizualizarea active_editing_sessions nu exista. Rulati 'Aplica Sistemul de Concurenta' din configurare.",
             'pt': "A vista active_editing_sessions nao existe. Execute 'Aplicar Sistema de Concorrencia' a partir da configuracao.",
             'el': "I proepiskopisi active_editing_sessions den yparchi. Ekteleste 'Efarmogi Systimatos Syndromotitas' apo tis rythmiseis.",
+            'pl': "Widok active_editing_sessions nie istnieje. Uruchom 'Apply Concurrency System' z konfiguracji.",
         },
         'no_active_sessions': {
             'it': "Nessuna sessione di editing attiva al momento",
@@ -632,21 +664,22 @@ class UserManagementDialog(QDialog):
             'ro': "Nu exista sesiuni de editare active in acest moment",
             'pt': "Nenhuma sessao de edicao ativa neste momento",
             'el': "Den yparxoun energes synedries epimelias afti ti stigmi",
+            'pl': "Brak aktywnych sesji edycji w tej chwili",
         },
         'status_active': {
             'it': "Attivo", 'en': "Active", 'de': "Aktiv", 'es': "Activo",
             'fr': "Actif", 'ar': "نشط", 'ca': "Actiu", 'ro': "Activ",
-            'pt': "Ativo", 'el': "Energos",
+            'pt': "Ativo", 'el': "Energos", 'pl': "Aktywna",
         },
         'status_ongoing': {
             'it': "In corso", 'en': "Ongoing", 'de': "Laufend", 'es': "En curso",
             'fr': "En cours", 'ar': "جار", 'ca': "En curs", 'ro': "In curs",
-            'pt': "Em curso", 'el': "Se exelixi",
+            'pt': "Em curso", 'el': "Se exelixi", 'pl': "W toku",
         },
         'status_stalled': {
             'it': "Stallo", 'en': "Stalled", 'de': "Blockiert", 'es': "Estancado",
             'fr': "Bloque", 'ar': "متوقف", 'ca': "Estancat", 'ro': "Blocat",
-            'pt': "Bloqueado", 'el': "Mplokare",
+            'pt': "Bloqueado", 'el': "Mplokare", 'pl': "Zablokowana",
         },
         'log_not_exists': {
             'it': "La tabella pyarchinit_access_log non esiste. Eseguire 'Inizializza Database Utenti' per crearla.",
@@ -659,6 +692,7 @@ class UserManagementDialog(QDialog):
             'ro': "Tabelul pyarchinit_access_log nu exista. Rulati 'Initializeaza Baza de Date Utilizatori' pentru a-l crea.",
             'pt': "A tabela pyarchinit_access_log nao existe. Execute 'Inicializar Base de Dados de Utilizadores' para cria-la.",
             'el': "O pinakas pyarchinit_access_log den yparchi. Ekteleste 'Archikopoisisi Vasis Dedomenon Christon' gia na ton dimiourgisite.",
+            'pl': "Tabela pyarchinit_access_log nie istnieje. Uruchom 'Inicjalizuj bazę danych użytkowników', aby ją utworzyć.",
         },
         'no_logs': {
             'it': "Nessun log di accesso nelle ultime 24 ore",
@@ -671,21 +705,22 @@ class UserManagementDialog(QDialog):
             'ro': "Nu exista inregistrari in jurnalul de acces in ultimele 24 de ore",
             'pt': "Sem registos de acesso nas ultimas 24 horas",
             'el': "Den yparxoun katachoreseis prosvaseon tis teleftaies 24 ores",
+            'pl': "Brak wpisów w dzienniku dostępu z ostatnich 24 godzin",
         },
         'system_role': {
             'it': "Sistema", 'en': "System", 'de': "System", 'es': "Sistema",
             'fr': "Systeme", 'ar': "نظام", 'ca': "Sistema", 'ro': "Sistem",
-            'pt': "Sistema", 'el': "Systima",
+            'pt': "Sistema", 'el': "Systima", 'pl': "Systemowa",
         },
         'custom_role': {
             'it': "Custom", 'en': "Custom", 'de': "Benutzerdefiniert", 'es': "Personalizado",
             'fr': "Personnalise", 'ar': "مخصص", 'ca': "Personalitzat", 'ro': "Personalizat",
-            'pt': "Personalizado", 'el': "Prosarmosmeno",
+            'pt': "Personalizado", 'el': "Prosarmosmeno", 'pl': "Niestandardowe",
         },
         'never_logged_in': {
             'it': "Mai effettuato", 'en': "Never", 'de': "Nie", 'es': "Nunca",
             'fr': "Jamais", 'ar': "ابدا", 'ca': "Mai", 'ro': "Niciodata",
-            'pt': "Nunca", 'el': "Pote",
+            'pt': "Nunca", 'el': "Pote", 'pl': "Nigdy",
         },
         'cannot_delete_admin': {
             'it': "Non puoi eliminare l'utente admin!",
@@ -698,6 +733,7 @@ class UserManagementDialog(QDialog):
             'ro': "Nu puteti sterge utilizatorul admin!",
             'pt': "Nao pode eliminar o utilizador admin!",
             'el': "Den mporeis na diagrapseis ton christi admin!",
+            'pl': "Nie możesz usunąć użytkownika admin!",
         },
         'confirm_delete_user': {
             'it': "Eliminare l'utente {username}?",
@@ -710,6 +746,7 @@ class UserManagementDialog(QDialog):
             'ro': "Stergeti utilizatorul {username}?",
             'pt': "Eliminar o utilizador {username}?",
             'el': "Diagrafi tou christi {username};",
+            'pl': "Usunąć użytkownika {username}?",
         },
         'user_deleted': {
             'it': "Utente eliminato",
@@ -722,6 +759,7 @@ class UserManagementDialog(QDialog):
             'ro': "Utilizator sters",
             'pt': "Utilizador eliminado",
             'el': "O christis diagrafike",
+            'pl': "Użytkownik usunięty",
         },
         'delete_error': {
             'it': "Errore eliminazione",
@@ -734,6 +772,7 @@ class UserManagementDialog(QDialog):
             'ro': "Eroare la stergere",
             'pt': "Erro de eliminacao",
             'el': "Sfalma diagrafis",
+            'pl': "Błąd usuwania",
         },
         'username_required': {
             'it': "Username obbligatorio!",
@@ -746,6 +785,7 @@ class UserManagementDialog(QDialog):
             'ro': "Numele de utilizator este obligatoriu!",
             'pt': "O nome de utilizador e obrigatorio!",
             'el': "To onoma christi einai apardaitito!",
+            'pl': "Nazwa użytkownika jest wymagana!",
         },
         'password_required_new': {
             'it': "Password obbligatoria per nuovo utente!",
@@ -758,6 +798,7 @@ class UserManagementDialog(QDialog):
             'ro': "Parola este obligatorie pentru un utilizator nou!",
             'pt': "A palavra-passe e obrigatoria para um novo utilizador!",
             'el': "O kodikos einai aparaititos gia neo christi!",
+            'pl': "Hasło jest wymagane dla nowego użytkownika!",
         },
         'user_saved': {
             'it': "Utente salvato correttamente e creato in PostgreSQL!",
@@ -770,6 +811,7 @@ class UserManagementDialog(QDialog):
             'ro': "Utilizator salvat cu succes si creat in PostgreSQL!",
             'pt': "Utilizador guardado com sucesso e criado no PostgreSQL!",
             'el': "O christis apothikeftike kai dimiourgithike sto PostgreSQL!",
+            'pl': "Użytkownik zapisany pomyślnie i utworzony w PostgreSQL!",
         },
         'save_error': {
             'it': "Errore salvataggio",
@@ -782,6 +824,7 @@ class UserManagementDialog(QDialog):
             'ro': "Eroare la salvare",
             'pt': "Erro ao guardar",
             'el': "Sfalma apothikefsis",
+            'pl': "Błąd zapisu",
         },
         'select_user': {
             'it': "Seleziona un utente",
@@ -794,6 +837,7 @@ class UserManagementDialog(QDialog):
             'ro': "Selectati un utilizator",
             'pt': "Selecione um utilizador",
             'el': "Epilexte enan christi",
+            'pl': "Wybierz użytkownika",
         },
         'user_not_found': {
             'it': "Utente non trovato",
@@ -806,6 +850,7 @@ class UserManagementDialog(QDialog):
             'ro': "Utilizator negasit",
             'pt': "Utilizador nao encontrado",
             'el': "O christis den vrethike",
+            'pl': "Nie znaleziono użytkownika",
         },
         'permissions_saved': {
             'it': "Permessi salvati correttamente e sincronizzati con PostgreSQL!",
@@ -818,6 +863,7 @@ class UserManagementDialog(QDialog):
             'ro': "Permisiuni salvate cu succes si sincronizate cu PostgreSQL!",
             'pt': "Permissoes guardadas com sucesso e sincronizadas com o PostgreSQL!",
             'el': "Ta dikaiomata apothikeftikan kai sygchronistikan me to PostgreSQL!",
+            'pl': "Uprawnienia zapisane pomyślnie i zsynchronizowane z PostgreSQL!",
         },
         'permissions_save_error': {
             'it': "Errore salvataggio permessi",
@@ -830,6 +876,7 @@ class UserManagementDialog(QDialog):
             'ro': "Eroare la salvarea permisiunilor",
             'pt': "Erro ao guardar permissoes",
             'el': "Sfalma apothikefsis dikaiomaton",
+            'pl': "Błąd zapisu uprawnień",
         },
         'confirm_apply_all': {
             'it': "Applicare questi permessi a TUTTE le tabelle per {username}?",
@@ -842,6 +889,7 @@ class UserManagementDialog(QDialog):
             'ro': "Aplicati aceste permisiuni la TOATE tabelele pentru {username}?",
             'pt': "Aplicar estas permissoes a TODAS as tabelas para {username}?",
             'el': "Efarmogi afton ton dikaiomaton se OLOUS tous pinakes gia {username};",
+            'pl': "Zastosować te uprawnienia do WSZYSTKICH tabel dla {username}?",
         },
         'permissions_applied': {
             'it': "Permessi applicati!",
@@ -854,6 +902,7 @@ class UserManagementDialog(QDialog):
             'ro': "Permisiuni aplicate!",
             'pt': "Permissoes aplicadas!",
             'el': "Ta dikaiomata efarmostikan!",
+            'pl': "Uprawnienia zastosowane!",
         },
         'apply_error': {
             'it': "Errore applicazione permessi",
@@ -866,6 +915,7 @@ class UserManagementDialog(QDialog):
             'ro': "Eroare la aplicarea permisiunilor",
             'pt': "Erro ao aplicar permissoes",
             'el': "Sfalma efarmogis dikaiomaton",
+            'pl': "Błąd stosowania uprawnień",
         },
         'confirm_unlock': {
             'it': "Sbloccare forzatamente il record {record} in {table} (bloccato da {user})?",
@@ -878,6 +928,7 @@ class UserManagementDialog(QDialog):
             'ro': "Deblocati fortat inregistrarea {record} in {table} (blocata de {user})?",
             'pt': "Desbloquear forcadamente o registo {record} em {table} (bloqueado por {user})?",
             'el': "Exanancastiko xekleidoma eggrafis {record} ston pinaka {table} (kleidomeno apo {user});",
+            'pl': "Wymusić odblokowanie rekordu {record} w {table} (zablokowanego przez {user})?",
         },
         'record_unlocked': {
             'it': "Record sbloccato!",
@@ -890,6 +941,7 @@ class UserManagementDialog(QDialog):
             'ro': "Inregistrare deblocata!",
             'pt': "Registo desbloqueado!",
             'el': "I eggrafi xekliodothike!",
+            'pl': "Rekord odblokowany!",
         },
         'unlock_error': {
             'it': "Errore sblocco",
@@ -902,6 +954,7 @@ class UserManagementDialog(QDialog):
             'ro': "Eroare la deblocare",
             'pt': "Erro de desbloqueio",
             'el': "Sfalma xekleidomatos",
+            'pl': "Błąd odblokowania",
         },
         'confirm_init_db': {
             'it': "Vuoi creare le tabelle del sistema utenti?\nQuesta operazione creera:\n- pyarchinit_users (utenti)\n- pyarchinit_permissions (permessi)\n- pyarchinit_roles (ruoli)\n- pyarchinit_access_log (log accessi)",
@@ -914,6 +967,7 @@ class UserManagementDialog(QDialog):
             'ro': "Doriti sa creati tabelele sistemului de utilizatori?\nAceasta operatiune va crea:\n- pyarchinit_users (utilizatori)\n- pyarchinit_permissions (permisiuni)\n- pyarchinit_roles (roluri)\n- pyarchinit_access_log (jurnal acces)",
             'pt': "Deseja criar as tabelas do sistema de utilizadores?\nEsta operacao criara:\n- pyarchinit_users (utilizadores)\n- pyarchinit_permissions (permissoes)\n- pyarchinit_roles (papeis)\n- pyarchinit_access_log (registo de acessos)",
             'el': "Thelete na dimiourgisete tous pinakes systimatos christon?\nAfti i leitourgia tha dimiourgisei:\n- pyarchinit_users (christes)\n- pyarchinit_permissions (dikaiomata)\n- pyarchinit_roles (roloi)\n- pyarchinit_access_log (archeio prosvaseon)",
+            'pl': "Czy chcesz utworzyć tabele systemu użytkowników?\nTa operacja utworzy:\n- pyarchinit_users (użytkownicy)\n- pyarchinit_permissions (uprawnienia)\n- pyarchinit_roles (role)\n- pyarchinit_access_log (dziennik dostępu)",
         },
         'tables_created': {
             'it': "Tabelle create con successo!\nOra puoi iniziare a gestire gli utenti.",
@@ -926,6 +980,7 @@ class UserManagementDialog(QDialog):
             'ro': "Tabele create cu succes!\nAcum puteti incepe sa gestionati utilizatorii.",
             'pt': "Tabelas criadas com sucesso!\nAgora pode comecar a gerir utilizadores.",
             'el': "Oi pinakes dimiourgithikan me epitichia!\nMporeite tora na archisete ti diacheirisi christon.",
+            'pl': "Tabele utworzone pomyślnie!\nMożesz teraz zacząć zarządzać użytkownikami.",
         },
         'table_creation_error': {
             'it': "Errore durante la creazione delle tabelle",
@@ -938,6 +993,7 @@ class UserManagementDialog(QDialog):
             'ro': "Eroare la crearea tabelelor",
             'pt': "Erro ao criar as tabelas",
             'el': "Sfalma kata ti dimiourgia ton pinakon",
+            'pl': "Błąd tworzenia tabel",
         },
         'authorized_sites': {
             'it': "Siti autorizzati",
@@ -950,6 +1006,7 @@ class UserManagementDialog(QDialog):
             'ro': "Site-uri autorizate",
             'pt': "Sitios autorizados",
             'el': "Exousiodotimenes Theseis",
+            'pl': "Autoryzowane stanowiska",
         },
         'select_all': {
             'it': "Seleziona tutti",
@@ -962,6 +1019,7 @@ class UserManagementDialog(QDialog):
             'ro': "Selecteaza tot",
             'pt': "Selecionar tudo",
             'el': "Epilogi olon",
+            'pl': "Zaznacz wszystko",
         },
         'deselect_all': {
             'it': "Deseleziona tutti",
@@ -974,6 +1032,7 @@ class UserManagementDialog(QDialog):
             'ro': "Deselecteaza tot",
             'pt': "Desselecionar tudo",
             'el': "Apoepilogi olon",
+            'pl': "Odznacz wszystko",
         },
         'sites_empty_hint': {
             'it': "Vuoto = accesso a tutti i siti",
@@ -986,6 +1045,7 @@ class UserManagementDialog(QDialog):
             'ro': "Gol = acces la toate site-urile",
             'pt': "Vazio = acesso a todos os sitios",
             'el': "Keno = prosvasi se oles tis theseis",
+            'pl': "Puste = dostęp do wszystkich stanowisk",
         },
     }
 
@@ -999,7 +1059,7 @@ class UserManagementDialog(QDialog):
 
         # Detect language
         self.L = QgsSettings().value("locale/userLocale", "it", type=str)[:2]
-        if self.L not in ('it', 'en', 'de', 'es', 'fr', 'ar', 'ca', 'ro', 'pt', 'el'):
+        if self.L not in ('it', 'en', 'de', 'es', 'fr', 'ar', 'ca', 'ro', 'pt', 'el', 'pl'):
             self.L = 'en'
 
         # Get database username from QGIS settings, fallback to OS username

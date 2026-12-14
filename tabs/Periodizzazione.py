@@ -316,6 +316,29 @@ class pyarchinit_Periodizzazione(QDialog, MAIN_DIALOG_CLASS):
             "Εκτεταμένη χρονολόγηση",
             "Κωδικός περιόδου"
         ]
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Okres": "periodo",
+            "Faza": "fase",
+            "Chronologia początkowa": "cron_iniziale",
+            "Chronologia końcowa": "cron_finale",
+            "Opis": "descrizione",
+            "Datowanie opisowe": "datazione_estesa",
+            "Kod okresu": "cont_per"
+        }
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Okres",
+            "Faza",
+            "Chronologia początkowa",
+            "Chronologia końcowa",
+            "Opis",
+            "Datowanie opisowe",
+            "Kod okresu"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,

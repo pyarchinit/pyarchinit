@@ -55,7 +55,7 @@ CUT_COLOR = "#2F8F4E"
 
 #: Il bordo di una muratura: il tipo del nodo è «US» per tutte le unità
 #: della scheda, e a distinguerle è `data.unita_tipo` — USM in italiano,
-#: WSU, MSE, UEM, USZ, ΤΣΜ nelle altre lingue.
+#: WSU, MSE, UEM, USZ, ΤΣΜ, JSM nelle altre lingue.
 USM_BORDER = "#7A4B1D"
 
 #: L'arco che dice in quale epoca è nata l'unità.

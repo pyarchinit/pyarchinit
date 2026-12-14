@@ -67,7 +67,8 @@ class TutorialViewerDialog(QDialog):
         'ca': 'Català',
         'ro': 'Română',
         'pt': 'Português',
-        'el': 'Ελληνικά'
+        'el': 'Ελληνικά',
+        'pl': 'Polski'
     }
 
     # Tutorial metadata per language - (filename, title, description)
@@ -472,6 +473,46 @@ class TutorialViewerDialog(QDialog):
             ("37_palimpsest.md", "Ανάλυση παλίμψηστων (palimpsestr)", "palimpsestr/SEF: αποσύνθεση παλίμψηστων, αναφορά PDF/DOCX, PostgreSQL, χρονολόγηση OxCal, αναφορά AI"),
             ("38_qfield_import.md", "Εισαγωγή από QField (GPKG)", "Εισαγωγή δεδομένων πεδίου QField (GPKG + φωτογραφίες): προεπισκόπηση δοκιμαστικής εκτέλεσης, συμπλήρωση κενών πεδίων, φωτογραφίες και μικρογραφίες, CLI"),
         ],
+        'pl': [
+            ("01_configurazione.md", "Konfiguracja", "Pierwsze ustawienia, połączenie z bazą danych, ścieżki"),
+            ("02_scheda_sito.md", "Karta stanowiska", "Zarządzanie stanowiskami archeologicznymi"),
+            ("03_scheda_us.md", "Karta JS/JSM", "Jednostki stratygraficzne i jednostki stratygraficzne murów"),
+            ("04_scheda_periodizzazione.md", "Periodyzacja", "Fazy i okresy chronologiczne"),
+            ("05_scheda_struttura.md", "Karta struktury", "Dokumentacja struktur"),
+            ("06_scheda_tomba.md", "Karta grobu", "Pochówki i wyposażenie grobowe"),
+            ("07_scheda_individui.md", "Karta osobników", "Antropologia fizyczna"),
+            ("08_scheda_inventario_materiali.md", "Inwentarz zabytków", "Zarządzanie zabytkami"),
+            ("09_scheda_campioni.md", "Karta próbek", "Pobieranie próbek"),
+            ("10_scheda_documentazione.md", "Dokumentacja", "Zdjęcia, rysunki, pomiary"),
+            ("11_matrix_harris.md", "Macierz Harrisa", "Tworzenie diagramów stratygraficznych"),
+            ("12_report_stampe.md", "Raporty i wydruki", "Tworzenie dokumentacji PDF"),
+            ("13_thesaurus.md", "Tezaurus", "Zarządzanie słownikami kontrolowanymi"),
+            ("14_gis_cartografia.md", "GIS i kartografia", "Integracja z QGIS i SAM Segmentation"),
+            ("15_archeozoologia.md", "Archeozoologia", "Analizy szczątków zwierzęcych"),
+            ("16_scheda_pottery.md", "Ceramika/Pottery", "Specjalistyczna karta ceramiki"),
+            ("17_tma.md", "TMA", "Tabele materiałów archeologicznych"),
+            ("18_backup.md", "Kopia zapasowa", "Zarządzanie kopiami bazy danych"),
+            ("19_multiutente.md", "Praca wieloużytkownikowa", "Współpraca w PostgreSQL"),
+            ("20_pubblicazione_web.md", "Publikacja w sieci", "Eksport i Lizmap"),
+            ("21_scheda_ut.md", "Karta UT", "Jednostki topograficzne / badania powierzchniowe"),
+            ("22_media_manager.md", "Menedżer mediów", "Zarządzanie multimediami i załącznikami"),
+            ("23_ricerca_immagini.md", "Wyszukiwanie obrazów", "Globalne wyszukiwanie obrazów"),
+            ("24_esporta_immagini.md", "Eksport obrazów", "Eksport obrazów według okresu/fazy/JS"),
+            ("25_time_manager.md", "Menedżer czasu", "Nawigacja w czasie po stratygrafii"),
+            ("26_pottery_tools.md", "Narzędzia ceramiki", "Narzędzia do opracowania ceramiki"),
+            ("27_tops.md", "TOPS", "Integracja z Total Open Station"),
+            ("28_geopackage_export.md", "Eksport GeoPackage", "Eksport danych do GeoPackage"),
+            ("29_make_your_map.md", "Utwórz mapę", "Tworzenie i drukowanie map"),
+            ("30_ai_query_database.md", "AI Query Database", "Zapytania do bazy danych z AI (Text2SQL)"),
+            ("31_stratigraph_uuid.md", "StratiGraph UUID", "Trwałe identyfikatory dla Knowledge Graph"),
+            ("32_stratigraph_sync.md", "StratiGraph Sync", "Synchronizacja offline-first z Knowledge Graph"),
+            ("33_geoarchaeo.md", "GeoArchaeo", "Analiza geostatystyczna w badaniach archeologicznych"),
+            ("34_movecost.md", "MoveCost", "Analiza ścieżek najmniejszego kosztu"),
+            ("35_zarzadzanie_wykopaliskami.md", "Zarządzanie wykopaliskami", "Panel wykopalisk, personel, obecności, sprzęt, budżet"),
+            ("36_extended_matrix_s3dgraphy.md", "Eksport Extended Matrix", "Most s3dgraphy: eksport Extended Matrix z paradanymi i grupami"),
+            ("37_palimpsest.md", "Analiza palimpsestów (palimpsestr)", "palimpsestr/SEF: rozkład palimpsestów, raport PDF/DOCX, PostgreSQL, chronologia OxCal, raport AI"),
+            ("38_qfield_import.md", "Import z QField (GPKG)", "Import danych terenowych QField (GPKG + zdjęcia): podgląd próbny, uzupełnianie pustych pól, zdjęcia i miniatury, CLI"),
+        ],
     }
 
     # UI Labels per language
@@ -595,6 +636,21 @@ class TutorialViewerDialog(QDialog):
             'path': 'Διαδρομή',
             'load_error': 'Σφάλμα φόρτωσης',
             'error_loading': 'Παρουσιάστηκε σφάλμα κατά τη φόρτωση του οδηγού:',
+        },
+        'pl': {
+            'window_title': 'PyArchInit - Samouczki i dokumentacja',
+            'search': 'Szukaj:',
+            'search_placeholder': 'Szukaj w samouczkach...',
+            'available': 'Dostępne samouczki:',
+            'content': 'Treść:',
+            'close': 'Zamknij',
+            'back': 'Wstecz',
+            'language': 'Język:',
+            'not_available': 'Samouczek niedostępny',
+            'file_not_found': 'Nie znaleziono pliku.',
+            'path': 'Ścieżka',
+            'load_error': 'Błąd wczytywania',
+            'error_loading': 'Wystąpił błąd podczas wczytywania samouczka:',
         },
     }
 
@@ -1352,6 +1408,15 @@ class TutorialViewerDialog(QDialog):
             # Build absolute path
             if hasattr(self, 'current_tutorial_dir'):
                 abs_path = os.path.join(self.current_tutorial_dir, img_path)
+                if not os.path.exists(abs_path):
+                    # a language without its own screenshots (el, pt, ro, pl):
+                    # the English ones, then the shared folder
+                    for base in (os.path.join(self.current_tutorial_dir, os.pardir, 'en'),
+                                 os.path.join(self.current_tutorial_dir, os.pardir)):
+                        candidate = os.path.normpath(os.path.join(base, img_path))
+                        if os.path.exists(candidate):
+                            abs_path = candidate
+                            break
                 if os.path.exists(abs_path):
                     # QTextBrowser: show only caption, image on hover
                     import base64

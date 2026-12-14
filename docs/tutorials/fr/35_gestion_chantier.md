@@ -661,7 +661,7 @@ Le module fonctionne avec les deux moteurs de base de donnees supportes par PyAr
 
 ### Internationalisation
 
-Les formulaires CRUD (Personnel, Presences, Equipements, Budget) supportent 10 langues pour les libelles et les messages : IT, EN, DE, ES, FR, AR, CA, RO, PT, EL.
+Les formulaires CRUD (Personnel, Presences, Equipements, Budget) supportent 11 langues pour les libelles et les messages : IT, EN, DE, ES, FR, AR, CA, RO, PT, EL, PL.
 
 Le Tableau de Bord affiche ses libelles dans la langue configuree dans les parametres de locale de QGIS.
 

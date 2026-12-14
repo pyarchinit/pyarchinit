@@ -388,6 +388,35 @@ class pyarchinit_Schedaind(QDialog, MAIN_DIALOG_CLASS):
             "Ηλικιακές κατηγορίες",
             "Παρατηρήσεις"
         ]
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "JS": "us",
+            "Obszar": "area",
+            "Nr osobnika": "nr_individuo",
+            "Data karty": "data_schedatura",
+            "Autor karty": "schedatore",
+            "Płeć": "sesso",
+            "Wiek minimalny": "eta_min",
+            "Wiek maksymalny": "eta_max",
+            "Klasy wieku": "classi_eta",
+            "Uwagi": "osservazioni"
+        }
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "JS",
+            "Obszar",
+            "Nr osobnika",
+            "Data karty",
+            "Autor karty",
+            "Płeć",
+            "Wiek minimalny",
+            "Wiek maksymalny",
+            "Klasy wieku",
+            "Uwagi"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -457,6 +486,7 @@ class pyarchinit_Schedaind(QDialog, MAIN_DIALOG_CLASS):
         "PT_BR": ['pt_BR','PT_BR'],
         "SL": ['sl_SL','sl','SL', 'SL_SL'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     HOME = os.environ['PYARCHINIT_HOME']

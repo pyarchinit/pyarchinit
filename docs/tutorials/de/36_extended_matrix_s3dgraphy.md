@@ -544,7 +544,7 @@ Das Panel **Verifica rapporti** (Beziehungen prüfen) fasst die Prüfungen der A
 | überlappende Phasen, Periodisierung, die nach ihrem Ende beginnt | **manuell**, mit einem Vorschlag (etwa das Minuszeichen bei Jahren v. Chr.) zum Ankreuzen |
 | ungültiger Beziehungstyp, Phase ohne Jahre | **nur Hinweis** |
 
-**Ausgewählte Korrekturen anwenden** schreibt die angekreuzten Korrekturen nach einer Sicherung, **Letzte Korrektur rückgängig** nimmt sie zurück. Seit 5.19.3-alpha ist eine Einheit in Beziehung zu sich selbst ein Self-Loop, auch wenn der Graph dafür keine Kante hält: vorher wurde sie als fehlende Gegenbeziehung gelesen, und die automatische Korrektur schrieb eine zweite Beziehung des Datensatzes zu sich selbst. Die Korrektur entfernt nur den Eintrag, der diese Zeile nennt, nicht die SE mit derselben Nummer in einem anderen Bereich. Ebenfalls seit 5.19.3-alpha spricht das Panel die 10 Sprachen von pyArchInit, Schaltflächen und Erklärungen der Probleme inbegriffen.
+**Ausgewählte Korrekturen anwenden** schreibt die angekreuzten Korrekturen nach einer Sicherung, **Letzte Korrektur rückgängig** nimmt sie zurück. Seit 5.19.3-alpha ist eine Einheit in Beziehung zu sich selbst ein Self-Loop, auch wenn der Graph dafür keine Kante hält: vorher wurde sie als fehlende Gegenbeziehung gelesen, und die automatische Korrektur schrieb eine zweite Beziehung des Datensatzes zu sich selbst. Die Korrektur entfernt nur den Eintrag, der diese Zeile nennt, nicht die SE mit derselben Nummer in einem anderen Bereich. Ebenfalls seit 5.19.3-alpha spricht das Panel alle Sprachen von pyArchInit (11 seit 5.25.0), Schaltflächen und Erklärungen der Probleme inbegriffen.
 
 ---
 

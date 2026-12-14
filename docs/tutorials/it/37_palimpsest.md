@@ -147,7 +147,7 @@ Procedura:
 
 1. Scegli il **Provider AI** e il modello nel selettore.
 2. Scegli la **Lingua del report** (tutte le lingue di pyArchInit:
-   it, en, de, es, fr, pt, ca, ro, el, ar).
+   it, en, de, es, fr, pt, ca, ro, el, pl, ar).
 3. Premi **Genera report AI**: il testo appare in tempo reale.
 4. Salva come **DOCX** (con le figure incorporate) o **Markdown**.
 

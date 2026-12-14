@@ -35,7 +35,7 @@ MAIN_DIALOG_CLASS, _ = loadUiType(os.path.join(os.path.dirname(__file__), 'ui', 
 
 class pyArchInitDialog_Info(QDialog, MAIN_DIALOG_CLASS):
 
-    # i18n labels for 10 languages
+    # i18n labels for 11 languages
     I18N = {
         'it': {
             'window_title': 'pyArchInit - Informazioni',
@@ -366,6 +366,39 @@ class pyArchInitDialog_Info(QDialog, MAIN_DIALOG_CLASS):
             'donations': 'Dorees',
             'donation_text': 'Ypostirixte tin anaptyxi tou pyArchInit',
             'license': 'Adeia',
+        },
+        'pl': {
+            'window_title': 'pyArchInit - Informacje',
+            'tab_about': 'O programie',
+            'tab_system': 'System',
+            'tab_deps': 'Zależności',
+            'tab_links': 'Linki i wsparcie',
+            'version': 'Wersja',
+            'description': 'Archeologiczne narzędzia GIS - PyArchInit zarządza archeologicznymi zbiorami danych z wysoką przenośnością między głównymi platformami',
+            'developers': 'Programiści',
+            'thanks': 'Szczególne podziękowania za testy dla',
+            'support': 'oraz za wsparcie dla',
+            'system_info': 'Informacje o systemie',
+            'plugin_version': 'Wersja wtyczki',
+            'python_version': 'Wersja Pythona',
+            'qgis_version': 'Wersja QGIS',
+            'qt_version': 'Wersja Qt',
+            'os_info': 'System operacyjny',
+            'db_status': 'Stan połączenia z bazą danych',
+            'connected': 'Połączono',
+            'not_connected': 'Nie połączono',
+            'db_type': 'Typ bazy danych',
+            'dependencies': 'Zainstalowane zależności',
+            'dep_available': 'Dostępne',
+            'dep_missing': 'Brak',
+            'documentation': 'Dokumentacja',
+            'website': 'Strona internetowa',
+            'github': 'Repozytorium GitHub',
+            'help_group': 'Grupa wsparcia',
+            'email_support': 'E-mail wsparcia',
+            'donations': 'Darowizny',
+            'donation_text': 'Wesprzyj rozwój pyArchInit',
+            'license': 'Licencja',
         },
     }
 

@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Il database di esempio nelle altre nove lingue.
+"""Il database di esempio nelle altre dieci lingue.
 
     python3 scripts/fill_example_languages.py --conta     # misura, su una copia
     python3 scripts/fill_example_languages.py --scrivi    # scrive nel demo
 
 «Riempi il db di esempio anche nelle altre lingue» (Enzo, 12 ottobre 2026).
-Il sito italiano, «Scavo archeologico», ha 27 tabelle che gli altri nove
+Il sito italiano, «Scavo archeologico», ha 27 tabelle che gli altri dieci
 siti non hanno, i media, e decine di colonne della scheda US che altrove
-sono vuote. Qui si copia tutto dall'italiano a ciascuno dei nove siti,
+sono vuote. Qui si copia tutto dall'italiano a ciascuno dei dieci siti,
 traducendo il testo col dizionario di `scripts/example_i18n_testi.py`
 (`--conta` dice che cosa manca ancora), con chiavi e uuid nuovi, le
 presenze rimappate sulle persone copiate e la fauna sulle US del sito.

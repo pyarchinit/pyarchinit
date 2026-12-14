@@ -187,7 +187,7 @@ def campi_us(conn, sito) -> int:
     scritti = 0
     for n, (id_us, us, tipo, area, d_strat, periodo, saggio) in enumerate(righe):
         muraria = str(tipo or "").strip() in ("USM", "WSU", "MSE", "UEM",
-                                              "USZ", "ΤΣΜ")
+                                              "USZ", "ΤΣΜ", "JSM")
         alto = round(base + 0.40 - n * 0.012, 2)
         basso = round(alto - 0.18, 2)
         valori = {

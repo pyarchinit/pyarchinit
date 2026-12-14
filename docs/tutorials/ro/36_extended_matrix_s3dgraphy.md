@@ -544,7 +544,7 @@ Panoul **Verifica rapporti** (verificarea relațiilor) reunește verificările d
 | faze suprapuse, periodizare care începe după ce se termină | **manuală**, cu o propunere (de exemplu semnul minus al anilor î.Hr.) de bifat |
 | tip de relație nevalid, fază fără ani | **doar semnalare** |
 
-**Aplică corecțiile selectate** scrie corecțiile bifate după o copie de siguranță, iar **Anulează ultima corecție** le anulează. Din 5.19.3-alpha o unitate în relație cu ea însăși este o autobuclă chiar și când graful nu păstrează muchia: înainte era luată drept o reciprocă lipsă, iar corecția automată scria o a doua relație a fișei cu ea însăși. Corecția elimină doar intrarea care numește acel rând, nu US cu același număr dintr-o altă zonă. Tot din 5.19.3-alpha panoul vorbește cele 10 limbi ale pyArchInit, inclusiv butoanele și explicațiile problemelor.
+**Aplică corecțiile selectate** scrie corecțiile bifate după o copie de siguranță, iar **Anulează ultima corecție** le anulează. Din 5.19.3-alpha o unitate în relație cu ea însăși este o autobuclă chiar și când graful nu păstrează muchia: înainte era luată drept o reciprocă lipsă, iar corecția automată scria o a doua relație a fișei cu ea însăși. Corecția elimină doar intrarea care numește acel rând, nu US cu același număr dintr-o altă zonă. Tot din 5.19.3-alpha panoul vorbește toate limbile pyArchInit (11 de la 5.25.0), inclusiv butoanele și explicațiile problemelor.
 
 ---
 

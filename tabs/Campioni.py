@@ -208,6 +208,19 @@ class pyarchinit_Campioni(QDialog, MAIN_DIALOG_CLASS):
             "Αρ. κιβωτίου": "nr_cassa",
             "Τόπος φύλαξης": "luogo_conservazione"
         }
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Nr próbki": "nr_campione",
+            "Typ próbki": "tipo_campione",
+            "Opis": "descrizione",
+            "Obszar": "area",
+            "JS": "us",
+            "Nr inw. zabytku": "numero_inventario_materiale",
+            "Nr skrzynki": "nr_cassa",
+            "Miejsce przechowywania": "luogo_conservazione"
+        }
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -352,6 +365,19 @@ class pyarchinit_Campioni(QDialog, MAIN_DIALOG_CLASS):
             "Αρ. κιβωτίου",
             "Τόπος φύλαξης"
         ]
+    elif L=='pl':
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Nr próbki",
+            "Typ próbki",
+            "Opis",
+            "Obszar",
+            "JS",
+            "Nr inw. zabytku",
+            "Nr skrzynki",
+            "Miejsce przechowywania"
+        ]
     else:
         SORT_ITEMS = [
             ID_TABLE,
@@ -392,6 +418,7 @@ class pyarchinit_Campioni(QDialog, MAIN_DIALOG_CLASS):
         "PT_BR": ['pt_BR','PT_BR'],
         "SL": ['sl_SL','sl','SL', 'SL_SL'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     DB_SERVER = 'not defined'

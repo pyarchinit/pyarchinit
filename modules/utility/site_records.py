@@ -35,6 +35,7 @@ _TESTI = {
     "pt": ("Nenhum registo para o sítio atual.", "Sem registo"),
     "ro": ("Nicio înregistrare pentru situl curent.", "Nicio înregistrare"),
     "el": ("Δεν υπάρχουν εγγραφές για την τρέχουσα θέση.", "Καμία εγγραφή"),
+    "pl": ("Brak rekordów dla bieżącego stanowiska.", "Brak rekordu"),
 }
 
 

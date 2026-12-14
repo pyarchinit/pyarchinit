@@ -254,7 +254,7 @@ def _strat_edges(graph):
 # ---------------------------------------------------------------------------
 # Localisation (report messages follow the QGIS UI language)
 # ---------------------------------------------------------------------------
-# Relationship WORDS come from pyArchInit's i18n RELATIONSHIPS table (all 10
+# Relationship WORDS come from pyArchInit's i18n RELATIONSHIPS table (all 11
 # languages). The surrounding template phrases are provided for the Latin-
 # script UI languages; any other language falls back to English (the
 # relationship words stay localised regardless).
@@ -746,6 +746,57 @@ _L = {
         "m_nothing_to_undo": "Τίποτα προς αναίρεση: σε αυτή τη συνεδρία δεν εφαρμόστηκε καμία διόρθωση.",
         "m_manual_fix_phases": "(καμία αυτόματη διόρθωση — χειροκίνητη επιλογή στο δελτίο Περιοδολόγησης)",
         "m_manual_fix_us": "(καμία αυτόματη διόρθωση — χειροκίνητη επιλογή στο δελτίο ΣΜ)",
+    },
+    "pl": {
+        "t_self_loop": "Pętla własna (JS w relacji z samą sobą)",
+        "t_missing_reciprocity": "Brak relacji odwrotnej (zostanie utworzona)",
+        "t_contradiction_redundant": "Nadmiarowa sprzeczność",
+        "t_contradiction_ambiguous": "Bezpośrednia sprzeczność (wybór ręczny)",
+        "t_cycle": "Cykl stratygraficzny (wybór ręczny)",
+        "t_illegal_connection": "Nieprawidłowy typ relacji (tylko zgłoszenie)",
+        "t_temporal_inversion": "Paradoks czasowy (odwrócenie okresów)",
+        "t_temporal_contemporaneity": "Paradoks czasowy (współczesność bez nakładania się okresów)",
+        "t_temporal_unevaluable": "Spójności czasowej nie można ocenić (brak okresu)",
+        "s_self": "{us} jest w relacji z samą sobą",
+        "s_recip": "Brak relacji odwrotnej w {b} dla {a} (relacja „{rel}”)",
+        "s_contr": "Sprzeczność: {a} „{lab1}” {b}  ⇄  {b} „{lab2}” {a} "
+                   "— zachowaj jeden kierunek, usuń drugi",
+        "s_cycle": "Cykl: {chain} — przerwij pętlę, usuwając błędną relację",
+        "s_illegal": "Nieprawidłowy typ relacji: {a} → {b}",
+        "s_temporal_inv": "{a} (okres {pa}) jest w całości starsza niż {b} (okres "
+                          "{pb}), choć stratygraficznie jest młodsza — przenieś {a} "
+                          "do okresu ≥ {pb} albo {b} ≤ {pa}, albo sprawdź relację",
+        "s_temporal_contemp": "{a} (okres {pa}) i {b} (okres {pb}) są oznaczone jako "
+                              "współczesne, ale ich okresy się nie nakładają — "
+                              "przypisz je do tego samego okresu",
+        "s_temporal_uneval": "{a} i {b} łączy relacja, ale brakuje datowania okresu, "
+                             "aby ocenić spójność — przypisz brakujący okres",
+        "t_epoch_overlap": "Fazy o nakładających się przedziałach (wybór ręczny)",
+        "t_epoch_reversed": "Periodyzacja z początkiem po końcu (wybór ręczny)",
+        "t_epoch_no_dates": "Faza bez lat (tylko zgłoszenie)",
+        "t_datazione_mismatch": "Niezgodne datowanie karty (zostanie przepisane)",
+        "s_epoch_overlap": "Fazy {a} i {b} nakładają się o {anni} lat ({ini}–{fin})",
+        "s_epoch_reversed": "Faza {fase}: zaczyna się w {ini}, po końcu w {fin} — "
+                            "najpewniej lata p.n.e. wpisano bez znaku minus (p.n.e. "
+                            "= liczby ujemne, np. -1650). Propozycja zapisuje oba "
+                            "lata jako ujemne ({nini} → {nfin}); jeśli to jednak "
+                            "literówka, zamień obie wartości w karcie Periodyzacja",
+        "s_epoch_reversed_swap": "Faza {fase}: zaczyna się w {ini}, po końcu w {fin} — "
+                                 "tutaj znaku minus nie brakuje, więc najbardziej "
+                                 "prawdopodobna jest literówka: propozycja zamienia "
+                                 "oba lata ({nini} → {nfin}). Sprawdź w karcie "
+                                 "Periodyzacja",
+        "s_epoch_no_dates": "Faza {fase}: brak czytelnego roku w cron_iniziale/cron_finale",
+        "s_datazione_mismatch": "JS {us} (faza {fase}): datowanie „{corrente}” zamiast „{atteso}”",
+        "m_loading_sites": "Wczytywanie stanowisk…",
+        "m_db_unreadable": "Nie można odczytać bazy danych: {errore}. Sprawdź połączenie i otwórz ponownie to okno.",
+        "m_no_database": "Brak bazy danych do sprawdzenia: otwórz bazę danych pyArchInit i otwórz ponownie to okno.",
+        "m_site_changed": "Stanowisko się zmieniło: drzewo pokazuje sprawdzenie „{atteso}”, "
+                          "selektor wskazuje „{scelto}”. Uruchom sprawdzanie ponownie "
+                          "dla stanowiska, które chcesz poprawić — zaznaczenia pozostają.",
+        "m_nothing_to_undo": "Nie ma nic do cofnięcia: w tej sesji nie zastosowano żadnej poprawki.",
+        "m_manual_fix_phases": "(brak poprawki automatycznej — wybór ręczny w karcie Periodyzacja)",
+        "m_manual_fix_us": "(brak poprawki automatycznej — wybór ręczny w karcie JS)",
     },
     "ar": {
         "t_self_loop": "حلقة ذاتية (وحدة طبقية مرتبطة بنفسها)",

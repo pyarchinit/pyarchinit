@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Il database di esempio nelle altre nove lingue: copia e traduzione.
+"""Il database di esempio nelle altre dieci lingue: copia e traduzione.
 
 «Riempi il db di esempio anche nelle altre lingue» (Enzo, 12 ottobre 2026).
 Misurato prima di scrivere: 27 tabelle piene solo per «Scavo archeologico»,
-i media solo lì, e nella scheda US decine di colonne vuote nei nove siti
+i media solo lì, e nella scheda US decine di colonne vuote nei dieci siti
 tradotti — 2040 valori di testo distinti in tutto, ma quasi tutti
 **modelli** («Ambiente 2», «Scheda US 17, fotopiano e sezione.») e
 **vocabolario** («Buona», «Compatta»), non prosa libera.
@@ -36,6 +36,7 @@ LINGUA_DEL_SITO = {
     "Escavação Arqueológica": "pt",
     "Săpătură Arheologică": "ro",
     "Αρχαιολογική Ανασκαφή": "el",
+    "Wykopaliska archeologiczne": "pl",
     "تنقيب أثري": "ar",
 }
 

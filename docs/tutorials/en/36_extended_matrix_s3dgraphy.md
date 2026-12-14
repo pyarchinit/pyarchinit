@@ -544,7 +544,7 @@ The **Verifica rapporti** (check relationships) panel brings together the checks
 | overlapping phases, periodization starting after it ends | **manual**, with a proposal (for example the minus sign of BC years) to tick |
 | invalid relationship type, phase without years | **report only** |
 
-**Apply selected fixes** writes the ticked fixes after a backup, and **Undo last fix** removes them. Since 5.19.3-alpha a unit related to itself is a self-loop even when the graph keeps no edge for it: before, it was taken for a missing reciprocal, and the automatic fix wrote a second relationship of the record with itself. The fix removes only the entry naming that row, not the US with the same number in another area. Also since 5.19.3-alpha the panel speaks pyArchInit's 10 languages, buttons and problem explanations included.
+**Apply selected fixes** writes the ticked fixes after a backup, and **Undo last fix** removes them. Since 5.19.3-alpha a unit related to itself is a self-loop even when the graph keeps no edge for it: before, it was taken for a missing reciprocal, and the automatic fix wrote a second relationship of the record with itself. The fix removes only the entry naming that row, not the US with the same number in another area. Also since 5.19.3-alpha the panel speaks all of pyArchInit's languages (11 since 5.25.0), buttons and problem explanations included.
 
 ---
 

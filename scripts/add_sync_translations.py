@@ -17,6 +17,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Sincronizare Bază de Date (Local ↔ Distant)",
         "pt_PT": "Sincronização de Base de Dados (Local ↔ Remoto)",
         "el_GR": "Συγχρονισμός Βάσης Δεδομένων (Τοπική ↔ Απομακρυσμένη)",
+        "pl_PL": "Synchronizacja bazy danych (lokalna ↔ zdalna)",
     },
     "Local Database (PostgreSQL)": {
         "it_IT": "Database Locale (PostgreSQL)",
@@ -29,6 +30,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Bază de Date Locală (PostgreSQL)",
         "pt_PT": "Base de Dados Local (PostgreSQL)",
         "el_GR": "Τοπική Βάση Δεδομένων (PostgreSQL)",
+        "pl_PL": "Lokalna baza danych (PostgreSQL)",
     },
     "Remote Database (Server/Cloud)": {
         "it_IT": "Database Remoto (Server/Cloud)",
@@ -41,6 +43,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Bază de Date Distantă (Server/Cloud)",
         "pt_PT": "Base de Dados Remota (Servidor/Cloud)",
         "el_GR": "Απομακρυσμένη Βάση Δεδομένων (Διακομιστής/Cloud)",
+        "pl_PL": "Zdalna baza danych (serwer/chmura)",
     },
     "Host:": {
         "it_IT": "Host:",
@@ -53,6 +56,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Gazdă:",
         "pt_PT": "Anfitrião:",
         "el_GR": "Διακομιστής:",
+        "pl_PL": "Host:",
     },
     "Port:": {
         "it_IT": "Porta:",
@@ -65,6 +69,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Port:",
         "pt_PT": "Porta:",
         "el_GR": "Θύρα:",
+        "pl_PL": "Port:",
     },
     "Database:": {
         "it_IT": "Database:",
@@ -77,6 +82,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Bază de date:",
         "pt_PT": "Base de dados:",
         "el_GR": "Βάση δεδομένων:",
+        "pl_PL": "Baza danych:",
     },
     "User:": {
         "it_IT": "Utente:",
@@ -89,6 +95,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Utilizator:",
         "pt_PT": "Utilizador:",
         "el_GR": "Χρήστης:",
+        "pl_PL": "Użytkownik:",
     },
     "Password:": {
         "it_IT": "Password:",
@@ -101,6 +108,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Parolă:",
         "pt_PT": "Palavra-passe:",
         "el_GR": "Κωδικός πρόσβασης:",
+        "pl_PL": "Hasło:",
     },
     "Save Credentials": {
         "it_IT": "Salva Credenziali",
@@ -113,6 +121,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Salvează Credențialele",
         "pt_PT": "Guardar Credenciais",
         "el_GR": "Αποθήκευση Διαπιστευτηρίων",
+        "pl_PL": "Zapisz dane logowania",
     },
     "Analyze Differences": {
         "it_IT": "Analizza Differenze",
@@ -125,6 +134,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Analizează Diferențele",
         "pt_PT": "Analisar Diferenças",
         "el_GR": "Ανάλυση Διαφορών",
+        "pl_PL": "Analizuj różnice",
     },
     "Upload to Remote": {
         "it_IT": "Carica sul Remoto",
@@ -137,6 +147,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Încarcă pe Distant",
         "pt_PT": "Enviar para Remoto",
         "el_GR": "Μεταφόρτωση στον Απομακρυσμένο",
+        "pl_PL": "Wyślij na serwer zdalny",
     },
     "Download from Remote": {
         "it_IT": "Scarica dal Remoto",
@@ -149,6 +160,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Descarcă de pe Distant",
         "pt_PT": "Descarregar do Remoto",
         "el_GR": "Λήψη από Απομακρυσμένο",
+        "pl_PL": "Pobierz z serwera zdalnego",
     },
     "Analyzing differences...": {
         "it_IT": "Analisi delle differenze...",
@@ -161,6 +173,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Analizarea diferențelor...",
         "pt_PT": "A analisar diferenças...",
         "el_GR": "Ανάλυση διαφορών...",
+        "pl_PL": "Analizowanie różnic...",
     },
     "Analysis complete": {
         "it_IT": "Analisi completata",
@@ -173,6 +186,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Analiză completă",
         "pt_PT": "Análise concluída",
         "el_GR": "Ολοκλήρωση ανάλυσης",
+        "pl_PL": "Analiza zakończona",
     },
     "Error": {
         "it_IT": "Errore",
@@ -185,6 +199,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Eroare",
         "pt_PT": "Erro",
         "el_GR": "Σφάλμα",
+        "pl_PL": "Błąd",
     },
     "Remote host not configured.": {
         "it_IT": "Host remoto non configurato.",
@@ -197,6 +212,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Gazda distantă nu este configurată.",
         "pt_PT": "Anfitrião remoto não configurado.",
         "el_GR": "Ο απομακρυσμένος διακομιστής δεν έχει ρυθμιστεί.",
+        "pl_PL": "Nie skonfigurowano zdalnego hosta.",
     },
     "Local database not configured.": {
         "it_IT": "Database locale non configurato.",
@@ -209,6 +225,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Baza de date locală nu este configurată.",
         "pt_PT": "Base de dados local não configurada.",
         "el_GR": "Η τοπική βάση δεδομένων δεν έχει ρυθμιστεί.",
+        "pl_PL": "Nie skonfigurowano lokalnej bazy danych.",
     },
     "Database Synchronization - Differences Analysis": {
         "it_IT": "Sincronizzazione Database - Analisi Differenze",
@@ -221,6 +238,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Sincronizare Bază de Date - Analiză Diferențe",
         "pt_PT": "Sincronização de Base de Dados - Análise de Diferenças",
         "el_GR": "Συγχρονισμός Βάσης Δεδομένων - Ανάλυση Διαφορών",
+        "pl_PL": "Synchronizacja bazy danych - analiza różnic",
     },
     "Select": {
         "it_IT": "Seleziona",
@@ -233,6 +251,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Selectează",
         "pt_PT": "Selecionar",
         "el_GR": "Επιλογή",
+        "pl_PL": "Wybierz",
     },
     "Table Name": {
         "it_IT": "Nome Tabella",
@@ -245,6 +264,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Numele Tabelului",
         "pt_PT": "Nome da Tabela",
         "el_GR": "Όνομα Πίνακα",
+        "pl_PL": "Nazwa tabeli",
     },
     "Local": {
         "it_IT": "Locale",
@@ -257,6 +277,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Local",
         "pt_PT": "Local",
         "el_GR": "Τοπικό",
+        "pl_PL": "Lokalna",
     },
     "Remote": {
         "it_IT": "Remoto",
@@ -269,6 +290,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Distant",
         "pt_PT": "Remoto",
         "el_GR": "Απομακρυσμένο",
+        "pl_PL": "Zdalna",
     },
     "Only Local": {
         "it_IT": "Solo Locale",
@@ -281,6 +303,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Doar Local",
         "pt_PT": "Apenas Local",
         "el_GR": "Μόνο Τοπικά",
+        "pl_PL": "Tylko lokalne",
     },
     "Only Remote": {
         "it_IT": "Solo Remoto",
@@ -293,6 +316,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Doar Distant",
         "pt_PT": "Apenas Remoto",
         "el_GR": "Μόνο Απομακρυσμένα",
+        "pl_PL": "Tylko zdalne",
     },
     "Modified": {
         "it_IT": "Modificati",
@@ -305,6 +329,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Modificat",
         "pt_PT": "Modificado",
         "el_GR": "Τροποποιημένο",
+        "pl_PL": "Zmodyfikowane",
     },
     "Status": {
         "it_IT": "Stato",
@@ -317,6 +342,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Stare",
         "pt_PT": "Estado",
         "el_GR": "Κατάσταση",
+        "pl_PL": "Status",
     },
     "Differences found": {
         "it_IT": "Differenze trovate",
@@ -329,6 +355,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Diferențe găsite",
         "pt_PT": "Diferenças encontradas",
         "el_GR": "Βρέθηκαν διαφορές",
+        "pl_PL": "Znaleziono różnice",
     },
     "Synchronized": {
         "it_IT": "Sincronizzato",
@@ -341,6 +368,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Sincronizat",
         "pt_PT": "Sincronizado",
         "el_GR": "Συγχρονισμένο",
+        "pl_PL": "Zsynchronizowano",
     },
     "Select All": {
         "it_IT": "Seleziona Tutto",
@@ -353,6 +381,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Selectează Tot",
         "pt_PT": "Selecionar Tudo",
         "el_GR": "Επιλογή Όλων",
+        "pl_PL": "Zaznacz wszystko",
     },
     "Select None": {
         "it_IT": "Deseleziona Tutto",
@@ -365,6 +394,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Deselectează Tot",
         "pt_PT": "Não Selecionar Nenhum",
         "el_GR": "Αποεπιλογή Όλων",
+        "pl_PL": "Odznacz wszystko",
     },
     "Select Only Different": {
         "it_IT": "Seleziona Solo Differenti",
@@ -377,6 +407,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Selectează Doar Diferitele",
         "pt_PT": "Selecionar Apenas Diferentes",
         "el_GR": "Επιλογή Μόνο Διαφορετικών",
+        "pl_PL": "Zaznacz tylko różniące się",
     },
     "Close": {
         "it_IT": "Chiudi",
@@ -389,6 +420,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Închide",
         "pt_PT": "Fechar",
         "el_GR": "Κλείσιμο",
+        "pl_PL": "Zamknij",
     },
     "No Tables Selected": {
         "it_IT": "Nessuna Tabella Selezionata",
@@ -401,6 +433,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Niciun Tabel Selectat",
         "pt_PT": "Nenhuma Tabela Selecionada",
         "el_GR": "Δεν Επιλέχθηκαν Πίνακες",
+        "pl_PL": "Nie wybrano tabel",
     },
     "Please select at least one table to synchronize.": {
         "it_IT": "Seleziona almeno una tabella da sincronizzare.",
@@ -413,6 +446,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Vă rugăm selectați cel puțin un tabel pentru sincronizare.",
         "pt_PT": "Por favor selecione pelo menos uma tabela para sincronizar.",
         "el_GR": "Παρακαλώ επιλέξτε τουλάχιστον έναν πίνακα για συγχρονισμό.",
+        "pl_PL": "Wybierz co najmniej jedną tabelę do synchronizacji.",
     },
     "Confirm Synchronization": {
         "it_IT": "Conferma Sincronizzazione",
@@ -425,6 +459,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Confirmă Sincronizarea",
         "pt_PT": "Confirmar Sincronização",
         "el_GR": "Επιβεβαίωση Συγχρονισμού",
+        "pl_PL": "Potwierdź synchronizację",
     },
     "Confirm Download": {
         "it_IT": "Conferma Download",
@@ -437,6 +472,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Confirmă Descărcarea",
         "pt_PT": "Confirmar Descarga",
         "el_GR": "Επιβεβαίωση Λήψης",
+        "pl_PL": "Potwierdź pobieranie",
     },
     "Confirm Upload": {
         "it_IT": "Conferma Upload",
@@ -449,6 +485,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Confirmă Încărcarea",
         "pt_PT": "Confirmar Envio",
         "el_GR": "Επιβεβαίωση Μεταφόρτωσης",
+        "pl_PL": "Potwierdź wysyłanie",
     },
     "Missing Configuration": {
         "it_IT": "Configurazione Mancante",
@@ -461,6 +498,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Configurație Lipsă",
         "pt_PT": "Configuração em Falta",
         "el_GR": "Ελλιπής Ρύθμιση",
+        "pl_PL": "Brak konfiguracji",
     },
     # ========== CONNECTION PROFILES ==========
     "Connection Profiles": {
@@ -474,6 +512,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profile de Conexiune",
         "pt_PT": "Perfis de Conexão",
         "el_GR": "Προφίλ Σύνδεσης",
+        "pl_PL": "Profile połączeń",
     },
     "Saved Profiles:": {
         "it_IT": "Profili Salvati:",
@@ -486,6 +525,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profile Salvate:",
         "pt_PT": "Perfis Guardados:",
         "el_GR": "Αποθηκευμένα Προφίλ:",
+        "pl_PL": "Zapisane profile:",
     },
     "-- Select a profile --": {
         "it_IT": "-- Seleziona un profilo --",
@@ -498,6 +538,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "-- Selectează un profil --",
         "pt_PT": "-- Selecionar um perfil --",
         "el_GR": "-- Επιλέξτε προφίλ --",
+        "pl_PL": "-- Wybierz profil --",
     },
     "\U0001f4be Save": {
         "it_IT": "\U0001f4be Salva",
@@ -510,6 +551,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "\U0001f4be Salvează",
         "pt_PT": "\U0001f4be Guardar",
         "el_GR": "\U0001f4be Αποθήκευση",
+        "pl_PL": "💾 Zapisz",
     },
     "\U0001f5d1\ufe0f Delete": {
         "it_IT": "\U0001f5d1\ufe0f Elimina",
@@ -522,6 +564,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "\U0001f5d1\ufe0f Șterge",
         "pt_PT": "\U0001f5d1\ufe0f Eliminar",
         "el_GR": "\U0001f5d1\ufe0f Διαγραφή",
+        "pl_PL": "🗑️ Usuń",
     },
     "Save current settings as a new profile": {
         "it_IT": "Salva le impostazioni correnti come nuovo profilo",
@@ -534,6 +577,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Salvează setările curente ca profil nou",
         "pt_PT": "Guardar as definições atuais como novo perfil",
         "el_GR": "Αποθήκευση τρεχουσών ρυθμίσεων ως νέο προφίλ",
+        "pl_PL": "Zapisz bieżące ustawienia jako nowy profil",
     },
     "Delete the selected profile": {
         "it_IT": "Elimina il profilo selezionato",
@@ -546,6 +590,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Șterge profilul selectat",
         "pt_PT": "Eliminar o perfil selecionado",
         "el_GR": "Διαγραφή του επιλεγμένου προφίλ",
+        "pl_PL": "Usuń wybrany profil",
     },
     "Save Connection Profile": {
         "it_IT": "Salva Profilo Connessione",
@@ -558,6 +603,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Salvează Profilul de Conexiune",
         "pt_PT": "Guardar Perfil de Conexão",
         "el_GR": "Αποθήκευση Προφίλ Σύνδεσης",
+        "pl_PL": "Zapisz profil połączenia",
     },
     "Enter a name for this connection profile:": {
         "it_IT": "Inserisci un nome per questo profilo di connessione:",
@@ -570,6 +616,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Introduceți un nume pentru acest profil de conexiune:",
         "pt_PT": "Introduza um nome para este perfil de conexão:",
         "el_GR": "Εισαγάγετε ένα όνομα για αυτό το προφίλ σύνδεσης:",
+        "pl_PL": "Wprowadź nazwę tego profilu połączenia:",
     },
     "Profile Exists": {
         "it_IT": "Profilo Esistente",
@@ -582,6 +629,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profilul Există",
         "pt_PT": "O Perfil Existe",
         "el_GR": "Το Προφίλ Υπάρχει",
+        "pl_PL": "Profil istnieje",
     },
     "A profile named '{name}' already exists. Do you want to overwrite it?": {
         "it_IT": "Un profilo chiamato '{name}' esiste già. Vuoi sovrascriverlo?",
@@ -594,6 +642,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Un profil numit '{name}' există deja. Doriți să-l suprascrieți?",
         "pt_PT": "Já existe um perfil chamado '{name}'. Deseja substituí-lo?",
         "el_GR": "Ένα προφίλ με το όνομα '{name}' υπάρχει ήδη. Θέλετε να το αντικαταστήσετε;",
+        "pl_PL": "Profil o nazwie '{name}' już istnieje. Czy chcesz go nadpisać?",
     },
     "Profile Saved": {
         "it_IT": "Profilo Salvato",
@@ -606,6 +655,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profil Salvat",
         "pt_PT": "Perfil Guardado",
         "el_GR": "Το Προφίλ Αποθηκεύτηκε",
+        "pl_PL": "Profil zapisany",
     },
     "No Profile Selected": {
         "it_IT": "Nessun Profilo Selezionato",
@@ -618,6 +668,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Niciun Profil Selectat",
         "pt_PT": "Nenhum Perfil Selecionado",
         "el_GR": "Δεν Επιλέχθηκε Προφίλ",
+        "pl_PL": "Nie wybrano profilu",
     },
     "Please select a profile to delete.": {
         "it_IT": "Seleziona un profilo da eliminare.",
@@ -630,6 +681,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Vă rugăm selectați un profil de șters.",
         "pt_PT": "Por favor selecione um perfil para eliminar.",
         "el_GR": "Παρακαλώ επιλέξτε ένα προφίλ για διαγραφή.",
+        "pl_PL": "Wybierz profil do usunięcia.",
     },
     "Confirm Deletion": {
         "it_IT": "Conferma Eliminazione",
@@ -642,6 +694,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Confirmă Ștergerea",
         "pt_PT": "Confirmar Eliminação",
         "el_GR": "Επιβεβαίωση Διαγραφής",
+        "pl_PL": "Potwierdź usunięcie",
     },
     "Profile Deleted": {
         "it_IT": "Profilo Eliminato",
@@ -654,6 +707,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profil Șters",
         "pt_PT": "Perfil Eliminado",
         "el_GR": "Το Προφίλ Διαγράφηκε",
+        "pl_PL": "Profil usunięty",
     },
     # DB Settings Profile translations
     "-- Select profile --": {
@@ -667,6 +721,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "-- Selectează profil --",
         "pt_PT": "-- Selecionar perfil --",
         "el_GR": "-- Επιλέξτε προφίλ --",
+        "pl_PL": "-- Wybierz profil --",
     },
     "Connection Profiles:": {
         "it_IT": "Profili Connessione:",
@@ -679,6 +734,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profile de Conexiune:",
         "pt_PT": "Perfis de Conexão:",
         "el_GR": "Προφίλ Σύνδεσης:",
+        "pl_PL": "Profile połączeń:",
     },
     "Profiles:": {
         "it_IT": "Profili:",
@@ -691,6 +747,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profile:",
         "pt_PT": "Perfis:",
         "el_GR": "Προφίλ:",
+        "pl_PL": "Profile:",
     },
     "Saved:": {
         "it_IT": "Salvati:",
@@ -703,6 +760,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Salvate:",
         "pt_PT": "Guardados:",
         "el_GR": "Αποθηκευμένα:",
+        "pl_PL": "Zapisane:",
     },
     "Save current database settings as a profile": {
         "it_IT": "Salva le impostazioni correnti del database come profilo",
@@ -715,6 +773,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Salvează setările curente ale bazei de date ca profil",
         "pt_PT": "Guardar as definições atuais da base de dados como perfil",
         "el_GR": "Αποθήκευση τρεχουσών ρυθμίσεων βάσης δεδομένων ως προφίλ",
+        "pl_PL": "Zapisz bieżące ustawienia bazy danych jako profil",
     },
     "Profile Loaded": {
         "it_IT": "Profilo Caricato",
@@ -727,6 +786,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profil Încărcat",
         "pt_PT": "Perfil Carregado",
         "el_GR": "Το Προφίλ Φορτώθηκε",
+        "pl_PL": "Profil wczytany",
     },
     "Profile '{name}' loaded successfully!\n\nClick 'Save Parameters' to apply the connection.": {
         "it_IT": "Profilo '{name}' caricato con successo!\n\nClicca 'Salva Parametri' per applicare la connessione.",
@@ -739,6 +799,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profilul '{name}' a fost încărcat cu succes!\n\nFaceți clic pe 'Salvează Parametrii' pentru a aplica conexiunea.",
         "pt_PT": "Perfil '{name}' carregado com sucesso!\n\nClique em 'Guardar Parâmetros' para aplicar a conexão.",
         "el_GR": "Το προφίλ '{name}' φορτώθηκε επιτυχώς!\n\nΚάντε κλικ στο 'Αποθήκευση Παραμέτρων' για εφαρμογή της σύνδεσης.",
+        "pl_PL": "Profil '{name}' został wczytany pomyślnie!\n\nKliknij 'Zapisz parametry', aby zastosować połączenie.",
     },
     "Enter a name for this database connection profile:": {
         "it_IT": "Inserisci un nome per questo profilo di connessione al database:",
@@ -751,6 +812,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Introduceți un nume pentru acest profil de conexiune la baza de date:",
         "pt_PT": "Introduza um nome para este perfil de conexão à base de dados:",
         "el_GR": "Εισαγάγετε ένα όνομα για αυτό το προφίλ σύνδεσης βάσης δεδομένων:",
+        "pl_PL": "Wprowadź nazwę tego profilu połączenia z bazą danych:",
     },
     "Database connection profile '{name}' saved successfully!\n\nServer: {server}\nHost: {host}:{port}\nDatabase: {database}": {
         "it_IT": "Profilo di connessione al database '{name}' salvato con successo!\n\nServer: {server}\nHost: {host}:{port}\nDatabase: {database}",
@@ -763,6 +825,7 @@ SYNC_TRANSLATIONS = {
         "ro_RO": "Profilul de conexiune la baza de date '{name}' a fost salvat cu succes!\n\nServer: {server}\nGazdă: {host}:{port}\nBază de date: {database}",
         "pt_PT": "Perfil de conexão à base de dados '{name}' guardado com sucesso!\n\nServidor: {server}\nAnfitrião: {host}:{port}\nBase de dados: {database}",
         "el_GR": "Το προφίλ σύνδεσης βάσης δεδομένων '{name}' αποθηκεύτηκε επιτυχώς!\n\nΔιακομιστής: {server}\nHost: {host}:{port}\nΒάση δεδομένων: {database}",
+        "pl_PL": "Profil połączenia z bazą danych '{name}' został zapisany pomyślnie!\n\nSerwer: {server}\nHost: {host}:{port}\nBaza danych: {database}",
     },
 }
 
@@ -869,6 +932,7 @@ def main():
         'ro_RO': 'pyarchinit_plugin_ro_RO.ts',
         'pt_PT': 'pyarchinit_plugin_pt_PT.ts',
         'el_GR': 'pyarchinit_plugin_el_GR.ts',
+        'pl_PL': 'pyarchinit_plugin_pl_PL.ts',
     }
 
     for lang_code, filename in lang_files.items():

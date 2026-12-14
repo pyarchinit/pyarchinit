@@ -819,6 +819,80 @@ class pyarchinit_Tomba(QDialog, MAIN_DIALOG_CLASS):
             "Τελική φάση",
             "Κυριολεκτική χρονολόγηση"
         ]
+    elif L=='pl':
+        CONVERSION_DICT = {
+            ID_TABLE: ID_TABLE,
+            "Stanowisko": "sito",
+            "Nr karty": "nr_scheda_taf",
+            "Kod struktury": "sigla_struttura",
+            "Nr struktury": "nr_struttura",
+            "Nr osobnika": "nr_individuo",
+            "Obrządek": "rito",
+            "Opis": "descrizione_taf",
+            "Interpretacja": "interpretazione_taf",
+            "Oznaczenia grobu": "segnacoli",
+            "Kanał libacyjny": "canale_libatorio_si_no",
+            "Przedmioty na zewnątrz": "oggetti_rinvenuti_esterno",
+            "Stan zachowania": "stato_di_conservazione",
+            "Typ przykrycia": "copertura_tipo",
+            "Typ pojemnika": "tipo_contenitore_resti",
+            "Orientacja osi": "orientamento_asse",
+            "Orientacja (azymut)": "orientamento_azimut",
+            "Wyposażenie grobowe": "corredo_presenza",
+            "Typ wyposażenia": "corredo_tipo",
+            "Opis wyposażenia": "corredo_descrizione",
+            "Długość szkieletu": "lunghezza_scheletro",
+            "Pozycja szkieletu": "posizione_scheletro",
+            "Pozycja czaszki": "posizione_cranio",
+            "Pozycja kończyn górnych": "posizione_arti_superiori",
+            "Pozycja kończyn dolnych": "posizione_arti_inferiori",
+            "Kompletny": "completo_si_no",
+            "Naruszony": "disturbato_si_no",
+            "W układzie anatomicznym": "in_connessione_si_no",
+            "Cechy": "caratteristiche",
+            "Okres początkowy": "periodo_iniziale",
+            "Faza początkowa": "fase_iniziale",
+            "Okres końcowy": "periodo_finale",
+            "Faza końcowa": "fase_finale",
+            "Datowanie opisowe": "datazione_estesa"
+        }
+
+        SORT_ITEMS = [
+            ID_TABLE,
+            "Stanowisko",
+            "Nr karty",
+            "Kod struktury",
+            "Nr struktury",
+            "Nr osobnika",
+            "Obrządek",
+            "Opis",
+            "Interpretacja",
+            "Oznaczenia grobu",
+            "Kanał libacyjny",
+            "Przedmioty na zewnątrz",
+            "Stan zachowania",
+            "Typ przykrycia",
+            "Typ pojemnika",
+            "Orientacja osi",
+            "Orientacja (azymut)",
+            "Wyposażenie grobowe",
+            "Typ wyposażenia",
+            "Opis wyposażenia",
+            "Długość szkieletu",
+            "Pozycja szkieletu",
+            "Pozycja czaszki",
+            "Pozycja kończyn górnych",
+            "Pozycja kończyn dolnych",
+            "Kompletny",
+            "Naruszony",
+            "W układzie anatomicznym",
+            "Cechy",
+            "Okres początkowy",
+            "Faza początkowa",
+            "Okres końcowy",
+            "Faza końcowa",
+            "Datowanie opisowe"
+        ]
     else:
         CONVERSION_DICT = {
             ID_TABLE: ID_TABLE,
@@ -909,6 +983,7 @@ class pyarchinit_Tomba(QDialog, MAIN_DIALOG_CLASS):
         "PT_BR": ['pt_BR','PT_BR'],
         "SL": ['sl_SL','sl','SL', 'SL_SL'],
         "EL": ['el_GR', 'el', 'EL', 'EL_GR'],
+        "PL": ['pl_PL', 'pl', 'PL', 'PL_PL'],
     }
 
     TABLE_FIELDS = [
@@ -4284,6 +4359,15 @@ class pyarchinit_Tomba(QDialog, MAIN_DIALOG_CLASS):
                 data_list = self.generate_list_pdf()
                 US_pdf_sheet.build_Tomba_sheets_ca(data_list)
                 QMessageBox.warning(self, 'Ok', "Exportació completada Fitxa Tafonomia", QMessageBox.StandardButton.Ok)
+            else:
+                pass
+
+        elif self.L=='pl':
+            if self.checkBox_s_us.isChecked():
+                US_pdf_sheet = generate_tomba_pdf()
+                data_list = self.generate_list_pdf()
+                US_pdf_sheet.build_Tomba_sheets_pl(data_list)
+                QMessageBox.warning(self, 'Ok', "Eksport zakończony: karty grobów", QMessageBox.StandardButton.Ok)
             else:
                 pass
 

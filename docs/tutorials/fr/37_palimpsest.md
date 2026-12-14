@@ -156,7 +156,7 @@ Procédure :
 
 1. Choisissez le **Fournisseur IA** et le modèle dans le sélecteur.
 2. Choisissez la **Langue du rapport** (toutes les langues de pyArchInit :
-   it, en, de, es, fr, pt, ca, ro, el, ar).
+   it, en, de, es, fr, pt, ca, ro, el, pl, ar).
 3. Cliquez sur **Genera report AI** (Générer le rapport IA) : le texte apparaît
    en temps réel.
 4. Enregistrez en **DOCX** (avec les figures incorporées) ou en **Markdown**.
