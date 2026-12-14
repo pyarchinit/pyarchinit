@@ -296,7 +296,9 @@ Cada archivo llega a la sala con su ficha de procedencia (perfil `em-bucket-dtc/
 3. Las excepciones (fotos de un colega, imágenes de archivo) se corrigen desde el **Media Manager**: selecciona las miniaturas, clic derecho, **Procedencia de los medios…**. Solo se escriben los campos rellenados. Para una imagen descargada indica la URL o el DOI: se declara como «descarga».
 4. Los planos de excavación se envían como dibujos de campo, con la licencia del sitio y la fecha del plano (o de la ficha UE).
 
-Si el sitio no tiene licencia, **Enviar el sitio** lo dice antes de empezar: sin licencia el nodo rechaza la ficha, y esos archivos llegan sin procedencia. **Traer de la sala** relee del nodo autor, licencia y fecha de los medios nuevos y los escribe en la base de datos. El autor queda como nombre en la nota del lote hasta que tenga un ORCID: el nodo registra un autor solo con su ORCID.
+Si el sitio no tiene licencia, **Enviar el sitio** lo dice antes de empezar: sin licencia el nodo rechaza la ficha, y esos archivos llegan sin procedencia. **Traer de la sala** relee del nodo autor, licencia y fecha de los medios nuevos y los escribe en la base de datos. En un nodo con s3dgraphy 1.6.0.dev195 o posterior el autor sin ORCID se registra por su nombre; en un nodo más antiguo queda como nombre en la nota del lote.
+
+**Corregir la procedencia en el nodo** (ventana de la sala, tras iniciar sesión): lo que el nodo ya ha recibido no cambia si envías otra vez el mismo archivo. Si cambias en la base de datos la licencia o el autor de un medio ya depositado, o añades un ORCID, este botón compara la base de datos con el nodo, muestra medio por medio qué cambiaría y, si confirmas, envía un acto de atribución firmado por ti con la fecha de hoy. Solo se corrigen los campos rellenados: un campo vacío no retira nada en el nodo. En un nodo anterior a dev195 un autor sin ORCID no se puede corregir, y la ventana lo indica.
 
 ### Sincronización con memoria
 

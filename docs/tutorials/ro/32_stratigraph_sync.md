@@ -296,7 +296,9 @@ Fiecare fișier ajunge în cameră cu fișa sa de proveniență (profilul `em-bu
 3. Excepțiile (fotografiile unui coleg, imagini de arhivă) se corectează din **Media Manager**: selectează miniaturile, clic dreapta, **Proveniența fișierelor media…**. Se scriu doar câmpurile completate. Pentru o imagine descărcată indică URL-ul sau DOI-ul: este declarată ca „descărcare”.
 4. Planurile de săpătură pleacă drept desene de teren, cu licența sitului și data planului (sau a fișei UE).
 
-Dacă situl nu are licență, **Trimite situl** o spune înainte de pornire: fără licență nodul refuză fișa, iar acele fișiere ajung fără proveniență. **Adu din cameră** recitește de pe nod autorul, licența și data fișierelor noi și le scrie în baza de date. Autorul rămâne un nume în nota lotului până are un ORCID: nodul înregistrează un autor doar cu ORCID-ul său.
+Dacă situl nu are licență, **Trimite situl** o spune înainte de pornire: fără licență nodul refuză fișa, iar acele fișiere ajung fără proveniență. **Adu din cameră** recitește de pe nod autorul, licența și data fișierelor noi și le scrie în baza de date. Pe un nod cu s3dgraphy 1.6.0.dev195 sau mai nou, autorul fără ORCID este înregistrat cu numele; pe un nod mai vechi rămâne un nume în nota lotului.
+
+**Corectează proveniența pe nod** (fereastra camerei, după autentificare): ce a primit deja nodul nu se schimbă dacă trimiți din nou același fișier. Dacă schimbi în baza de date licența sau autorul unui fișier media deja depus, ori adaugi un ORCID, acest buton compară baza de date cu nodul, arată pentru fiecare fișier ce s-ar schimba și, dacă confirmi, trimite un act de atribuire semnat de tine, cu data de azi. Se corectează doar câmpurile completate: un câmp gol nu retrage nimic de pe nod. Pe un nod mai vechi de dev195 un autor fără ORCID nu poate fi corectat, iar fereastra o spune.
 
 ### Sincronizare cu memorie
 

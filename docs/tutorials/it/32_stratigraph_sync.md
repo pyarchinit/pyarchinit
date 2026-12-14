@@ -296,7 +296,9 @@ Ogni file arriva nella stanza con la sua scheda di provenienza (profilo `em-buck
 3. Le eccezioni (foto di un collega, immagini d'archivio) si correggono dal **Media Manager**: seleziona le miniature, tasto destro, **Provenienza dei media…**. Vengono scritti solo i campi compilati. Per un'immagine scaricata indica l'URL o il DOI: viene dichiarata come «download».
 4. Le piante di scavo partono come disegni di scavo, con la licenza del sito e la data della pianta (o della scheda US).
 
-Se il sito non ha una licenza, **Invia il sito** lo dice prima di partire: senza licenza il nodo non accetta la scheda, e quei file arrivano senza provenienza. **Porta dalla stanza** rilegge dal nodo autore, licenza e data dei media nuovi e li scrive nel database. L'autore resta come nome nella nota del lotto finché non ha un ORCID: il nodo registra un autore solo con il suo ORCID.
+Se il sito non ha una licenza, **Invia il sito** lo dice prima di partire: senza licenza il nodo non accetta la scheda, e quei file arrivano senza provenienza. **Porta dalla stanza** rilegge dal nodo autore, licenza e data dei media nuovi e li scrive nel database. Su un nodo con s3dgraphy 1.6.0.dev195 o successiva l'autore senza ORCID viene registrato per nome; su un nodo più vecchio resta come nome nella nota del lotto.
+
+**Correggi provenienza sul nodo** (finestra della stanza, dopo l'accesso): quello che il nodo ha già ricevuto non cambia se invii di nuovo lo stesso file. Se nel database cambi la licenza o l'autore di un media già depositato, o aggiungi un ORCID, questo pulsante confronta il database con il nodo, mostra media per media cosa cambierebbe e, se confermi, manda un atto di attribuzione firmato da te con la data di oggi. Si correggono solo i campi compilati: un campo vuoto non cancella nulla nel nodo. Su un nodo più vecchio di dev195 un autore senza ORCID non si può correggere, e la finestra lo dice.
 
 ### Sincronizzazione con memoria
 

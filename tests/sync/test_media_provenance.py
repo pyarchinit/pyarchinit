@@ -76,9 +76,27 @@ def test_exif_author_and_date_come_before_the_site_photographer(tmp_path):
     assert rec["when"] == {"made_at": "2023-07-03"}
     assert rec["rights"] == {"license": "CC-BY-4.0"}
     assert rec["source"]["campaign"] == f"{SITE} 2023"
-    # an author without an ORCID is kept by the node only in the note
+    # an author without an ORCID: a node older than dev195 keeps it only in the note
     assert "autore: Anna Fotografa" in rec["source"]["note"]
     assert fill == {"licenza": "CC-BY-4.0", "autore": "Anna Fotografa", "data_acquisizione": "2023-07-03"}
+
+
+def test_a_node_from_dev195_keeps_the_name_so_no_note(tmp_path):
+    rec, _, _ = MP.plan_media(_row(), _photo(tmp_path), site=SITE, room="r", lot_name="L",
+                              defaults={"licenza": "CC-BY-4.0"}, names_kept=True)
+    assert rec["who"] == {"author": "Anna Fotografa"}
+    assert "autore:" not in rec["source"].get("note", "")
+
+
+@pytest.mark.parametrize("health,kept", [
+    ({"s3dgraphy": "1.6.0.dev194"}, False), ({"s3dgraphy": "1.6.0.dev195"}, True),
+    ({"s3dgraphy": "1.6.0.dev210"}, True), ({"s3dgraphy": "1.6.0"}, True), ({}, False)])
+def test_the_node_says_from_its_health_whether_names_are_kept(monkeypatch, health, kept):
+    from modules.stratigraph import node_client as NC
+    seen = []
+    monkeypatch.setattr(NC, "_json", lambda req, timeout=30.0: seen.append(req.full_url) or health)
+    assert MP.node_keeps_names("https://n/em/") is kept
+    assert seen == ["https://n/em/health"]
 
 
 def test_without_exif_the_site_photographer_and_the_record_date(tmp_path):
@@ -304,3 +322,81 @@ def test_the_two_windows_open_save_and_apply(tmp_path, monkeypatch):
     rows = c.execute(f"select autore, licenza, data_acquisizione from media_table where id_media in ({ids[0]},{ids[1]})").fetchall()
     # the licence left empty in the window is left alone in the rows
     assert rows == [("Collega", "CC-BY-4.0", "2023-07-03")] * 2
+
+
+# ── correcting a story already deposited (attribution act, dev195) ──────────
+
+def test_noorcid_is_no_id_and_the_note_can_be_left_out():
+    sha = "a" * 64
+    story = {"corpus": {"nodes": [
+        {"id": "me", "node_type": "resource", "data": {"checksum": f"sha256:{sha}"}},
+        {"id": "au", "node_type": "author", "name": "Enzo Cocca", "data": {"orcid": "noorcid"}},
+        {"id": "lot", "node_type": "dtc_acquisition", "data": {"source_note": "autore: Vecchio Nome"}}],
+        "edges": [{"edge_type": "has_author", "source": "me", "target": "au"},
+                  {"edge_type": "dtc_had_output", "source": "lot", "target": "me"}]}}
+    assert MP.facts_of(story, sha) == {"autore": "Enzo Cocca"}
+    only_note = {"corpus": {"nodes": [story["corpus"]["nodes"][0], story["corpus"]["nodes"][2]],
+                            "edges": [story["corpus"]["edges"][1]]}}
+    assert MP.facts_of(only_note, sha) == {"autore": "Vecchio Nome"}
+    assert MP.facts_of(only_note, sha, notes=False) == {}
+
+
+@pytest.mark.parametrize("local,there,kept,send,held", [
+    # same on both sides: nothing
+    ({"licenza": "CC-BY-4.0", "autore": "Anna"}, {"licenza": "CC-BY-4.0", "autore": "Anna"}, True, {}, 0),
+    # a licence changed here
+    ({"licenza": "CC-BY-SA-4.0"}, {"licenza": "CC-BY-4.0"}, True, {"license": "CC-BY-SA-4.0"}, 0),
+    # an empty column is «not filled in», never a withdrawal
+    ({"licenza": "", "autore": None}, {"licenza": "CC-BY-4.0", "autore": "Anna"}, True, {}, 0),
+    # a name only in the old note: on a dev195 node it becomes a statement
+    ({"autore": "Anna"}, {}, True, {"author_name": "Anna"}, 0),
+    ({"autore": "Anna"}, {}, False, {}, 1),
+    # an ORCID added here: the iD and the name
+    ({"autore": "Anna", "autore_orcid": "https://orcid.org/0000-0002-1825-0097"}, {"autore": "Anna"}, False,
+     {"author": "0000-0002-1825-0097", "author_name": "Anna"}, 0),
+    # the node has an ORCID, the database a different person without one
+    ({"autore": "Bruno"}, {"autore": "Anna", "autore_orcid": "0000-0002-1825-0097"}, True,
+     {"author_name": "Bruno"}, 0),
+])
+def test_the_correction_is_what_differs(local, there, kept, send, held):
+    got, back = MP.correction_for(local, there, names_kept=kept)
+    assert got == send and len(back) == held
+
+
+def test_the_attribution_act_names_the_checksum_and_only_the_fields_given(monkeypatch):
+    from modules.stratigraph import node_client as NC
+    sent = []
+
+    def node(req, timeout=30.0):
+        sent.append((req.full_url, req.get_method(), json.loads(req.data)))
+        return {"act": "attribution", "report": {"warnings": [MP.AUTHOR_WITHOUT_ORCID]}}
+    monkeypatch.setattr(NC, "_json", node)
+    got = MP.send_corrections("https://n/em", "tok", [
+        {"name": "a.jpg", "sha256": "a" * 64, "send": {"license": "CC-BY-SA-4.0", "author_name": "Enzo Cocca"}}])
+    assert got == {"sent": 1, "warnings": [MP.AUTHOR_WITHOUT_ORCID], "errors": []}
+    url, method, body = sent[0]
+    assert url == "https://n/em/v1/corpus/append" and method == "POST"
+    assert body == {"act": "attribution", "checksum": "sha256:" + "a" * 64,
+                    "license": "CC-BY-SA-4.0", "author_name": "Enzo Cocca"}
+
+
+def test_the_room_window_offers_the_correction():
+    src = open(os.path.join(ROOT, "gui", "stratigraph_room_dialog.py"), encoding="utf-8").read()
+    assert "self.btn_fix_provenance.clicked.connect(self._fix_provenance)" in src
+    assert "MP.corrections(" in src and "MP.send_corrections(" in src
+    from gui.stratigraph_i18n import TEXTS
+    for key in ("fix_provenance", "fix_provenance_tip", "fix_provenance_none", "fix_provenance_ask",
+                "fix_provenance_held", "fix_provenance_done", "fix_provenance_no_orcid"):
+        assert len(TEXTS[key]) == 10, key
+
+
+def test_a_corrected_licence_does_not_move_the_day_the_photo_was_taken():
+    sha = "a" * 64
+    story = {"corpus": {"nodes": [
+        {"id": "me", "node_type": "resource", "data": {"checksum": f"sha256:{sha}"}},
+        {"id": "lic", "node_type": "license", "name": "CC-BY-SA-4.0",
+         "data": {"license_type": "CC-BY-SA-4.0", "attributed_at": "2026-12-14T18:12:29Z"}},
+        {"id": "lot", "node_type": "dtc_acquisition", "data": {"dtc_kind": "photo", "created_at": "2023-07-03"}}],
+        "edges": [{"edge_type": "has_license", "source": "me", "target": "lic"},
+                  {"edge_type": "dtc_had_output", "source": "lot", "target": "me"}]}}
+    assert MP.facts_of(story, sha)["data_acquisizione"] == "2023-07-03"

@@ -295,7 +295,9 @@ Cada ficheiro chega à sala com a sua ficha de proveniência (perfil `em-bucket-
 3. As exceções (fotografias de um colega, imagens de arquivo) corrigem-se no **Media Manager**: seleciona as miniaturas, botão direito, **Proveniência dos media…**. Só os campos preenchidos são escritos. Para uma imagem descarregada indica o URL ou o DOI: é declarada como «descarga».
 4. As plantas de escavação seguem como desenhos de campo, com a licença do sítio e a data da planta (ou da ficha UE).
 
-Se o sítio não tiver licença, **Enviar o sítio** avisa antes de começar: sem licença o nó recusa a ficha, e esses ficheiros chegam sem proveniência. **Trazer da sala** relê do nó o autor, a licença e a data dos media novos e escreve-os na base de dados. O autor fica como nome na nota do lote até ter um ORCID: o nó regista um autor só com o seu ORCID.
+Se o sítio não tiver licença, **Enviar o sítio** avisa antes de começar: sem licença o nó recusa a ficha, e esses ficheiros chegam sem proveniência. **Trazer da sala** relê do nó o autor, a licença e a data dos media novos e escreve-os na base de dados. Num nó com s3dgraphy 1.6.0.dev195 ou posterior, o autor sem ORCID é registado pelo nome; num nó mais antigo fica como nome na nota do lote.
+
+**Corrigir a proveniência no nó** (janela da sala, depois de entrar): o que o nó já recebeu não muda se voltares a enviar o mesmo ficheiro. Se mudares na base de dados a licença ou o autor de um media já depositado, ou acrescentares um ORCID, este botão compara a base de dados com o nó, mostra media a media o que mudaria e, se confirmares, envia um ato de atribuição assinado por ti com a data de hoje. Só se corrigem os campos preenchidos: um campo vazio não retira nada no nó. Num nó anterior a dev195 um autor sem ORCID não pode ser corrigido, e a janela di-lo.
 
 ### Sincronização com memória
 

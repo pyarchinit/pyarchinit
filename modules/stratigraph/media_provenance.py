@@ -319,6 +319,7 @@ def record_for(*, name: str, media_type: str, kind: str, room: str, lot_name: st
 
 
 def plan_media(row: Dict[str, Any], path: str, *, site: str, room: str, lot_name: str,
+               names_kept: bool = False,
                defaults: Dict[str, str]) -> Tuple[Optional[Dict[str, Any]], Dict[str, str], List[str]]:
     """``(record or None, values to write back into the row, problems)`` for
     one unit medium. The record is None when the node would refuse it."""
@@ -344,9 +345,10 @@ def plan_media(row: Dict[str, Any], path: str, *, site: str, room: str, lot_name
             if not author_id and author == defaults.get("fotografo") and orcid(defaults.get("fotografo_orcid")):
                 author_id = orcid(defaults.get("fotografo_orcid"))
                 fill["autore_orcid"] = author_id
-    if author and not author_id:
-        # the node keeps an author only with an ORCID iD (s3dgraphy rights:
-        # the statement's value IS the iD); the name stays in the note
+    if author and not author_id and not names_kept:
+        # a node older than s3dgraphy 1.6.0.dev195 keeps an author only with an
+        # ORCID iD (the statement's value WAS the iD): the name stays in the note.
+        # From dev195 the name is the statement (E.D., 14 Dec 2026)
         notes.append(f"autore: {author}")
 
     made_at = iso_date(row.get("data_acquisizione"))
@@ -387,6 +389,31 @@ def lot_for(prefix: str, kind: str, made_at: str = "", author: str = "") -> str:
 
 
 # ── the node ─────────────────────────────────────────────────────────────────
+
+#: the s3dgraphy release from which an author without ORCID is kept by name,
+#: and an attribution act takes ``author_name`` alone (E.D., 14 Dec 2026)
+NAMES_KEPT_FROM = 195
+
+
+def _dev_number(version: Any) -> int:
+    m = re.search(r"1\.6\.0[.-]?dev\.?(\d+)", str(version or ""))
+    return int(m.group(1)) if m else 0
+
+
+def node_keeps_names(node: str, timeout: float = 10.0) -> bool:
+    """Whether the node's s3dgraphy keeps an author by name (``/health``).
+    A node that cannot say is taken as older: the name then also travels in
+    the acquisition's note, which costs nothing."""
+    from .node_client import NodeError, _json, node_base
+    try:
+        health = _json(urllib.request.Request(f"{node_base(node)}/health"), timeout)
+    except (NodeError, ValueError):
+        return False
+    version = str(health.get("s3dgraphy") or "")
+    if version and not re.search(r"dev", version):
+        return True                                   # a final release: after 1.6.0.devN
+    return _dev_number(version) >= NAMES_KEPT_FROM
+
 
 def _room_url(node: str, room: str) -> str:
     from .node_client import node_base
@@ -513,6 +540,7 @@ def deposit_nodes(resources: List[Dict[str, Any]], connection_url: str, site: st
     from .node_client import NodeError
 
     lot_name = lot_name or f"pyArchInit · Send site {_dt.date.today().isoformat()}"
+    names_kept = node_keeps_names(node)
     with create_engine(connection_url).connect() as conn:
         if "licenza" not in _columns(conn, "media_table"):
             return {"skipped": "media_table has no provenance columns (open the database in pyArchInit once)"}
@@ -554,7 +582,8 @@ def deposit_nodes(resources: List[Dict[str, Any]], connection_url: str, site: st
             if row is None:
                 continue
             rec, fill, problems = plan_media(row, path, site=site, room=room,
-                                             lot_name=lot_name, defaults=defaults)
+                                             lot_name=lot_name, defaults=defaults,
+                                             names_kept=names_kept)
             if rec is None:
                 report["refused"].append({"name": n.get("name"), "id_media": row["id_media"],
                                           "missing": problems})
@@ -574,7 +603,13 @@ def deposit_nodes(resources: List[Dict[str, Any]], connection_url: str, site: st
 
 # ── from the room ────────────────────────────────────────────────────────────
 
-def facts_of(answer: Dict[str, Any], sha: str = "") -> Dict[str, str]:
+#: what s3dgraphy's AuthorNode writes when no iD was declared
+NO_ORCID = "noorcid"
+#: the warning a node (s3dgraphy ≥ dev195) gives for an author kept by name
+AUTHOR_WITHOUT_ORCID = "author without ORCID: kept by name"
+
+
+def facts_of(answer: Dict[str, Any], sha: str = "", *, notes: bool = True) -> Dict[str, str]:
     """The provenance columns of a medium, from the node's story of its bytes.
 
     The story's corpus holds the whole lot the file came in with: only the
@@ -600,7 +635,7 @@ def facts_of(answer: Dict[str, Any], sha: str = "") -> Dict[str, str]:
                 out["licenza"] = str(d.get("license_type") or n["name"])
                 out["_at"] = str(d.get("attributed_at") or "")
             elif t == "has_author":
-                if d.get("orcid"):
+                if d.get("orcid") and str(d["orcid"]) != NO_ORCID:
                     out["autore_orcid"] = str(d["orcid"])
                 if n.get("name") and n.get("name") != d.get("orcid"):
                     out["autore"] = str(n["name"])
@@ -611,12 +646,15 @@ def facts_of(answer: Dict[str, Any], sha: str = "") -> Dict[str, str]:
         d = acquisition.get("data") or {}
         if d.get("retrieved_from"):
             out["fonte_url"] = str(d["retrieved_from"])
-        if d.get("dtc_kind") in CAPTURES and at:
-            # for a capture the attribution is dated the day it was made
-            out["data_acquisizione"] = at
+        made = iso_date(d.get("created_at"))
+        if d.get("dtc_kind") in CAPTURES and (made or at):
+            # a capture's act is dated the day it was made; the licence's
+            # signature only until somebody corrects it (then it is the day of
+            # the correction: measured on a dev195 node, 14 Dec 2026)
+            out["data_acquisizione"] = made or at
         elif d.get("content_date"):
             out["data_acquisizione"] = iso_date(d["content_date"])
-        m = re.search(r"autore: ([^;]+)", str(d.get("source_note") or ""))
+        m = re.search(r"autore: ([^;]+)", str(d.get("source_note") or "")) if notes else None
         if m and "autore" not in out:
             out["autore"] = m.group(1).strip()
     return {k: v for k, v in out.items() if v}
@@ -638,3 +676,122 @@ def pull_facts(connection_url: str, node: str, room: str, token: str,
             fills[int(id_media)] = facts
     filled = _write_back(connection_url, fills) if fills else 0
     return {"asked": len(shas), "filled": filled, "errors": errors}
+
+
+# ── correcting a story already deposited ─────────────────────────────────────
+#
+# The node's register is keyed on the file's checksum: depositing the same
+# bytes again does not rewrite what was said about them. A story is corrected
+# with an ACT — ``POST /v1/corpus/append``, act ``attribution`` — signed by
+# whoever is signed in (the token), with its own date: the reader can tell the
+# correction from the first statement (stratigraph-server docs, «Correcting a
+# story», 14 Dec 2026). Each field: left out = not touched, a value replaces,
+# "" withdraws. pyArchInit never withdraws: an empty column here means «not
+# filled in», not «this file has no author».
+
+def attribution(node: str, token: str, sha: str, *, license: Optional[str] = None,
+                author: Optional[str] = None, author_name: Optional[str] = None) -> Dict[str, Any]:
+    """One attribution act on the node's register (only the fields given)."""
+    from .node_client import _json, node_base
+    body: Dict[str, Any] = {"act": "attribution",
+                            "checksum": "sha256:" + str(sha).replace("sha256:", "")}
+    for key, value in (("license", license), ("author", author), ("author_name", author_name)):
+        if value is not None:
+            body[key] = value
+    return _json(urllib.request.Request(
+        f"{node_base(node)}/v1/corpus/append",
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"), method="POST",
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}))
+
+
+def correction_for(local: Dict[str, Any], there: Dict[str, str], *,
+                   names_kept: bool) -> Tuple[Dict[str, str], List[str]]:
+    """What to send so the node says what the database says.
+
+    ``local`` = the row's provenance columns, ``there`` = :func:`facts_of`
+    without the note (the statements the node really holds). → (fields of the
+    attribution act, what cannot be said on this node)."""
+    out: Dict[str, str] = {}
+    held_back: List[str] = []
+    licence = str(local.get("licenza") or "").strip()
+    if licence and licence != there.get("licenza", ""):
+        out["license"] = licence
+    name = str(local.get("autore") or "").strip()
+    iid = orcid(local.get("autore_orcid"))
+    if iid:
+        if iid != there.get("autore_orcid", "") or (name and name != there.get("autore", "")):
+            out["author"] = iid
+            if name:
+                out["author_name"] = name
+    elif name and (name != there.get("autore", "") or there.get("autore_orcid")):
+        if names_kept:
+            out["author_name"] = name
+        else:
+            held_back.append("author without ORCID (node older than s3dgraphy 1.6.0.dev195)")
+    return out, held_back
+
+
+def corrections(connection_url: str, site: str, *, node: str, room: str, token: str,
+                names_kept: Optional[bool] = None) -> Dict[str, Any]:
+    """Compare the site's unit media with the stories the node holds.
+
+    → ``{"items": [{id_media, name, sha256, send, now}], "not_on_node": n,
+    "no_file": n, "held_back": [...], "errors": [...], "names_kept": bool}``.
+    Nothing is sent: :func:`send_corrections` does that."""
+    from sqlalchemy import create_engine, text
+    from .node_client import NodeError
+    from .room_media import media_dirs, media_file
+
+    if names_kept is None:
+        names_kept = node_keeps_names(node)
+    resize_dir = media_dirs()[1]
+    report: Dict[str, Any] = {"items": [], "told": 0, "not_on_node": 0, "no_file": 0, "held_back": [],
+                              "errors": [], "names_kept": names_kept}
+    with create_engine(connection_url).connect() as conn:
+        if "licenza" not in _columns(conn, "media_table"):
+            report["errors"].append("media_table has no provenance columns (open the database in pyArchInit once)")
+            return report
+        rows = unit_media(conn, site)
+        resize = {int(i): p for i, p in conn.execute(text(
+            "SELECT id_media, path_resize FROM media_thumb_table"))}
+    for row in rows:
+        path = media_file(row.get("filepath"), resize.get(int(row["id_media"])), resize_dir)
+        if not path:
+            report["no_file"] += 1
+            continue
+        sha = sha256_of(path)
+        try:
+            answer = story(node, room, token, sha)
+        except NodeError as exc:
+            report["errors"].append(f"{row.get('filename')}: {exc}")
+            continue
+        if not told(answer):
+            report["not_on_node"] += 1
+            continue
+        report["told"] += 1
+        there = facts_of(answer, sha, notes=False)
+        send, held = correction_for(row, there, names_kept=names_kept)
+        for h in held:
+            report["held_back"].append(f"{row.get('filename')}: {h}")
+        if send:
+            report["items"].append({"id_media": int(row["id_media"]),
+                                    "name": str(row.get("filename") or os.path.basename(path)),
+                                    "sha256": sha, "send": send, "now": there})
+    return report
+
+
+def send_corrections(node: str, token: str, items: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """The attribution acts of :func:`corrections`' items, one per file."""
+    from .node_client import NodeError
+    done, warnings, errors = 0, [], []
+    for it in items:
+        try:
+            got = attribution(node, token, it["sha256"], **it["send"])
+        except NodeError as exc:
+            errors.append(f"{it.get('name')}: {exc}")
+            continue
+        done += 1
+        for w in ((got.get("report") or {}).get("warnings") or []):
+            if w not in warnings:
+                warnings.append(w)
+    return {"sent": done, "warnings": warnings, "errors": errors}

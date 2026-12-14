@@ -5,6 +5,23 @@
 
 ---
 
+## [feat] - 2026-12-14 — s3dgraphy dev195: autore per nome e «Correggi provenienza sul nodo» — 5.24.0-alpha
+
+#### Added / Aggiunto
+- **Correggi provenienza sul nodo** (finestra della stanza): confronta autore, ORCID e licenza dei media del sito con la storia già depositata nel nodo, mostra cosa cambierebbe e, se confermi, manda un atto `attribution` (`POST /v1/corpus/append`, per checksum) firmato da chi è collegato. Mai ritiri: un campo vuoto vuol dire «non compilato». `media_provenance.corrections` / `send_corrections` / `attribution`.
+
+#### Changed / Modificato
+- s3dgraphy 1.6.0.dev194 → **1.6.0.dev195** (stratigraph-server dev149). Su un nodo dev195 un autore senza ORCID è una dichiarazione con il suo nome: la nota «autore: …» nell'acquisizione resta solo per i nodi più vecchi (`node_keeps_names`, letto da `/health`).
+
+#### Fixed / Corretto
+- Il lettore della storia tratta `orcid: "noorcid"` come «nessun ORCID».
+- La data di uno scatto letta dal nodo viene dall'acquisizione, non dalla firma della licenza: dopo una correzione diventava il giorno della correzione.
+
+#### Verified / Verificato
+- dev-stack locale server dev149 / s3dgraphy dev195: invio con autore senza ORCID → nodo `Anna Fotografa` senza ORCID; correzione di licenza + ORCID (foto 1) e autore per nome (foto 2) → 2 atti firmati, avviso «author without ORCID: kept by name»; seconda verifica 0 correzioni; Porta dalla stanza in un DB vuoto riceve i valori corretti. Il nodo CNR è ancora dev148/dev194: lì vale il comportamento precedente.
+
+---
+
 ## [fix] - 2026-12-14 — Report nella lingua scelta anche con Claude 5 — 5.23.4-alpha
 
 #### Fixed / Corretto

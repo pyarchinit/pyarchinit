@@ -295,7 +295,9 @@ Every file reaches the room with its provenance record (profile `em-bucket-dtc/1
 3. The exceptions (a colleague's photos, archive images) are corrected in the **Media Manager**: select the thumbnails, right click, **Media provenance…**. Only the fields filled in are written. For a downloaded image give its URL or DOI: it is declared as a «download».
 4. Excavation plans go as field drawings, with the site's licence and the plan's date (or the SU record's).
 
-If the site has no licence, **Send site** says so before starting: without a licence the node refuses the record, and those files arrive without provenance. **Pull from room** reads back from the node the author, licence and date of the new media and writes them into the database. The author stays a name in the lot's note until it has an ORCID: the node records an author only with its ORCID.
+If the site has no licence, **Send site** says so before starting: without a licence the node refuses the record, and those files arrive without provenance. **Pull from room** reads back from the node the author, licence and date of the new media and writes them into the database. On a node with s3dgraphy 1.6.0.dev195 or later an author without ORCID is recorded by name; on an older node it stays a name in the lot's note.
+
+**Correct provenance on the node** (room window, once signed in): what the node has already received does not change if you send the same file again. If you change the licence or the author of a medium already deposited, or add an ORCID, this button compares the database with the node, shows medium by medium what would change and, if you confirm, sends an attribution act signed by you with today's date. Only filled-in fields are corrected: an empty field withdraws nothing on the node. On a node older than dev195 an author without ORCID cannot be corrected, and the window says so.
 
 ### Sync with Memory
 

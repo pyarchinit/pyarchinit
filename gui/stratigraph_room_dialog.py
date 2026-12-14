@@ -79,6 +79,10 @@ class StratiGraphRoomDialog(QDialog):
         # the site's photographer and licence, sent with every file
         from .media_provenance_dialog import t as pt
         self.btn_provenance = QPushButton(pt("action"))
+        # a story already deposited, corrected with a signed attribution act
+        self.btn_fix_provenance = QPushButton(t("fix_provenance"))
+        self.btn_fix_provenance.setToolTip(t("fix_provenance_tip"))
+        self.btn_fix_provenance.setEnabled(False)
         # both directions with a room that already holds data
         self.btn_compare = QPushButton(t("compare"))
         self.btn_push = QPushButton(t("send_changes"))
@@ -113,6 +117,7 @@ class StratiGraphRoomDialog(QDialog):
         sync.addWidget(self.btn_restore)
         changes = QHBoxLayout()
         changes.addWidget(self.btn_changes)
+        changes.addWidget(self.btn_fix_provenance)
         changes.addStretch(1)
         root = QVBoxLayout(self)
         root.addLayout(form)
@@ -126,6 +131,7 @@ class StratiGraphRoomDialog(QDialog):
         self.btn_sign.clicked.connect(self._sign_in)
         self.btn_send.clicked.connect(self._send)
         self.btn_provenance.clicked.connect(self._provenance)
+        self.btn_fix_provenance.clicked.connect(self._fix_provenance)
         self.btn_compare.clicked.connect(self._compare)
         self.btn_push.clicked.connect(self._push)
         self.btn_pull.clicked.connect(self._pull_room)
@@ -175,6 +181,7 @@ class StratiGraphRoomDialog(QDialog):
         self.btn_send.setEnabled(signed)
         self.btn_compare.setEnabled(signed)
         self.btn_changes.setEnabled(signed)
+        self.btn_fix_provenance.setEnabled(signed)
         self.btn_push.setEnabled(signed and self._found is not None
                                  and bool(self._found["new_nodes"] or self._found["new_edges"]
                                           or self._found.get("local_edits")
@@ -213,6 +220,64 @@ class StratiGraphRoomDialog(QDialog):
     def _provenance(self):
         from .media_provenance_dialog import SiteProvenanceDialog
         SiteProvenanceDialog(self.connection_url, self.site.currentText(), self).exec()
+
+    def _fix_provenance(self):
+        """Media already in the room whose author or licence the database now
+        says differently: compared first, corrected only if the person agrees."""
+        from ..modules.stratigraph import media_provenance as MP
+        node, site, room = self.node.text().strip(), self.site.currentText(), self.room.text().strip()
+        if not room:
+            self._say(t("error", why=t("f_room_id")))
+            self.room.setFocus()
+            return
+
+        def work():
+            return MP.corrections(self.connection_url, site, node=node, room=room,
+                                  token=self.session.access_token())
+
+        def done(found):
+            for err in (found.get("errors") or [])[:3]:
+                self._say(t("error", why=err))
+            if found.get("held_back"):
+                self._say(t("fix_provenance_held", n=len(found["held_back"])))
+            items = found.get("items") or []
+            if not items:
+                self._say(t("fix_provenance_none", told=found.get("told", 0),
+                            missing=found.get("not_on_node", 0)))
+                return
+
+            def line(it):
+                now, send = it.get("now") or {}, it["send"]
+                parts = []
+                if "license" in send:
+                    parts.append(f"{now.get('licenza') or '—'} → {send['license']}")
+                if "author" in send or "author_name" in send:
+                    was = now.get("autore") or now.get("autore_orcid") or "—"
+                    parts.append(f"{was} → {send.get('author_name') or send.get('author')}")
+                return f"• {it['name']}: " + "; ".join(parts)
+
+            shown = "\n".join(line(it) for it in items[:15])
+            if len(items) > 15:
+                shown += f"\n… (+{len(items) - 15})"
+            answer = QMessageBox.question(
+                self, t("title"), t("fix_provenance_ask", n=len(items), list=shown),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+
+            def send():
+                return MP.send_corrections(node, self.session.access_token(), items)
+
+            def sent(result):
+                self._say(t("fix_provenance_done", n=result.get("sent", 0)))
+                if MP.AUTHOR_WITHOUT_ORCID in (result.get("warnings") or []):
+                    self._say(t("fix_provenance_no_orcid"))
+                for err in (result.get("errors") or [])[:3]:
+                    self._say(t("error", why=err))
+
+            self._run(send, sent)
+
+        self._run(work, done)
 
     def _licence_check(self, site: str) -> bool:
         """A site whose media have no licence, neither their own nor the

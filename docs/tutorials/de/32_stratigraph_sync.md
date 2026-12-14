@@ -296,7 +296,9 @@ Jede Datei erreicht den Raum mit ihrem Herkunftsdatensatz (Profil `em-bucket-dtc
 3. Ausnahmen (Fotos eines Kollegen, Archivbilder) werden im **Media Manager** korrigiert: Miniaturen auswählen, Rechtsklick, **Herkunft der Medien…**. Nur ausgefüllte Felder werden geschrieben. Für ein heruntergeladenes Bild URL oder DOI angeben: Es wird als «Download» erklärt.
 4. Grabungspläne gehen als Feldzeichnungen, mit der Lizenz der Fundstelle und dem Datum des Plans (oder des SE-Formulars).
 
-Hat die Fundstelle keine Lizenz, sagt **Fundstelle senden** es vor dem Start: Ohne Lizenz lehnt der Knoten den Datensatz ab, und diese Dateien kommen ohne Herkunft an. **Aus dem Raum holen** liest Autor, Lizenz und Datum der neuen Medien vom Knoten zurück und schreibt sie in die Datenbank. Der Autor bleibt ein Name in der Notiz des Loses, bis er eine ORCID hat: Der Knoten erfasst einen Autor nur mit seiner ORCID.
+Hat die Fundstelle keine Lizenz, sagt **Fundstelle senden** es vor dem Start: Ohne Lizenz lehnt der Knoten den Datensatz ab, und diese Dateien kommen ohne Herkunft an. **Aus dem Raum holen** liest Autor, Lizenz und Datum der neuen Medien vom Knoten zurück und schreibt sie in die Datenbank. Auf einem Knoten mit s3dgraphy 1.6.0.dev195 oder neuer wird ein Autor ohne ORCID mit seinem Namen erfasst; auf einem älteren Knoten bleibt er ein Name in der Notiz des Loses.
+
+**Herkunft auf dem Knoten korrigieren** (Raumfenster, nach der Anmeldung): Was der Knoten schon erhalten hat, ändert sich nicht, wenn dieselbe Datei erneut gesendet wird. Wenn du die Lizenz oder den Autor eines bereits hinterlegten Mediums änderst oder eine ORCID ergänzt, vergleicht diese Schaltfläche die Datenbank mit dem Knoten, zeigt Medium für Medium, was sich ändern würde, und sendet nach deiner Bestätigung einen von dir signierten Zuschreibungsakt mit dem heutigen Datum. Korrigiert werden nur ausgefüllte Felder: Ein leeres Feld zieht auf dem Knoten nichts zurück. Auf einem Knoten älter als dev195 lässt sich ein Autor ohne ORCID nicht korrigieren, und das Fenster sagt es.
 
 ### Synchronisation mit Gedächtnis
 

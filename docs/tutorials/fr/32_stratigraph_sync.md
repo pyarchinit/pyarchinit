@@ -296,7 +296,9 @@ Chaque fichier arrive dans la salle avec sa fiche de provenance (profil `em-buck
 3. Les exceptions (photos d'un collègue, images d'archives) se corrigent dans le **Media Manager** : sélectionnez les miniatures, clic droit, **Provenance des médias…**. Seuls les champs remplis sont écrits. Pour une image téléchargée, indiquez l'URL ou le DOI : elle est déclarée comme « téléchargement ».
 4. Les plans de fouille partent comme dessins de terrain, avec la licence du site et la date du plan (ou de la fiche US).
 
-Si le site n'a pas de licence, **Envoyer le site** le signale avant de partir : sans licence le nœud refuse la fiche, et ces fichiers arrivent sans provenance. **Récupérer de la salle** relit depuis le nœud l'auteur, la licence et la date des nouveaux médias et les écrit dans la base. L'auteur reste un nom dans la note du lot tant qu'il n'a pas d'ORCID : le nœud n'enregistre un auteur qu'avec son ORCID.
+Si le site n'a pas de licence, **Envoyer le site** le signale avant de partir : sans licence le nœud refuse la fiche, et ces fichiers arrivent sans provenance. **Récupérer de la salle** relit depuis le nœud l'auteur, la licence et la date des nouveaux médias et les écrit dans la base. Sur un nœud avec s3dgraphy 1.6.0.dev195 ou plus récent, l'auteur sans ORCID est enregistré par son nom ; sur un nœud plus ancien il reste un nom dans la note du lot.
+
+**Corriger la provenance sur le nœud** (fenêtre de la salle, après connexion) : ce que le nœud a déjà reçu ne change pas si vous renvoyez le même fichier. Si vous changez dans la base la licence ou l'auteur d'un média déjà déposé, ou ajoutez un ORCID, ce bouton compare la base avec le nœud, montre média par média ce qui changerait et, si vous confirmez, envoie un acte d'attribution signé par vous à la date du jour. Seuls les champs remplis sont corrigés : un champ vide ne retire rien sur le nœud. Sur un nœud antérieur à dev195, un auteur sans ORCID ne peut pas être corrigé, et la fenêtre le signale.
 
 ### Synchronisation avec mémoire
 

@@ -296,7 +296,9 @@ Cada fitxer arriba a la sala amb la seva fitxa de procedència (perfil `em-bucke
 3. Les excepcions (fotos d'un col·lega, imatges d'arxiu) es corregeixen des del **Media Manager**: selecciona les miniatures, clic dret, **Procedència dels mitjans…**. Només s'escriuen els camps omplerts. Per a una imatge baixada indica l'URL o el DOI: es declara com a «baixada».
 4. Les plantes d'excavació s'envien com a dibuixos de camp, amb la llicència del jaciment i la data de la planta (o de la fitxa UE).
 
-Si el jaciment no té llicència, **Envia el jaciment** ho diu abans de començar: sense llicència el node rebutja la fitxa, i aquests fitxers arriben sense procedència. **Porta de la sala** rellegeix del node l'autor, la llicència i la data dels mitjans nous i els escriu a la base de dades. L'autor queda com a nom a la nota del lot fins que tingui un ORCID: el node registra un autor només amb el seu ORCID.
+Si el jaciment no té llicència, **Envia el jaciment** ho diu abans de començar: sense llicència el node rebutja la fitxa, i aquests fitxers arriben sense procedència. **Porta de la sala** rellegeix del node l'autor, la llicència i la data dels mitjans nous i els escriu a la base de dades. En un node amb s3dgraphy 1.6.0.dev195 o posterior l'autor sense ORCID es registra pel nom; en un node més antic queda com a nom a la nota del lot.
+
+**Corregeix la procedència al node** (finestra de la sala, després d'iniciar sessió): el que el node ja ha rebut no canvia si tornes a enviar el mateix fitxer. Si canvies a la base de dades la llicència o l'autor d'un mitjà ja dipositat, o hi afegeixes un ORCID, aquest botó compara la base de dades amb el node, mostra mitjà per mitjà què canviaria i, si ho confirmes, envia un acte d'atribució signat per tu amb la data d'avui. Només es corregeixen els camps emplenats: un camp buit no retira res al node. En un node anterior a dev195 un autor sense ORCID no es pot corregir, i la finestra ho diu.
 
 ### Sincronització amb memòria
 
