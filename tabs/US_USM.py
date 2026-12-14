@@ -12405,6 +12405,15 @@ DATABASE SCHEMA KNOWLEDGE:
                             if config and 'callbacks' in config:
                                 callbacks = config['callbacks']
 
+                            # The report's language, said in plain words at the end: the
+                            # instructions are Italian and Claude 5 wrote whole sections
+                            # in Italian for an English report (14 Dec 2026).
+                            _lang = getattr(self, "language_name", "")
+                            if _lang and _lang != "Italian":
+                                full_prompt += (f"\n\nLANGUAGE: write your whole answer in {_lang}, "
+                                                "although these instructions and the data are in Italian. "
+                                                "Translate quoted values when useful.")
+
                             # Since GPT-5 doesn't support streaming, generate response
                             response = self.llm.invoke(full_prompt)
 
@@ -12436,6 +12445,7 @@ DATABASE SCHEMA KNOWLEDGE:
 
                 # Use the direct wrapper instead of LangChain agent
                 agent = GPT5DirectWrapper(llm, tools + enhanced_tools, system_message.content if system_message else None)
+                agent.language_name = report_language_name(dialog.get_selected_language())
 
                 # Step 11: Create and show report dialog
                 self.report_dialog = ReportDialog(parent=self)

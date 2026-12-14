@@ -116,3 +116,8 @@ def test_i_blocchi_di_claude_diventano_testo():
               {"type": "text", "text": "is a fill"}]) == "US 8 is a fill"
     assert t("plain") == "plain" and t(None) == ""
     assert 'chunk_text = lc_text(getattr(chunk, "content", ""))' in SRC
+
+
+def test_ogni_chiamata_del_report_ripete_la_lingua():
+    assert 'agent.language_name = report_language_name(dialog.get_selected_language())' in SRC
+    assert 'LANGUAGE: write your whole answer in {_lang}' in SRC

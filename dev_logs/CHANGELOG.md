@@ -5,6 +5,14 @@
 
 ---
 
+## [fix] - 2026-12-14 — Report nella lingua scelta anche con Claude 5 — 5.23.4-alpha
+
+#### Fixed / Corretto
+- Generatore di Report con claude-sonnet-5-5 in inglese: metà del testo (la sezione della metodologia) usciva in italiano, perché le istruzioni delle sezioni sono in italiano e l'indicazione della lingua stava in mezzo. Ora ogni chiamata del report finisce con «LANGUAGE: write your whole answer in …». Rifatto: 158 s, tutto in inglese.
+- Tempi del report completo in inglese, stesse schede: gpt-oss_120b su PCSS 81 s, claude-sonnet-5-5 158–192 s, gpt-6.1-sol 388 s.
+
+---
+
 ## [fix] - 2026-12-14 — AI di pyArchInit provata con tutti i modelli PCSS — 5.23.3-alpha
 
 #### Verified / Verificato
