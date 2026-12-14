@@ -107,14 +107,14 @@ PROVIDER_DEFAULTS = {
     # la chiave si prende su https://pcss.plcloud.pl → spazio → servizio
     # «AI models» → «Service Parameters». L'elenco vero dei modelli arriva
     # da /v1/models con la chiave (non tutti sono attivi per ogni servizio):
-    # questi due sono solo quelli citati nella documentazione, il ripiego.
+    # questi due (attivi il 2026-12-14) sono solo il ripiego senza rete o chiave.
     LLMProvider.PCSS: {
         "base_url": "https://llm.hpc.psnc.pl/v1",
         "needs_api_key": True,
         "is_local": False,
         "default_models": [
-            "bielik:11b",
-            "llama3:70b",
+            "Bielik-11B-v3.0-Instruct",
+            "Mistral-Small-3.2:24b",
         ],
         "vision_models": [],
     },
@@ -132,7 +132,11 @@ def uses_own_endpoint(provider: "LLMProvider") -> bool:
 #: Nomi che dicono «non è un modello da chat» negli elenchi OpenAI-compatibili
 #: (PCSS serve anche embedding e parlato dallo stesso /v1/models).
 _EMBEDDING_HINTS = ("embed", "bge", "e5-", "gte-", "nomic", "mxbai", "snowflake")
-_NOT_CHAT_HINTS = _EMBEDDING_HINTS + ("whisper", "tts", "speech", "rerank")
+_NOT_EMBEDDING_HINTS = ("rerank",)
+_NOT_CHAT_HINTS = _EMBEDDING_HINTS + ("whisper", "tts", "speech", "rerank", "ocr", "image")
+#: Modi di LiteLLM (/v1/model/info) che sono chat; gli altri (embedding,
+#: image_generation, audio_transcription, rerank, decisions…) no.
+_CHAT_MODES = (None, "", "chat", "completion", "responses")
 
 
 # OpenAI families that reject `max_tokens` and require `max_completion_tokens`
@@ -232,24 +236,49 @@ def _openai_chat_models(api_key: str, base_url: str, timeout: float) -> List[str
     return ids
 
 
+def _model_modes(api_key: str, base_url: str, timeout: float) -> Optional[dict]:
+    """``{id: mode}`` da /v1/model/info di LiteLLM: i modelli davvero serviti
+    per questa chiave e a cosa servono. ``None`` se il servizio non lo dice."""
+    try:
+        req = Request(base_url.rstrip("/") + "/model/info",
+                      headers={"Authorization": "Bearer " + api_key})
+        with urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception:                               # noqa: BLE001 — non tutti i LiteLLM lo espongono
+        return None
+    out = {}
+    for m in data.get("data", []) or []:
+        name = str(m.get("model_name") or "")
+        if name:
+            out[name] = (m.get("model_info") or {}).get("mode")
+    return out or None
+
+
 def _compatible_models(api_key: str, base_url: str, timeout: float,
                        embeddings: bool = False) -> List[str]:
     """Gli id di /models di un servizio OpenAI-compatibile (PCSS): i modelli
-    da chat, oppure — con ``embeddings`` — solo quelli di embedding."""
+    da chat, oppure — con ``embeddings`` — solo quelli di embedding. Dove
+    LiteLLM dice il modo di ogni modello (/model/info) vale quello, e un id
+    che lì non c'è non è servito per questa chiave; altrimenti, dal nome."""
     req = Request(base_url.rstrip("/") + "/models",
                   headers={"Authorization": "Bearer " + api_key})
     with urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
+    modes = _model_modes(api_key, base_url, timeout)
     out = set()
     for m in data.get("data", []):
         mid = str(m.get("id") or "")
         if not mid:
             continue
         low = mid.lower()
+        if modes is not None and mid not in modes:
+            continue
+        mode = modes.get(mid) if modes is not None else None
         if embeddings:
-            if any(h in low for h in _EMBEDDING_HINTS):
+            if mode == "embedding" or (mode is None and any(h in low for h in _EMBEDDING_HINTS)
+                                       and not any(h in low for h in _NOT_EMBEDDING_HINTS)):
                 out.add(mid)
-        elif not any(h in low for h in _NOT_CHAT_HINTS):
+        elif mode in _CHAT_MODES and not any(h in low for h in _NOT_CHAT_HINTS):
             out.add(mid)
     return sorted(out)
 
@@ -407,6 +436,8 @@ class LLMProviderManager:
             return curati
         if not trovati:
             return curati
+        if provider == LLMProvider.PCSS:
+            return trovati          # l'elenco del servizio è quello vero: niente nomi di ripiego
         return trovati + [m for m in curati if m not in trovati]
 
     @staticmethod
@@ -755,22 +786,43 @@ class LLMProviderManager:
             kwargs[_openai_token_param(config.model)] = max_tokens
         elif max_tokens is not None:
             kwargs["max_tokens"] = max_tokens
-        try:
-            response = client.chat.completions.create(**kwargs)
-            finish = None
+
+        def _run(kw, state):
+            response = client.chat.completions.create(**kw)
             for chunk in response:
                 try:
                     choice = chunk.choices[0]
                     delta = choice.delta.content
                     if getattr(choice, "finish_reason", None):
-                        finish = choice.finish_reason
+                        state["finish"] = choice.finish_reason
+                    if getattr(choice.delta, "reasoning_content", None) or getattr(
+                            choice.delta, "reasoning", None):
+                        state["reasoned"] = True
                 except (AttributeError, IndexError):
                     delta = None
-                if delta is not None:
+                if delta:
+                    state["text"] = True
                     yield delta
+
+        try:
+            state = {"finish": None, "reasoned": False, "text": False}
+            yield from _run(kwargs, state)
+            if (not state["text"] and state["reasoned"] and state["finish"] == "length"
+                    and config.provider == LLMProvider.PCSS):
+                # A «thinking» model spent every token reasoning and wrote
+                # nothing: once more with the reasoning off (vLLM chat
+                # template switch; Mistral's tokenizer refuses it, but Mistral
+                # does not think).
+                state = {"finish": None, "reasoned": False, "text": False}
+                yield from _run(dict(kwargs, extra_body={
+                    "chat_template_kwargs": {"enable_thinking": False}}), state)
+            if not state["text"] and state["reasoned"]:
+                raise RuntimeError(
+                    f"Il modello '{config.model}' ha usato tutti i token per ragionare e non ha "
+                    "scritto una risposta: aumenta il limite di token o scegli un altro modello.")
             if meta is not None:
-                meta["finish_reason"] = finish
-                meta["truncated"] = (finish == "length")
+                meta["finish_reason"] = state["finish"]
+                meta["truncated"] = (state["finish"] == "length")
         except Exception as e:
             raise LLMProviderManager._annotate_error(config, e) from e
 

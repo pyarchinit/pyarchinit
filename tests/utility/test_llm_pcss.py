@@ -100,7 +100,7 @@ def test_senza_chiave_restano_i_modelli_della_documentazione(monkeypatch):
     monkeypatch.setattr(lp.LLMProviderManager, "get_api_key", staticmethod(lambda p: ""))
     chiamate = []
     monkeypatch.setattr(lp, "urlopen", lambda *a, **k: chiamate.append(a))
-    assert lp.LLMProviderManager.discover_models(P) == ["bielik:11b", "llama3:70b"]
+    assert lp.LLMProviderManager.discover_models(P) == ["Bielik-11B-v3.0-Instruct", "Mistral-Small-3.2:24b"]
     assert lp.LLMProviderManager.discover_embedding_models(P) == []
     assert chiamate == []
 
@@ -131,3 +131,72 @@ def test_il_selettore_e_le_catene_langchain_conoscono_pcss():
     # non è OpenAI, altrimenti la chiave PCSS finisce a api.openai.com.
     assert us.count("uses_own_endpoint") == 3
     assert 'if cfg.is_local:\n            kwargs["base_url"]' not in us
+
+
+# ── 5.23.2: il servizio vero (chiave arrivata il 2026-12-14) ──────────────────
+
+_MODELS = {"data": [{"id": i} for i in (
+    "Bielik-11B-v3.0-Instruct", "Qwen3.8-27B", "Nanonets-OCR-s", "Z-Image-Turbo", "pl1131-02",
+    "basal-omni-1.0-ultra-FP8", "Qwen3-Embedding-0.6B", "bge-reranker-v2-m3", "whisper-large-v3-turbo:0.8b")]}
+_INFO = {"data": [{"model_name": n, "model_info": {"mode": m}} for n, m in (
+    ("Bielik-11B-v3.0-Instruct", None), ("Qwen3.8-27B", None), ("Nanonets-OCR-s", None),
+    ("Z-Image-Turbo", "image_generation"), ("basal-omni-1.0-ultra-FP8", "decisions"),
+    ("Qwen3-Embedding-0.6B", "embedding"), ("bge-reranker-v2-m3", "rerank"),
+    ("whisper-large-v3-turbo:0.8b", "audio_transcription"))]}
+
+
+def test_l_elenco_tiene_solo_i_modelli_da_chat_serviti_per_la_chiave(monkeypatch):
+    monkeypatch.setattr(lp.LLMProviderManager, "get_api_key", staticmethod(lambda p: "k"))
+    monkeypatch.setattr(lp, "urlopen", lambda req, timeout=None: _risposta(
+        _INFO if req.full_url.endswith("/model/info") else _MODELS))
+    # niente OCR, immagini, «decisions», modelli non serviti (pl1131-02), nomi di ripiego
+    assert lp.LLMProviderManager.discover_models(P) == ["Bielik-11B-v3.0-Instruct", "Qwen3.8-27B"]
+    # il reranker non è un modello di embedding
+    assert lp.LLMProviderManager.discover_embedding_models(P) == ["Qwen3-Embedding-0.6B"]
+
+
+def _stream_client(monkeypatch, rounds):
+    """A fake OpenAI client: each create() plays the next round of chunks."""
+    import types
+    calls = []
+
+    def chunk(text=None, reasoning=None, finish=None):
+        delta = types.SimpleNamespace(content=text, reasoning_content=reasoning)
+        return types.SimpleNamespace(choices=[types.SimpleNamespace(delta=delta, finish_reason=finish)])
+
+    class _Client:
+        def __init__(self, **kw):
+            self.chat = self
+            self.completions = self
+
+        def create(self, **kw):
+            calls.append(kw)
+            return iter([chunk(**c) for c in rounds[len(calls) - 1]])
+    monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(OpenAI=_Client))
+    return calls
+
+
+def test_un_modello_che_ragiona_senza_scrivere_viene_richiesto_senza_ragionamento(monkeypatch):
+    calls = _stream_client(monkeypatch, [
+        [{"reasoning": "hmm"}, {"reasoning": "…", "finish": "length"}],
+        [{"text": "Una US è "}, {"text": "uno strato.", "finish": "stop"}]])
+    cfg = lp.LLMConfig(provider=P, model="Qwen3.8-27B", api_key="k")
+    assert lp.LLMProviderManager.chat(cfg, [{"role": "user", "content": "US?"}], max_tokens=50) \
+        == "Una US è uno strato."
+    assert "extra_body" not in calls[0]
+    assert calls[1]["extra_body"] == {"chat_template_kwargs": {"enable_thinking": False}}
+
+
+def test_se_resta_senza_risposta_lo_dice(monkeypatch):
+    import pytest
+    _stream_client(monkeypatch, [[{"reasoning": "…", "finish": "length"}]] * 2)
+    cfg = lp.LLMConfig(provider=P, model="Qwen3.8-27B", api_key="k")
+    with pytest.raises(Exception, match="ragionare"):
+        lp.LLMProviderManager.chat(cfg, [{"role": "user", "content": "US?"}], max_tokens=50)
+
+
+def test_un_modello_che_risponde_non_viene_richiesto(monkeypatch):
+    calls = _stream_client(monkeypatch, [[{"text": "ok", "finish": "stop"}]])
+    cfg = lp.LLMConfig(provider=P, model="Mistral-Small-3.2:24b", api_key="k")
+    assert lp.LLMProviderManager.chat(cfg, [{"role": "user", "content": "x"}]) == "ok"
+    assert len(calls) == 1

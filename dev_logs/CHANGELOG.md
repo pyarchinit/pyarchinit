@@ -5,6 +5,23 @@
 
 ---
 
+## [fix] - 2026-12-14 — PCSS provato con la chiave vera — 5.23.2-alpha
+
+#### Verified / Verificato
+- Chiave del servizio «LLM as a service» di PCSS arrivata (Marcin Krystek, 14 dic): `/v1/models` risponde, Bielik-11B-v3.0-Instruct, Mistral-Small-3.2:24b e gpt-oss_120b rispondono in 1–3 s; gli embedding per la ricerca nei documenti usano Qwen3-Embedding-0.6B (1024 dimensioni). Text2SQL sul database di esempio con gpt-oss_120b: SQL giusto ed eseguibile, domande in 10 lingue.
+
+#### Fixed / Corretto
+- **Elenco dei modelli**: PCSS dice in `/v1/model/info` a cosa serve ogni modello; ora contano solo i modelli da chat serviti per la chiave. Fuori OCR (Nanonets-OCR-s), generazione di immagini (Z-Image-Turbo), «decisions», trascrizione, reranker e i nomi elencati ma non serviti (pl1131-02). Senza `/model/info` resta il filtro sui nomi, con «ocr» e «image» in più.
+- **Nomi di ripiego**: `bielik:11b` e `llama3:70b` non esistono sul servizio; il ripiego senza rete o chiave è ora Bielik-11B-v3.0-Instruct e Mistral-Small-3.2:24b, e con l'elenco vero non viene più aggiunto.
+- **Reranker**: bge-reranker-v2-m3 non è più contato fra i modelli di embedding.
+- **Modelli che «ragionano»** (Qwen3.8-27B): spendevano tutti i token nel ragionamento e la risposta arrivava vuota, senza errore. Ora pyArchInit riprova una volta con il ragionamento spento (`chat_template_kwargs.enable_thinking=false`, non mandato sempre perché il tokenizer di Mistral lo rifiuta); se resta vuota, lo dice.
+- Test in `tests/utility/test_llm_pcss.py` (+3).
+
+#### Nota
+- Nelle pubblicazioni e nei deliverable che usano il servizio va scritto: «This work was created using the infrastructure / services provided by Poznańskie Centrum Superkomputerowo-Sieciowe in Poznań, Poland» (Marcin, 14 dic). PCSS registra solo servizio, modello e token per la fatturazione, non i dati.
+
+---
+
 ## [fix] - 2026-12-14 — «Applica ora» rispetta l'EXIF — 5.23.1-alpha
 
 #### Fixed / Corretto
