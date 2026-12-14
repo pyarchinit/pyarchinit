@@ -308,7 +308,7 @@ As unidades que o trazer deixa de fora de propósito (as continuidades CON gerad
 
 O botão **O que mudou na sala** (janela da sala, depois de entrar) mostra as alterações que chegaram à sala **depois do teu último «Enviar o sítio» ou «Trazer da sala»**, escritas como se lê uma ficha:
 
-- em cima, quantas **alterações**, em quantas **unidades**, de quantas **pessoas**, e quem escreveu (tu, ou o ORCID de um colega) com a hora da última alteração;
+- em cima, quantas **alterações**, em quantas **unidades**, de quantas **pessoas**, e quem escreveu (tu, ou o nome de um colega se o nó o conhecer, caso contrário o seu ORCID) com a hora da última alteração;
 - **um cartão por unidade** (US 2 · área 1): para cada campo o nome da ficha UE, o **valor anterior riscado → o valor novo a negrito**, quem e quando; as relações como vozes da ficha («＋ US 6 cobre US 8»); as fotos acrescentadas; as unidades novas;
 - para cada alteração um estado colorido: **Por descarregar** (aqui ainda está o valor anterior), **Já na tua base de dados**, **Alterado também por ti** (aqui há um terceiro valor, mostrado por baixo: «na tua agora: …»).
 

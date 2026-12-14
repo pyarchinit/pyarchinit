@@ -309,7 +309,7 @@ Les unités que la récupération laisse de côté à dessein (les continuités 
 
 Le bouton **Ce qui a changé dans la salle** (fenêtre de la salle, après connexion) montre les modifications arrivées dans la salle **après ton dernier « Envoyer le site » ou « Récupérer de la salle »**, écrites comme on lit une fiche :
 
-- en haut, combien de **modifications**, sur combien d'**unités**, par combien de **personnes**, et qui a écrit (toi, ou l'ORCID d'un collègue) avec l'heure de la dernière modification ;
+- en haut, combien de **modifications**, sur combien d'**unités**, par combien de **personnes**, et qui a écrit (toi, ou le nom d'un collègue si le nœud le connaît, sinon son ORCID) avec l'heure de la dernière modification ;
 - **une carte par unité** (US 2 · zone 1) : pour chaque champ le nom de la fiche US, l'**ancienne valeur barrée → la nouvelle en gras**, qui et quand ; les relations comme voix de la fiche (« ＋ US 6 couvre US 8 ») ; les photos ajoutées ; les nouvelles unités ;
 - pour chaque modification un état en couleur : **À télécharger** (l'ancienne valeur est encore ici), **Déjà dans ta base**, **Modifié aussi par toi** (une troisième valeur est ici, montrée dessous : « chez toi maintenant : … »).
 

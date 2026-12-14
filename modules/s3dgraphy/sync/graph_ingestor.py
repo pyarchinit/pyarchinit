@@ -1828,4 +1828,10 @@ _NON_STRAT_TYPES: frozenset[str] = frozenset({
     "HeritageEntityNode",
     "HDTNode",
     "ProjectNode",
+    # s3dgraphy dev194 (MICRO-PT42/PT45, E.D. 11–12 dic 2026): la valutazione
+    # (HC10) e la dichiarazione (HC12) di un bene sono atti sul valore, una
+    # comunità (E74) è un attore: nessuno dei tre è un'unità.
+    "HeritageValuationNode",
+    "HeritageDeclarationEventNode",
+    "CommunityNode",
 })

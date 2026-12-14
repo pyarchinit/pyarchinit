@@ -278,6 +278,22 @@ def whoami(node: str, token: str) -> Dict[str, Any]:
         f"{node_base(node)}/v1/whoami", headers={"Authorization": f"Bearer {token}"}))
 
 
+def people_names(node: str, room: str, token: str, since: str) -> Dict[str, str]:
+    """``{orcid: name}`` of the people who wrote in ``room`` after ``since``,
+    as the node knows them (``/changes?detail=1``, stratigraph-server dev148+).
+    A node that does not give names, or does not answer, gives ``{}``: the
+    window then shows the ORCID, as before."""
+    query = urllib.parse.urlencode({"since": since or "", "detail": "1"})
+    try:
+        answer = _json(urllib.request.Request(
+            f"{node_base(node)}/v1/rooms/{urllib.parse.quote(room, safe='')}/changes?{query}",
+            headers={"Authorization": f"Bearer {token}"}))
+    except NodeError:
+        return {}
+    people = answer.get("people") if isinstance(answer, dict) else None
+    return {str(k): str(v) for k, v in (people or {}).items() if k and v}
+
+
 #: files that are a whole database: never uploaded, only referenced. The site's
 #: GIS footprint is a resource whose path is the pyArchInit database itself —
 #: uploading it would send every site and every record to the room, not the

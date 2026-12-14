@@ -5,6 +5,19 @@
 
 ---
 
+## [chore] - 2026-12-14 — s3dgraphy dev194, nomi dei colleghi dal nodo — 5.22.0-alpha
+
+#### Changed / Cambiato
+- **s3dgraphy 1.6.0.dev149 → 1.6.0.dev194**, la versione di stratigraph-server dev148 (pin in `requirements.txt`, `ext_libs` reinstallata; dev149 conservata in `~/pyarchinit_dev/ext_libs_backup/`). Fra le novità a monte: pattern e unità funzionali (MICRO-PT2…PT55), catena HDT-O (valutazione, dichiarazione, comunità), nomi delle unità ripuliti come nomi di file (PX10/PX11), indirizzi solo sulle risorse e non più sugli RM (RS1, em.json schema 3), colore letto umido o asciutto. Il wheel porta anche il pacchetto `em`, sostituito insieme.
+- `graph_ingestor._NON_STRAT_TYPES`: aggiunti `HeritageValuationNode`, `HeritageDeclarationEventNode`, `CommunityNode` (nuovi in libreria: atti sul valore e attori, non unità). Senza, sarebbero finiti in `us_table`: l'ha visto `tests/sync/test_library_drift.py`.
+
+#### Added / Aggiunto
+- **«Cosa è cambiato nella stanza» dice il nome dei colleghi** quando il nodo lo conosce: `node_client.people_names` legge `GET /v1/rooms/{id}/changes?since=…&detail=1` (stratigraph-server dev148+, campo `people` {orcid: nome}); un nodo più vecchio o che non risponde lascia l'ORCID come prima. Tutorial 32 in 10 lingue.
+
+#### Verifica
+- Suite 2686 passati. Andata e ritorno a due PC sul nodo locale **stratigraph-server dev148 / s3dgraphy dev194** (stanza `scavo-dev194-1214-0810`): A manda, B vuoto scarica 50 US, 150 foto, 56 piante; B modifica e manda 5 operazioni; A le vede nella finestra e le scarica; alla fine niente da mandare. Identico alla prova del 30 nov su dev102/dev149. `people_names` provato dal vero sullo stesso nodo.
+- EMStudio desktop aggiornato a v1.6.0-dev.194 per le prove.
+
 ## [feat] - 2026-12-05 — PCSS «LLM as a service» fra i fornitori AI — 5.21.0-alpha
 
 #### Added / Aggiunto

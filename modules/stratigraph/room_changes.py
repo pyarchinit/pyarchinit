@@ -279,4 +279,12 @@ def read(connection_url: str, site: str, *, node: str, room: str, token: str, la
                 "operations": 0, "other": 0, "since": base.get("saved_at")}
     out = describe(feed["operations"], base["doc"], _local_units(connection_url, site), lang=lang, me=me)
     out.update(state="ok", since=base.get("saved_at"), how=base.get("how"))
+    # the names the node knows (dev148+): only who is not «me» needs one
+    if any(not p["me"] for p in out["people"]):
+        from . import node_client as NC
+        first = min((p["first_at"] for p in out["people"] if p.get("first_at")), default="")
+        names = NC.people_names(node, room, token, first or base.get("saved_at") or "")
+        for p in out["people"]:
+            if names.get(p["author"]):
+                p["name"] = names[p["author"]]
     return out

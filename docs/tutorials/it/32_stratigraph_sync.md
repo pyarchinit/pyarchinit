@@ -309,7 +309,7 @@ Le unità che il pull non porta di proposito (le continuità CON generate e i lo
 
 Il pulsante **Cosa è cambiato nella stanza** (finestra della stanza, dopo l'accesso) mostra le modifiche arrivate nella stanza **dopo il tuo ultimo «Invia il sito» o «Porta dalla stanza»**, scritte come in una scheda:
 
-- in alto quante **modifiche**, su quante **unità**, da quante **persone**, e chi ha scritto (tu, oppure l'ORCID di un collega) con l'ora dell'ultima modifica;
+- in alto quante **modifiche**, su quante **unità**, da quante **persone**, e chi ha scritto (tu, oppure il nome di un collega se il nodo lo conosce, altrimenti il suo ORCID) con l'ora dell'ultima modifica;
 - una **scheda per unità** (US 2 · area 1): per ogni campo il nome della scheda US, il **valore di prima barrato → il valore nuovo in grassetto**, chi e quando; i rapporti come voci della scheda («＋ US 6 copre US 8»); le foto aggiunte; le unità nuove;
 - per ogni modifica uno stato a colori: **Da scaricare** (qui c'è ancora il valore di prima), **Già nel tuo database**, **Cambiato anche da te** (qui c'è un terzo valore, mostrato sotto: «da te ora: …»).
 

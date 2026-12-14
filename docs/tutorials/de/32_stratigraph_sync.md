@@ -309,7 +309,7 @@ Einheiten, die das Holen absichtlich auslässt (erzeugte Kontinuitätseinheiten 
 
 Die Schaltfläche **Was sich im Raum geändert hat** (Raumfenster, nach der Anmeldung) zeigt die Änderungen, die **nach deinem letzten «Fundstelle senden» oder «Aus dem Raum holen»** im Raum ankamen, so geschrieben, wie man ein Formular liest:
 
-- oben, wie viele **Änderungen**, an wie vielen **Einheiten**, von wie vielen **Personen**, und wer geschrieben hat (du oder die ORCID einer Kollegin/eines Kollegen) mit der Zeit der letzten Änderung;
+- oben, wie viele **Änderungen**, an wie vielen **Einheiten**, von wie vielen **Personen**, und wer geschrieben hat (du oder der Name einer Kollegin/eines Kollegen, wenn der Knoten ihn kennt, sonst die ORCID) mit der Zeit der letzten Änderung;
 - **eine Karte pro Einheit** (US 2 · Bereich 1): für jedes Feld der Name aus dem SE-Formular, der **alte Wert durchgestrichen → der neue Wert fett**, wer und wann; Beziehungen als Einträge des Formulars («＋ US 6 bedeckt US 8»); hinzugefügte Fotos; neue Einheiten;
 - für jede Änderung ein farbiger Zustand: **Abzurufen** (hier steht noch der alte Wert), **Schon in deiner Datenbank**, **Auch von dir geändert** (hier steht ein dritter Wert, darunter gezeigt: «bei dir jetzt: …»).
 

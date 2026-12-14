@@ -308,7 +308,7 @@ Units the pull leaves out on purpose (generated CON continuity units and their m
 
 The **What changed in the room** button (room window, after signing in) shows the changes that reached the room **after your last «Send site» or «Pull from room»**, written the way a sheet reads:
 
-- at the top, how many **changes**, on how many **units**, by how many **people**, and who wrote (you, or a colleague's ORCID) with the time of the last change;
+- at the top, how many **changes**, on how many **units**, by how many **people**, and who wrote (you, or a colleague's name when the node knows it, otherwise their ORCID) with the time of the last change;
 - **one card per unit** (US 2 · area 1): for each field the SU sheet's name, the **old value struck through → the new value in bold**, who and when; relations as sheet voices («＋ US 6 covers US 8»); photos added; new units;
 - a coloured state for each change: **To pull** (the old value is still here), **Already in your database**, **Changed by you too** (a third value is here, shown below: «yours now: …»).
 

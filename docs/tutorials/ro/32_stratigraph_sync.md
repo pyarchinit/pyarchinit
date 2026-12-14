@@ -309,7 +309,7 @@ Unitățile pe care aducerea le lasă deoparte intenționat (continuitățile CO
 
 Butonul **Ce s-a schimbat în cameră** (fereastra camerei, după autentificare) arată modificările ajunse în cameră **după ultima ta «Trimite situl» sau «Adu din cameră»**, scrise așa cum se citește o fișă:
 
-- sus, câte **modificări**, pe câte **unități**, de la câte **persoane**, și cine a scris (tu sau ORCID-ul unui coleg), cu ora ultimei modificări;
+- sus, câte **modificări**, pe câte **unități**, de la câte **persoane**, și cine a scris (tu sau numele unui coleg, dacă nodul îl cunoaște, altfel ORCID-ul lui), cu ora ultimei modificări;
 - **o fișă pe unitate** (US 2 · zona 1): pentru fiecare câmp numele din fișa US, **valoarea veche tăiată → valoarea nouă îngroșată**, cine și când; relațiile ca formulări ale fișei («＋ US 6 acoperă US 8»); fotografiile adăugate; unitățile noi;
 - pentru fiecare modificare o stare colorată: **De descărcat** (aici este încă valoarea veche), **Deja în baza ta de date**, **Schimbat și de tine** (aici este o a treia valoare, arătată dedesubt: «la tine acum: …»).
 

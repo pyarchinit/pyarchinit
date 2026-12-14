@@ -123,3 +123,49 @@ def test_every_text_and_field_in_ten_languages():
     for key, entry in list(C.TEXTS.items()) + list(C.FIELDS.items()):
         assert len(entry) == 10 and all(entry), key
     assert C.field("quota_relativa", "it") == "Quota relativa"
+
+
+def test_a_colleague_is_named_when_the_node_knows_the_name(tmp_path, monkeypatch):
+    """dev148+: ``/changes?detail=1`` gives ``people`` {orcid: name}; the page
+    names the colleague, and keeps the ORCID when the node gives no name."""
+    qt = pytest.importorskip("qgis.PyQt.QtWidgets")  # noqa: F841
+    from gui import stratigraph_changes_dialog as D
+    from modules.stratigraph import node_client as NC, room_state as RST
+    other = "0000-0003-1111-2222"
+    ops = [_op({"op": "update_field", "node_id": U2, "field": "data.colore", "value": "Rossastro"}, who=other)]
+    monkeypatch.setattr(RST, "load", lambda *a, **k: {"cursor": "c1", "doc": BASE, "saved_at": "2026-11-30T08:38:00Z"})
+    monkeypatch.setattr(RST, "ops_after", lambda *a, **k: {"granted": True, "operations": ops})
+    monkeypatch.setattr(RC, "_local_units", lambda *a, **k: _local())
+    asked = {}
+
+    def names(node, room, token, since):
+        asked["since"] = since
+        return {other: "Maria Rossi"}
+    monkeypatch.setattr(NC, "people_names", names)
+    r = RC.read("sqlite://", "S", node="https://n/em", room="r", token="t", me=ME)
+    assert r["people"][0]["name"] == "Maria Rossi" and asked["since"] == "2026-11-30T09:22:14Z"
+    page = D.render(r, room="r", code="it", me={"orcid": ME, "name": "Enzo"})
+    assert "Maria Rossi" in page and "ORCID" not in page
+    monkeypatch.setattr(NC, "people_names", lambda *a, **k: {})
+    r = RC.read("sqlite://", "S", node="https://n/em", room="r", token="t", me=ME)
+    assert "name" not in r["people"][0]
+    assert "ORCID " + other in D.render(r, room="r", code="it", me={"orcid": ME})
+
+
+def test_people_names_reads_changes_detail_and_survives_an_old_node(monkeypatch):
+    from modules.stratigraph import node_client as NC
+    seen = {}
+
+    def answer(request, timeout=30.0):
+        seen["url"] = request.full_url
+        return {"people": {"0000-0003-1111-2222": "Maria Rossi"}}
+    monkeypatch.setattr(NC, "_json", answer)
+    assert NC.people_names("https://n/em", "a room", "t", "2026-12-14T07:00:00Z") == {"0000-0003-1111-2222": "Maria Rossi"}
+    assert "/v1/rooms/a%20room/changes?" in seen["url"] and "detail=1" in seen["url"]
+    monkeypatch.setattr(NC, "_json", lambda *a, **k: {"units": []})          # an older node: no names
+    assert NC.people_names("https://n/em", "r", "t", "") == {}
+
+    def boom(*a, **k):
+        raise NC.NodeError("unreachable")
+    monkeypatch.setattr(NC, "_json", boom)
+    assert NC.people_names("https://n/em", "r", "t", "") == {}

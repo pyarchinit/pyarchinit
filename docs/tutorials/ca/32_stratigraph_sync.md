@@ -309,7 +309,7 @@ Les unitats que el portar deixa fora a propòsit (les continuïtats CON generade
 
 El botó **Què ha canviat a la sala** (finestra de la sala, després d'iniciar sessió) mostra els canvis arribats a la sala **després del teu darrer «Envia el jaciment» o «Porta de la sala»**, escrits com es llegeix una fitxa:
 
-- a dalt, quants **canvis**, en quantes **unitats**, de quantes **persones**, i qui ha escrit (tu, o l'ORCID d'un company) amb l'hora del darrer canvi;
+- a dalt, quants **canvis**, en quantes **unitats**, de quantes **persones**, i qui ha escrit (tu, o el nom d'un company si el node el coneix, si no el seu ORCID) amb l'hora del darrer canvi;
 - **una targeta per unitat** (US 2 · àrea 1): per a cada camp el nom de la fitxa UE, el **valor anterior ratllat → el valor nou en negreta**, qui i quan; les relacions com a veus de la fitxa («＋ US 6 cobreix US 8»); les fotos afegides; les unitats noves;
 - per a cada canvi un estat de color: **Per baixar** (aquí encara hi ha el valor anterior), **Ja a la teva base de dades**, **Canviat també per tu** (aquí hi ha un tercer valor, mostrat a sota: «a la teva ara: …»).
 

@@ -65,10 +65,13 @@ def _chip(state: str, code: str, c) -> str:
             f'&nbsp;{_esc(C.t(STATE_KEY[state], code))}&nbsp;</span>')
 
 
-def _person(author: str, people_me: dict, code: str) -> str:
+def _person(author: str, people_me: dict, code: str, names: dict = None) -> str:
     if author and author == people_me.get("orcid"):
         name = people_me.get("name")
         return C.t("you", code) + (f" ({_esc(name)})" if name else "")
+    name = (names or {}).get(author)
+    if name:                                   # the node knows who it is (dev148+)
+        return _esc(name)
     return f"ORCID {_esc(author)}" if author else "?"
 
 
@@ -91,6 +94,7 @@ def render(result: dict, *, room: str, code: str = "it", dark: bool = False, me:
         return "".join(out)
 
     units, people = result.get("units") or [], result.get("people") or []
+    names = {p["author"]: p["name"] for p in people if p.get("name")}
     n_items = sum(len(u["items"]) for u in units)
     summary = [(n_items, C.t("w_change" if n_items == 1 else "w_changes", code)),
                (len(units), C.t("w_unit" if len(units) == 1 else "w_units", code)),
@@ -118,7 +122,7 @@ def render(result: dict, *, room: str, code: str = "it", dark: bool = False, me:
         n = p.get("changes") or p["operations"]      # changes, as the page counts them
         ops = (C.t("person_one_op", code, when=when) if n == 1
                else C.t("person_ops", code, n=n, when=when))
-        rows.append(f"<b>{_person(p['author'], me, code)}</b> <span style='color:{c['muted']}'>— {_esc(ops)}</span>")
+        rows.append(f"<b>{_person(p['author'], me, code, names)}</b> <span style='color:{c['muted']}'>— {_esc(ops)}</span>")
     out.append(f'<p style="margin-top:10px">{_esc(C.t("who", code))}:<br>' + "<br>".join(rows) + "</p>")
     present = sorted({it["state"] for u in units for it in u["items"]}, key=list(STATE_KEY).index)
     out.append('<p style="margin-top:2px">' + "&nbsp;&nbsp;".join(_chip(s, code, c) for s in present) + "</p>")
@@ -135,7 +139,7 @@ def render(result: dict, *, room: str, code: str = "it", dark: bool = False, me:
                    f'<span style="font-size:15px; font-weight:700">{title}</span>'
                    f'&nbsp;&nbsp;<span style="color:{c["muted"]}">{_esc(sub)}</span>{badge}</td></tr>')
         for it in u["items"]:
-            stamp = (f'<span style="color:{c["muted"]}">{_person(it.get("author"), me, code)}'
+            stamp = (f'<span style="color:{c["muted"]}">{_person(it.get("author"), me, code, names)}'
                      f'<br>{_esc(_when(it.get("at"), code))}</span>')
             kind = it["kind"]
             if kind == "field":
