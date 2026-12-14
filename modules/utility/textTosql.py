@@ -13,7 +13,8 @@ from qgis.PyQt.QtGui import QFont
 from qgis.PyQt.QtCore import Qt, pyqtSignal, QObject
 
 from . import database_schema
-from .llm_providers import LLMConfig, LLMProvider, LLMProviderManager
+from .llm_providers import (LLMConfig, LLMProvider, LLMProviderManager, same_language_rule, ui_language,
+                            OPENAI_REASONING_HEADROOM)
 from .pyarchinit_home import pyarchinit_home, pyarchinit_home_bin
 from .llm_selector_widget import LLMSelectorWidget
 
@@ -233,6 +234,19 @@ class MakeSQL:
             table_description += "\n"
             schema_text += table_description
             
+        # Which table holds what (14 Dec 2026: some PCSS models counted the
+        # units in the GIS layer pyunitastratigrafiche — real columns scavo_s,
+        # tipo_us_s — or put tipo_us_s on us_table, instead of us_table.unita_tipo).
+        schema_text += ("\nDove stanno i dati:\n"
+                        "- Le schede delle unità stratigrafiche sono in us_table: sito, area, us, "
+                        "unita_tipo (US, USM, USV…), d_stratigrafica, d_interpretativa, rapporti.\n"
+                        "- I siti sono in site_table (sito), i reperti in inventario_materiali_table, "
+                        "la ceramica in pottery_table.\n"
+                        "- Le tabelle py* (pyunitastratigrafiche, pyunitastratigrafiche_usm, …) sono i "
+                        "disegni GIS: usale solo per domande spaziali. Lì scavo_s è il sito, us_s il numero, "
+                        "unita_tipo_s il tipo di unità e tipo_us_s ciò che è disegnato (laterizio, carbone…), "
+                        "non il tipo di unità.\n"
+                        "- Usa solo tabelle e colonne che compaiono qui sopra.\n")
         # Aggiungi informazioni specifiche per query geometriche
         schema_text += "\nNote per query geometriche:\n"
         schema_text += "- Le tabelle con colonne 'the_geom' supportano query spaziali PostGIS/Spatialite\n"
@@ -327,7 +341,8 @@ Regole importanti:
 2. La query deve essere eseguibile direttamente
 3. Per query geometriche usa le funzioni PostGIS/Spatialite appropriate
 4. Considera sempre il contesto archeologico dei dati
-5. Dopo la query, su una nuova riga preceduta da "---", fornisci una spiegazione dettagliata in italiano di cosa fa la query, con esempi di risultati attesi"""
+5. Dopo la query, su una nuova riga preceduta da "---", fornisci una spiegazione dettagliata di cosa fa la query, con esempi di risultati attesi.
+""" + same_language_rule(prompt)
 
             messages = [
                 {"role": "system", "content": system_prompt},
@@ -344,8 +359,8 @@ Regole importanti:
                 response = client.chat.completions.create(
                     model="gpt-5.4",
                     messages=messages,
-                    temperature=0.1,
-                    max_completion_tokens=1500
+                    # no temperature: GPT-5+ take only the default; room for reasoning
+                    max_completion_tokens=1500 + OPENAI_REASONING_HEADROOM
                 )
                 
                 content = response.choices[0].message.content
@@ -395,7 +410,7 @@ Regole importanti:
             client = OpenAI(api_key=api_key)
             
             system_prompt = """Sei un esperto di SQL e database archeologici.
-Spiega la query SQL fornita in modo chiaro e dettagliato in italiano.
+Spiega la query SQL fornita in modo chiaro e dettagliato (in """ + ui_language() + """).
 Includi:
 1. Cosa fa ogni parte della query
 2. Quali tabelle vengono interrogate
@@ -411,8 +426,7 @@ Includi:
             response = client.chat.completions.create(
                 model="gpt-5.4",
                 messages=messages,
-                temperature=0.3,
-                max_completion_tokens=1000
+                max_completion_tokens=1000 + OPENAI_REASONING_HEADROOM
             )
             
             return response.choices[0].message.content
@@ -495,7 +509,8 @@ Regole importanti:
 2. La query deve essere eseguibile direttamente
 3. Per query geometriche usa le funzioni PostGIS/Spatialite appropriate
 4. Considera sempre il contesto archeologico dei dati
-5. Dopo la query, su una nuova riga preceduta da "---", fornisci una spiegazione dettagliata in italiano di cosa fa la query, con esempi di risultati attesi"""
+5. Dopo la query, su una nuova riga preceduta da "---", fornisci una spiegazione dettagliata di cosa fa la query, con esempi di risultati attesi.
+""" + same_language_rule(prompt)
 
             progress = QProgressDialog("Generazione SQL con Claude in corso...", "Annulla", 0, 0, parent)
             progress.setWindowTitle("Attendi")
@@ -587,7 +602,7 @@ Rules:
 2. The query must be directly executable
 3. For geometric queries use PostGIS/Spatialite functions
 4. Consider the archaeological context
-5. After the query, on a new line preceded by "---", provide a detailed explanation in Italian
+5. After the query, on a new line preceded by "---", provide a detailed explanation. {same_language_rule(prompt)}
 
 SQL Query:"""
 
@@ -647,7 +662,7 @@ SQL Query:"""
             return None
             
         try:
-            prompt = f"""Explain this SQL query in Italian, providing:
+            prompt = f"""Explain this SQL query in {ui_language()}, providing:
 1. What each part of the query does
 2. Which tables are queried
 3. What filters are applied
@@ -657,7 +672,7 @@ SQL Query:"""
 SQL Query:
 {sql_query}
 
-Explanation in Italian:"""
+Explanation in {ui_language()}:"""
 
             response = requests.post(
                 "http://localhost:11434/api/generate",
@@ -737,8 +752,8 @@ Explanation in Italian:"""
             "3. Per query geometriche usa le funzioni PostGIS/Spatialite appropriate\n"
             "4. Considera sempre il contesto archeologico dei dati\n"
             "5. Dopo la query, su una nuova riga preceduta da \"---\", "
-            "fornisci una spiegazione dettagliata in italiano di cosa fa la query, "
-            "con esempi di risultati attesi"
+            "fornisci una spiegazione dettagliata di cosa fa la query, "
+            "con esempi di risultati attesi.\n" + same_language_rule(prompt)
         )
 
         progress = QProgressDialog(
@@ -770,15 +785,26 @@ Explanation in Italian:"""
         if not content:
             return None, None
 
-        if "---" in content:
-            parts = content.split("---", 1)
-            sql_query = parts[0].strip()
-            explanation = parts[1].strip() if len(parts) > 1 else ""
-        else:
-            sql_query = content.strip()
-            explanation = ""
+        sql_query, explanation = MakeSQL.split_sql_and_explanation(content)
+        return sql_query, explanation
 
-        sql_query = MakeSQL.clean_sql_query(sql_query)
+    @staticmethod
+    def split_sql_and_explanation(content):
+        """The SQL and the explanation after «---». Some models open with
+        «---» or put the query after it (Bielik on PCSS, 14 Dec 2026): the
+        query is then the part that starts with SELECT / WITH."""
+        parts = [p.strip() for p in str(content or "").split("---")]
+        parts = [p for p in parts if p]
+        if not parts:
+            return "", ""
+        sql_i = 0
+        for i, p in enumerate(parts):
+            body = MakeSQL.clean_sql_query(p)
+            if re.match(r"(?is)^\s*(select|with|insert|update|delete)\b", body or ""):
+                sql_i = i
+                break
+        sql_query = MakeSQL.clean_sql_query(parts[sql_i])
+        explanation = "\n\n".join(p for i, p in enumerate(parts) if i != sql_i)
         return sql_query, explanation
 
     @staticmethod
@@ -791,7 +817,7 @@ Explanation in Italian:"""
 
         system_prompt = (
             "Sei un esperto di SQL e database archeologici. "
-            "Spiega la query SQL fornita in modo chiaro e dettagliato in italiano. Includi:\n"
+            "Spiega la query SQL fornita in modo chiaro e dettagliato, in " + ui_language() + ". Includi:\n"
             "1. Cosa fa ogni parte della query\n"
             "2. Quali tabelle vengono interrogate\n"
             "3. Quali filtri vengono applicati\n"
@@ -878,7 +904,7 @@ Explanation in Italian:"""
             sistema = ("You are an SQL expert for archaeological databases. "
                        "Database type: %s.\n%s\nAnswer with ONLY the SQL query, directly "
                        "executable; after it, on a new line preceded by '---', a short "
-                       "explanation in Italian." % (db_type, schema))
+                       "explanation. " % (db_type, schema)) + same_language_rule(prompt)
             testo = MakeSQL._llama_chat(
                 motore, sistema, "Convert this natural language query to SQL: %s" % prompt, 800)
             return MakeSQL.clean_sql_query(testo.split("---", 1)[0])
@@ -896,7 +922,7 @@ Explanation in Italian:"""
         if motore is not None:
             return MakeSQL._llama_chat(
                 motore, "You are an expert in archaeological databases. Explain SQL queries "
-                        "clearly and briefly, in Italian.",
+                        "clearly and briefly, in " + ui_language() + ".",
                 "Spiega questa query: %s" % sql_query, 600).strip()
         if MakeSQL.check_ollama_status():
             return MakeSQL.explain_ollama_request(

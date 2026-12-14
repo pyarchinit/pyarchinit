@@ -200,3 +200,149 @@ def test_un_modello_che_risponde_non_viene_richiesto(monkeypatch):
     cfg = lp.LLMConfig(provider=P, model="Mistral-Small-3.2:24b", api_key="k")
     assert lp.LLMProviderManager.chat(cfg, [{"role": "user", "content": "x"}]) == "ok"
     assert len(calls) == 1
+
+
+def test_le_finestre_delle_immagini_vedono_anche_ocr_e_gemma(monkeypatch):
+    monkeypatch.setattr(lp.LLMProviderManager, "get_api_key", staticmethod(lambda p: "k"))
+    elenco = {"data": [{"id": i} for i in (
+        "Bielik-11B-v3.0-Instruct", "Nanonets-OCR-s", "Qwen3-VL-235B-A22B-Instruct-FP8",
+        "gemma-4-26B-A4B-it", "Z-Image-Turbo")]}
+    monkeypatch.setattr(lp, "urlopen", lambda req, timeout=None: _risposta(
+        {"data": []} if req.full_url.endswith("/model/info") else elenco))
+    # /model/info vuoto = il servizio non lo dice: vale il nome
+    tutti = lp.LLMProviderManager.discover_models(P, vision=True)
+    assert lp.LLMProviderManager.filter_vision_models(P, tutti) == [
+        "Nanonets-OCR-s", "Qwen3-VL-235B-A22B-Instruct-FP8", "gemma-4-26B-A4B-it"]
+    assert "Nanonets-OCR-s" not in lp.LLMProviderManager.discover_models(P)
+
+
+def test_la_finestra_immagini_si_fida_di_cio_che_pcss_dichiara(monkeypatch):
+    monkeypatch.setattr(lp.LLMProviderManager, "get_api_key", staticmethod(lambda p: "k"))
+    monkeypatch.setattr(lp, "_DECLARED_VISION", set())
+    elenco = {"data": [{"id": i} for i in ("Qwen3.8-27B", "gpt-oss_120b", "GLM-5.3-Flash", "Nanonets-OCR-s")]}
+    info = {"data": [
+        {"model_name": "Qwen3.8-27B", "model_info": {"mode": None, "vision": True}},
+        {"model_name": "gpt-oss_120b", "model_info": {"mode": None, "vision": False}},
+        {"model_name": "GLM-5.3-Flash", "model_info": {"mode": None, "vision": True}},
+        {"model_name": "Nanonets-OCR-s", "model_info": {"mode": None, "vision": True}}]}
+    monkeypatch.setattr(lp, "urlopen", lambda req, timeout=None: _risposta(
+        info if req.full_url.endswith("/model/info") else elenco))
+    tutti = lp.LLMProviderManager.discover_models(P, vision=True)
+    assert lp.LLMProviderManager.filter_vision_models(P, tutti) == [
+        "GLM-5.3-Flash", "Nanonets-OCR-s", "Qwen3.8-27B"]
+
+
+def test_la_lingua_della_domanda():
+    d = lp.detect_language
+    assert d("Tell me about US 8: what it is") == "English"
+    assert d("Czym jest jednostka stratygraficzna?") == "Polish"
+    assert d("Πόσες μονάδες έχει η θέση;") == "Greek"
+    assert d("Quali US sono riempimenti?") == "Italian"
+    assert d("US 8") is None
+    assert "Write your whole answer in Polish" in lp.same_language_rule("Ile jednostek ma stanowisko?")
+
+
+def test_text2sql_trova_la_query_anche_dopo_i_trattini():
+    import types
+    sys.modules.setdefault("qgis", types.ModuleType("qgis"))
+    from modules.utility.textTosql import MakeSQL
+    sql, expl = MakeSQL.split_sql_and_explanation(
+        "---\nSELECT COUNT(*) FROM us_table WHERE unita_tipo = 'US';\n---\nThis query counts.")
+    assert sql.startswith("SELECT COUNT(*)") and expl == "This query counts."
+    sql, expl = MakeSQL.split_sql_and_explanation("SELECT 1;\n---\nSpiegazione")
+    assert sql == "SELECT 1;" and expl == "Spiegazione"
+
+
+def test_il_catalano_con_la_dieresi_non_e_tedesco():
+    d = lp.detect_language
+    assert d("proporcionen una seqüència cronològica coherent que permet reconstruir la història d’ús") == "Catalan"
+    assert d("Die Einheit liegt über der Mauer und ist älter") == "German"
+
+
+class _FakeStream:
+    def __init__(self, chunks):
+        self.chunks = chunks
+
+    def __iter__(self):
+        return iter(self.chunks)
+
+
+def _chunk(text=None, finish=None):
+    import types
+    return types.SimpleNamespace(choices=[types.SimpleNamespace(
+        delta=types.SimpleNamespace(content=text), finish_reason=finish)])
+
+
+def test_gpt5_e_oltre_senza_temperature_e_con_margine(monkeypatch):
+    seen = {}
+
+    class Client:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kw):
+                    seen.update(kw)
+                    return _FakeStream([_chunk("SELECT 1"), _chunk(None, "stop")])
+    monkeypatch.setattr(lp.LLMProviderManager, "get_chat_client", staticmethod(lambda c: Client))
+    cfg = lp.LLMConfig(provider=lp.LLMProvider.OPENAI, model="gpt-6.1-sol", api_key="k")
+    assert lp.LLMProviderManager.chat(cfg, [{"role": "user", "content": "q"}],
+                                      max_tokens=1500, temperature=0.1) == "SELECT 1"
+    assert "temperature" not in seen
+    assert seen["max_completion_tokens"] == 1500 + lp.OPENAI_REASONING_HEADROOM
+    seen.clear()
+    cfg = lp.LLMConfig(provider=lp.LLMProvider.OPENAI, model="gpt-4o-mini", api_key="k")
+    lp.LLMProviderManager.chat(cfg, [{"role": "user", "content": "q"}], max_tokens=1500, temperature=0.1)
+    assert seen["temperature"] == 0.1 and seen["max_tokens"] == 1500
+
+
+def test_risposta_vuota_per_token_finiti_lo_dice(monkeypatch):
+    class Client:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kw):
+                    return _FakeStream([_chunk(None, "length")])
+    monkeypatch.setattr(lp.LLMProviderManager, "get_chat_client", staticmethod(lambda c: Client))
+    cfg = lp.LLMConfig(provider=lp.LLMProvider.OPENAI, model="gpt-6.1-sol", api_key="k")
+    import pytest
+    with pytest.raises(RuntimeError, match="token"):
+        lp.LLMProviderManager.chat(cfg, [{"role": "user", "content": "q"}], max_tokens=10)
+
+
+class _AnthStream:
+    def __init__(self, text):
+        self.text_stream = iter([text])
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def get_final_message(self):
+        import types
+        return types.SimpleNamespace(stop_reason="end_turn")
+
+
+def test_claude_5_senza_temperature(monkeypatch):
+    calls = []
+
+    class Client:
+        class messages:
+            @staticmethod
+            def stream(**kw):
+                calls.append(dict(kw))
+                if "temperature" in kw:
+                    raise RuntimeError("400 `temperature` is deprecated for this model.")
+                return _AnthStream("ok")
+    monkeypatch.setattr(lp.LLMProviderManager, "get_chat_client", staticmethod(lambda c: Client))
+    cfg = lp.LLMConfig(provider=lp.LLMProvider.ANTHROPIC, model="claude-sonnet-5-5", api_key="k")
+    assert lp.LLMProviderManager.chat(cfg, [{"role": "user", "content": "q"}], temperature=0.1) == "ok"
+    assert len(calls) == 1 and "temperature" not in calls[0]
+    # a model not in the list that refuses it anyway: one retry without
+    calls.clear()
+    cfg = lp.LLMConfig(provider=lp.LLMProvider.ANTHROPIC, model="claude-next-9", api_key="k")
+    assert lp.LLMProviderManager.chat(cfg, [{"role": "user", "content": "q"}], temperature=0.1) == "ok"
+    assert len(calls) == 2 and "temperature" not in calls[1]
+    assert lp.fixed_temperature_model(lp.LLMProvider.ANTHROPIC, "claude-fable-5-2")
+    assert not lp.fixed_temperature_model(lp.LLMProvider.ANTHROPIC, "claude-sonnet-4-6")

@@ -134,6 +134,8 @@ def uses_own_endpoint(provider: "LLMProvider") -> bool:
 _EMBEDDING_HINTS = ("embed", "bge", "e5-", "gte-", "nomic", "mxbai", "snowflake")
 _NOT_EMBEDDING_HINTS = ("rerank",)
 _NOT_CHAT_HINTS = _EMBEDDING_HINTS + ("whisper", "tts", "speech", "rerank", "ocr", "image")
+#: Per le finestre che leggono immagini i modelli OCR servono (Nanonets-OCR-s).
+_NOT_VISION_CHAT_HINTS = tuple(h for h in _NOT_CHAT_HINTS if h != "ocr")
 #: Modi di LiteLLM (/v1/model/info) che sono chat; gli altri (embedding,
 #: image_generation, audio_transcription, rerank, decisions…) no.
 _CHAT_MODES = (None, "", "chat", "completion", "responses")
@@ -143,6 +145,20 @@ _CHAT_MODES = (None, "", "chat", "completion", "responses")
 # instead — the GPT-5 family and o-series reasoning models. Match by prefix so
 # dated snapshots (e.g. "gpt-5.5-2026-04-23") are caught too.
 OPENAI_MAX_COMPLETION_TOKENS_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3", "o4")
+
+
+class _Entered:
+    """Context manager around an already-entered one (so the retry above can
+    choose the stream before the ``with``)."""
+
+    def __init__(self, cm, value):
+        self.cm, self.value = cm, value
+
+    def __enter__(self):
+        return self.value
+
+    def __exit__(self, *exc):
+        return self.cm.__exit__(*exc)
 
 
 def _openai_token_param(model: str) -> str:
@@ -159,6 +175,35 @@ def _openai_token_param(model: str) -> str:
     if re.match(r"^o\d", m):
         return "max_completion_tokens"
     return "max_tokens"
+
+
+def openai_reasoning_model(model: str) -> bool:
+    """GPT-5 and later, and the o-series, reason before answering: they take
+    only the default temperature and spend part of the token limit thinking
+    (14 Dec 2026: gpt-6.1-sol refused temperature 0.1 in AI Query, and
+    Text2SQL came back empty)."""
+    return _openai_token_param(model) == "max_completion_tokens"
+
+
+def fixed_temperature_model(provider, model: str) -> bool:
+    """Models that refuse a ``temperature`` (14 Dec 2026): OpenAI GPT-5+ and
+    o-series (default only), Anthropic's 5 family and Fable («`temperature`
+    is deprecated for this model», claude-sonnet-5-5)."""
+    m = (model or "").lower()
+    if provider == LLMProvider.OPENAI:
+        return openai_reasoning_model(m)
+    if provider == LLMProvider.ANTHROPIC:
+        return bool(re.match(r"^claude-(fable|(opus|sonnet|haiku)-5)", m))
+    return False
+
+
+def _temperature_refused(err) -> bool:
+    t = str(err).lower()
+    return "temperature" in t and ("deprecated" in t or "unsupported" in t or "not support" in t)
+
+
+#: Room left for the reasoning of those models, on top of the answer.
+OPENAI_REASONING_HEADROOM = 8000
 
 
 #: Pezzi di nome che dicono «non è un modello da chat/completions»: audio,
@@ -206,9 +251,89 @@ def cloud_vision_capable(provider: "LLMProvider", model_id: str) -> bool:
             return False
         return bool(re.match(r"^(gpt-4o|gpt-4\.1|gpt-4-turbo|gpt-5|gpt-6|gpt-\d{2}|o1|o3|o4)", low))
     if provider == LLMProvider.PCSS:
-        # Modelli aperti: dal nome, come per i locali.
-        return any(h in low for h in VISION_MODEL_HINTS)
+        # What the service declares (/v1/model/info «vision»), else the name.
+        return model_id in _DECLARED_VISION or any(h in low for h in VISION_MODEL_HINTS)
     return False
+
+
+#: Language names the models understand, by QGIS locale prefix.
+LANGUAGE_NAMES = {
+    "it": "Italian", "en": "English", "de": "German", "es": "Spanish", "fr": "French",
+    "ar": "Arabic", "ca": "Catalan", "ro": "Romanian", "pt": "Portuguese", "el": "Greek",
+    "pl": "Polish",
+}
+
+
+def ui_language() -> str:
+    """The language of pyArchInit's interface (QGIS locale), as an English name."""
+    try:
+        from qgis.PyQt.QtCore import QSettings
+        code = str(QSettings().value("locale/userLocale", "it") or "it")[:2].lower()
+    except Exception:                               # noqa: BLE001 — outside QGIS
+        code = "it"
+    return LANGUAGE_NAMES.get(code, "English")
+
+
+_SCRIPT_LANGUAGES = (("Arabic", re.compile(r"[\u0600-\u06FF]")),
+                      ("Greek", re.compile(r"[\u0370-\u03FF\u1F00-\u1FFF]")))
+#: letters that belong to one language only (among those pyArchInit meets)
+_LETTER_LANGUAGES = (("Polish", "ąęłśźżćń"), ("Romanian", "ășțâî"), ("German", "äöß"),
+                     ("Portuguese", "ãõ"), ("Catalan", "·"))
+_WORD_LANGUAGES = {
+    "English": "the is are of and what which how many does do about tell me give list show with from for",
+    "Italian": "il lo la gli le di del della che è sono quali quante quanti dammi parlami mostra con per una un "
+               "degli nella nelle questo questa anche più",
+    "Spanish": "el los las del qué cuál cuáles cuántas cuántos tiene dame muestra con para una es",
+    "French": "le les des du est sont quelle quel quelles quels combien donne montre avec pour une qu'est",
+    "German": "der die das und ist sind welche wie viele hat gib zeige mit für eine",
+    "Catalan": "els les del què quines quants quantes té dona'm mostra amb per una és dels seva seves "
+               "aquest aquesta també són més així",
+    "Portuguese": "os as do da dos das que quais quantas quantos tem dá mostra com para uma é",
+    "Romanian": "și este sunt care câte câți are dă arată cu pentru o un din",
+    "Polish": "jest są czym jak które ile ma daj pokaż z dla w się co",
+}
+
+
+#: word endings typical of one language (-ció Catalan, -ción Spanish, …)
+_ENDINGS = (("Catalan", re.compile(r"\w(?:ció|cions|ència|ències|ògica|òria)\b")),
+            ("Spanish", re.compile(r"\w(?:ción|ciones)\b")),
+            ("Portuguese", re.compile(r"\w(?:ção|ções)\b")),
+            ("Italian", re.compile(r"\w(?:zione|zioni)\b")))
+
+
+def detect_language(text: str) -> Optional[str]:
+    """The language a question is written in, as an English name, or None
+    when it cannot be told (14 Dec 2026: the models followed the language of
+    pyArchInit's Italian instructions, not the user's, unless told which)."""
+    t = str(text or "").lower().replace("\u2019", "'")
+    t = " " + re.sub(r"[^\w'·]+", " ", t) + " "
+    if len(t.split()) < 2:
+        return None
+    for name, rx in _SCRIPT_LANGUAGES:
+        if rx.search(t):
+            return name
+    for name, letters in _LETTER_LANGUAGES:
+        if any(ch in t for ch in letters):
+            return name
+    scores = {name: sum(f" {w} " in t for w in words.split()) for name, words in _WORD_LANGUAGES.items()}
+    for name, rx in _ENDINGS:
+        scores[name] += len(rx.findall(t))
+    best = max(scores.values())
+    top = [n for n, v in scores.items() if v == best]
+    return top[0] if best and len(top) == 1 else None
+
+
+def same_language_rule(question: str = "") -> str:
+    """One rule for every AI window (14 Dec 2026): answer in the language the
+    user wrote in, not the language of pyArchInit's instructions or of the
+    data. Without a written request, the interface language."""
+    lang = detect_language(question)
+    if lang:
+        return (f"LANGUAGE: the user wrote in {lang}. Write your whole answer in {lang}, "
+                "even though these instructions and the database records are in another language.")
+    return ("LANGUAGE: write your answer in the same language the user wrote the "
+            "question in — not the language of these instructions nor of the database "
+            f"records. If there is no written question, use {ui_language()}.")
 
 
 _ANTHROPIC_MODELS_URL = "https://api.anthropic.com/v1/models?limit=100"
@@ -236,6 +361,10 @@ def _openai_chat_models(api_key: str, base_url: str, timeout: float) -> List[str
     return ids
 
 
+#: Models the service itself declares as reading images (/v1/model/info «vision»).
+_DECLARED_VISION: set = set()
+
+
 def _model_modes(api_key: str, base_url: str, timeout: float) -> Optional[dict]:
     """``{id: mode}`` da /v1/model/info di LiteLLM: i modelli davvero serviti
     per questa chiave e a cosa servono. ``None`` se il servizio non lo dice."""
@@ -250,12 +379,18 @@ def _model_modes(api_key: str, base_url: str, timeout: float) -> Optional[dict]:
     for m in data.get("data", []) or []:
         name = str(m.get("model_name") or "")
         if name:
-            out[name] = (m.get("model_info") or {}).get("mode")
+            info = m.get("model_info") or {}
+            out[name] = info.get("mode")
+            # PCSS declares which models read images (14 Dec 2026)
+            if info.get("vision") is True:
+                _DECLARED_VISION.add(name)
+            elif info.get("vision") is False:
+                _DECLARED_VISION.discard(name)
     return out or None
 
 
 def _compatible_models(api_key: str, base_url: str, timeout: float,
-                       embeddings: bool = False) -> List[str]:
+                       embeddings: bool = False, vision: bool = False) -> List[str]:
     """Gli id di /models di un servizio OpenAI-compatibile (PCSS): i modelli
     da chat, oppure — con ``embeddings`` — solo quelli di embedding. Dove
     LiteLLM dice il modo di ogni modello (/model/info) vale quello, e un id
@@ -278,7 +413,8 @@ def _compatible_models(api_key: str, base_url: str, timeout: float,
             if mode == "embedding" or (mode is None and any(h in low for h in _EMBEDDING_HINTS)
                                        and not any(h in low for h in _NOT_EMBEDDING_HINTS)):
                 out.add(mid)
-        elif mode in _CHAT_MODES and not any(h in low for h in _NOT_CHAT_HINTS):
+        elif mode in _CHAT_MODES and not any(
+                h in low for h in (_NOT_VISION_CHAT_HINTS if vision else _NOT_CHAT_HINTS)):
             out.add(mid)
     return sorted(out)
 
@@ -298,7 +434,10 @@ VISION_MODEL_HINTS = (
     "phi-3-vision",
     "phi-3.5-vision",
     "gemma3",
+    "gemma-3",
+    "gemma-4",
     "deepseek-vl",
+    "ocr",
 )
 
 
@@ -351,7 +490,8 @@ class LLMProviderManager:
             return False
 
     @staticmethod
-    def discover_models(provider: LLMProvider, timeout: float = 3.0) -> List[str]:
+    def discover_models(provider: LLMProvider, timeout: float = 3.0,
+                        vision: bool = False) -> List[str]:
         """Return the list of usable model IDs on the provider.
 
         - **LM Studio**: prefers the native ``/api/v0/models`` endpoint and
@@ -368,7 +508,7 @@ class LLMProviderManager:
         """
         defaults = PROVIDER_DEFAULTS[provider]
         if not defaults["is_local"]:
-            return LLMProviderManager._discover_cloud_models(provider, timeout)
+            return LLMProviderManager._discover_cloud_models(provider, timeout, vision=vision)
 
         base_url = defaults["base_url"].rstrip("/")
 
@@ -418,7 +558,8 @@ class LLMProviderManager:
         return []
 
     @staticmethod
-    def _discover_cloud_models(provider: LLMProvider, timeout: float = 3.0) -> List[str]:
+    def _discover_cloud_models(provider: LLMProvider, timeout: float = 3.0,
+                               vision: bool = False) -> List[str]:
         curati = list(PROVIDER_DEFAULTS[provider]["default_models"])
         chiave = LLMProviderManager.get_api_key(provider)
         if not chiave:
@@ -428,7 +569,7 @@ class LLMProviderManager:
                 trovati = _anthropic_models(chiave, timeout)
             elif provider == LLMProvider.PCSS:
                 trovati = _compatible_models(
-                    chiave, PROVIDER_DEFAULTS[provider]["base_url"], timeout)
+                    chiave, PROVIDER_DEFAULTS[provider]["base_url"], timeout, vision=vision)
             else:
                 trovati = _openai_chat_models(
                     chiave, PROVIDER_DEFAULTS[provider]["base_url"], timeout)
@@ -758,10 +899,19 @@ class LLMProviderManager:
                 system=system_msg or "You are a helpful assistant.",
                 messages=user_msgs,
             )
-            if temperature is not None:
+            if temperature is not None and not fixed_temperature_model(config.provider, config.model):
                 kwargs["temperature"] = temperature
             try:
-                with client.messages.stream(**kwargs) as stream:
+                try:
+                    stream_cm = client.messages.stream(**kwargs)
+                    stream = stream_cm.__enter__()
+                except Exception as first:
+                    if "temperature" not in kwargs or not _temperature_refused(first):
+                        raise
+                    kwargs.pop("temperature")   # a model that takes none: once more without
+                    stream_cm = client.messages.stream(**kwargs)
+                    stream = stream_cm.__enter__()
+                with _Entered(stream_cm, stream) as stream:
                     for text in stream.text_stream:
                         yield text
                     if meta is not None:
@@ -777,18 +927,31 @@ class LLMProviderManager:
             return
 
         kwargs = dict(model=config.model, messages=messages, stream=True)
-        if temperature is not None:
+        reasoning_openai = (config.provider == LLMProvider.OPENAI
+                            and openai_reasoning_model(config.model))
+        if temperature is not None and not reasoning_openai:
             kwargs["temperature"] = temperature
+        _create = client.chat.completions.create
+
+        def _create_without_refused_temperature(**kw):
+            try:
+                return _create(**kw)
+            except Exception as e:
+                if "temperature" not in kw or not _temperature_refused(e):
+                    raise
+                kw = dict(kw); kw.pop("temperature")
+                return _create(**kw)
         if max_tokens is not None and config.provider == LLMProvider.OPENAI:
             # GPT-5 family / o-series reject `max_tokens` — they require
             # `max_completion_tokens`. Local OpenAI-compatible backends
             # (Ollama, LM Studio) still expect `max_tokens`.
-            kwargs[_openai_token_param(config.model)] = max_tokens
+            kwargs[_openai_token_param(config.model)] = (
+                max_tokens + OPENAI_REASONING_HEADROOM if reasoning_openai else max_tokens)
         elif max_tokens is not None:
             kwargs["max_tokens"] = max_tokens
 
         def _run(kw, state):
-            response = client.chat.completions.create(**kw)
+            response = _create_without_refused_temperature(**kw)
             for chunk in response:
                 try:
                     choice = chunk.choices[0]
@@ -816,7 +979,7 @@ class LLMProviderManager:
                 state = {"finish": None, "reasoned": False, "text": False}
                 yield from _run(dict(kwargs, extra_body={
                     "chat_template_kwargs": {"enable_thinking": False}}), state)
-            if not state["text"] and state["reasoned"]:
+            if not state["text"] and (state["reasoned"] or state["finish"] == "length"):
                 raise RuntimeError(
                     f"Il modello '{config.model}' ha usato tutti i token per ragionare e non ha "
                     "scritto una risposta: aumenta il limite di token o scegli un altro modello.")

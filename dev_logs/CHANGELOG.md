@@ -5,6 +5,30 @@
 
 ---
 
+## [fix] - 2026-12-14 — AI di pyArchInit provata con tutti i modelli PCSS — 5.23.3-alpha
+
+#### Verified / Verificato
+- Stesse domande a tutti i 15 modelli da chat di PCSS, dentro QGIS vero: chat in inglese e polacco, Text2SQL sul database di esempio (36 US), AI Query (RAG) sulla US 8 in inglese e polacco, descrizione di una foto e OCR di una pianta. Dopo le correzioni Text2SQL è giusto con 14 modelli su 15; il RAG risponde con 14 su 15 (GLM-5.3 va oltre i 170 s). Rapporto in inglese per PCSS in `~/pyarchinit_dev/pcss_key/pcss_model_test.html`.
+- Generatore di Report della scheda US con gpt-oss_120b in 8 lingue (inglese, italiano, tedesco, polacco, catalano, romeno, greco, arabo): 80–120 s ciascuno, testo nella lingua scelta.
+- Stesso banco con OpenAI (gpt-6.1-sol, gpt-5.6-luna) e Anthropic (claude-sonnet-5-5, claude-haiku-5-5) per confrontare i tempi: dopo le correzioni tutto risponde; i modelli veloci di PCSS (gemma-4, MiMo, Qwen4, gpt-oss) sono alla pari o più veloci.
+
+#### Fixed / Corretto
+- **Lingua delle risposte**: le istruzioni italiane di pyArchInit («rispondi in italiano») facevano rispondere in italiano anche a chi scriveva in inglese o polacco. Ora `detect_language` riconosce la lingua della domanda (11 lingue) e `same_language_rule(domanda)` la dice al modello; senza domanda scritta, la lingua di QGIS. Vale per AI Query (RAG) e Text2SQL.
+- **AI Query (RAG)**: parole chiave e ricerca nei dati guardavano il prompt con le istruzioni, non la domanda (sempre la lista compatta: «nessuna informazione»); la scheda della US nominata entra nel contesto; la chiave OpenAI si chiede solo con OpenAI (con PCSS la finestra «Apikey gpt» bloccava tutto); i modelli che ragionano e rispondono vuoto vengono richiamati senza ragionamento.
+- **Text2SQL**: lo schema dice dove stanno le unità (us_table.unita_tipo) e che le tabelle `py*` sono disegni GIS (`tipo_us_s` di pyunitastratigrafiche è ciò che è disegnato, non il tipo di US); la query si trova anche quando il modello apre con «---» (Bielik).
+- **Finestre delle immagini**: elencano i modelli che PCSS dichiara capaci di leggere immagini (`/v1/model/info` «vision»: 8 invece di 3), più OCR e gemma dal nome.
+- **Generatore di Report**: (1) leggeva le schede di tutti i siti del database, non solo quello della scheda US; (2) l'intervallo «Da/A» confrontava le US come testo (la 103 fra 1 e 12); (3) titoli delle sezioni sempre in italiano, ora nella lingua del report (e riconosciuti nel modello Word); (4) le domande d'analisi delle lingue senza traduzione erano in italiano; (5) catalano, romeno e polacco fra le lingue; (6) la chiave OpenAI si chiede solo con OpenAI.
+- **OpenAI GPT-5 e successivi (gpt-6.1-sol, gpt-5.6-luna)**: AI Query mandava `temperature=0.1` → errore 400 («only the default (1)»); Text2SQL tornava vuoto dopo 150 s perché il ragionamento consumava il limite di token. Ora niente temperatura per GPT-5+/serie o, 8000 token di margine per il ragionamento, e una risposta vuota per token finiti lo dice. Anche le vecchie chiamate dirette di Text2SQL (gpt-5.4).
+- **Claude famiglia 5 e Fable**: «`temperature` is deprecated for this model» (Text2SQL e spiegazioni con claude-sonnet-5-5, segnalato da Enzo): niente temperatura per questi modelli, e un nuovo tentativo senza se un modello la rifiuta. AI Query con Claude 5 si rompeva su «'list' object has no attribute 'lower'»: LangChain restituisce la risposta come lista di blocchi; ora `lc_text` ne prende il testo (anche nello streaming e nel report).
+- **Anteprima del report** vuota con il tema scuro (testo bianco su bianco): testo scuro sulla pagina bianca; streaming dei token anche con Qt6.
+- Tutorial 30 in 10 lingue: PCSS, lingua delle risposte, report.
+- Test: `tests/utility/test_llm_pcss.py`, nuovo `tests/utility/test_rag_query_context.py`.
+
+#### Next / Prossimo
+- **Polacco come lingua dell'interfaccia** (pl_PL: LOCALE_MAPPING, i18n, tutorial): oggi l'AI risponde in polacco ma pyArchInit non è tradotto.
+
+---
+
 ## [fix] - 2026-12-14 — PCSS provato con la chiave vera — 5.23.2-alpha
 
 #### Verified / Verificato

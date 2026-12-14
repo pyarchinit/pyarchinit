@@ -792,6 +792,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-12-14 | — | 5.23.0-alpha: provenienza dei media nel deposito StratiGraph (autore, licenza, data con la scheda `em-bucket-dtc/1`, predefiniti per sito, EXIF, rilettura allo scaricamento); colonne nuove in media_table e site_table su tutti i percorsi del database. |
 | 2026-12-14 | — | 5.23.1-alpha: «Applica ora» della provenienza del sito non copre più autore e data scritti dalla fotocamera (EXIF) con il fotografo del sito. Video dimostrativo senza audio della provenienza dei media. |
 | 2026-12-14 | — | 5.23.2-alpha: PCSS «LLM as a service» provato con la chiave vera (chat, embedding, Text2SQL sul database di esempio in 10 lingue); elenco dei modelli dai modi di LiteLLM, ripiego con nomi veri, modelli che ragionano richiesti senza ragionamento. |
+| 2026-12-14 | — | 5.23.3-alpha: AI provata con tutti i 15 modelli PCSS a parità di domande (chat EN/PL, Text2SQL, RAG, foto, OCR) e report in 8 lingue; risposte nella lingua della domanda (riconosciuta), RAG sulla domanda vera, finestre immagini dal flag «vision» di PCSS, report solo del sito e titoli tradotti. Prossimo: polacco come lingua dell'interfaccia. |
 
 ---
 

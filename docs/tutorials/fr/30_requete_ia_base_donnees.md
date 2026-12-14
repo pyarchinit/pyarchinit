@@ -90,6 +90,24 @@ Onglet dédié **"AI Query"** ou **"Text2SQL"**
 - **Coût** : Gratuit
 - **Limitations** : Limitation de débit possible
 
+## PCSS et langue des réponses
+
+### PCSS – LLM as a service (StratiGraph)
+
+Dans le sélecteur « Provider AI », choisissez **PCSS – LLM as a service (Cloud)**, le service du centre de calcul de Poznań pour StratiGraph, et saisissez la clé dans le champ « API key ». La clé OpenAI n'est pas nécessaire. « Aggiorna modelli » n'affiche que les modèles de chat servis pour votre clé. Pour chercher dans les données, l'assistant AI Query utilise automatiquement le modèle d'embedding du service (Qwen3-Embedding-0.6B).
+
+Le 14 décembre 2026, nous avons posé les mêmes questions à tous les modèles du service :
+- **AI Query (RAG) et Text2SQL** : gpt-oss_120b, gemma-4-26B-A4B-it et MiMo-V2.6-Flash-MOPD répondent juste en quelques secondes. Les modèles qui « raisonnent » (GLM-5.3, Qwen3.5, Qwen3.8) sont beaucoup plus lents.
+- **Photos et texte dans les images (OCR)** : les fenêtres d'images listent les modèles que le service déclare capables de lire des images. Qwen3-VL-235B-A22B-Instruct-FP8, gemma-4-26B-A4B-it et Qwen4-35B-A3B ont bien décrit la photo et transcrit tout le plan ; Nanonets-OCR-s ne sert que pour le texte.
+
+### Langue des réponses
+
+L'IA répond dans la langue dans laquelle vous écrivez la question, quelle que soit la langue de QGIS : pyArchInit la reconnaît et l'indique au modèle. Cela vaut aussi pour le polonais, que pyArchInit n'a pas encore comme langue d'interface. Sans question écrite, par exemple pour l'explication d'une requête, la langue de QGIS est utilisée.
+
+### Rapport
+
+Dans le « Generatore di Report » de la fiche US, la langue se choisit dans la liste. Le catalan, le roumain et le polonais y figurent désormais, et les titres des sections sont dans la langue choisie. Le rapport n'utilise que les fiches du site ouvert dans la fiche US, et l'intervalle « Da/A » compare les numéros d'US comme des nombres.
+
 ## Configuration
 
 ### OpenAI

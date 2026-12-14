@@ -40,9 +40,10 @@ from .llm_providers import (
 class _ModelDiscoveryThread(QThread):
     finished_signal = pyqtSignal(list, str)  # models, error_msg
 
-    def __init__(self, provider: LLMProvider):
+    def __init__(self, provider: LLMProvider, vision: bool = False):
         super().__init__()
         self.provider = provider
+        self.vision = vision
 
     def run(self):
         try:
@@ -50,7 +51,10 @@ class _ModelDiscoveryThread(QThread):
                 base = PROVIDER_DEFAULTS[self.provider]["base_url"]
                 self.finished_signal.emit([], f"Server non raggiungibile su {base}")
                 return
-            models = LLMProviderManager.discover_models(self.provider)
+            if self.vision:
+                models = LLMProviderManager.discover_models(self.provider, vision=True)
+            else:
+                models = LLMProviderManager.discover_models(self.provider)
             self.finished_signal.emit(models, "")
         except Exception as e:  # pragma: no cover - defensive
             self.finished_signal.emit([], str(e))
@@ -232,7 +236,7 @@ class LLMSelectorWidget(QWidget):
         if self._discovery_thread and self._discovery_thread.isRunning():
             self._discovery_thread.quit()
             self._discovery_thread.wait(100)
-        self._discovery_thread = _ModelDiscoveryThread(provider)
+        self._discovery_thread = _ModelDiscoveryThread(provider, vision=self.vision_only)
         self._discovery_thread.finished_signal.connect(
             lambda models, err: self._on_models_discovered(models, err, saved_model)
         )

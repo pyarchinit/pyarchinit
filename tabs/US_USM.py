@@ -101,7 +101,7 @@ from ..modules.utility.media_kinds import (ACCEPTED_EXTENSIONS, DOCUMENT_EXTENSI
 from ..modules.utility.media_preview import (add_model, make_previews, open_with_system,
                                              read_mesh, render_model_png)
 from ..modules.utility.report_generator import ReportGenerator
-from ..modules.utility.llm_providers import LLMConfig, LLMProvider, LLMProviderManager
+from ..modules.utility.llm_providers import LLMConfig, LLMProvider, LLMProviderManager, same_language_rule, openai_reasoning_model, OPENAI_REASONING_HEADROOM
 from ..modules.utility.llm_selector_widget import LLMSelectorWidget
 from ..modules.utility.VideoPlayer import VideoPlayerWindow
 from ..modules.utility.pyarchinit_home import pyarchinit_home, pyarchinit_home_bin
@@ -252,6 +252,158 @@ class CollapsibleSection(QWidget):
         self.content_layout.addLayout(layout)
 
 
+def lc_text(content):
+    """The text of a LangChain message content. Claude 5 models answer with a
+    list of blocks ({"type": "text", "text": …}, thinking, …), not a string:
+    AI Query broke on «'list' object has no attribute 'lower'» (14 Dec 2026)."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        out = []
+        for b in content:
+            if isinstance(b, str):
+                out.append(b)
+            elif isinstance(b, dict) and b.get("type", "text") == "text":
+                out.append(str(b.get("text", "")))
+        return "".join(out)
+    return str(content)
+
+
+#: Report languages offered by the report generator → language name for the model.
+REPORT_LANGUAGE_NAMES = {
+    'Italiano': 'Italian', 'English (UK)': 'British English', 'English (US)': 'American English',
+    'Español': 'Spanish', 'Français': 'French', 'Deutsch': 'German', 'العربية': 'Arabic',
+    'Ελληνικά': 'Greek', 'Русский': 'Russian', 'Português': 'Portuguese', 'Català': 'Catalan',
+    'Română': 'Romanian', 'Polski': 'Polish',
+}
+
+
+def report_language_name(label):
+    return REPORT_LANGUAGE_NAMES.get(str(label or ''), 'Italian')
+
+
+#: Section titles of the AI report, by language (14 Dec 2026: they stayed
+#: Italian in every report). The Italian title is the key pyArchInit uses.
+REPORT_SECTION_TITLES = {
+    'English': {
+        'INTRODUZIONE': 'INTRODUCTION',
+        'METODOLOGIA DI SCAVO': 'EXCAVATION METHODOLOGY',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'STRATIGRAPHIC ANALYSIS AND INTERPRETATION',
+        'CATALOGO DEI MATERIALI': 'CATALOGUE OF FINDS',
+        'DESCRIZIONE DEI MATERIALI': 'DESCRIPTION OF THE FINDS',
+        'CONCLUSIONI': 'CONCLUSIONS',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'METHODOLOGY AND RESULTS OF THE INVESTIGATION',
+    },
+    'Spanish': {
+        'INTRODUZIONE': 'INTRODUCCIÓN',
+        'METODOLOGIA DI SCAVO': 'METODOLOGÍA DE EXCAVACIÓN',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'ANÁLISIS ESTRATIGRÁFICO E INTERPRETACIÓN',
+        'CATALOGO DEI MATERIALI': 'CATÁLOGO DE MATERIALES',
+        'DESCRIZIONE DEI MATERIALI': 'DESCRIPCIÓN DE LOS MATERIALES',
+        'CONCLUSIONI': 'CONCLUSIONES',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'METODOLOGÍA Y RESULTADOS DE LA INVESTIGACIÓN',
+    },
+    'French': {
+        'INTRODUZIONE': 'INTRODUCTION',
+        'METODOLOGIA DI SCAVO': 'MÉTHODOLOGIE DE FOUILLE',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'ANALYSE STRATIGRAPHIQUE ET INTERPRÉTATION',
+        'CATALOGO DEI MATERIALI': 'CATALOGUE DU MOBILIER',
+        'DESCRIZIONE DEI MATERIALI': 'DESCRIPTION DU MOBILIER',
+        'CONCLUSIONI': 'CONCLUSIONS',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": "MÉTHODOLOGIE ET RÉSULTATS DE L'OPÉRATION",
+    },
+    'German': {
+        'INTRODUZIONE': 'EINLEITUNG',
+        'METODOLOGIA DI SCAVO': 'GRABUNGSMETHODIK',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'STRATIGRAPHISCHE ANALYSE UND INTERPRETATION',
+        'CATALOGO DEI MATERIALI': 'FUNDKATALOG',
+        'DESCRIZIONE DEI MATERIALI': 'BESCHREIBUNG DER FUNDE',
+        'CONCLUSIONI': 'SCHLUSSFOLGERUNGEN',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'METHODIK UND ERGEBNISSE DER UNTERSUCHUNG',
+    },
+    'Arabic': {
+        'INTRODUZIONE': 'مقدمة',
+        'METODOLOGIA DI SCAVO': 'منهجية التنقيب',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'التحليل الطبقي والتفسير',
+        'CATALOGO DEI MATERIALI': 'فهرس اللقى الأثرية',
+        'DESCRIZIONE DEI MATERIALI': 'وصف اللقى الأثرية',
+        'CONCLUSIONI': 'الاستنتاجات',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'المنهجية ونتائج التنقيب',
+    },
+    'Greek': {
+        'INTRODUZIONE': 'ΕΙΣΑΓΩΓΗ',
+        'METODOLOGIA DI SCAVO': 'ΜΕΘΟΔΟΛΟΓΙΑ ΑΝΑΣΚΑΦΗΣ',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΗ ΑΝΑΛΥΣΗ ΚΑΙ ΕΡΜΗΝΕΙΑ',
+        'CATALOGO DEI MATERIALI': 'ΚΑΤΑΛΟΓΟΣ ΕΥΡΗΜΑΤΩΝ',
+        'DESCRIZIONE DEI MATERIALI': 'ΠΕΡΙΓΡΑΦΗ ΕΥΡΗΜΑΤΩΝ',
+        'CONCLUSIONI': 'ΣΥΜΠΕΡΑΣΜΑΤΑ',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'ΜΕΘΟΔΟΛΟΓΙΑ ΚΑΙ ΑΠΟΤΕΛΕΣΜΑΤΑ ΤΗΣ ΕΡΕΥΝΑΣ',
+    },
+    'Russian': {
+        'INTRODUZIONE': 'ВВЕДЕНИЕ',
+        'METODOLOGIA DI SCAVO': 'МЕТОДИКА РАСКОПОК',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'СТРАТИГРАФИЧЕСКИЙ АНАЛИЗ И ИНТЕРПРЕТАЦИЯ',
+        'CATALOGO DEI MATERIALI': 'КАТАЛОГ НАХОДОК',
+        'DESCRIZIONE DEI MATERIALI': 'ОПИСАНИЕ НАХОДОК',
+        'CONCLUSIONI': 'ВЫВОДЫ',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'МЕТОДИКА И РЕЗУЛЬТАТЫ ИССЛЕДОВАНИЯ',
+    },
+    'Portuguese': {
+        'INTRODUZIONE': 'INTRODUÇÃO',
+        'METODOLOGIA DI SCAVO': 'METODOLOGIA DE ESCAVAÇÃO',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'ANÁLISE ESTRATIGRÁFICA E INTERPRETAÇÃO',
+        'CATALOGO DEI MATERIALI': 'CATÁLOGO DOS MATERIAIS',
+        'DESCRIZIONE DEI MATERIALI': 'DESCRIÇÃO DOS MATERIAIS',
+        'CONCLUSIONI': 'CONCLUSÕES',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'METODOLOGIA E RESULTADOS DA INVESTIGAÇÃO',
+    },
+    'Catalan': {
+        'INTRODUZIONE': 'INTRODUCCIÓ',
+        'METODOLOGIA DI SCAVO': "METODOLOGIA D'EXCAVACIÓ",
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'ANÀLISI ESTRATIGRÀFICA I INTERPRETACIÓ',
+        'CATALOGO DEI MATERIALI': 'CATÀLEG DELS MATERIALS',
+        'DESCRIZIONE DEI MATERIALI': 'DESCRIPCIÓ DELS MATERIALS',
+        'CONCLUSIONI': 'CONCLUSIONS',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'METODOLOGIA I RESULTATS DE LA INTERVENCIÓ',
+    },
+    'Romanian': {
+        'INTRODUZIONE': 'INTRODUCERE',
+        'METODOLOGIA DI SCAVO': 'METODOLOGIA SĂPĂTURII',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'ANALIZA STRATIGRAFICĂ ȘI INTERPRETARE',
+        'CATALOGO DEI MATERIALI': 'CATALOGUL MATERIALELOR',
+        'DESCRIZIONE DEI MATERIALI': 'DESCRIEREA MATERIALELOR',
+        'CONCLUSIONI': 'CONCLUZII',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'METODOLOGIA ȘI REZULTATELE CERCETĂRII',
+    },
+    'Polish': {
+        'INTRODUZIONE': 'WSTĘP',
+        'METODOLOGIA DI SCAVO': 'METODYKA WYKOPALISK',
+        'ANALISI STRATIGRAFICA E INTERPRETAZIONE': 'ANALIZA STRATYGRAFICZNA I INTERPRETACJA',
+        'CATALOGO DEI MATERIALI': 'KATALOG ZABYTKÓW',
+        'DESCRIZIONE DEI MATERIALI': 'OPIS ZABYTKÓW',
+        'CONCLUSIONI': 'WNIOSKI',
+        "DESCRIZIONE METODOLOGICA ED ESITO DELL'INDAGINE": 'METODYKA I WYNIKI BADAŃ',
+    },
+}
+
+
+def report_section_title(it_title, label):
+    """The heading of a report section in the report's language."""
+    name = report_language_name(label).split()[-1]  # "British English" -> "English"
+    return REPORT_SECTION_TITLES.get(name, {}).get(it_title, it_title)
+
+
+def report_section_aliases():
+    """Every translated heading -> its Italian key."""
+    out = {}
+    for titles in REPORT_SECTION_TITLES.values():
+        for it, tr in titles.items():
+            out.setdefault(tr, it)
+    return out
+
+
 class ReportGeneratorDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -278,7 +430,10 @@ class ReportGeneratorDialog(QDialog):
             'العربية',
             'Ελληνικά',  # Greek
             'Русский',  # Russian
-            'Português'  # Portuguese
+            'Português',  # Portuguese
+            'Català',  # Catalan
+            'Română',  # Romanian
+            'Polski',  # Polish (14 Dec 2026: the AI writes it, the interface not yet)
         ])
         language_layout.addWidget(language_label)
         language_layout.addWidget(self.language_combo)
@@ -636,9 +791,12 @@ class ReportDialog(QDialog):
         self.text_edit = QTextEdit()
         self.text_edit.setReadOnly(True)
         self.text_edit.setFont(QFont("Arial", 15))
+        # dark text on the white page: with a dark QGIS theme the text was
+        # white on white and the preview looked empty (14 Dec 2026)
         self.text_edit.setStyleSheet("""
             QTextEdit {
                 background-color: white;
+                color: #222222;
                 border: 1px solid #ccc;
                 border-radius: 4px;
             }
@@ -756,7 +914,8 @@ class ReportDialog(QDialog):
         try:
             # Get current cursor position at the end
             cursor = self.text_edit.textCursor()
-            cursor.movePosition(cursor.End)
+            _ops = getattr(type(cursor), "MoveOperation", None)  # Qt6 enums are scoped
+            cursor.movePosition(_ops.End if _ops is not None else cursor.End)
 
             # Insert the token
             cursor.insertText(token)
@@ -2258,7 +2417,7 @@ class GenerateReportThread(QThread):
                 section_titles = ["INTRODUZIONE", "METODOLOGIA DI SCAVO",
                                  "ANALISI STRATIGRAFICA E INTERPRETAZIONE",
                                  "CATALOGO DEI MATERIALI", "DESCRIZIONE DEI MATERIALI", "CONCLUSIONI"]
-                return line in section_titles
+                return line in section_titles or line in report_section_aliases()
 
             # Check if a line is a standalone section title (not part of a paragraph)
             def is_standalone_section_title(line, next_line):
@@ -3026,13 +3185,27 @@ class GenerateReportThread(QThread):
                                     f"Quelles informations chronologiques peuvent être dérivées des données {table_name}?",
                                     f"Quels modèles de distribution spatiale sont évidents dans les données {table_name}?"
                                 ]
-                            else:  # Default to Italian
+                            elif not self.output_language or self.output_language == 'Italiano':
                                 analysis_questions = [
                                     f"Quali sono i principali pattern o tendenze nei dati {table_name}?",
                                     f"Quali sono i risultati più significativi nei dati {table_name}?",
                                     f"Come si relazionano i dati {table_name} con il contesto archeologico?",
                                     f"Quali informazioni cronologiche si possono derivare dai dati {table_name}?",
                                     f"Quali pattern di distribuzione spaziale sono evidenti nei dati {table_name}?"
+                                ]
+                            else:
+                                # Other languages (German, Arabic, Greek, Portuguese, Russian,
+                                # Catalan, Romanian, Polish): the questions in English, the
+                                # answer asked in the report's language — they used to be the
+                                # Italian ones, and the report came out half Italian (14 Dec 2026).
+                                _ln = report_language_name(self.output_language)
+                                analysis_questions = [
+                                    f"{q} Answer in {_ln}." for q in (
+                                        f"What are the key patterns or trends in the {table_name} data?",
+                                        f"What are the most significant findings in the {table_name} data?",
+                                        f"How does the {table_name} data relate to the archaeological context?",
+                                        f"What chronological information can be derived from the {table_name} data?",
+                                        f"What spatial distribution patterns are evident in the {table_name} data?")
                                 ]
 
                             # Add image-related questions if images are available
@@ -3178,7 +3351,9 @@ Provide detailed answers for each question, clearly numbered."""
                                     table_analysis = f"\n\n### Analyse des données {table_name}:\n\n" + "\n\n".join(table_results)
                                 elif self.output_language == 'Deutsch':
                                     table_analysis = f"\n\n### Analyse der {table_name}-Daten:\n\n" + "\n\n".join(table_results)
-                                else:  # Default to Italian
+                                elif self.output_language and self.output_language != 'Italiano':
+                                    table_analysis = f"\n\n### {table_name}\n\n" + "\n\n".join(table_results)
+                                else:  # Italian
                                     table_analysis = f"\n\n### Analisi dei dati {table_name}:\n\n" + "\n\n".join(table_results)
                                 section_results.append(table_analysis)
 
@@ -3287,12 +3462,14 @@ Provide detailed answers for each question, clearly numbered."""
 
                         # Check if result already starts with the section name to avoid duplication
                         result_lines = cleaned_result.strip().split('\n')
-                        if result_lines and result_lines[0].strip().upper() == step['section'].upper():
+                        _title = report_section_title(step['section'], self.output_language)
+                        if result_lines and result_lines[0].strip().upper() in (
+                                step['section'].upper(), _title.upper()):
                             # Result already contains the section heading, use as is
                             section_text = cleaned_result
                         else:
-                            # Add section heading
-                            section_text = f"{step['section']}\n{'=' * len(step['section'])}\n{cleaned_result}"
+                            # Add section heading, in the report's language
+                            section_text = f"{_title}\n{'=' * len(_title)}\n{cleaned_result}"
 
                         formatted_section = self.format_for_widget(section_text)
 
@@ -3662,7 +3839,10 @@ Provide detailed answers for each question, clearly numbered."""
         }
 
         # Aggiungi l'istruzione della lingua alla prompt base
-        full_prompt = f"{language_instructions[selected_language]}"
+        name = report_language_name(selected_language)
+        full_prompt = language_instructions.get(
+            selected_language,
+            f"Reply ONLY in {name}. Write the whole text in {name}, translating the data if needed.")
         return full_prompt
 
     def format_materials_table(self):
@@ -4829,13 +5009,14 @@ class RAGQueryDialog(QDialog):
             QMessageBox.warning(self, "Attenzione", "Inserisci una query")
             return
 
-        # Check API key - try parent first, then read from file directly
+        cfg = self.llm_selector.get_config()
+        # The OpenAI key (asked for by the US form) only when OpenAI is chosen.
         api_key = None
-        if self.parent and hasattr(self.parent, 'apikey_gpt'):
+        if cfg.provider == LLMProvider.OPENAI and self.parent and hasattr(self.parent, 'apikey_gpt'):
             api_key = self.parent.apikey_gpt()
 
         # If no parent or parent doesn't have apikey_gpt, read from file directly
-        if not api_key:
+        if not api_key and cfg.provider == LLMProvider.OPENAI:
             try:
                 path_key = os.path.join(pyarchinit_home_bin(), "gpt_api_key.txt")
                 if os.path.exists(path_key):
@@ -4844,8 +5025,11 @@ class RAGQueryDialog(QDialog):
             except Exception as e:
                 pass
 
-        if not api_key:
-            QMessageBox.warning(self, "API Key Required", f"Please set your OpenAI API key in {os.path.join(pyarchinit_home_bin(), 'gpt_api_key.txt')}")
+        # The OpenAI key is needed only when OpenAI is the chosen provider:
+        # PCSS / Anthropic carry their own key, Ollama / LM Studio none.
+        if cfg.needs_api_key and not (cfg.api_key or (api_key if cfg.provider == LLMProvider.OPENAI else "")):
+            QMessageBox.warning(self, "API Key Required",
+                                f"Manca l'API key per {cfg.provider.value}: inseriscila nel selettore «Provider AI».")
             return
 
         # Add query to conversation history
@@ -4867,7 +5051,6 @@ class RAGQueryDialog(QDialog):
         # force_reload should only be True when explicitly requested (e.g., via a Refresh button)
         force_reload = False  # Cache will be used if data hasn't changed
 
-        cfg = self.llm_selector.get_config()
         self.query_thread = RAGQueryWorker(
             query=query,
             db_manager=self.db_manager,
@@ -6436,16 +6619,20 @@ class RAGQueryWorker(QThread):
                     )
                 except ImportError:
                     llm_kwargs["api_key"] = self.api_key or "not-needed"
-                    if self.model and not self.model.startswith("gpt-5.5"):
+                    if self.model and not openai_reasoning_model(self.model):
                         llm_kwargs["temperature"] = 0.1
                     llm = ChatOpenAI(**llm_kwargs)
             else:
                 llm_kwargs["api_key"] = cfg.api_key or self.api_key or "not-needed"
                 if cfg.uses_own_endpoint:
                     llm_kwargs["base_url"] = cfg.base_url
-                # Temperature: only set for non-gpt-5.5 (which only supports default)
-                if cfg.model and not cfg.model.startswith("gpt-5.5"):
+                # Temperature: not for GPT-5+ / o-series (default only), which
+                # also need room for their reasoning
+                if cfg.model and not (cfg.provider == LLMProvider.OPENAI
+                                      and openai_reasoning_model(cfg.model)):
                     llm_kwargs["temperature"] = 0.1
+                elif cfg.provider == LLMProvider.OPENAI:
+                    llm_kwargs["max_completion_tokens"] += OPENAI_REASONING_HEADROOM
                 llm = ChatOpenAI(**llm_kwargs)
 
             # Create tools for analysis
@@ -6521,6 +6708,26 @@ class RAGQueryWorker(QThread):
                         except Exception:
                             pass
                         return ""
+
+                    def _us_record_context(self, us_num):
+                        """The record of the unit the question names (it was only its
+                        pottery, finds and media): of the current site when the US
+                        form says which one, else of every site (14 Dec 2026)."""
+                        cur = ""
+                        try:
+                            combo = getattr(getattr(self.parent_thread, "parent", None),
+                                            "comboBox_sito", None)
+                            cur = str(combo.currentText()).strip() if combo is not None else ""
+                        except Exception:
+                            cur = ""
+                        rows = [r for r in (self.raw_data.get("us") or [])
+                                if isinstance(r, dict) and str(r.get("us", "")).strip() == str(us_num)
+                                and (not cur or str(r.get("sito", "")).strip() == cur)]
+                        if not rows:
+                            return ""
+                        fmt = getattr(self.parent_thread, "_format_us_record", None)
+                        texts = [fmt(r, "US - Unità Stratigrafiche") if fmt else str(r) for r in rows[:10]]
+                        return f"\n\nSCHEDA US {us_num} (dal database):\n" + "\n".join(texts)
 
                     def _materials_summary(self, query):
                         """Real inventory/pottery counts from raw_data for the current
@@ -6606,12 +6813,17 @@ class RAGQueryWorker(QThread):
 
                     def invoke(self, input_dict):
                         query = input_dict.get("input", "")
+                        # Keywords and the similarity search look at the user's
+                        # question only: the instructions wrapped around it say
+                        # «tutte le risposte» and «statistiche», which made every
+                        # question a «give me everything» one (14 Dec 2026).
+                        search_q = str(getattr(self.parent_thread, "query", "") or query)
 
                         # Search vectorstore for context with more results
                         context = ""
                         if self.vectorstore:
                             try:
-                                query_lower = query.lower()
+                                query_lower = search_q.lower()
 
                                 # Check if query requires ALL data (not just similar)
                                 needs_all_data = any(word in query_lower for word in [
@@ -6646,6 +6858,7 @@ class RAGQueryWorker(QThread):
                                     us_match_all = re.search(r'\bus\s*(\d+)\b', query_lower)
                                     if us_match_all and hasattr(self, 'raw_data') and self.raw_data:
                                         us_num = us_match_all.group(1)
+                                        context = context + self._us_record_context(us_num)
                                         from qgis.core import QgsMessageLog, Qgis
                                         QgsMessageLog.logMessage(f"[AI Query] needs_all_data: Searching for US {us_num}", "pyArchInit", Qgis.Info)
 
@@ -6706,7 +6919,7 @@ class RAGQueryWorker(QThread):
                                 else:
                                     # Use similarity search for specific queries
                                     k_docs = 30 if "cassett" in query_lower or "tma" in query_lower or "categoria" in query_lower else 15
-                                    docs = self.vectorstore.similarity_search(query, k=k_docs)
+                                    docs = self.vectorstore.similarity_search(search_q, k=k_docs)
                                     context = "\n".join([doc.page_content for doc in docs])
 
                                     # Se la query riguarda TMA/cassette, aggiungi anche ricerca specifica
@@ -6742,6 +6955,7 @@ class RAGQueryWorker(QThread):
                                     QgsMessageLog.logMessage(f"[AI Query DEBUG] raw_data keys: {list(self.raw_data.keys()) if hasattr(self, 'raw_data') and self.raw_data else 'EMPTY'}", "pyArchInit", Qgis.Info)
                                     if us_match and hasattr(self, 'raw_data') and self.raw_data:
                                         us_num = us_match.group(1)
+                                        context = context + self._us_record_context(us_num)
                                         QgsMessageLog.logMessage(f"[AI Query] Searching raw_data for US {us_num}", "pyArchInit", Qgis.Info)
                                         QgsMessageLog.logMessage(f"[AI Query DEBUG] pottery count in raw_data: {len(self.raw_data.get('pottery', []))}", "pyArchInit", Qgis.Info)
                                         QgsMessageLog.logMessage(f"[AI Query DEBUG] inventario_materiali count in raw_data: {len(self.raw_data.get('inventario_materiali', []))}", "pyArchInit", Qgis.Info)
@@ -6826,7 +7040,7 @@ class RAGQueryWorker(QThread):
 
 {self._site_context()}
 
-{self._materials_summary(query)}
+{self._materials_summary(search_q)}
 
 TABELLE DISPONIBILI CON DATI:
 {available_tables}
@@ -6871,6 +7085,7 @@ REGOLE DI RISPOSTA:
 7. Se non ci sono dati, dillo chiaramente senza giri di parole
 8. Usa SEMPRE i dati effettivi dal contesto, mai frasi generiche
 9. NON menzionare tabelle che non sono nell'elenco delle tabelle disponibili sopra
+10. {same_language_rule(search_q)} The user's question is: «{search_q}»
 
 Risposta:"""
                         else:
@@ -6881,7 +7096,7 @@ Risposta:"""
 
 {self._site_context()}
 
-{self._materials_summary(query)}
+{self._materials_summary(search_q)}
 
 La domanda riguarda: {query}
 
@@ -6890,7 +7105,9 @@ Se sopra ci sono "DATI REALI DAL DATABASE", USALI per rispondere. Altrimenti non
 Tabelle con dati disponibili:
 {available_tables}
 
-Posso aiutarti a capire come strutturare la query o cosa cercare. Come posso aiutarti meglio?"""
+Posso aiutarti a capire come strutturare la query o cosa cercare. Come posso aiutarti meglio?
+
+{same_language_rule(search_q)} The user's question is: «{search_q}»"""
 
                         # Use streaming if enabled
                         if self.enable_streaming and self.parent_thread:
@@ -6903,9 +7120,7 @@ Posso aiutarti a capire come strutturare la query o cosa cercare. Come posso aiu
                             full_response = ""
                             try:
                                 for chunk in self.llm.stream(full_prompt):
-                                    chunk_text = getattr(chunk, "content", "") or ""
-                                    if not isinstance(chunk_text, str):
-                                        chunk_text = str(chunk_text)
+                                    chunk_text = lc_text(getattr(chunk, "content", ""))
                                     if chunk_text:
                                         full_response += chunk_text
                                         if self.parent_thread:
@@ -6914,12 +7129,33 @@ Posso aiutarti a capire come strutturare la query o cosa cercare. Come posso aiu
                                 # Fall back to one non-streamed call if the
                                 # provider/model can't stream.
                                 response = self.llm.invoke(full_prompt)
-                                full_response = response.content if hasattr(response, 'content') else str(response)
+                                full_response = lc_text(response.content) if hasattr(response, 'content') else str(response)
+                            if not str(full_response or "").strip():
+                                full_response = self._answer_without_thinking(full_prompt)
+                                if full_response and self.parent_thread:
+                                    self.parent_thread.stream_token.emit(full_response)
                             return {"output": full_response}
                         else:
                             # Non-streaming direct LLM call
                             response = self.llm.invoke(full_prompt)
-                            return {"output": response.content if hasattr(response, 'content') else str(response)}
+                            out = lc_text(response.content) if hasattr(response, 'content') else str(response)
+                            if not str(out or "").strip():
+                                out = self._answer_without_thinking(full_prompt)
+                            return {"output": out}
+
+                    def _answer_without_thinking(self, full_prompt):
+                        """A «thinking» model (GLM-5.3, Qwen3.5, Qwen3.8 on PCSS) can
+                        spend every token reasoning and give back nothing through
+                        LangChain. Ask once more through LLMProviderManager.chat,
+                        which turns the reasoning off when that happens (14 Dec 2026)."""
+                        try:
+                            cfg = self.parent_thread._effective_config()
+                            if cfg.provider != LLMProvider.PCSS:
+                                return ""
+                            return LLMProviderManager.chat(
+                                cfg, [{"role": "user", "content": full_prompt}], max_tokens=4000)
+                        except Exception as e:      # noqa: BLE001 — say why, don't stay silent
+                            return f"(Nessuna risposta dal modello: {e})"
 
                 agent = SimpleGPT5Wrapper(llm, vectorstore, self, self.enable_streaming, raw_data=data)
             else:
@@ -6948,7 +7184,7 @@ Posso aiutarti a capire come strutturare la query o cosa cercare. Come posso aiu
             # Enhanced prompt with instructions for structured output
             enhanced_prompt = f"""
             {context}
-            Analizza questa richiesta e fornisci una risposta strutturata in italiano:
+            Analizza questa richiesta e fornisci una risposta strutturata:
 
             {self.query}
 
@@ -6956,7 +7192,7 @@ Posso aiutarti a capire come strutturare la query o cosa cercare. Come posso aiu
             1. Se richiesta una tabella, formatta i dati in modo tabellare
             2. Se richiesto un grafico, specifica tipo e dati necessari
             3. Se richieste statistiche, calcola e presenta i risultati
-            4. Usa SEMPRE l'italiano per tutte le risposte
+            4. {same_language_rule(self.query)} Keep the section labels below (TESTO, TABELLA, GRAFICO, STATISTICHE) exactly as written: pyArchInit reads them.
             5. Ricorda il contesto della conversazione precedente
 
             Formato risposta:
@@ -11413,6 +11649,18 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             # Filter records where the year field matches any of the specified years
             return [r for r in records if str(getattr(r, year_field, '')) in years]
         elif start and end:
+            # US numbers as numbers when they are: as text, "103" fell between
+            # "1" and "12" (14 Dec 2026).
+            def _num(v):
+                try:
+                    return float(str(v).strip())
+                except (TypeError, ValueError):
+                    return None
+            lo, hi = _num(start), _num(end)
+            if lo is not None and hi is not None:
+                return [r for r in records
+                        if _num(getattr(r, range_field, '')) is not None
+                        and lo <= _num(getattr(r, range_field, '')) <= hi]
             return [r for r in records if start <= str(getattr(r, range_field, '')) <= end]
         return records
 
@@ -11442,6 +11690,12 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             struttura_data = []
         if tma_data is None:
             tma_data = []
+
+        if table_name != 'site_table' and current_site:
+            # Only the site of the form: the report mixed every site of the
+            # database (14 Dec 2026). Tables without «sito» stay as they are.
+            records = [r for r in records
+                       if not hasattr(r, 'sito') or str(getattr(r, 'sito', '')) == current_site]
 
         if table_name == 'site_table':
             self.process_site_table(records, current_site, report_data)
@@ -11633,7 +11887,8 @@ DATABASE SCHEMA KNOWLEDGE:
 
         # Get the language instruction
         language = self.output_language if hasattr(self, 'output_language') else 'Italiano'
-        language_instruction = language_prompts.get(language, language_prompts['Italiano'])
+        language_instruction = language_prompts.get(
+            language, f"Generate a detailed archaeological report in {report_language_name(language).upper()}")
 
         return f"""
         {language_instruction} basata sui seguenti dati. 
@@ -11999,7 +12254,9 @@ DATABASE SCHEMA KNOWLEDGE:
                 if table_name == 'tma_table':
                     actual_table_name = 'tma_materiali_archeologici'
 
-                records, columns = ReportGenerator.read_data_from_db(db_url, actual_table_name)
+                records, columns = ReportGenerator.read_data_from_db(
+                    db_url, actual_table_name,
+                    sito=None if table_name == 'site_table' else current_site)
                 self.process_table_data(
                     table_name, records, current_site, year_filter,
                     us_start, us_end, report_data, us_data,
@@ -12064,7 +12321,8 @@ DATABASE SCHEMA KNOWLEDGE:
                 llm_config = dialog.get_llm_config()
                 # Backward-compat: ``api_key`` is still passed to the thread for
                 # paths that haven't yet been migrated (e.g. validation tools).
-                api_key = llm_config.api_key or self.apikey_gpt()
+                api_key = llm_config.api_key or (
+                    self.apikey_gpt() if llm_config.provider == LLMProvider.OPENAI else "")
                 tools = self.create_analysis_tools(report_data, site_data, us_data, materials_data, pottery_data)
                 enhanced_tools = self.create_validation_tools(site_data, us_data, materials_data, pottery_data)
 
@@ -12152,7 +12410,7 @@ DATABASE SCHEMA KNOWLEDGE:
 
                             # Format response
                             if hasattr(response, 'content'):
-                                output = response.content
+                                output = lc_text(response.content)
                             else:
                                 output = str(response)
 
@@ -12365,6 +12623,10 @@ DATABASE SCHEMA KNOWLEDGE:
             "CATALOGO DEI MATERIALI": "descrizione_materiali",
             "CONCLUSIONI": "conclusioni"
         }
+        # the same sections when the report was written in another language
+        for _tr, _it in report_section_aliases().items():
+            if _it in section_headings and _tr not in section_headings:
+                section_headings[_tr] = section_headings[_it]
 
         # Process the report line by line
         lines = report_text.split('\n')
