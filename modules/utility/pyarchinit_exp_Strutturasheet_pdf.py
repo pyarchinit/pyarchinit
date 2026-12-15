@@ -26,7 +26,7 @@ import functools
 from datetime import date
 from xml.sax.saxutils import escape as _xml_escape
 
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -232,9 +232,11 @@ class NumberedCanvas_STRUTTURAindex(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_STRUTTURAsheet(canvas.Canvas):
@@ -259,9 +261,11 @@ class NumberedCanvas_STRUTTURAsheet(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 class Struttura_index_pdf_sheet(object):
@@ -2507,7 +2511,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Scheda Struttura.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAsheet, 'it'))
         f.close()
 
     def build_index_Struttura(self, records, sito):
@@ -2557,7 +2561,7 @@ class generate_struttura_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, 'it'))
 
         f.close()
     def build_Struttura_sheets_de(self, records):
@@ -2569,7 +2573,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fromular_strukture.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAsheet, 'de'))
         f.close()
 
     def build_index_Struttura_de(self, records, sito):
@@ -2620,7 +2624,7 @@ class generate_struttura_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, 'de'))
 
         f.close()
     def build_Struttura_sheets_en(self, records):
@@ -2632,7 +2636,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Structure_form.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAsheet, 'en'))
         f.close()
 
     def build_Struttura_sheets_fr(self, records):
@@ -2645,7 +2649,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fiche_Structure.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAsheet, 'fr'))
         f.close()
 
     def build_Struttura_sheets_es(self, records):
@@ -2658,7 +2662,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Ficha_Estructura.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAsheet, 'es'))
         f.close()
 
     def build_Struttura_sheets_ar(self, records):
@@ -2671,7 +2675,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Bitaqa_Buniya.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAsheet, 'ar'))
         f.close()
 
     def build_Struttura_sheets_ca(self, records):
@@ -2684,7 +2688,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fitxa_Estructura.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAsheet, 'ca'))
         f.close()
 
     def build_Struttura_sheets_pl(self, records):
@@ -2697,7 +2701,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Karta_Struktury.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAsheet, 'pl'))
         f.close()
 
     def build_index_Struttura_en(self, records, sito):
@@ -2748,7 +2752,7 @@ class generate_struttura_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, 'en'))
 
         f.close()
 
@@ -2797,7 +2801,7 @@ class generate_struttura_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, 'fr'))
 
         f.close()
 
@@ -2846,7 +2850,7 @@ class generate_struttura_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, 'es'))
 
         f.close()
 
@@ -2884,7 +2888,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'structure_list_ar.pdf')
         with open(filename, "wb") as f:
             doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-            doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+            doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, 'ar'))
 
     def _build_index_Struttura_ar_english(self, records, sito):
         """Arabic UI without Arabic support: the list with English labels."""
@@ -2931,7 +2935,7 @@ class generate_struttura_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, 'en'))
 
         f.close()
 
@@ -2980,7 +2984,7 @@ class generate_struttura_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, 'ca'))
 
         f.close()
 
@@ -3029,7 +3033,7 @@ class generate_struttura_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, 'pl'))
 
         f.close()
 
@@ -3042,7 +3046,7 @@ class generate_struttura_pdf(object):
             elements.append(PageBreak())
         filename = '{}{}{}'.format(self.PDF_path, os.sep, L['sheet_file'])
         with open(filename, "wb") as f:
-            SimpleDocTemplate(f).build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+            SimpleDocTemplate(f).build(elements, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAsheet, lang))
         return filename
 
     def _build_index_labels(self, records, sito, lang):
@@ -3076,7 +3080,7 @@ class generate_struttura_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, L['list_file'])
         with open(filename, "wb") as f:
             doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-            doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+            doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_STRUTTURAindex, lang))
         return filename
 
     def build_Struttura_sheets_ro(self, records):

@@ -178,6 +178,15 @@ Tableau récapitulatif avec colonnes :
 - État de conservation
 - Observations
 
+## Fiches vierges à remplir à la main
+
+Chaque fiche imprimée en PDF peut aussi être imprimée **vierge**, pour la remplir à la main sur le terrain. Le bouton **« Fiche vierge »** se trouve à côté du bouton d'export PDF de la fiche (US/USM, Périodisation, Structure, Tombe, Individus, Mobilier, Échantillons, Documentation, Lapidaire, Archéozoologie, UT, TMA).
+
+- La fiche sort dans la langue de l'interface, avec toutes les étiquettes et aucune valeur.
+- Les champs de texte libre (description, interprétation, observations…) s'allongent jusqu'au bas de chaque page ; les champs courts ont au moins une ligne pour écrire.
+- La fiche US produit deux fichiers : la fiche stratigraphique et la fiche de maçonnerie. La fiche Mobilier produit la fiche et la carte d'inventaire A5.
+- Le nom du fichier est celui de la fiche normale avec « _vierge » : une fiche vierge ne remplace jamais une fiche remplie.
+
 ## Langues Supportées
 
 Le système génère les rapports selon la langue du système :

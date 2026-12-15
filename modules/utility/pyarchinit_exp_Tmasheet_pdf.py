@@ -24,7 +24,7 @@ import datetime
 from datetime import date
 from xml.sax.saxutils import escape as _xml_escape
 from qgis.PyQt.QtWidgets import QDialog, QMessageBox
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -392,14 +392,15 @@ class NumberedCanvas_TMAsheet(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Helvetica", 8)
+        self.setFont(label_font(getattr(self, "pdf_lang", None), "Helvetica"), 8)
         self.drawCentredString(A4[0]/2, 20 * mm,
-                             page_label(self._pageNumber, page_count))
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))
 
 
 class generate_tma_pdf:
     HOME = os.environ['PYARCHINIT_HOME']
     PDF_path = '{}{}{}'.format(HOME, os.sep, "pyarchinit_PDF_folder")
+    blank = False    # True: the sheet to fill in by hand (build_tma_blank_pdf)
 
     def __init__(self, data):
         self.record = data[0]  # TMA record
@@ -432,6 +433,7 @@ class generate_tma_pdf:
         ])
         self._ar = False      # set by create_sheet_ar when Arabic can be drawn
         self._labels = None   # TMA_SHEET_LABELS[lang], set by _set_lang (fr/es/ca/ro/pt/el)
+        self.pdf_lang = None  # language of the page numbers, set by single_TMA_pdf
 
     def datestrfdate(self):
         """Convert date for display"""
@@ -490,7 +492,7 @@ class generate_tma_pdf:
                                 topMargin=20*mm, bottomMargin=30*mm,
                                 leftMargin=20*mm, rightMargin=20*mm)
         
-        doc.build(elements, canvasmaker=NumberedCanvas_TMAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_TMAsheet, self.pdf_lang))
 
     def create_sheet_it(self):
         """Italian version - same as default create_sheet"""
@@ -631,6 +633,12 @@ class generate_tma_pdf:
             title_data = [[Paragraph(ar_markup("<b>%s</b>" % self._t("SCHEDA TMA")), self.styles['Bold_large'])]]
         else:
             title_data = [[Paragraph("<b>%s</b>" % self._t("SCHEDA TMA"), self.styles['Bold_large'])]]
+        if self.blank:      # blank sheet: the title only, no picture placeholder
+            table = Table(title_data, colWidths=[170*mm])
+            table.setStyle(TableStyle([
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 12), ('BOX', (0, 0), (-1, -1), 1, colors.black)]))
+            return table
         
         # Use thumbnail path if provided (following Inv_Materiali logic)
         if self.thumbnail and os.path.exists(self.thumbnail):
@@ -728,8 +736,8 @@ class generate_tma_pdf:
         ]
         
         detail_data = [
-            ["Tipologia", str(self.record.ldct) if self.record.ldct else "Magazzino"],
-            ["Denominazione", str(self.record.ldcn) if self.record.ldcn else "Magazzino 1"],
+            ["Tipologia", str(self.record.ldct) if self.record.ldct else ("" if self.blank else "Magazzino")],
+            ["Denominazione", str(self.record.ldcn) if self.record.ldcn else ("" if self.blank else "Magazzino 1")],
             ["Vecchia collocazione", self._p(str(self.record.vecchia_collocazione) if self.record.vecchia_collocazione else "")],
         ]
         
@@ -848,6 +856,9 @@ class generate_tma_pdf:
         header_table.setStyle(self.table_style_blue_header)
         elements.append(header_table)
         
+        if self.blank:      # blank sheet: the column heads and empty rows
+            elements.append(self._blank_materials_table())
+            return elements
         if not self.materials:
             elements.append(Paragraph(ar_markup(self._t("Nessun materiale registrato")), self.styles['Normal']))
             return elements
@@ -960,6 +971,32 @@ class generate_tma_pdf:
         
         return elements
         
+    #: empty rows of the blank sheet's materials table (they then grow to
+    #: fill the page; 15 rows of 0.8 cm fit under sections 5 and 6)
+    BLANK_MATERIAL_ROWS = 15
+
+    def _blank_materials_table(self):
+        """The materials table of the blank sheet: the column heads of
+        _create_section_ma and BLANK_MATERIAL_ROWS empty rows."""
+        heads = [self._t(h) for h in ('Classe', 'Prec. tipologica', 'Definizione', 'Cronologia', 'Quantità', 'Peso')]
+        widths = [30*mm, 35*mm, 35*mm, 30*mm, 20*mm, 20*mm]
+        if self._ar:
+            heads = [Paragraph("<b>%s</b>" % ar_text(h, w - 6, 8, font=AR_FONT_BOLD), self.styles['Bold'])
+                     for h, w in zip(heads, widths)][::-1]
+            widths = widths[::-1]
+        else:
+            head_style = ParagraphStyle('TMA_mat_head_blank', parent=self.styles['Bold'], fontSize=8, leading=9)
+            heads = [Paragraph(h, head_style) for h in heads]
+        table = Table([heads] + [[''] * 6 for _ in range(self.BLANK_MATERIAL_ROWS)], colWidths=widths)
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#CCCCCC")),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 3),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 3),
+        ]))
+        return table
+
     def _create_section_do(self):
         """Section removed - handled in other sections"""
         return []
@@ -1015,10 +1052,87 @@ def single_TMA_pdf(data, lang='it'):
         lang: UI language; the layout is the Italian ICCD TMA one, the
               sheet of a language without its own falls back to English.
     """
-    from .pdf_lang_builder import pdf_builder
+    from .pdf_lang_builder import pdf_builder, pdf_lang
     tma_pdf = generate_tma_pdf(data)
+    tma_pdf.pdf_lang = pdf_lang(lang)
     pdf_builder(tma_pdf, 'create_sheet', lang)()
     return tma_pdf.file_path
+
+
+class _BlankTMARecord(object):
+    """A TMA record with every field empty (blank sheet)."""
+
+    def __getattr__(self, key):
+        if key.startswith('__'):
+            raise AttributeError(key)
+        return ''
+
+
+def build_tma_blank_pdf(lang='it'):
+    """The TMA sheet of ``lang`` to fill in by hand (15 Dec 2026): the ICCD
+    layout of single_TMA_pdf with no values, no defaults («Magazzino»), no
+    date, no picture, on two full pages: sections 1-4 (the object notes
+    taking the free height), then sections 5-6 and the materials table
+    with empty rows down to the bottom. Every field is at least one
+    handwritten line tall. Written as «<sheet>_<blank>.pdf»; returns the
+    path."""
+    from .pdf_blank_sheet import FillFrame, Grow, HAND_LINE, write_blank_pdf
+    from .pdf_lang_builder import pdf_lang
+    lang = pdf_lang(lang)
+    tma = generate_tma_pdf([_BlankTMARecord(), [], ''])
+    tma.blank = True
+    tma.pdf_lang = lang
+    tma.datestrfdate = lambda: ''
+    name = 'Scheda_TMA.pdf'
+    if lang == 'ar':
+        tma._ar = arabic_ready()
+    elif lang != 'it':
+        if lang not in TMA_SHEET_FILES:
+            lang = 'en'
+        tma._set_lang(lang)
+        name = TMA_SHEET_FILES[lang][0] + '.pdf'
+    tma._use_unicode_font()
+    if tma._ar:
+        tma._use_arabic_font()
+
+    def parts(section):
+        """A section's band and detail table as two flowables (the detail
+        table can then grow)."""
+        cells = getattr(section, '_cellvalues', None)
+        if cells and len(cells) == 2 and all(isinstance(r[0], Table) for r in cells):
+            return [cells[0][0], cells[1][0]]
+        return [section]
+
+    def page(sections, grows):
+        flow, grow = [], []
+        for k, (section, g) in enumerate(zip(sections, grows)):
+            if k:
+                flow.append(Spacer(1, 6))
+                grow.append(None)
+            if isinstance(section, list):            # materials: band + table
+                items = section
+            else:
+                items = parts(section)
+            flow += items
+            grow += [None] * (len(items) - 1) + [g]
+        return FillFrame(flow, grow)
+
+    line = HAND_LINE
+    first = page([tma._create_header(), tma._create_section_cd(), tma._create_section_og(),
+                  tma._create_section_lc(), tma._create_section_la()],
+                 [None,
+                  Grow(rows=(4, 5), floor=line, floor_rows='all', share=1),
+                  Grow(rows=(2,), floor=line, floor_rows='all', share=1),
+                  Grow(rows=(), floor=line, floor_rows='all', share=0),
+                  Grow(rows=(0,), floor=line, floor_rows='all', share=4)])
+    second = page([tma._create_section_re(), tma._create_section_dt(), tma._create_section_ma()],
+                  [Grow(rows=(), floor=line, floor_rows='all', share=0),
+                   Grow(rows=(), floor=line, floor_rows='all', share=0),
+                   Grow(rows=range(1, 1 + tma.BLANK_MATERIAL_ROWS), floor=line,
+                        floor_rows=range(1, 1 + tma.BLANK_MATERIAL_ROWS), share=1)])
+    return write_blank_pdf(tma.PDF_path, name, tma.pdf_lang, [first, second],
+                           lang_canvas(NumberedCanvas_TMAsheet, tma.pdf_lang), pagesize=A4,
+                           topMargin=20*mm, bottomMargin=30*mm, leftMargin=20*mm, rightMargin=20*mm)
 
 
 # --- List of TMA records (Tma form, "print list") -------------------------

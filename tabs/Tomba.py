@@ -45,6 +45,7 @@ from ..modules.db.pyarchinit_utility import Utility
 from ..modules.gis.pyarchinit_pyqgis import Pyarchinit_pyqgis
 from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_exp_Tombasheet_pdf import generate_tomba_pdf
+from ..modules.utility.pdf_blank_sheet import add_blank_sheet_button
 from ..gui.imageViewer import ImageViewer
 from ..gui.sortpanelmain import SortPanelMain
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
@@ -1028,6 +1029,12 @@ class pyarchinit_Tomba(QDialog, MAIN_DIALOG_CLASS):
         # Apply theme
         ThemeManager.apply_theme(self)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
+        # «Scheda vuota» (15 Dec 2026): the sheet with no values, to print
+        # and fill in by hand, next to the sheet's PDF button
+        try:
+            add_blank_sheet_button(self, self.pushButton_print, self.export_blank_sheet, self.L)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print('blank sheet button: %s' % e)
 
         self.currentLayerId = None
         self.mDockWidget_export.setHidden(True)
@@ -4294,6 +4301,13 @@ class pyarchinit_Tomba(QDialog, MAIN_DIALOG_CLASS):
         f = open(str(name_file), 'w')
         f.write(str(message))
         f.close()
+    def export_blank_sheet(self):
+        """«Scheda vuota»: the tomb sheet in the form's language with every field
+        empty and the pages filled, to print and fill in by hand
+        (pdf_blank_export). Returns the paths, None on error."""
+        from ..modules.utility.pdf_blank_export import run_blank_export
+        return run_blank_export(self, self.L, lambda: generate_tomba_pdf().build_Tomba_blank_sheet_lang(self.L))
+
     def on_pushButton_print_pressed(self):
         if self.L=='it':
             if self.checkBox_s_us.isChecked():

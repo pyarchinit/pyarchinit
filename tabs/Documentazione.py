@@ -36,6 +36,7 @@ from ..modules.gis.pyarchinit_pyqgis import Pyarchinit_pyqgis
 from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_exp_Documentazionesheet_pdf import generate_documentazione_pdf
 from ..modules.utility.pdf_lang_builder import pdf_builder, pdf_message
+from ..modules.utility.pdf_blank_sheet import add_blank_sheet_button
 from ..gui.sortpanelmain import SortPanelMain
 from ..tabs.Documentazione_preview import pyarchinit_doc_preview
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
@@ -415,6 +416,12 @@ class pyarchinit_Documentazione(QDialog, MAIN_DIALOG_CLASS):
         # Apply theme
         ThemeManager.apply_theme(self)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
+        # «Scheda vuota» (15 Dec 2026): the sheet with no values, to print
+        # and fill in by hand, next to the sheet's PDF button
+        try:
+            add_blank_sheet_button(self, self.pushButton_exp_scheda_doc, self.export_blank_sheet, self.L)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print('blank sheet button: %s' % e)
 
         self.currentLayerId = None
         try:
@@ -793,6 +800,14 @@ class pyarchinit_Documentazione(QDialog, MAIN_DIALOG_CLASS):
     def on_pushButton_disegno_doc_pressed(self):
         sing_layer = [self.DATA_LIST[self.REC_CORR]]
         self.pyQGIS.charge_vector_layers_doc(sing_layer)
+
+    def export_blank_sheet(self):
+        """«Scheda vuota»: the documentation sheet in the form's language with every
+        field empty and the page filled, to print and fill in by hand
+        (pdf_blank_sheet). Returns the paths, None on error."""
+        from ..modules.utility.pdf_blank_export import run_blank_export
+        return run_blank_export(self, self.L, lambda: [
+            generate_documentazione_pdf().build_Documentazione_sheets_blank(self.L)])
 
     def on_pushButton_exp_scheda_doc_pressed(self):
         """Documentation sheets in the user's language (English when the

@@ -60,7 +60,10 @@ UNIT_TYPE_ABBREV = {
 
 # Flat sets for quick membership tests
 ALL_US_ABBREVS = {v[0] for v in UNIT_TYPE_ABBREV.values()}
-ALL_USM_ABBREVS = {v[1] for v in UNIT_TYPE_ABBREV.values()}
+# Codes some labels used before the Greek one settled on ΤΣΜ: never offered
+# in the picker, still recognised as masonry when met in a record.
+LEGACY_USM_ABBREVS = {'\u03a4\u039a\u0395'}  # ΤΚΕ, earlier label, still accepted
+ALL_USM_ABBREVS = {v[1] for v in UNIT_TYPE_ABBREV.values()} | LEGACY_USM_ABBREVS
 ALL_UNIT_ABBREVS = ALL_US_ABBREVS | ALL_USM_ABBREVS
 
 
@@ -382,7 +385,7 @@ RELATIONSHIPS = {
            'St\u00fctzt sich auf', 'Wird gest\u00fctzt von'],
     'es': ['Igual a', 'Se liga a', 'Cubre', 'Cubierto por',
            'Rellena', 'Rellenado por', 'Corta', 'Cortado por',
-           'Se apoya en', 'Le se apoya'],
+           'Se apoya en', 'Se le apoya'],
     'fr': ['\u00c9gal \u00e0', 'Se lie \u00e0', 'Couvre', 'Couvert par',
            'Remplit', 'Rempli par', 'Coupe', 'Coup\u00e9 par',
            'S\u2019appuie sur', 'Lui s\u2019appuie'],
@@ -391,7 +394,7 @@ RELATIONSHIPS = {
            '\u064a\u0633\u062a\u0646\u062f \u0625\u0644\u0649', '\u064a\u0633\u062a\u0646\u062f \u0639\u0644\u064a\u0647'],
     'ca': ['Igual a', 'Es lliga a', 'Cobreix', 'Cobert per',
            'Omple', 'Omplert per', 'Talla', 'Tallat per',
-           'S\u2019recolza en', 'Li es recolza'],
+           'Es recolza en', 'Se li recolza'],
     'ro': ['Egal cu', 'Se leag\u0103 de', 'Acoper\u0103', 'Acoperit de',
            'Umple', 'Umplut de', 'Taie', 'T\u0103iat de',
            'Se sprijin\u0103 pe', 'I se sprijin\u0103'],
@@ -405,6 +408,54 @@ RELATIONSHIPS = {
            'Wypełnia', 'Wypełniony przez', 'Przecina', 'Przecięty przez',
            'Opiera się o', 'Jest oparty przez'],
 }
+
+# ---------------------------------------------------------------------------
+# Earlier spellings of relationship terms (15 Dec 2026)
+# ---------------------------------------------------------------------------
+# The words above are STORED in users' databases (us_table.rapporti, as
+# [relation, us, area, site]) and travel in StratiGraph rooms. Spanish
+# «Le se apoya» and Catalan «S’recolza en» / «Li es recolza» were wrong
+# and are now «Se le apoya», «Es recolza en», «Se li recolza»; records
+# written before keep the old words (nothing rewrites them), so the old
+# spellings stay recognised everywhere: groups, inverses, term sets, the
+# combobox editor, the matrix, the checks and the s3dgraphy graft
+# (modules/s3dgraphy/sync). New entries get the current word.
+#: ``{lang: {index: (earlier spelling, …)}}``, same indices as RELATIONSHIPS.
+LEGACY_RELATIONSHIPS = {
+    'es': {9: ('Le se apoya',)},
+    'ca': {8: ('S’recolza en',), 9: ('Li es recolza',)},
+}
+
+#: earlier spelling -> current term of the same language and index
+RELATIONSHIP_ALIASES = {
+    _old: RELATIONSHIPS[_lang][_idx]
+    for _lang, _by_idx in LEGACY_RELATIONSHIPS.items()
+    for _idx, _olds in _by_idx.items()
+    for _old in _olds
+}
+_RELATIONSHIP_ALIASES_LOWER = {k.lower(): v for k, v in RELATIONSHIP_ALIASES.items()}
+
+
+def canonical_relationship(term):
+    """The current spelling of *term*: an earlier spelling (e.g. Spanish
+    «Le se apoya») gives its current word («Se le apoya»), case-insensitively;
+    any other value comes back unchanged."""
+    if not isinstance(term, str):
+        return term
+    key = term.strip()
+    return (RELATIONSHIP_ALIASES.get(key)
+            or _RELATIONSHIP_ALIASES_LOWER.get(key.lower())
+            or term)
+
+
+def relationship_spellings(lang, index):
+    """Every spelling of relationship *index* in *lang*: the current term
+    first, then its earlier spellings (for searches on stored text)."""
+    terms = RELATIONSHIPS.get(lang, RELATIONSHIPS['en'])
+    if lang not in RELATIONSHIPS:
+        lang = 'en'
+    return [terms[index]] + list(LEGACY_RELATIONSHIPS.get(lang, {}).get(index, ()))
+
 
 # Symbol operators appended after the 10 relationship terms
 _SYMBOL_OPS = ['>', '<', '<<', '>>', '<->', '']
@@ -435,11 +486,16 @@ for _lang, _terms in RELATIONSHIPS.items():
     for _a, _b in _INVERSE_PAIRS:
         INVERSE_MAP[_terms[_a]] = _terms[_b]
 INVERSE_MAP.update(_SYMBOL_INVERSES)
+# an earlier spelling has the inverse of its current word (in current words)
+for _old, _new in RELATIONSHIP_ALIASES.items():
+    INVERSE_MAP[_old] = INVERSE_MAP[_new]
 
 
 def get_inverse_relationship(term):
     """Return the inverse/reciprocal of *term*. Falls back to *term* itself."""
-    return INVERSE_MAP.get(term, term)
+    if term in INVERSE_MAP:
+        return INVERSE_MAP[term]
+    return INVERSE_MAP.get(canonical_relationship(term), term)
 
 
 # ---------------------------------------------------------------------------
@@ -448,11 +504,13 @@ def get_inverse_relationship(term):
 # Group by semantic index position across all languages.
 
 def _build_group(*indices):
-    """Build a set of all terms at the given indices across all languages."""
+    """Build a set of all terms at the given indices across all languages,
+    earlier spellings (LEGACY_RELATIONSHIPS) included."""
     s = set()
-    for terms in RELATIONSHIPS.values():
+    for lang, terms in RELATIONSHIPS.items():
         for i in indices:
             s.add(terms[i])
+            s.update(LEGACY_RELATIONSHIPS.get(lang, {}).get(i, ()))
     return frozenset(s)
 
 
@@ -556,6 +614,7 @@ def is_supports_group(term):
 ALL_RELATIONSHIP_TERMS = set()
 for _terms in RELATIONSHIPS.values():
     ALL_RELATIONSHIP_TERMS.update(_terms)
+ALL_RELATIONSHIP_TERMS.update(RELATIONSHIP_ALIASES)
 ALL_RELATIONSHIP_TERMS = frozenset(ALL_RELATIONSHIP_TERMS)
 
 
@@ -568,3 +627,7 @@ for _terms in RELATIONSHIPS.values():
     for _t in _terms:
         if _t not in RELATIONSHIP_TYPES:
             RELATIONSHIP_TYPES.append(_t)
+# earlier spellings, still in stored records (after the current terms)
+for _t in RELATIONSHIP_ALIASES:
+    if _t not in RELATIONSHIP_TYPES:
+        RELATIONSHIP_TYPES.append(_t)

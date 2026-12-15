@@ -11861,22 +11861,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="918"/>
         <source>allow</source>
-        <translation>permetti</translation>
+        <translation>allow</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="923"/>
         <source>prefer</source>
-        <translation>preferisci</translation>
+        <translation>prefer</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="928"/>
         <source>require</source>
-        <translation>richiedi</translation>
+        <translation>require</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="933"/>
         <source>disable</source>
-        <translation>disabilita</translation>
+        <translation>disable</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1082"/>
@@ -11901,7 +11901,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1729"/>
         <source>POTTERY</source>
-        <translation>CERAMICA</translation>
+        <translation>POTTERY</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2264"/>

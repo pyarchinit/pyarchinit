@@ -1,7 +1,7 @@
 import datetime
 from datetime import date
 from xml.sax.saxutils import escape as _xml_escape
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -305,8 +305,8 @@ class NumberedCanvas_USsheet(canvas.Canvas):
             canvas.Canvas.showPage(self)
         canvas.Canvas.save(self)
     def draw_page_number(self, page_count):
-        self.setFont("Helvetica", 8)
-        self.drawRightString(200*mm, 20*mm, page_label(self._pageNumber, page_count)) #scheda us verticale 200mm x 20 mm
+        self.setFont(label_font(getattr(self, "pdf_lang", None), "Helvetica"), 8)
+        self.drawRightString(200*mm, 20*mm, page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None))) #scheda us verticale 200mm x 20 mm
 class NumberedCanvas_USindex(canvas.Canvas):
     def __init__(self, *args, **kwargs):
         canvas.Canvas.__init__(self, *args, **kwargs)
@@ -325,8 +325,8 @@ class NumberedCanvas_USindex(canvas.Canvas):
             canvas.Canvas.showPage(self)
         canvas.Canvas.save(self)
     def draw_page_number(self, page_count):
-        self.setFont("Helvetica", 8)
-        self.drawRightString(270*mm, 10*mm, page_label(self._pageNumber, page_count)) #scheda us verticale 200mm x 20 mm
+        self.setFont(label_font(getattr(self, "pdf_lang", None), "Helvetica"), 8)
+        self.drawRightString(270*mm, 10*mm, page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None))) #scheda us verticale 200mm x 20 mm
 class single_pottery_pdf_sheet:
     def __init__(self, data):
         #self.id_dive=data[0]
@@ -406,6 +406,10 @@ class single_pottery_pdf_sheet:
         styTitoloComponenti.spaceAfter = 20
         styTitoloComponenti.fontSize = 6
         styTitoloComponenti.alignment = 1  # CENTER
+        # Cambria (15 Dec 2026) like the other sheets: Helvetica drew Polish,
+        # Romanian or Greek letters of the values as empty boxes
+        for sty in (stylogo, styInt, styNormal, styDescrizione, styUnitaTipo, styTitoloComponenti):
+            sty.fontName = POLISH_FONT
         intestazione = Paragraph("<b>Archaeological Underwater Survey - POTTERY FORM<br/>" + "</b>", styInt)
         home = os.environ['PYARCHINIT_HOME']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
@@ -572,6 +576,10 @@ class single_pottery_pdf_sheet:
         styTitoloComponenti.spaceAfter = 20
         styTitoloComponenti.fontSize = 6
         styTitoloComponenti.alignment = 1  # CENTER
+        # Cambria (15 Dec 2026) like the Polish sheet: Helvetica drew Polish,
+        # Romanian or Greek letters of the values as empty boxes
+        for sty in (stylogo, styInt, styNormal, styDescrizione, styUnitaTipo, styTitoloComponenti):
+            sty.fontName = POLISH_FONT
         intestazione = Paragraph("<b>Ricognizione Archeologica Subacquea - SCHEDA CERAMICA<br/>" + "</b>", styInt)
         home = os.environ['PYARCHINIT_HOME']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
@@ -717,6 +725,10 @@ class single_pottery_pdf_sheet:
         styTitoloComponenti.spaceAfter = 20
         styTitoloComponenti.fontSize = 6
         styTitoloComponenti.alignment = 1  # CENTER
+        # Cambria (15 Dec 2026) like the other sheets: Helvetica drew Polish,
+        # Romanian or Greek letters of the values as empty boxes
+        for sty in (stylogo, styInt, styNormal, styDescrizione, styUnitaTipo, styTitoloComponenti):
+            sty.fontName = POLISH_FONT
         intestazione = Paragraph("<b>Archäologische Unterwasservermessung - KERAMIK FORMULAR<br/>" + "</b>", styInt)
         home = os.environ['PYARCHINIT_HOME']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
@@ -866,6 +878,10 @@ class single_pottery_pdf_sheet:
         styTitoloComponenti.spaceAfter = 20
         styTitoloComponenti.fontSize = 6
         styTitoloComponenti.alignment = 1  # CENTER
+        # Cambria (15 Dec 2026) like the other sheets: Helvetica drew Polish,
+        # Romanian or Greek letters of the values as empty boxes
+        for sty in (stylogo, styInt, styNormal, styDescrizione, styUnitaTipo, styTitoloComponenti):
+            sty.fontName = POLISH_FONT
         intestazione = Paragraph("<b>Prospection Archéologique Sous-marine - FICHE CÉRAMIQUE<br/>" + "</b>", styInt)
         home = os.environ['PYARCHINIT_HOME']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
@@ -1011,6 +1027,10 @@ class single_pottery_pdf_sheet:
         styTitoloComponenti.spaceAfter = 20
         styTitoloComponenti.fontSize = 6
         styTitoloComponenti.alignment = 1  # CENTER
+        # Cambria (15 Dec 2026) like the other sheets: Helvetica drew Polish,
+        # Romanian or Greek letters of the values as empty boxes
+        for sty in (stylogo, styInt, styNormal, styDescrizione, styUnitaTipo, styTitoloComponenti):
+            sty.fontName = POLISH_FONT
         intestazione = Paragraph("<b>Prospección Arqueológica Subacuática - FICHA CERÁMICA<br/>" + "</b>", styInt)
         home = os.environ['PYARCHINIT_HOME']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
@@ -1389,6 +1409,10 @@ class single_pottery_pdf_sheet:
         styTitoloComponenti.spaceAfter = 20
         styTitoloComponenti.fontSize = 6
         styTitoloComponenti.alignment = 1  # CENTER
+        # Cambria (15 Dec 2026) like the other sheets: Helvetica drew Polish,
+        # Romanian or Greek letters of the values as empty boxes
+        for sty in (stylogo, styInt, styNormal, styDescrizione, styUnitaTipo, styTitoloComponenti):
+            sty.fontName = POLISH_FONT
         intestazione = Paragraph("<b>Prospecció Arqueològica Subaquàtica - FITXA CERÀMICA<br/>" + "</b>", styInt)
         home = os.environ['PYARCHINIT_HOME']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
@@ -1884,7 +1908,7 @@ class generate_POTTERY_pdf:
         filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Scheda_Ceramica.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(elements, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'it'))
         f.close()
 
     def build_POTTERY_sheets_de(self, records):
@@ -1897,7 +1921,7 @@ class generate_POTTERY_pdf:
         filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Keramik_Formular.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(elements, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'de'))
         f.close()
 
     def build_POTTERY_sheets_en(self, records):
@@ -1910,7 +1934,7 @@ class generate_POTTERY_pdf:
         filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Pottery_Sheet.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(elements, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'en'))
         f.close()
 
     def build_POTTERY_sheets_fr(self, records):
@@ -1923,7 +1947,7 @@ class generate_POTTERY_pdf:
         filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Fiche_Ceramique.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(elements, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'fr'))
         f.close()
 
     def build_POTTERY_sheets_es(self, records):
@@ -1936,7 +1960,7 @@ class generate_POTTERY_pdf:
         filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Ficha_Ceramica.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(elements, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'es'))
         f.close()
 
     def build_POTTERY_sheets_ar(self, records):
@@ -1949,7 +1973,7 @@ class generate_POTTERY_pdf:
         filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Bitaqa_Fakhar.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(elements, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'ar'))
         f.close()
 
     def build_POTTERY_sheets_ca(self, records):
@@ -1962,7 +1986,7 @@ class generate_POTTERY_pdf:
         filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Fitxa_Ceramica.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(elements, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'ca'))
         f.close()
 
     def build_POTTERY_sheets_pl(self, records):
@@ -1975,7 +1999,7 @@ class generate_POTTERY_pdf:
         filename = ('%s%s%s') % (self.PDF_path, os.sep, 'Karta_Ceramiki.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(elements, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'pl'))
         f.close()
 
     def _build_POTTERY_sheets_labels(self, records, lang):
@@ -1986,7 +2010,7 @@ class generate_POTTERY_pdf:
             elements.append(PageBreak())
         filename = ('%s%s%s') % (self.PDF_path, os.sep, POTTERY_LABELS[lang]['file'])
         with open(filename, "wb") as f:
-            SimpleDocTemplate(f, pagesize=A4).build(elements, canvasmaker=NumberedCanvas_USsheet)
+            SimpleDocTemplate(f, pagesize=A4).build(elements, canvasmaker=lang_canvas(NumberedCanvas_USsheet, lang))
         return filename
 
     def build_POTTERY_sheets_ro(self, records):
@@ -2000,6 +2024,30 @@ class generate_POTTERY_pdf:
     def build_POTTERY_sheets_el(self, records):
         """Greek version"""
         return self._build_POTTERY_sheets_labels(records, 'el')
+
+    # Blank sheet to fill in by hand (15 Dec 2026)
+    BLANK_FILES = {'it': 'Scheda_Ceramica.pdf', 'de': 'Keramik_Formular.pdf', 'en': 'Pottery_Sheet.pdf',
+                   'fr': 'Fiche_Ceramique.pdf', 'es': 'Ficha_Ceramica.pdf', 'ar': 'Bitaqa_Fakhar.pdf',
+                   'ca': 'Fitxa_Ceramica.pdf', 'pl': 'Karta_Ceramiki.pdf'}
+
+    def build_POTTERY_sheets_blank(self, lang):
+        """The pottery sheet of ``lang`` with every field empty, filling the
+        page: the description takes most of the free height, every other
+        field at least one handwritten line. Written as
+        «<sheet>_<blank>.pdf»; returns the path."""
+        from .pdf_blank_sheet import FillFrame, Grow, HAND_LINE, blank_record, write_blank_pdf
+        from .pdf_lang_builder import pdf_builder, pdf_lang
+        lang = pdf_lang(lang)
+        sheet = single_pottery_pdf_sheet(blank_record(36))
+        sheet.datestrfdate = lambda: ''
+        if lang == 'it':
+            table = sheet.create_sheet_it()
+        else:
+            table = pdf_builder(sheet, 'create_sheet', lang)()
+        name = self.BLANK_FILES.get(lang) or POTTERY_LABELS.get(lang, POTTERY_LABELS['ro'])['file']
+        page = FillFrame([table], [Grow(rows=(-1,), floor=HAND_LINE + 13.5)])
+        return write_blank_pdf(self.PDF_path, name, lang, [page],
+                               lang_canvas(NumberedCanvas_USsheet, lang), pagesize=A4)
 
     def _list_heading(self, lang, title, sito=None):
         """Logo-less heading paragraph of a pottery list (title, site, date)."""
@@ -2047,7 +2095,7 @@ class generate_POTTERY_pdf:
         filename = ('%s%s%s') % (self.PDF_path, os.sep, L['index_file'])
         with open(filename, "wb") as f:
             doc = SimpleDocTemplate(f, pagesize=(29*cm, 21*cm), showBoundary=0)
-            doc.build(lst, canvasmaker=NumberedCanvas_USindex)
+            doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USindex, lang))
         return filename
 
     def _build_index_Foto(self, records, sito, lang, thumbnail):
@@ -2082,7 +2130,7 @@ class generate_POTTERY_pdf:
             dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second, ".pdf")
         with open(filename, "wb") as f:
             doc = SimpleDocTemplate(f, pagesize=A4)
-            doc.build(lst, canvasmaker=NumberedCanvas_USsheet)
+            doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USsheet, lang))
         return filename
 
     def build_index_Foto_2(self, records, sito, lang=None):

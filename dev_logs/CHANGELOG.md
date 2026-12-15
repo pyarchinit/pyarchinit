@@ -5,6 +5,32 @@
 
 ---
 
+## [feat] - 2026-12-15 — Schede vuote da compilare a mano, termini corretti — 5.26.0-alpha
+
+#### Added / Aggiunto
+- **Pulsante «Scheda vuota»** (11 lingue) accanto all'esportazione PDF in US/USM, Individui, Periodizzazione, Struttura (scheda AR), Tomba, UT, Archeozoologia (azione nella barra), Reperti (scheda + scheda A5), Campioni, Documentazione, Lapidei, TMA. La scheda esce nella lingua della finestra, senza valori né segnaposti («None», «[]», «-», date, immagini); ogni campo ha almeno 0,8 cm per scrivere a mano e i campi di testo libero si allungano fino al margine inferiore di ogni pagina; nessuna riga tagliata fra pagine. US: due file (stratigrafica e muraria). Nome del file = quello normale + `_vuota`/`_blank`/`_leer`… (`pdf_blank_sheet.blank_file_name`), così non sovrascrive mai una scheda compilata.
+- `modules/utility/pdf_blank_sheet.py` (pulsante, `grow_rows`, `fill_rows`, `FillFrame`, `write_blank_pdf`) e `pdf_blank_export.py` (scheda costruita dal builder normale con un record vuoto, poi riempita pagina per pagina).
+- Guida 12 (Report e stampe) con la sezione sulle schede vuote in 11 lingue.
+
+#### Fixed / Corretto
+- **Numero di pagina nella lingua della scheda** (prima quella di QGIS): `pdf_page_label.lang_canvas`; greco «Σελ. 1 από 2» in Cambria (prima «1 / 2»), arabo «1 / 2».
+- **Rapporti in spagnolo e catalano**: «Se le apoya» (era «Le se apoya»), «Es recolza en» / «Se li recolza» (erano «S’recolza en» / «Li es recolza»). I termini vecchi restano riconosciuti ovunque (`RELATIONSHIP_ALIASES`, gruppi, inversi, ricerca, controllo rapporti, matrix, stanze StratiGraph senza differenze); i dati salvati non vengono riscritti.
+- **Greco**: sigla ΣΜ anche nelle finestre, nei layer GIS e nel thesaurus (ΣΕ resta accettato come alias); «Area» = Περιοχή nei PDF (Τομέας resta Settore).
+- **Rumeno** (`pyarchinit_plugin_ro_RO.ts`): 635 traduzioni corrette (es. Saggio «Înţelept» → «Sondaj», Datazione «Întâlniri» → «Datare», Calce «Lămâie verde» → «Var», Quota «Distribuie» → «Cotă»), ș ț con virgola; segnaposti `{database}`/`{host}`/`{diffs}` tradotti per errore (KeyError) ripristinati; nomi di mapper e sigle tornati come nel codice. `.qm` ricompilato.
+- **Scheda Reperti**: linea mancante fra descrizione e datazione; tedesco «Ausgrabungsstättesstätte»; scheda A5 con etichette tedesche (prima inglese).
+- **Ceramica**: tutte le lingue in Cambria (ł, ș, greco erano quadratini).
+- **Struttura AR**: il numero di pagina toccava l'ultima casella di una pagina piena.
+- **Strumento d'importazione** (Configurazione): usava il testo visibile delle voci come nome della tabella/mapper, e in 10 lingue quel testo era tradotto («CERAMICA», «ΟΛΑ», «TODOS») → importazione rotta. Ora ogni voce porta il suo codice (`modules/utility/combo_codes.py`, letto dal file .ui, quindi vale anche per voci future) e i cataloghi `.ts` delle 11 lingue rimettono i nomi originali; `check_table` sceglie la tabella dal mapper (prima per posizione, sfasata dopo TMA/TMA_MATERIALI: TMA mostrava i campi della ceramica). `sslmode` veniva salvato tradotto in config.cfg (libpq riceveva «permetti»): salvato per codice, i valori vecchi normalizzati anche in connessione; «Sperimentale» salvato come Si/No e Ναι/Sim/Tak/Da riconosciuti.
+- **Impostazioni matrix**: forme, stili, frecce e colori Graphviz erano tradotti («kasten», «tricou») e dot li rifiutava: ripristinati i valori originali.
+- **Greco**: USM = ΤΣΜ (era «ΤΚΕ» in layer, viste, ordinamenti e ricerca; ΤΚΕ resta accettato); 65 testi dell'interfaccia con «SU/US/WSU» latini ora in greco con ΣΜ/ΤΣΜ (la finestra Sito salva ΣΜ/ΤΣΜ; SU/WSU restano riconosciuti); «1 s»… «9 s» dell'età erano diventati «1 SU»; guide greche e pagina dei codici con ΣΜ/ΤΣΜ (177 sostituzioni).
+
+#### Known / Da sapere
+- La scheda PDF Ceramica è quella della ricognizione subacquea (ID immersione, profondità, recuperato, lavato…), copiata nel 2022: non corrisponde ai campi della finestra Pottery (impasto, classe, forma, decorazioni, Munsell, US, cassa, sacchetto). Per questo la sua esportazione resta disattivata e la finestra Pottery non ha il pulsante «Scheda vuota» (decisione del 15 dicembre).
+- Ricerca immagini (`tabs/Image_search.py`) usa il testo della voce «tipo di entità» come chiave: oggi funziona perché non è tradotta in nessun `.ts`, una traduzione futura la romperebbe.
+
+#### Verified / Verificato
+Schede vuote guardate come immagine in tutte le schede e in più lingue (it, de, fr, pt, ro, pl, el, ar), ogni pagina piena fino al margine (controllo geometrico e sui pixel nei test); esportazioni normali confrontate prima/dopo in 11 lingue: identiche salvo le correzioni volute. Test nuovi: `test_pdf_blank_sheets_A.py` 223, `test_pdf_blank_sheets_B.py` 180, `test_i18n_terms_fix.py` 36, `test_import_mapper_and_greek.py` 106; suite 3682 passati.
+
 ## [feat] - 2026-12-15 — PDF in francese, spagnolo, catalano, rumeno, portoghese e greco — 5.25.4-alpha
 
 #### Added / Aggiunto

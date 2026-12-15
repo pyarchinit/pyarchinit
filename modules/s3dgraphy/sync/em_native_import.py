@@ -520,6 +520,17 @@ def inverse_rapporto(segno: str) -> Optional[str]:
             if j >= len(termini):
                 return None
             return termini[j].lower() if minuscolo else termini[j]
+    # una grafia di prima (spagnolo «Le se apoya», catalano «S’recolza en»…,
+    # LEGACY_RELATIONSHIPS): l'inverso della parola di oggi (15 dic 2026)
+    try:
+        from ...utility.pyarchinit_i18n_stratigraphic import canonical_relationship
+        attuale = canonical_relationship(segno)
+    except Exception:                               # noqa: BLE001
+        attuale = segno
+    if attuale != segno:
+        inversa = inverse_rapporto(attuale)
+        if inversa is not None:
+            return inversa.lower() if minuscolo else inversa
     for parola, inversa in _INVERSI_IT.items():
         if parola.lower() == basso:
             return inversa.lower() if minuscolo else inversa

@@ -48,6 +48,7 @@ from ..modules.db.entities.TMA import TMA
 from ..modules.db.entities.TMA_MATERIALI import TMA_MATERIALI
 from ..modules.utility.pyarchinit_exp_Tmasheet_pdf import single_TMA_pdf, build_tma_list_pdf
 from ..modules.utility.pdf_lang_builder import pdf_builder
+from ..modules.utility.pdf_blank_sheet import add_blank_sheet_button
 from ..modules.utility.pyarchinit_tma_label_pdf import TMALabelPDF
 
 # Additional imports for media support
@@ -214,6 +215,12 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
         # Apply theme
         ThemeManager.apply_theme(self)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
+        # «Scheda vuota» (15 Dec 2026): the sheet with no values, to print
+        # and fill in by hand, next to the sheet's PDF button
+        try:
+            add_blank_sheet_button(self, self.pushButton_print, self.export_blank_sheet, self.L)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print('blank sheet button: %s' % e)
 
         self.currentLayerId = None
 
@@ -5011,6 +5018,14 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Database error: {str(e)}", QMessageBox.StandardButton.Ok)
     
+    def export_blank_sheet(self):
+        """«Scheda vuota»: the TMA sheet (ICCD layout, two pages) in the form's language with every
+        field empty and the page filled, to print and fill in by hand
+        (pdf_blank_sheet). Returns the paths, None on error."""
+        from ..modules.utility.pdf_blank_export import run_blank_export
+        from ..modules.utility.pyarchinit_exp_Tmasheet_pdf import build_tma_blank_pdf
+        return run_blank_export(self, self.L, lambda: [build_tma_blank_pdf(self.L)])
+
     def on_pushButton_print_pressed(self):
         """Handle print button click - show dialog to choose print type."""
         # Initialize filter states

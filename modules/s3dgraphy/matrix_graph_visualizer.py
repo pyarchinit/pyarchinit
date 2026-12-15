@@ -245,7 +245,7 @@ class MatrixGraphVisualizer:
             'UE': '#4CAF50', '\u03a3\u039c': '#4CAF50', 'JS': '#4CAF50',
             # USM equivalents (all languages) - Orange
             'USM': '#FF9800', 'WSU': '#FF9800', 'MSE': '#FF9800',
-            'UEM': '#FF9800', 'USZ': '#FF9800', '\u03a4\u03a3\u039c': '#FF9800',
+            'UEM': '#FF9800', 'USZ': '#FF9800', '\u03a4\u03a3\u039c': '#FF9800', '\u03a4\u039a\u0395': '#FF9800',  # ΤΚΕ, earlier Greek label
             'JSM': '#FF9800',
             # Other types
             'USF': '#2196F3', 'USD': '#795548', 'USR': '#9C27B0',

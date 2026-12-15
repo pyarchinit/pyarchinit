@@ -157,7 +157,7 @@ def test_inventory_a5_card(home, monkeypatch, lang):
     arabic = "القطعة:" if _arabic_ready() else "OBJECT:"         # English without the Arabic libraries
     assert m._a5_labels(lang)["object"] == {
         "it": "OGGETTO:", "pl": "PRZEDMIOT:", "ar": arabic, "fr": "OBJET :", "es": "OBJETO:", "ca": "OBJECTE:",
-        "ro": "OBIECT:", "pt": "OBJETO:", "el": "ΕΥΡΗΜΑ:"}.get(lang, "OBJECT:")
+        "ro": "OBIECT:", "pt": "OBJETO:", "el": "ΕΥΡΗΜΑ:", "de": "OBJEKT:"}.get(lang, "OBJECT:")
 
 
 # --------------------------------------------------------------------------- Campioni / Documentazione / Lapidei

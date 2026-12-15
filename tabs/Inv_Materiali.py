@@ -69,6 +69,7 @@ from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_exp_Findssheet_pdf import generate_reperti_pdf
 from ..modules.utility.pyarchinit_exp_Inventario_A5_pdf import generate_inventario_pdf_a5
 from ..modules.utility.pdf_lang_builder import pdf_builder, pdf_lang
+from ..modules.utility.pdf_blank_sheet import add_blank_sheet_button
 from ..modules.gis.pyarchinit_pyqgis import Pyarchinit_pyqgis
 from ..modules.utility.archaeological_data_mapping import ArchaeologicalDataMapper
 from ..gui.imageViewer import ImageViewer
@@ -786,7 +787,8 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
             "Ορισμός": "definizione",
             "Περιγραφή": "descrizione",
             "Περιοχή": "area",
-            "ΣΕ": "us",
+            "ΣΜ": "us",
+            "ΣΕ": "us",  # earlier label, still accepted
             "Πλυμένο": "lavato",
             "Κιβώτιο": "nr_cassa",
             "Τόπος φύλαξης": "luogo_conservazione",
@@ -827,7 +829,7 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
             "Ορισμός",
             "Περιγραφή",
             "Περιοχή",
-            "ΣΕ",
+            "ΣΜ",
             "Πλυμένο",
             "Κιβώτιο",
             "Τόπος φύλαξης",
@@ -1097,6 +1099,12 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
 
         self.iface = iface
         self.setupUi(self)
+        # «Scheda vuota» (15 Dec 2026): the sheet with no values, to print
+        # and fill in by hand, next to the sheet's PDF button
+        try:
+            add_blank_sheet_button(self, self.pushButton_print, self.export_blank_sheet, self.L)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print('blank sheet button: %s' % e)
 
         # Inietta il QLineEdit per il sub_inv (suffisso opzionale del numero inventario)
         # accanto a lineEdit_num_inv. Non modifichiamo il file .ui per evitare regressioni.
@@ -4841,6 +4849,15 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
     def _pdf_msg(self, key):
         msgs = self.PDF_EXPORT_MSG.get(self.L, {})
         return msgs.get(key, self.PDF_EXPORT_MSG['en'][key])
+
+    def export_blank_sheet(self):
+        """«Scheda vuota»: the finds sheet and the A5 card in the form's language with every
+        field empty and the page filled, to print and fill in by hand
+        (pdf_blank_sheet). Returns the paths, None on error."""
+        from ..modules.utility.pdf_blank_export import run_blank_export
+        return run_blank_export(self, self.L, lambda: [
+            generate_reperti_pdf().build_Finds_sheets_blank(self.L),
+            generate_inventario_pdf_a5().build_Inventario_a5_blank(pdf_lang(self.L))])
 
     def on_pushButton_print_pressed(self):
         """Sheets, box list + box labels, photo list, inventory list.

@@ -61,7 +61,9 @@ class PyArchInitPlugin(object):
                    'SITE_SET': ''
                   }
     # Positive values for EXPERIMENTAL setting in all supported languages
-    EXPERIMENTAL_YES_VALUES = ('Si', 'Yes', 'Ja', 'Oui', 'Sí', 'نعم', 'Sì')
+    # (since 5.26.0 the dialog saves 'Si'/'No'; the others are what earlier
+    # versions saved — keep in step with modules/utility/combo_codes.py)
+    EXPERIMENTAL_YES_VALUES = ('Si', 'Yes', 'Ja', 'Oui', 'Sí', 'نعم', 'Sì', 'Ναι', 'Sim', 'Tak', 'Da')
 
     def is_experimental_enabled(self):
         """Check if experimental features are enabled, regardless of language setting."""

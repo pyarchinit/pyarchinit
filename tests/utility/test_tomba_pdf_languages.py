@@ -87,7 +87,8 @@ def test_page_numbers_follow_the_language():
     assert page_label(1, 2, "it") == "Pag. 1 di 2"
     assert page_label(1, 2, "en") == "Page 1 of 2"
     assert page_label(3, 4, "pl") == "Str. 3 z 4"
-    assert page_label(1, 2, "el") == "1 / 2" and page_label(1, 2, "ar") == "1 / 2"
+    # Greek «Σελ. 1 από 2» since 15 Dec 2026 (drawn in Cambria); Arabic stays neutral
+    assert page_label(1, 2, "el") == "Σελ. 1 από 2" and page_label(1, 2, "ar") == "1 / 2"
 
 
 # --------------------------------------------------------------------------- Arabic (15 Dec 2026)

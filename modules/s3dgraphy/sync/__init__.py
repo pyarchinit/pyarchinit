@@ -132,6 +132,47 @@ def _graft_polish_terms(rapporti_mod) -> None:
         rapporti_mod.RAPPORTI_TO_EDGE_TYPE.setdefault(term.lower(), index_edge[i])
 
 
+def _graft_corrected_terms(rapporti_mod) -> None:
+    """Spanish «Se le apoya» and Catalan «Es recolza en» / «Se li recolza»
+    (15 Dec 2026, were «Le se apoya», «S’recolza en», «Li es recolza»; see
+    ``pyarchinit_i18n_stratigraphic.LEGACY_RELATIONSHIPS``) into the library
+    loaded now, until upstream carries them (upstream candidate): the
+    current words become the voices the ingestor writes in a Spanish /
+    Catalan row, and BOTH spellings parse to the same edge type, so a record
+    with the old word and one with the new give the same graph (a room
+    sees no difference). The old keys of ``RAPPORTI_TO_EDGE_TYPE`` are kept.
+    Idempotent."""
+    terms_by_lang = getattr(rapporti_mod, "_REL_TERMS_BY_LANG", None)
+    index_edge = getattr(rapporti_mod, "_REL_INDEX_EDGE_TYPE", None)
+    to_edge = getattr(rapporti_mod, "RAPPORTI_TO_EDGE_TYPE", None)
+    if not (isinstance(terms_by_lang, dict) and index_edge and isinstance(to_edge, dict)):
+        return
+    try:
+        from ...utility.pyarchinit_i18n_stratigraphic import (
+            LEGACY_RELATIONSHIPS, RELATIONSHIPS)
+    except Exception:                               # noqa: BLE001
+        try:
+            from modules.utility.pyarchinit_i18n_stratigraphic import (
+                LEGACY_RELATIONSHIPS, RELATIONSHIPS)
+        except Exception:                           # noqa: BLE001
+            return
+    for lang, by_index in LEGACY_RELATIONSHIPS.items():
+        terms = terms_by_lang.get(lang)
+        if not terms:
+            continue
+        terms = list(terms)
+        for index, olds in by_index.items():
+            if index >= len(terms) or index >= len(index_edge):
+                continue
+            new = RELATIONSHIPS[lang][index]
+            edge = index_edge[index]
+            for old in olds:
+                to_edge.setdefault(old.lower(), edge)
+            to_edge.setdefault(new.lower(), edge)
+            terms[index] = new
+        terms_by_lang[lang] = tuple(terms)
+
+
 def _graft_polish_unit_codes(rapporti_mod) -> None:
     """Polish unit codes JS / JSM (``UNIT_TYPE_ABBREV['pl']``) next to the
     other languages' SU / SE / UE / ΣΜ … in the library's tables, until
@@ -201,6 +242,7 @@ def graft_polish() -> None:
         return
     _graft_polish_terms(rapporti_mod)
     _graft_polish_unit_codes(rapporti_mod)
+    _graft_corrected_terms(rapporti_mod)
 
 
 graft_polish()

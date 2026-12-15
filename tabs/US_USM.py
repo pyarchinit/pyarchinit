@@ -115,6 +115,7 @@ from ..modules.gis.pyarchinit_pyqgis import Pyarchinit_pyqgis, Order_layer_v2, O
 from ..modules.utility.delegateComboBox import ComboBoxDelegate
 from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_exp_USsheet_pdf import generate_US_pdf
+from ..modules.utility.pdf_blank_sheet import add_blank_sheet_button
 from ..modules.db.concurrency_manager import ConcurrencyManager, RecordLockIndicator
 from ..modules.db.permission_handler import PermissionHandler
 from ..modules.utility.pyarchinit_print_utility import Print_utility
@@ -4716,7 +4717,7 @@ class RAGQueryDialog(QDialog):
             'window_title': "Ερώτημα Βάσης Δεδομένων με AI (RAG)",
             'instructions': "Ρωτήστε την αρχαιολογική βάση δεδομένων σε φυσική γλώσσα. Μπορείτε να ζητήσετε αναλύσεις, στατιστικά, γραφήματα και πίνακες.",
             'query_group': "Ερώτημα",
-            'placeholder': "Παραδείγματα:\n- Εμφάνιση πίνακα με όλες τις ΣΕ της θέσης X ταξινομημένες κατά περίοδο\n- Δημιουργία ραβδογράμματος υλικών ανά τυπολογία\n- Υπολογισμός στατιστικών για κεραμικά ευρήματα ανά ζώνη ανασκαφής\n- Ανάλυση στρωματογραφικών σχέσεων της ζώνης Α",
+            'placeholder': "Παραδείγματα:\n- Εμφάνιση πίνακα με όλες τις ΣΜ της θέσης X ταξινομημένες κατά περίοδο\n- Δημιουργία ραβδογράμματος υλικών ανά τυπολογία\n- Υπολογισμός στατιστικών για κεραμικά ευρήματα ανά ζώνη ανασκαφής\n- Ανάλυση στρωματογραφικών σχέσεων της ζώνης Α",
             'execute': "Εκτέλεση Ερωτήματος",
             'clear': "Καθαρισμός",
             'model_label': "Μοντέλο:",
@@ -4731,8 +4732,8 @@ class RAGQueryDialog(QDialog):
             'tab_chart': "Γράφημα",
             'tab_media': "Μέσα",
             'tab_map': "Χάρτης",
-            'media_label': "Μέσα σχετικά με τις ΣΕ που βρέθηκαν:",
-            'no_media': "Δεν βρέθηκαν μέσα.\n\nΤα μέσα θα εμφανιστούν όταν το ερώτημα AI\nβρει ΣΕ που έχουν συσχετισμένες εικόνες στη βάση δεδομένων\n(πίνακας MEDIATOENTITY).",
+            'media_label': "Μέσα σχετικά με τις ΣΜ που βρέθηκαν:",
+            'no_media': "Δεν βρέθηκαν μέσα.\n\nΤα μέσα θα εμφανιστούν όταν το ερώτημα AI\nβρει ΣΜ που έχουν συσχετισμένες εικόνες στη βάση δεδομένων\n(πίνακας MEDIATOENTITY).",
             'show_on_map': "Εμφάνιση στον κύριο χάρτη",
             'show_on_map_tip': "Επισήμανση αποτελεσμάτων στον χάρτη QGIS",
             'dedicated_map': "Αποκλειστικό παράθυρο χάρτη",
@@ -4740,8 +4741,8 @@ class RAGQueryDialog(QDialog):
             'zoom_results': "Εστίαση στα Αποτελέσματα",
             'highlight': "Επισήμανση",
             'clear_highlight': "Αφαίρεση Επισήμανσης",
-            'map_info': "Τα αποτελέσματα του ερωτήματος θα εμφανιστούν στον κύριο χάρτη QGIS.\nΕπιλέξτε τις παραπάνω επιλογές για να ελέγξετε την απεικόνιση.\n\nΧρησιμοποιήστε 'Εστίαση στα Αποτελέσματα' για να κεντράρετε τον χάρτη στις εγγραφές.\nΧρησιμοποιήστε 'Επισήμανση' για να επισημάνετε τις ΣΕ στον χάρτη.",
-            'us_col_us': "ΣΕ", 'us_col_area': "Ζώνη", 'us_col_type': "Τύπος", 'us_col_period': "Περίοδος",
+            'map_info': "Τα αποτελέσματα του ερωτήματος θα εμφανιστούν στον κύριο χάρτη QGIS.\nΕπιλέξτε τις παραπάνω επιλογές για να ελέγξετε την απεικόνιση.\n\nΧρησιμοποιήστε 'Εστίαση στα Αποτελέσματα' για να κεντράρετε τον χάρτη στις εγγραφές.\nΧρησιμοποιήστε 'Επισήμανση' για να επισημάνετε τις ΣΜ στον χάρτη.",
+            'us_col_us': "ΣΜ", 'us_col_area': "Ζώνη", 'us_col_type': "Τύπος", 'us_col_period': "Περίοδος",
             'export_text': "Εξαγωγή Κειμένου",
             'export_csv': "Εξαγωγή Πίνακα (CSV)",
             'export_excel': "Εξαγωγή Excel",
@@ -9162,7 +9163,8 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             ID_TABLE: ID_TABLE,
             "Θέση": "sito",
             "Περιοχή": "area",
-            "ΣΕ": "us",
+            "ΣΜ": "us",
+            "ΣΕ": "us",  # earlier label, still accepted
             "Στρωματογραφικός ορισμός": "d_stratigrafica",
             "Ερμηνευτικός ορισμός": "d_interpretativa",
             "Περιγραφή": "descrizione",
@@ -9191,14 +9193,17 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             "Συνοπτική δομική μονάδα": "un_ed_riass",
             "Επαναχρησιμοποίηση": "reimp",
             "Τοποθέτηση": "posa_opera",
-            "Ελάχιστο υψόμετρο ΤΚΕ": "quota_min_usm",
-            "Μέγιστο υψόμετρο ΤΚΕ": "quota_max_usm",
+            "Ελάχιστο υψόμετρο ΤΣΜ": "quota_min_usm",
+            "Ελάχιστο υψόμετρο ΤΚΕ": "quota_min_usm",  # earlier label, still accepted
+            "Μέγιστο υψόμετρο ΤΣΜ": "quota_max_usm",
+            "Μέγιστο υψόμετρο ΤΚΕ": "quota_max_usm",  # earlier label, still accepted
             "Συνεκτικότητα συνδετικού": "cons_legante",
             "Χρώμα συνδετικού": "col_legante",
             "Αδρανή συνδετικού": "aggreg_legante",
             "Συνεκτικότητα-Υφή": "con_text_mat",
             "Χρώμα υλικού": "col_materiale",
-            "Εγκλείσματα υλικών ΤΚΕ": "inclusi_materiali_usm",
+            "Εγκλείσματα υλικών ΤΣΜ": "inclusi_materiali_usm",
+            "Εγκλείσματα υλικών ΤΚΕ": "inclusi_materiali_usm",  # earlier label, still accepted
             "Αρ. γενικού καταλόγου": "n_catalogo_generale",
             "Αρ. εσωτερικού καταλόγου": "n_catalogo_interno",
             "Αρ. διεθνούς καταλόγου": "n_catalogo_internazionale",
@@ -9226,22 +9231,35 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             "Επίπλευση": "flottazione",
             "Κοσκίνισμα": "setacciatura",
             "Αξιοπιστία": "affidabilita",
-            "Διευθυντής ΣΕ": "direttore_us",
-            "Υπεύθυνος ΣΕ": "responsabile_us",
+            "Διευθυντής ΣΜ": "direttore_us",
+            "Υπεύθυνος ΣΜ": "responsabile_us",
+            "Διευθυντής ΣΕ": "direttore_us",  # earlier label, still accepted
+            "Υπεύθυνος ΣΕ": "responsabile_us",  # earlier label, still accepted
             "Κωδικός φορέα": "cod_ente_schedatore",
             "Ημ. ανίχνευσης": "data_rilevazione",
             "Ημ. επεξεργασίας": "data_rielaborazione",
-            "Μήκος ΤΚΕ": "lunghezza_usm",
-            "Ύψος ΤΚΕ": "altezza_usm",
-            "Πάχος ΤΚΕ": "spessore_usm",
-            "Τεχνική τοιχοποιίας ΤΚΕ": "tecnica_muraria_usm",
-            "Μέτρο ΤΚΕ": "modulo_usm",
-            "Δείγματα κονιάματος ΤΚΕ": "campioni_malta_usm",
-            "Δείγματα πλίνθων ΤΚΕ": "campioni_mattone_usm",
-            "Δείγματα λίθων ΤΚΕ": "campioni_pietra_usm",
-            "Προέλευση υλικών ΤΚΕ": "provenienza_materiali_usm",
-            "Κριτήρια διάκρισης ΤΚΕ": "criteri_distinzione_usm",
-            "Πρωτογενής χρήση ΤΚΕ": "uso_primario_usm"
+            "Μήκος ΤΣΜ": "lunghezza_usm",
+            "Μήκος ΤΚΕ": "lunghezza_usm",  # earlier label, still accepted
+            "Ύψος ΤΣΜ": "altezza_usm",
+            "Ύψος ΤΚΕ": "altezza_usm",  # earlier label, still accepted
+            "Πάχος ΤΣΜ": "spessore_usm",
+            "Πάχος ΤΚΕ": "spessore_usm",  # earlier label, still accepted
+            "Τεχνική τοιχοποιίας ΤΣΜ": "tecnica_muraria_usm",
+            "Τεχνική τοιχοποιίας ΤΚΕ": "tecnica_muraria_usm",  # earlier label, still accepted
+            "Μέτρο ΤΣΜ": "modulo_usm",
+            "Μέτρο ΤΚΕ": "modulo_usm",  # earlier label, still accepted
+            "Δείγματα κονιάματος ΤΣΜ": "campioni_malta_usm",
+            "Δείγματα κονιάματος ΤΚΕ": "campioni_malta_usm",  # earlier label, still accepted
+            "Δείγματα πλίνθων ΤΣΜ": "campioni_mattone_usm",
+            "Δείγματα πλίνθων ΤΚΕ": "campioni_mattone_usm",  # earlier label, still accepted
+            "Δείγματα λίθων ΤΣΜ": "campioni_pietra_usm",
+            "Δείγματα λίθων ΤΚΕ": "campioni_pietra_usm",  # earlier label, still accepted
+            "Προέλευση υλικών ΤΣΜ": "provenienza_materiali_usm",
+            "Προέλευση υλικών ΤΚΕ": "provenienza_materiali_usm",  # earlier label, still accepted
+            "Κριτήρια διάκρισης ΤΣΜ": "criteri_distinzione_usm",
+            "Κριτήρια διάκρισης ΤΚΕ": "criteri_distinzione_usm",  # earlier label, still accepted
+            "Πρωτογενής χρήση ΤΣΜ": "uso_primario_usm",
+            "Πρωτογενής χρήση ΤΚΕ": "uso_primario_usm"  # earlier label, still accepted
         }
     elif L=='pl':
         CONVERSION_DICT = {
@@ -10196,7 +10214,7 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             ID_TABLE,
             "Θέση",
             "Περιοχή",
-            "ΣΕ",
+            "ΣΜ",
             "Στρωματογραφικός ορισμός",
             "Ερμηνευτικός ορισμός",
             "Περιγραφή",
@@ -10225,14 +10243,14 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             "Συνοπτική δομική μονάδα",
             "Επαναχρησιμοποίηση",
             "Τοποθέτηση",
-            "Ελάχιστο υψόμετρο ΤΚΕ",
-            "Μέγιστο υψόμετρο ΤΚΕ",
+            "Ελάχιστο υψόμετρο ΤΣΜ",
+            "Μέγιστο υψόμετρο ΤΣΜ",
             "Συνεκτικότητα συνδετικού",
             "Χρώμα συνδετικού",
             "Αδρανή συνδετικού",
             "Συνεκτικότητα-Υφή",
             "Χρώμα υλικού",
-            "Εγκλείσματα υλικών ΤΚΕ",
+            "Εγκλείσματα υλικών ΤΣΜ",
             "Αρ. γενικού καταλόγου",
             "Αρ. εσωτερικού καταλόγου",
             "Αρ. διεθνούς καταλόγου",
@@ -10260,22 +10278,22 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
             "Επίπλευση",
             "Κοσκίνισμα",
             "Αξιοπιστία",
-            "Διευθυντής ΣΕ",
-            "Υπεύθυνος ΣΕ",
+            "Διευθυντής ΣΜ",
+            "Υπεύθυνος ΣΜ",
             "Κωδικός φορέα",
             "Ημ. ανίχνευσης",
             "Ημ. επεξεργασίας",
-            "Μήκος ΤΚΕ",
-            "Ύψος ΤΚΕ",
-            "Πάχος ΤΚΕ",
-            "Τεχνική τοιχοποιίας ΤΚΕ",
-            "Μέτρο ΤΚΕ",
-            "Δείγματα κονιάματος ΤΚΕ",
-            "Δείγματα πλίνθων ΤΚΕ",
-            "Δείγματα λίθων ΤΚΕ",
-            "Προέλευση υλικών ΤΚΕ",
-            "Κριτήρια διάκρισης ΤΚΕ",
-            "Πρωτογενής χρήση ΤΚΕ",
+            "Μήκος ΤΣΜ",
+            "Ύψος ΤΣΜ",
+            "Πάχος ΤΣΜ",
+            "Τεχνική τοιχοποιίας ΤΣΜ",
+            "Μέτρο ΤΣΜ",
+            "Δείγματα κονιάματος ΤΣΜ",
+            "Δείγματα πλίνθων ΤΣΜ",
+            "Δείγματα λίθων ΤΣΜ",
+            "Προέλευση υλικών ΤΣΜ",
+            "Κριτήρια διάκρισης ΤΣΜ",
+            "Πρωτογενής χρήση ΤΣΜ",
     ]
     elif L == 'pl':
         SORT_ITEMS = [
@@ -10638,6 +10656,12 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
 
         # Add theme toggle button (positioned in top-right corner)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
+        # «Scheda vuota» (15 Dec 2026): the sheet with no values, to print
+        # and fill in by hand, next to the sheet's PDF button
+        try:
+            add_blank_sheet_button(self, self.pushButton_print, self.export_blank_sheet, self.L)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print('blank sheet button: %s' % e)
 
         self.setAcceptDrops(True)
 
@@ -20603,6 +20627,13 @@ DATABASE SCHEMA KNOWLEDGE:
                "Wykazu zdjęć nie można wyeksportować: brak oznaczonych zdjęć.", "UWAGA"),
     }
 
+    def export_blank_sheet(self):
+        """«Scheda vuota»: the stratigraphic and the masonry unit sheets (two files) in the form's language with every field
+        empty and the pages filled, to print and fill in by hand
+        (pdf_blank_export). Returns the paths, None on error."""
+        from ..modules.utility.pdf_blank_export import run_blank_export
+        return run_blank_export(self, self.L, lambda: generate_US_pdf().build_US_blank_sheets_lang(self.L))
+
     def on_pushButton_print_pressed(self):
         """SU sheets, SU list and the two photo lists in every UI language
         (14 Dec 2026): before, ro/pt/el exported nothing, fr/es/ar/ca/pl
@@ -20901,13 +20932,14 @@ DATABASE SCHEMA KNOWLEDGE:
                     # language but Italian): Covers/Fills/Cuts/Abuts are
                     # «post», their inverses «ante», Same as/Connected to
                     # «contemp». Before, English words only (and 'Fill').
-                    from modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS as _RELS
-                    _terms = _RELS.get(self.L, _RELS['en'])
+                    # (earlier spellings too: Spanish «Le se apoya»…)
+                    from modules.utility.pyarchinit_i18n_stratigraphic import relationship_spellings
 
                     def _rel_like(indices):
                         return " OR ".join(
-                            "col LIKE '[''" + _terms[i].replace("'", "''") + "'',%'"
-                            for i in indices)
+                            "col LIKE '[''" + t.replace("'", "''") + "'',%'"
+                            for i in indices
+                            for t in relationship_spellings(self.L, i))
                     cur2.execute("""WITH cte AS
                         ( SELECT rowid ,
                        SUBSTR(rapporti,  1, INSTR(rapporti || ';', ';') -1) col,
@@ -23122,9 +23154,13 @@ DATABASE SCHEMA KNOWLEDGE:
 
                             # Check if the reciprocal relationship exists
                             reciprocal_found = False
+                            # an earlier spelling (Spanish «Le se apoya»…) is
+                            # the same relation as its current word
+                            from modules.utility.pyarchinit_i18n_stratigraphic import (
+                                canonical_relationship as _canon_rel)
                             for check_rapp in rapporti_check:
                                 if (len(check_rapp) >= 4 and
-                                        check_rapp[0] == rapp_converted and
+                                        _canon_rel(check_rapp[0]) == _canon_rel(rapp_converted) and
                                         str(check_rapp[1]) == str(us) and
                                         str(check_rapp[2]) == str(rec.area)):
                                     reciprocal_found = True
@@ -26747,7 +26783,8 @@ DATABASE SCHEMA KNOWLEDGE:
             QSizePolicy)
         from qgis.PyQt.QtCore import Qt
         from modules.utility.pyarchinit_i18n_stratigraphic import (
-            RELATIONSHIPS, INVERSE_MAP, get_inverse_relationship)
+            RELATIONSHIPS, INVERSE_MAP, get_inverse_relationship,
+            canonical_relationship)
 
         if not self.DATA_LIST:
             QMessageBox.warning(self,
@@ -26934,7 +26971,7 @@ DATABASE SCHEMA KNOWLEDGE:
                                                 for dr in rows:
                                                     if (dr[1] == str(rec.us) and
                                                         dr[2] == str(rec.area) and
-                                                        dr[0] == inv_rel):
+                                                        canonical_relationship(dr[0]) == canonical_relationship(inv_rel)):
                                                         dup = True
                                                         break
                                                 if not dup:
@@ -27004,7 +27041,8 @@ DATABASE SCHEMA KNOWLEDGE:
                                 for item in parsed_r:
                                     if isinstance(item, (list, tuple)) and len(item) >= 2:
                                         rel_type = str(item[0])
-                                        if rel_type == selected:
+                                        # an earlier spelling (Spanish «Le se apoya»…) too
+                                        if canonical_relationship(rel_type) == selected:
                                             target_us = str(item[1])
                                             target_area = str(item[2]) if len(item) > 2 else str(rec.area)
                                             target_sito = str(item[3]) if len(item) > 3 else str(rec.sito)
@@ -27067,7 +27105,7 @@ DATABASE SCHEMA KNOWLEDGE:
                         if not isinstance(rapporti_list, list):
                             continue
                         for rapp in rapporti_list:
-                            if isinstance(rapp, list) and len(rapp) >= 2 and str(rapp[0]) == selected:
+                            if isinstance(rapp, list) and len(rapp) >= 2 and canonical_relationship(str(rapp[0])) == selected:
                                 filtered.append(rec)
                                 break
                     except:
@@ -27090,7 +27128,7 @@ DATABASE SCHEMA KNOWLEDGE:
                             if not isinstance(rapporti_list, list):
                                 continue
                             for rapp in rapporti_list:
-                                if isinstance(rapp, list) and len(rapp) >= 2 and str(rapp[0]) == inverse_rel:
+                                if isinstance(rapp, list) and len(rapp) >= 2 and canonical_relationship(str(rapp[0])) == canonical_relationship(inverse_rel):
                                     filtered.append(rec)
                                     break
                         except:

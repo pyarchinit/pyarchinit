@@ -12051,12 +12051,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1959"/>
         <source>PYSITO_POLYGON</source>
-        <translation>PYSITO_POLÍGONO</translation>
+        <translation>PYSITO_POLYGON</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1968"/>
         <source>PYSITO_POINT</source>
-        <translation>PYSITO_PUNTO</translation>
+        <translation>PYSITO_POINT</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1977"/>
@@ -12066,27 +12066,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1986"/>
         <source>PYUSM</source>
-        <translation>PYUEM</translation>
+        <translation>PYUSM</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1995"/>
         <source>PYQUOTE</source>
-        <translation>PYCITA</translation>
+        <translation>PYQUOTE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2004"/>
         <source>PYQUOTEUSM</source>
-        <translation>PYCITAUEM</translation>
+        <translation>PYQUOTEUSM</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2013"/>
         <source>PYUS_NEGATIVE</source>
-        <translation>PYUE_NEGATIVO</translation>
+        <translation>PYUS_NEGATIVE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2022"/>
         <source>PYSTRUTTURE</source>
-        <translation>PYESTRUCTURAS</translation>
+        <translation>PYSTRUTTURE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2031"/>
@@ -12096,37 +12096,37 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2040"/>
         <source>PYINDIVIDUI</source>
-        <translation>PYINDIVIDUOS</translation>
+        <translation>PYINDIVIDUI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2049"/>
         <source>PYCAMPIONI</source>
-        <translation>PYCAMPIONES</translation>
+        <translation>PYCAMPIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2058"/>
         <source>PYTOMBA</source>
-        <translation>PYTUMBA</translation>
+        <translation>PYTOMBA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2067"/>
         <source>PYSEZIONI</source>
-        <translation>PYSECCIONES</translation>
+        <translation>PYSEZIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2076"/>
         <source>PYDOCUMENTAZIONE</source>
-        <translation>PYDOCUMENTACIÓN</translation>
+        <translation>PYDOCUMENTAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2085"/>
         <source>PYLINEERIFERIMENTO</source>
-        <translation>PYLINEAREFERENCIA</translation>
+        <translation>PYLINEERIFERIMENTO</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2094"/>
         <source>PYRIPARTIZIONI_SPAZIALI</source>
-        <translation>PYRIPARTICIONES_ESPACIALES</translation>
+        <translation>PYRIPARTIZIONI_SPAZIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1675"/>
@@ -12141,32 +12141,32 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1693"/>
         <source>PERIODIZZAZIONE</source>
-        <translation>PERIODIZACIÓN</translation>
+        <translation>PERIODIZZAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1702"/>
         <source>INVENTARIO_MATERIALI</source>
-        <translation>INVENTARIO_MATERIALES</translation>
+        <translation>INVENTARIO_MATERIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1738"/>
         <source>STRUTTURA</source>
-        <translation>ESTRUCTURA</translation>
+        <translation>STRUTTURA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1747"/>
         <source>TOMBA</source>
-        <translation>TUMBA</translation>
+        <translation>TOMBA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1756"/>
         <source>PYARCHINIT_THESAURUS_SIGLE</source>
-        <translation>PYARCHINIT_THESAURUS_SIGLAS</translation>
+        <translation>PYARCHINIT_THESAURUS_SIGLE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1765"/>
         <source>SCHEDAIND</source>
-        <translation>FICHAIND</translation>
+        <translation>SCHEDAIND</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1774"/>
@@ -12181,27 +12181,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1792"/>
         <source>ARCHEOZOOLOGY</source>
-        <translation>ARQUEOZOOLOGÍA</translation>
+        <translation>ARCHEOZOOLOGY</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1801"/>
         <source>CAMPIONI</source>
-        <translation>MUESTRAS</translation>
+        <translation>CAMPIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1810"/>
         <source>DOCUMENTAZIONE</source>
-        <translation>DOCUMENTACIÓN</translation>
+        <translation>DOCUMENTAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1819"/>
         <source>MEDIA</source>
-        <translation>MEDIOS</translation>
+        <translation>MEDIA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1828"/>
         <source>MEDIA_THUMB</source>
-        <translation>MEDIA_MINIATURA</translation>
+        <translation>MEDIA_THUMB</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1837"/>
@@ -12421,22 +12421,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="918"/>
         <source>allow</source>
-        <translation>permitir</translation>
+        <translation>allow</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="923"/>
         <source>prefer</source>
-        <translation>preferir</translation>
+        <translation>prefer</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="928"/>
         <source>require</source>
-        <translation>requerir</translation>
+        <translation>require</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="933"/>
         <source>disable</source>
-        <translation>deshabilitar</translation>
+        <translation>disable</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1082"/>
@@ -12456,12 +12456,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1720"/>
         <source>TMA_MATERIALI</source>
-        <translation>TMA_MATERIALES</translation>
+        <translation>TMA_MATERIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1729"/>
         <source>POTTERY</source>
-        <translation>CERÁMICA</translation>
+        <translation>POTTERY</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2264"/>
@@ -12484,27 +12484,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2832"/>
         <source>solid</source>
-        <translation>sólido</translation>
+        <translation>solid</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2837"/>
         <source>strocked</source>
-        <translation>trazado</translation>
+        <translation>strocked</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2827"/>
         <source>dashed</source>
-        <translation>discontinuo</translation>
+        <translation>dashed</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2842"/>
         <source>dotted</source>
-        <translation>punteado</translation>
+        <translation>dotted</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2847"/>
         <source>bold</source>
-        <translation>negrita</translation>
+        <translation>bold</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2515"/>
@@ -12564,7 +12564,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2655"/>
         <source>filled</source>
-        <translation>lleno</translation>
+        <translation>filled</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="698"/>
@@ -12579,27 +12579,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2717"/>
         <source>none</source>
-        <translation>ninguno</translation>
+        <translation>none</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2732"/>
         <source>box</source>
-        <translation>cuadro</translation>
+        <translation>box</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2737"/>
         <source>dot</source>
-        <translation>punto</translation>
+        <translation>dot</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2742"/>
         <source>icurve</source>
-        <translation>icurva</translation>
+        <translation>icurve</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2747"/>
         <source>curve</source>
-        <translation>curva</translation>
+        <translation>curve</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2727"/>
@@ -12614,27 +12614,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2545"/>
         <source>oval</source>
-        <translation>ovalado</translation>
+        <translation>oval</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2550"/>
         <source>triangle</source>
-        <translation>triángulo</translation>
+        <translation>triangle</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2540"/>
         <source>circle</source>
-        <translation>círculo</translation>
+        <translation>circle</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2555"/>
         <source>plaintext</source>
-        <translation>texto en claro</translation>
+        <translation>plaintext</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2560"/>
         <source>octagon</source>
-        <translation>octágono</translation>
+        <translation>octagon</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2868"/>
@@ -12664,32 +12664,32 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2445"/>
         <source>white</source>
-        <translation>blanco</translation>
+        <translation>white</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2450"/>
         <source>yellow</source>
-        <translation>amarillo</translation>
+        <translation>yellow</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2455"/>
         <source>gray</source>
-        <translation>gris</translation>
+        <translation>gray</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2460"/>
         <source>green</source>
-        <translation>verde</translation>
+        <translation>green</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2470"/>
         <source>blue</source>
-        <translation>azul</translation>
+        <translation>blue</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2475"/>
         <source>red</source>
-        <translation>rojo</translation>
+        <translation>red</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="955"/>
@@ -12709,12 +12709,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2465"/>
         <source>cyan</source>
-        <translation>cian</translation>
+        <translation>cyan</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2752"/>
         <source>diamond</source>
-        <translation>diamante</translation>
+        <translation>diamond</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="1323"/>

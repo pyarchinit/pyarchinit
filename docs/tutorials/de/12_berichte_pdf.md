@@ -178,6 +178,15 @@ Zusammenfassungstabelle mit Spalten:
 - Erhaltungszustand
 - Beobachtungen
 
+## Leere Formulare zum Ausfüllen von Hand
+
+Jedes Formular, das als PDF gedruckt wird, lässt sich auch **leer** drucken, um es im Gelände von Hand auszufüllen. Die Schaltfläche **„Leeres Formular“** steht neben der PDF-Exportschaltfläche des Formulars (SE/MSE, Periodisierung, Struktur, Grab, Individuen, Funde, Proben, Dokumentation, Steinfunde, Archäozoologie, TE, TMA).
+
+- Das Formular erscheint in der Sprache der Oberfläche, mit allen Beschriftungen und ohne Werte.
+- Freitextfelder (Beschreibung, Interpretation, Beobachtungen…) reichen bis zum unteren Rand jeder Seite; kurze Felder haben mindestens eine Zeile zum Schreiben.
+- Das SE-Formular erzeugt zwei Dateien: das stratigraphische und das Mauerwerksformular. Das Fundformular erzeugt das Formular und die A5-Inventarkarte.
+- Der Dateiname ist der des normalen Formulars mit „_leer“: ein leeres Formular ersetzt nie ein ausgefülltes.
+
 ## Unterstützte Sprachen
 
 Das System generiert Berichte basierend auf der Systemsprache:

@@ -160,14 +160,14 @@ LANGUAGES = {
         "code": "el",
         "file": "pyarchinit_plugin_el_GR.ts",
         "terminology": {
-            "US": "ΣΕ",
-            "USM": "ΤΣΕ",
+            "US": "ΣΜ",
+            "USM": "ΤΣΜ",
             "Unità Stratigrafica": "Στρωματογραφική Ενότητα",
             "Unità Stratigrafica Muraria": "Τοιχοποιητική Στρωματογραφική Ενότητα",
-            "Scheda US": "Δελτίο ΣΕ",
-            "Scheda USM": "Δελτίο ΤΣΕ",
-            "Lista US": "Κατάλογος ΣΕ",
-            "Lista USM": "Κατάλογος ΤΣΕ",
+            "Scheda US": "Δελτίο ΣΜ",
+            "Scheda USM": "Δελτίο ΤΣΜ",
+            "Lista US": "Κατάλογος ΣΜ",
+            "Lista USM": "Κατάλογος ΤΣΜ",
         }
     },
     "pl_PL": {

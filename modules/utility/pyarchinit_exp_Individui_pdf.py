@@ -23,7 +23,7 @@
 from datetime import date
 from html import escape
 
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT_BOLD
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
@@ -94,9 +94,11 @@ class NumberedCanvas_Individuisheet(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_Individuiindex(canvas.Canvas):
@@ -121,9 +123,11 @@ class NumberedCanvas_Individuiindex(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 # Labels of the individual sheet and list in French, Spanish, Catalan,
@@ -390,9 +394,12 @@ class single_Individui_pdf_sheet(object):
         self.posizione_arti_inf = data[20]
         self.orientamento_asse = data[21]
         self.orientamento_azimut = data[22]
-        
+        # a blank sheet to fill in by hand (pdf_blank_export): no date
+        self._blank = bool(getattr(data, 'blank', False))
 
     def datestrfdate(self):
+        if self._blank:
+            return ''
         now = date.today()
         today = now.strftime("%d-%m-%Y")
         return today
@@ -966,7 +973,7 @@ class generate_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Scheda Individui.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Individuisheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Individuisheet, 'it'))
         f.close()
     def build_Individui_sheets_de(self, records):
         elements = []
@@ -977,7 +984,7 @@ class generate_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Formular_individuel.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Individuisheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Individuisheet, 'de'))
         f.close()
     def build_Individui_sheets_pl(self, records):
         return self.build_Individui_sheets_en(records, 'pl')
@@ -998,7 +1005,7 @@ class generate_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Individuisheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Individuisheet, lang))
         f.close()
 
     def build_index_individui(self, records, sito):
@@ -1048,7 +1055,7 @@ class generate_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Individuiindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Individuiindex, 'it'))
 
         f.close()
     def build_index_individui_de(self, records, sito):
@@ -1099,7 +1106,7 @@ class generate_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Individuiindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Individuiindex, 'de'))
 
         f.close()
     #: heading and file name of the English list and of the Polish one
@@ -1217,7 +1224,7 @@ class generate_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Individuiindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Individuiindex, lang))
 
         f.close()
 
@@ -1233,6 +1240,15 @@ class generate_pdf(object):
 
     def build_Individui_sheets_lang(self, records, lang):
         return getattr(self, 'build_Individui_sheets' + self._suffix(lang))(records)
+
+    def build_Individui_blank_sheet_lang(self, lang):
+        """A blank individual sheet in *lang*, to fill in by hand (15 Dec
+        2026): the layout of :meth:`build_Individui_sheets_lang`, no value
+        and no date, the observations stretched to the bottom of the page.
+        Returns the paths written."""
+        from .pdf_blank_export import empty_record, export_blank
+        return export_blank(self, lambda records: self.build_Individui_sheets_lang(records, lang),
+                            empty_record(23), lang, free_text={10: 6, 9: 0.5})
 
     def build_index_individui_lang(self, records, sito, lang):
         return getattr(self, 'build_index_individui' + self._suffix(lang))(records, sito)

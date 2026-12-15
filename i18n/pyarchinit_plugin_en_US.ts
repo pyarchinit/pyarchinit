@@ -12032,7 +12032,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1968"/>
         <source>PYSITO_POINT</source>
-        <translation>PYSITE_POINT</translation>
+        <translation>PYSITO_POINT</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1977"/>
@@ -12042,7 +12042,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1986"/>
         <source>PYUSM</source>
-        <translation>PYWSU</translation>
+        <translation>PYUSM</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1995"/>
@@ -12052,57 +12052,57 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2004"/>
         <source>PYQUOTEUSM</source>
-        <translation>PYQUOTEWSU</translation>
+        <translation>PYQUOTEUSM</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2013"/>
         <source>PYUS_NEGATIVE</source>
-        <translation>PY_SU_NEGATIVE</translation>
+        <translation>PYUS_NEGATIVE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2022"/>
         <source>PYSTRUTTURE</source>
-        <translation>PYSTRUCTURE</translation>
+        <translation>PYSTRUTTURE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2031"/>
         <source>PYREPERTI</source>
-        <translation>PYREPERTS</translation>
+        <translation>PYREPERTI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2040"/>
         <source>PYINDIVIDUI</source>
-        <translation>PYINDIVIDUALS</translation>
+        <translation>PYINDIVIDUI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2049"/>
         <source>PYCAMPIONI</source>
-        <translation>PYSAMPLES</translation>
+        <translation>PYCAMPIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2058"/>
         <source>PYTOMBA</source>
-        <translation>PYTOMB</translation>
+        <translation>PYTOMBA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2067"/>
         <source>PYSEZIONI</source>
-        <translation>PYSECTIONS</translation>
+        <translation>PYSEZIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2076"/>
         <source>PYDOCUMENTAZIONE</source>
-        <translation>PYDOCUMENTATION</translation>
+        <translation>PYDOCUMENTAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2085"/>
         <source>PYLINEERIFERIMENTO</source>
-        <translation>REFERENCE LINE</translation>
+        <translation>PYLINEERIFERIMENTO</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2094"/>
         <source>PYRIPARTIZIONI_SPAZIALI</source>
-        <translation>PYSPATIAL_PARTITIONS</translation>
+        <translation>PYRIPARTIZIONI_SPAZIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1675"/>
@@ -12117,32 +12117,32 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1693"/>
         <source>PERIODIZZAZIONE</source>
-        <translation>PERIODIZATION</translation>
+        <translation>PERIODIZZAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1702"/>
         <source>INVENTARIO_MATERIALI</source>
-        <translation>MATERIALS_INVENTORY</translation>
+        <translation>INVENTARIO_MATERIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1738"/>
         <source>STRUTTURA</source>
-        <translation>STRUCTURE</translation>
+        <translation>STRUTTURA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1747"/>
         <source>TOMBA</source>
-        <translation>TOMB</translation>
+        <translation>TOMBA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1756"/>
         <source>PYARCHINIT_THESAURUS_SIGLE</source>
-        <translation>PYARCHINIT_THESAURUS_ABBREVIATIONS</translation>
+        <translation>PYARCHINIT_THESAURUS_SIGLE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1765"/>
         <source>SCHEDAIND</source>
-        <translation>SUFORM</translation>
+        <translation>SCHEDAIND</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1774"/>
@@ -12152,22 +12152,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1783"/>
         <source>DETETA</source>
-        <translation>DETECT</translation>
+        <translation>DETETA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1792"/>
         <source>ARCHEOZOOLOGY</source>
-        <translation>ARCHAEOZOOLOGY</translation>
+        <translation>ARCHEOZOOLOGY</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1801"/>
         <source>CAMPIONI</source>
-        <translation>SAMPLES</translation>
+        <translation>CAMPIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1810"/>
         <source>DOCUMENTAZIONE</source>
-        <translation>DOCUMENTATION</translation>
+        <translation>DOCUMENTAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1819"/>
@@ -12432,7 +12432,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1720"/>
         <source>TMA_MATERIALI</source>
-        <translation>TMA_MATERIALS</translation>
+        <translation>TMA_MATERIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1729"/>
@@ -12465,7 +12465,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2837"/>
         <source>strocked</source>
-        <translation>stroked</translation>
+        <translation>strocked</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2827"/>
@@ -12575,7 +12575,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2747"/>
         <source>curve</source>
-        <translation>curves</translation>
+        <translation>curve</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2727"/>

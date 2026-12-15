@@ -42,7 +42,7 @@ except:
 from ..db.pyarchinit_conn_strings import Connection
 from .pyarchinit_OS_utility import *
 from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, ar_string, AR_FONT, AR_FONT_BOLD
-from .pdf_page_label import page_label as _page_label
+from .pdf_page_label import page_label as _page_label, label_font as _label_font
 
 # Page dimensions
 PAGE_WIDTH, PAGE_HEIGHT = A4
@@ -943,6 +943,7 @@ class NumberedCanvas(canvas.Canvas):
             self.drawString(MARGIN, MARGIN / 2, _page_label(self._pageNumber, page_count, 'ar'))
             return
         lang = str(self.lang).lower()[:2] if self.lang else None
+        self.setFont(_label_font(lang, DEFAULT_FONT), 8)        # Greek: a font with its letters
         self.drawRightString(PAGE_WIDTH - MARGIN, MARGIN / 2,
                              _page_label(self._pageNumber, page_count, lang))
 
@@ -1014,10 +1015,13 @@ class single_UT_pdf_sheet:
         self.risk_factors = str(data[55]) if len(data) > 55 and data[55] else ''
         self.analysis_date = str(data[56]) if len(data) > 56 and data[56] else ''
         self.analysis_method = str(data[57]) if len(data) > 57 and data[57] else ''
+        # a blank sheet to fill in by hand (pdf_blank_export): no «-», no date
+        self._blank = bool(getattr(data, 'blank', False))
 
     def create_sheet(self, lang='IT'):
         """Create the PDF sheet elements."""
         elements = []
+        dash = '' if self._blank else '-'
 
         # Styles
         styles = getSampleStyleSheet()
@@ -1069,7 +1073,7 @@ class single_UT_pdf_sheet:
             """Label over value in a cell of *width* (padding 4 + 6)."""
             width -= 10
             return "<b>%s</b><br/>%s" % (ar_text(label, width, style.fontSize, font=AR_FONT_BOLD),
-                                         ar_text(str(value) if value else '-', width, style.fontSize))
+                                         ar_text(str(value) if value else dash, width, style.fontSize))
 
         # Helper functions
         def make_header():
@@ -1095,7 +1099,7 @@ class single_UT_pdf_sheet:
                     logo_cell = ''
 
             title_text = _sheet_label('title', lang)
-            today = date.today().strftime("%d/%m/%Y")
+            today = '' if self._blank else date.today().strftime("%d/%m/%Y")
 
             header_data = [[
                 logo_cell,
@@ -1141,7 +1145,7 @@ class single_UT_pdf_sheet:
                     cell_content = Paragraph(field(label, value, width, label_style), label_style)
                 else:
                     cell_content = Paragraph(
-                        f"<b>{label}</b><br/>{_esc(value) if value else '-'}",
+                        f"<b>{label}</b><br/>{_esc(value) if value else dash}",
                         label_style
                     )
                 row_data.append(cell_content)
@@ -1162,11 +1166,11 @@ class single_UT_pdf_sheet:
             """Create a text field spanning full width."""
             if ar:
                 data = [[Paragraph(bold(label), label_style)],
-                        [Paragraph(ar_text(value if value else '-', USABLE_WIDTH - 10, desc_style.fontSize),
+                        [Paragraph(ar_text(value if value else dash, USABLE_WIDTH - 10, desc_style.fontSize),
                                    desc_style)]]
             else:
                 data = [[Paragraph(f"<b>{label}</b>", label_style)],
-                        [Paragraph(_esc(value) if value else '-', desc_style)]]
+                        [Paragraph(_esc(value) if value else dash, desc_style)]]
             table = Table(data, colWidths=[USABLE_WIDTH])
             table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (0, 0), COLORS['subsection_bg']),
@@ -1288,7 +1292,8 @@ class single_UT_pdf_sheet:
             (_sheet_label('gps_method', lang), self.gps_method),
             (_sheet_label('gps_precision', lang), self.coordinate_precision),
             (_sheet_label('weather', lang), self.weather_conditions),
-            (_sheet_label('photo_doc', lang), _sheet_label('yes', lang) if self.photo_documentation else _sheet_label('no', lang)),
+            (_sheet_label('photo_doc', lang), '' if self._blank and not self.photo_documentation else
+             _sheet_label('yes', lang) if self.photo_documentation else _sheet_label('no', lang)),
         ]))
         elements.append(make_field_row([
             (_sheet_label('team', lang), self.team_members),
@@ -1415,6 +1420,17 @@ class generate_pdf:
     def build_UT_sheets_el(self, records):
         """Build PDF sheets for multiple UT records (Greek)."""
         self._build_sheets(records, 'Deltio_TM.pdf', 'EL')
+
+    def build_UT_blank_sheet_lang(self, lang):
+        """A blank UT sheet in *lang*, to fill in by hand (15 Dec 2026): the
+        layout of :meth:`build_UT_sheets`, no value, no «-», no date, the
+        descriptions stretched to fill the pages. Returns the paths
+        written."""
+        from .pdf_blank_export import empty_record, export_blank
+        code = str(lang or 'en')[:2].upper()
+        return export_blank(self, lambda records: self.build_UT_sheets(records, lang=code), empty_record(58), code,
+                            free_text={4: 3, 5: 2, 21: 1, 22: 1, 25: 1, 38: 1, 40: 0.5, 39: 0.5},
+                            skip={52, 53, 54, 55, 56, 57})
 
     def _build_sheets(self, records, filename, lang='IT'):
         """Build PDF sheets for records."""

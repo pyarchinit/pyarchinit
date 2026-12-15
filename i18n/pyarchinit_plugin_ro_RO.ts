@@ -145,7 +145,7 @@
     <message>
         <location filename="../gui/ui/dbmanagment.ui" line="155" />
         <source>📦 Lista Backup</source>
-        <translation>📦 Lista de rezervă</translation>
+        <translation>📦 Lista backup-urilor</translation>
     </message>
     <message>
         <location filename="../gui/ui/dbmanagment.ui" line="195" />
@@ -175,20 +175,22 @@
              color: #666666;
             }
            </source>
-        <translation>QPushButton {
-             culoare de fundal: #2196F3;
-             culoare: alb;
-             greutatea fontului: bold;
-             chenar-rază: 4px;
-             umplutură: 5px;
+        <translation>
+            QPushButton {
+             background-color: #2196F3;
+             color: white;
+             font-weight: bold;
+             border-radius: 4px;
+             padding: 5px;
             }
             QPushButton:hover {
-             culoare de fundal: #1976D2;
+             background-color: #1976D2;
             }
-            QPushButton:dezactivat {
-             culoare de fundal: #CCCCCC;
-             culoare: #666666;
-            }</translation>
+            QPushButton:disabled {
+             background-color: #CCCCCC;
+             color: #666666;
+            }
+           </translation>
     </message>
     <message>
         <location filename="../gui/ui/dbmanagment.ui" line="243" />
@@ -213,20 +215,22 @@
              color: #666666;
             }
            </source>
-        <translation>QPushButton {
-             culoare de fundal: #4CAF50;
-             culoare: alb;
-             greutatea fontului: bold;
-             chenar-rază: 4px;
-             umplutură: 5px;
+        <translation>
+            QPushButton {
+             background-color: #4CAF50;
+             color: white;
+             font-weight: bold;
+             border-radius: 4px;
+             padding: 5px;
             }
             QPushButton:hover {
-             culoare de fundal: #388E3C;
+             background-color: #388E3C;
             }
-            QPushButton:dezactivat {
-             culoare de fundal: #CCCCCC;
-             culoare: #666666;
-            }</translation>
+            QPushButton:disabled {
+             background-color: #CCCCCC;
+             color: #666666;
+            }
+           </translation>
     </message>
     <message>
         <location filename="../gui/ui/dbmanagment.ui" line="296" />
@@ -236,12 +240,12 @@
     <message>
         <location filename="../gui/ui/dbmanagment.ui" line="311" />
         <source>Percorso file backup...</source>
-        <translation>Backup fișier percorso...</translation>
+        <translation>Calea fișierului de backup...</translation>
     </message>
     <message>
         <location filename="../gui/ui/dbmanagment.ui" line="321" />
         <source>🔄 Ripristina</source>
-        <translation>🔄 Resetați</translation>
+        <translation>🔄 Restaurează</translation>
     </message>
     <message>
         <location filename="../gui/ui/dbmanagment.ui" line="330" />
@@ -261,20 +265,22 @@
              color: #666666;
             }
            </source>
-        <translation>QPushButton {
-             culoare de fundal: #FF9800;
-             culoare: alb;
-             greutatea fontului: bold;
-             chenar-rază: 4px;
-             umplutură: 5px;
+        <translation>
+            QPushButton {
+             background-color: #FF9800;
+             color: white;
+             font-weight: bold;
+             border-radius: 4px;
+             padding: 5px;
             }
             QPushButton:hover {
-             culoare de fundal: #F57C00;
+             background-color: #F57C00;
             }
-            QPushButton:dezactivat {
-             culoare de fundal: #CCCCCC;
-             culoare: #666666;
-            }</translation>
+            QPushButton:disabled {
+             background-color: #CCCCCC;
+             color: #666666;
+            }
+           </translation>
     </message>
 </context>
 <context>
@@ -1280,7 +1286,7 @@
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="1620" />
         <source>Porzione</source>
-        <translation>Porţiune</translation>
+        <translation>Porțiune</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="1626" />
@@ -1758,7 +1764,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6148" />
         <source>Clipper</source>
-        <translation>Maşină de tuns</translation>
+        <translation>Mașină de tuns</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6156" />
@@ -1818,22 +1824,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6378" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6397" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6419" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6438" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6470" />
@@ -1843,7 +1849,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6484" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6511" />
@@ -1878,7 +1884,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6688" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6856" />
@@ -1893,7 +1899,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6896" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6903" />
@@ -1948,7 +1954,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Dati schedatura</source>
-        <translation>Arhivarea datelor</translation>
+        <translation>Date de înregistrare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -1958,27 +1964,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Ente Responsabile</source>
-        <translation>Organismul responsabil</translation>
+        <translation>Instituția responsabilă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Extended Matrix</source>
-        <translation>Matrice extinsă</translation>
+        <translation>Extended Matrix</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Rapporti Stratigrafici</source>
-        <translation>Rapoarte stratigrafice</translation>
+        <translation>Relații stratigrafice</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Primo record</source>
-        <translation>Primo record</translation>
+        <translation>Prima înregistrare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Ultimo record</source>
-        <translation>Ultimul record</translation>
+        <translation>Ultima înregistrare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2013,7 +2019,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Punto rinv.</source>
-        <translation>Punct de recuperare</translation>
+        <translation>Punct de descoperire</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2048,7 +2054,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Dati di scavo</source>
-        <translation>Date de excavare</translation>
+        <translation>Date de săpătură</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2063,27 +2069,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Documentazione Fotografica</source>
-        <translation>Documentatie fotografica</translation>
+        <translation>Documentație fotografică</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Documentazione Grafica</source>
-        <translation>Documentatie grafica</translation>
+        <translation>Documentație grafică</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Esporta etichette</source>
-        <translation>Exportați etichete</translation>
+        <translation>Exportă etichete</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Lista Casse</source>
-        <translation>Lista vorbitorilor</translation>
+        <translation>Lista lăzilor</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>TMA materiali</source>
-        <translation>materiale TMA</translation>
+        <translation>Materiale TMA</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2168,7 +2174,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Gestione di esportazione matrix e controllo stratigrafico</source>
-        <translation>Managementul exporturilor matriceale și controlul stratigrafic</translation>
+        <translation>Gestionarea exportului matricei și verificarea stratigrafică</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2188,7 +2194,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Numero record corrente</source>
-        <translation>Numero record curent</translation>
+        <translation>Numărul înregistrării curente</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2208,17 +2214,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Visualizzazione e localizzazione della/e us nella finestra mappa</source>
-        <translation>Afișarea și locația SUA(lor) în fereastra hărții</translation>
+        <translation>Afișarea și localizarea US în fereastra hărții</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>visualizza matrix</source>
-        <translation>matrice de vizualizare</translation>
+        <translation>vizualizează matricea</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>close</source>
-        <translation>aproape</translation>
+        <translation>închide</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2228,7 +2234,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>symbology</source>
-        <translation>simbolologie</translation>
+        <translation>simbologie</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2248,12 +2254,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Elenco Repertati con foto</source>
-        <translation>Lista exponate cu fotografii</translation>
+        <translation>Lista descoperirilor cu fotografii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Esporta scheda A5</source>
-        <translation>Exportați cardul A5</translation>
+        <translation>Exportă fișa A5</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2273,7 +2279,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Cassetta:</source>
-        <translation>Casetă:</translation>
+        <translation>Cutie:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2288,17 +2294,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Data acquisizione:</source>
-        <translation>Achiziție de date:</translation>
+        <translation>Data achiziției:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Data ricognizione:</source>
-        <translation>Recunoașterea datelor:</translation>
+        <translation>Data cercetării de teren:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Data scavo:</source>
-        <translation>Data scavo:</translation>
+        <translation>Data săpăturii:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2308,17 +2314,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Denominazione scavo:</source>
-        <translation>Numele excavației:</translation>
+        <translation>Denumirea săpăturii:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Documentazione fotografica:</source>
-        <translation>Documentatie fotografica:</translation>
+        <translation>Documentație fotografică:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Documentazione grafica:</source>
-        <translation>Documentatie grafica:</translation>
+        <translation>Documentație grafică:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2343,7 +2349,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Località:</source>
-        <translation>Locaţie:</translation>
+        <translation>Localitate:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2363,17 +2369,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Precisazione tipologica</source>
-        <translation>Clarificare tipologică</translation>
+        <translation>Precizare tipologică</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Ricognizione e Acquisizione</source>
-        <translation>Recunoaștere și achiziție</translation>
+        <translation>Cercetare de teren și achiziție</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Saggio:</source>
-        <translation>Înţelept:</translation>
+        <translation>Sondaj:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2383,7 +2389,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Specifiche ricognizione:</source>
-        <translation>Specificații Recon:</translation>
+        <translation>Detalii cercetare de teren:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2403,7 +2409,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Vano/Locus:</source>
-        <translation>Compartiment/Locus:</translation>
+        <translation>Încăpere/Locus:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2413,7 +2419,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>pyArchInit Gestione Scavi - TMA</source>
-        <translation>pyArchInit Excavation Management - TMA</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - TMA</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2438,12 +2444,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Enti Tutela/Vincoli</source>
-        <translation>Organisme de protecție/Restricții</translation>
+        <translation>Instituții de protecție/Restricții</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Indagini Preliminari</source>
-        <translation>Investigatii preliminare</translation>
+        <translation>Investigații preliminare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2458,7 +2464,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Metodo Rilievo</source>
-        <translation>Metoda sondajului</translation>
+        <translation>Metoda de ridicare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2468,7 +2474,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
         <source>Rep. Datanti</source>
-        <translation>Rep. Dating</translation>
+        <translation>Rep. de datare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="7041" />
@@ -2621,7 +2627,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="435" />
         <source>pyArchInit Gestione Scavi - Scheda Campioni</source>
-        <translation>pyArchInit Excavation Management - fila Samples</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - Fișa Probe</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="453" />
@@ -2636,7 +2642,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="487" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="580" />
@@ -2666,12 +2672,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="709" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="728" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="750" />
@@ -2681,12 +2687,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="769" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="788" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="807" />
@@ -2701,7 +2707,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="841" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="855" />
@@ -2746,7 +2752,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1056" />
         <source>Cassa</source>
-        <translation>Câștiguri</translation>
+        <translation>Ladă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1063" />
@@ -2771,17 +2777,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1111" />
         <source>Esporta scheda campioni</source>
-        <translation>Exportați cardul de mostre</translation>
+        <translation>Exportă fișa probelor</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1121" />
         <source>Esporta elenco campioni PDF</source>
-        <translation>Exportați lista de mostre PDF</translation>
+        <translation>Exportă lista probelor în PDF</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1132" />
         <source>Carica tutti layer che contengono geometrie relative a questo sito</source>
-        <translation>Încărcați toate straturile care conțin geometrie legate de acest site</translation>
+        <translation>Încarcă toate straturile care conțin geometrii legate de acest sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1135" />
@@ -2791,7 +2797,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1145" />
         <source>Carica</source>
-        <translation>Încărca</translation>
+        <translation>Încarcă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1156" />
@@ -2806,12 +2812,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1179" />
         <source>Nr Campione</source>
-        <translation>Proba nr</translation>
+        <translation>Nr. probă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1207" />
         <source>Tipo campione</source>
-        <translation>Tipul eșantionului</translation>
+        <translation>Tip probă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1218" />
@@ -2821,7 +2827,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1223" />
         <source>Calce</source>
-        <translation>Lămâie verde</translation>
+        <translation>Var</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1228" />
@@ -2836,12 +2842,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1238" />
         <source>Concotto</source>
-        <translation>Concotto</translation>
+        <translation>Lut ars</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1243" />
         <source>Intonaco</source>
-        <translation>Tencuiala</translation>
+        <translation>Tencuială</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1248" />
@@ -2861,17 +2867,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1263" />
         <source>Malta</source>
-        <translation>Malta</translation>
+        <translation>Mortar</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1268" />
         <source>Ossa</source>
-        <translation>Os</translation>
+        <translation>Oase</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1273" />
         <source>Ossa combuste</source>
-        <translation>Oasele arse</translation>
+        <translation>Oase arse</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1278" />
@@ -2891,7 +2897,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1293" />
         <source>Scoria di metallo</source>
-        <translation>Zgura metalica</translation>
+        <translation>Zgură metalică</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1298" />
@@ -2916,7 +2922,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1355" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
 </context>
 <context>
@@ -2954,12 +2960,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="518" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="537" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="559" />
@@ -2969,12 +2975,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="578" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="597" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="616" />
@@ -2989,7 +2995,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="652" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="688" />
@@ -2999,7 +3005,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="704" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="797" />
@@ -3034,7 +3040,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="967" />
         <source>Sito </source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Detsesso.ui" line="2889" />
@@ -3398,7 +3404,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="598" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="695" />
@@ -3428,7 +3434,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="811" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="825" />
@@ -3443,12 +3449,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="858" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="877" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="905" />
@@ -3463,12 +3469,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="943" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="962" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="981" />
@@ -3478,7 +3484,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="999" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="1010" />
@@ -3543,7 +3549,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="1134" />
         <source>Data</source>
-        <translation>Date</translation>
+        <translation>Dată</translation>
     </message>
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="1150" />
@@ -3573,7 +3579,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="1223" />
         <source>Tipo documentazione</source>
-        <translation>Tip documentatie</translation>
+        <translation>Tip documentație</translation>
     </message>
     <message>
         <location filename="../gui/ui/Documentazione.ui" line="1230" />
@@ -3631,7 +3637,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Gis_Time_controller.ui" line="719" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Gis_Time_controller.ui" line="722" />
@@ -3694,7 +3700,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="561" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="587" />
@@ -3784,7 +3790,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="2256" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1959" />
@@ -3824,7 +3830,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1457" />
         <source>Struttura</source>
-        <translation>Structura</translation>
+        <translation>Structură</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="2261" />
@@ -3869,7 +3875,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1762" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1987" />
@@ -3974,7 +3980,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1555" />
         <source>Nr. Inv.</source>
-        <translation>Inv. Nu.</translation>
+        <translation>Nr. inv.</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1562" />
@@ -3999,7 +4005,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="2182" />
         <source>Tags Struttura</source>
-        <translation>Structura etichetelor</translation>
+        <translation>Etichete structură</translation>
     </message>
 </context>
 <context>
@@ -4050,7 +4056,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="1301" />
         <source>Data</source>
-        <translation>Date</translation>
+        <translation>Dată</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="1332" />
@@ -4060,7 +4066,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="1363" />
         <source>Osservazioni</source>
-        <translation>Observatii</translation>
+        <translation>Observații</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="1385" />
@@ -4230,7 +4236,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="1818" />
         <source>Posizione</source>
-        <translation>Poziţie</translation>
+        <translation>Poziție</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="2254" />
@@ -4420,7 +4426,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="538" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="634" />
@@ -4445,12 +4451,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="795" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="823" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="851" />
@@ -4460,12 +4466,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="879" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="910" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="938" />
@@ -4475,7 +4481,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="966" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="994" />
@@ -4525,7 +4531,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="2442" />
         <source>Stampa</source>
-        <translation>Presa</translation>
+        <translation>Tipărire</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="2423" />
@@ -4575,7 +4581,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="2701" />
         <source>Sito </source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="2765" />
@@ -4595,7 +4601,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="2823" />
         <source>Sigla struttura</source>
-        <translation>Abrevierea structurii</translation>
+        <translation>Sigla structurii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="2902" />
@@ -4635,7 +4641,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="3024" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Lo &amp;quot;0&amp;quot; indica la prima pagina da convertire&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The &amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="3037" />
@@ -4669,12 +4675,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="480" />
         <source>pyArchInit Gestione Scavi - Inventario materiali</source>
-        <translation>pyArchInit Excavation Management - Inventar de materiale</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - Inventarul materialelor</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2439" />
         <source>Repertato</source>
-        <translation>Găsit</translation>
+        <translation>Inventariat</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2531" />
@@ -4684,7 +4690,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1850" />
         <source>Definizione reperto</source>
-        <translation>Definiţia finding</translation>
+        <translation>Definiția descoperirii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2332" />
@@ -4714,12 +4720,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1325" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2184" />
         <source>Tipo reperto</source>
-        <translation>Tip de găsire</translation>
+        <translation>Tip descoperire</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1493" />
@@ -4729,7 +4735,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="696" />
         <source>Esportazioni Elenco Materiali e Casse</source>
-        <translation>Exporturi Lista de materiale și cazuri</translation>
+        <translation>Exporturi: lista materialelor și a lăzilor</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2780" />
@@ -4739,7 +4745,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4434" />
         <source>Stampa</source>
-        <translation>Presa</translation>
+        <translation>Tipărire</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4408" />
@@ -4749,12 +4755,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4394" />
         <source>Schede Reperti</source>
-        <translation>Găsește cărți</translation>
+        <translation>Fișe descoperiri</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4366" />
         <source>Elenco Casse</source>
-        <translation>Lista vorbitorilor</translation>
+        <translation>Lista lăzilor</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4467" />
@@ -4764,7 +4770,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1792" />
         <source>Nr. Reperto (RA)</source>
-        <translation>Numărul de expoziție (RA)</translation>
+        <translation>Nr. descoperire (RA)</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2017" />
@@ -4794,7 +4800,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1914" />
         <source>Reperto vitreo</source>
-        <translation>Exemplar vitros</translation>
+        <translation>Descoperire din sticlă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1919" />
@@ -4804,27 +4810,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1924" />
         <source>Reperto osseo lavorato</source>
-        <translation>Exemplu de os lucrat</translation>
+        <translation>Descoperire din os prelucrat</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1929" />
         <source>Reperto osteologico animale</source>
-        <translation>Exemplar osteologic animal</translation>
+        <translation>Descoperire osteologică animală</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1934" />
         <source>Reperto osteologico umano</source>
-        <translation>Exemplar osteologic uman</translation>
+        <translation>Descoperire osteologică umană</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1939" />
         <source>Reperto cartaceo</source>
-        <translation>Dovezi pe hârtie</translation>
+        <translation>Descoperire din hârtie</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1944" />
         <source>Malacofauna</source>
-        <translation>Malacofauna</translation>
+        <translation>Malacofaună</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="501" />
@@ -4849,7 +4855,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="635" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="619" />
@@ -4859,7 +4865,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="739" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="765" />
@@ -4869,7 +4875,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1020" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="875" />
@@ -4884,7 +4890,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="661" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="713" />
@@ -4899,12 +4905,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="687" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="991" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="901" />
@@ -4914,7 +4920,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1084" />
         <source>Elenco US/Foto</source>
-        <translation>Lista SUA/Foto</translation>
+        <translation>Lista US/Foto</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1187" />
@@ -4944,7 +4950,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3102" />
         <source>Datazione reperto</source>
-        <translation>Datarea găsirii</translation>
+        <translation>Datarea descoperirii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3550" />
@@ -4954,7 +4960,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3565" />
         <source>Elementi reperto</source>
-        <translation>Elemente ale descoperirii</translation>
+        <translation>Elementele descoperirii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="8668" />
@@ -4979,7 +4985,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3667" />
         <source>Quantita'</source>
-        <translation>Cantitate'</translation>
+        <translation>Cantitate</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3717" />
@@ -4994,7 +5000,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3782" />
         <source>Totale frammenti</source>
-        <translation>Fragmente totale</translation>
+        <translation>Total fragmente</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2316" />
@@ -5004,7 +5010,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3835" />
         <source>Diametro orlo</source>
-        <translation>Diametru tiv</translation>
+        <translation>Diametrul buzei</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3849" />
@@ -5019,7 +5025,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3877" />
         <source>E.v.e. orlo</source>
-        <translation>E.v.e. tiv</translation>
+        <translation>E.v.e. buză</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3891" />
@@ -5034,7 +5040,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3960" />
         <source>Misurazioni</source>
-        <translation>Măsurătorile</translation>
+        <translation>Măsurători</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4040" />
@@ -5054,7 +5060,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4234" />
         <source>Posizione</source>
-        <translation>Poziţie</translation>
+        <translation>Poziție</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4245" />
@@ -5079,12 +5085,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4092" />
         <source>Rivestimento</source>
-        <translation>Acoperire</translation>
+        <translation>Înveliș</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="8639" />
         <source>Rif Biblio</source>
-        <translation>Biblio ref</translation>
+        <translation>Ref. biblio</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="8654" />
@@ -5109,12 +5115,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="8758" />
         <source>Pag.</source>
-        <translation>Pagină</translation>
+        <translation>Pag.</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="8769" />
         <source>Fig.</source>
-        <translation>Smochin.</translation>
+        <translation>Fig.</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="8786" />
@@ -5134,7 +5140,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2595" />
         <source>Scarso</source>
-        <translation>Rar</translation>
+        <translation>Slab</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2600" />
@@ -5144,12 +5150,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2605" />
         <source>Discreto</source>
-        <translation>Discret</translation>
+        <translation>Satisfăcător</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2610" />
         <source>Ottimo</source>
-        <translation>Optimal</translation>
+        <translation>Excelent</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2387" />
@@ -5189,7 +5195,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="6322" />
         <source>Convert</source>
-        <translation>Convertit</translation>
+        <translation>Convertește</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="7238" />
@@ -5199,7 +5205,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="7706" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Lo &amp;quot;0&amp;quot; indica la prima pagina da convertire&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The &amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="7712" />
@@ -5214,12 +5220,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1965" />
         <source>Rif. Struttura</source>
-        <translation>Structura Ref</translation>
+        <translation>Ref. structură</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2207" />
         <source>Nr. Cassa</source>
-        <translation>Casiera nr</translation>
+        <translation>Nr. ladă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3656" />
@@ -5244,7 +5250,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1182" />
         <source>Esporta scheda A5</source>
-        <translation>Exportați cardul A5</translation>
+        <translation>Exportă fișa A5</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1185" />
@@ -5254,7 +5260,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1514" />
         <source>Compilatore</source>
-        <translation>Compilator</translation>
+        <translation>Întocmit de</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="1818" />
@@ -5269,12 +5275,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2416" />
         <source>Data</source>
-        <translation>Date</translation>
+        <translation>Dată</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2657" />
         <source>Punto rinv.</source>
-        <translation>Punct de recuperare</translation>
+        <translation>Punct de descoperire</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="2816" />
@@ -5309,7 +5315,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3373" />
         <source>code</source>
-        <translation>cozile</translation>
+        <translation>cod</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="3384" />
@@ -5364,12 +5370,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="4380" />
         <source>Elenco Repertati con foto</source>
-        <translation>Lista exponate cu fotografii</translation>
+        <translation>Lista descoperirilor cu fotografii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="477" />
         <source>pyArchInit Gestione Scavi - TMA</source>
-        <translation>pyArchInit Excavation Management - TMA</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - TMA</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="933" />
@@ -5379,12 +5385,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1125" />
         <source>Lista Casse</source>
-        <translation>Lista vorbitorilor</translation>
+        <translation>Lista lăzilor</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1163" />
         <source>Esporta etichette</source>
-        <translation>Exportați etichete</translation>
+        <translation>Exportă etichete</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1287" />
@@ -5409,7 +5415,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1474" />
         <source>Località:</source>
-        <translation>Locaţie:</translation>
+        <translation>Localitate:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1512" />
@@ -5419,7 +5425,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1550" />
         <source>Cassetta:</source>
-        <translation>Casetă:</translation>
+        <translation>Cutie:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1725" />
@@ -5439,7 +5445,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1785" />
         <source>Materiali all'aperto</source>
-        <translation>Materiali all'aperto</translation>
+        <translation>Materiale în aer liber</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1790" />
@@ -5459,7 +5465,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1882" />
         <source>Dati di scavo</source>
-        <translation>Date de excavare</translation>
+        <translation>Date de săpătură</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1938" />
@@ -5469,37 +5475,37 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1951" />
         <source>Vano/Locus:</source>
-        <translation>Compartiment/Locus:</translation>
+        <translation>Încăpere/Locus:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1977" />
         <source>Saggio:</source>
-        <translation>Înţelept:</translation>
+        <translation>Sondaj:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2000" />
         <source>Denominazione scavo:</source>
-        <translation>Numele excavației:</translation>
+        <translation>Denumirea săpăturii:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2026" />
         <source>Data scavo:</source>
-        <translation>Data scavo:</translation>
+        <translation>Data săpăturii:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2035" />
         <source>Ricognizione e Acquisizione</source>
-        <translation>Recunoaștere și achiziție</translation>
+        <translation>Cercetare de teren și achiziție</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2069" />
         <source>Data acquisizione:</source>
-        <translation>Achiziție de date:</translation>
+        <translation>Data achiziției:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2095" />
         <source>Specifiche ricognizione:</source>
-        <translation>Specificații Recon:</translation>
+        <translation>Detalii cercetare de teren:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2118" />
@@ -5514,7 +5520,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="2151" />
         <source>Data ricognizione:</source>
-        <translation>Recunoașterea datelor:</translation>
+        <translation>Data cercetării de teren:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2160" />
@@ -5529,7 +5535,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="2200" />
         <source>TMA materiali</source>
-        <translation>materiale TMA</translation>
+        <translation>Materiale TMA</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2216" />
@@ -5554,12 +5560,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="2272" />
         <source>Precisazione tipologica</source>
-        <translation>Clarificare tipologică</translation>
+        <translation>Precizare tipologică</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2283" />
         <source>Definizione</source>
-        <translation>Definiţie</translation>
+        <translation>Definiție</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2294" />
@@ -5579,12 +5585,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="2359" />
         <source>Documentazione Fotografica</source>
-        <translation>Documentatie fotografica</translation>
+        <translation>Documentație fotografică</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2373" />
         <source>Documentazione fotografica:</source>
-        <translation>Documentatie fotografica:</translation>
+        <translation>Documentație fotografică:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2449" />
@@ -5609,12 +5615,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="2415" />
         <source>Documentazione Grafica</source>
-        <translation>Documentatie grafica</translation>
+        <translation>Documentație grafică</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2429" />
         <source>Documentazione grafica:</source>
-        <translation>Documentatie grafica:</translation>
+        <translation>Documentație grafică:</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="2485" />
@@ -5690,7 +5696,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="435" />
         <source>pyArchInit Gestione Scavi - Periodizzazione di scavo</source>
-        <translation>pyArchInit Excavation Management - Periodizarea excavației</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - Periodizarea săpăturii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="455" />
@@ -5710,7 +5716,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="485" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="499" />
@@ -5725,12 +5731,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="532" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="551" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="573" />
@@ -5745,12 +5751,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="624" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="643" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="662" />
@@ -5765,7 +5771,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="727" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="838" />
@@ -5915,7 +5921,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="1309" />
         <source>Riferimento</source>
-        <translation>Referinţă</translation>
+        <translation>Referință</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_administrator.ui" line="1325" />
@@ -5928,7 +5934,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="468" />
         <source>pyArchInit Gestione Scavi - Periodizzazione di scavo</source>
-        <translation>pyArchInit Excavation Management - Periodizarea excavației</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - Periodizarea săpăturii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1068" />
@@ -5948,12 +5954,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="604" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1545" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1323" />
@@ -5973,7 +5979,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1230" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="915" />
@@ -5983,7 +5989,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1131" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1475" />
@@ -6078,7 +6084,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="896" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1187" />
@@ -6103,7 +6109,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="575" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1375" />
@@ -6118,7 +6124,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1401" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1349" />
@@ -6128,12 +6134,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1390" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Datazione estesa del periodo culturale (Timespan).&lt;/p&gt;&lt;p&gt;es: I sec. a.C.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Datare extinsă a perioadei culturale (Timespan).&lt;/p&gt;&lt;p&gt;es: secolul I. BC&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Datare extinsă a perioadei culturale (Timespan).&lt;/p&gt;&lt;p&gt;ex.: sec. I î.Hr.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1447" />
         <source>Datazione</source>
-        <translation>Întâlniri</translation>
+        <translation>Datare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="502" />
@@ -6148,7 +6154,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1421" />
         <source>Iniziale </source>
-        <translation>Iniţială</translation>
+        <translation>Inițială</translation>
     </message>
     <message>
         <location filename="../gui/ui/Periodizzazione.ui" line="1304" />
@@ -6176,7 +6182,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1679" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1567" />
@@ -6196,12 +6202,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1595" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1474" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1334" />
@@ -6216,7 +6222,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1623" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1505" />
@@ -6241,7 +6247,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1651" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1543" />
@@ -6251,7 +6257,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1073" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1016" />
@@ -6311,7 +6317,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="713" />
         <source>Sito </source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="745" />
@@ -6526,7 +6532,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="2124" />
         <source>Close</source>
-        <translation>Aproape</translation>
+        <translation>Închide</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="2129" />
@@ -6561,7 +6567,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="2788" />
         <source>Cup</source>
-        <translation>Ceaşcă</translation>
+        <translation>Ceașcă</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="2261" />
@@ -6601,7 +6607,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="2423" />
         <source>Fine</source>
-        <translation>Sfârşit</translation>
+        <translation>Sfârșit</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="2428" />
@@ -6681,12 +6687,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="3079" />
         <source>Pag.</source>
-        <translation>Pagină</translation>
+        <translation>Pag.</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="3084" />
         <source>Fig.</source>
-        <translation>Smochin.</translation>
+        <translation>Fig.</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="3095" />
@@ -6766,7 +6772,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="465" />
         <source>pyArchInit Gestione Scavi - Scheda Ceramica</source>
-        <translation>pyArchInit Excavation Management - Fila Ceramica</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - Fișa Ceramică</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="1899" />
@@ -6781,7 +6787,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="2450" />
         <source>Datazione</source>
-        <translation>Întâlniri</translation>
+        <translation>Datare</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="2805" />
@@ -6837,12 +6843,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="538" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="557" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="579" />
@@ -6852,12 +6858,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="598" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="617" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="636" />
@@ -6872,7 +6878,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="672" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="688" />
@@ -6887,7 +6893,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="731" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="824" />
@@ -6917,7 +6923,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="1154" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="1172" />
@@ -6990,12 +6996,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="511" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="530" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="552" />
@@ -7005,12 +7011,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="571" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="590" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="609" />
@@ -7025,7 +7031,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="645" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="661" />
@@ -7040,7 +7046,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="704" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="797" />
@@ -7115,7 +7121,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="1045" />
         <source>Avorio</source>
-        <translation>Fildeş</translation>
+        <translation>Fildeș</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="1050" />
@@ -7285,7 +7291,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="1291" />
         <source>Cornice</source>
-        <translation>Cornişă</translation>
+        <translation>Cornișă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="1296" />
@@ -7475,12 +7481,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="1800" />
         <source>Pag.</source>
-        <translation>Pagină</translation>
+        <translation>Pag.</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="1805" />
         <source>Fig.</source>
-        <translation>Smochin.</translation>
+        <translation>Fig.</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Lapidei.ui" line="1816" />
@@ -7523,7 +7529,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Site.ui" line="570" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="681" />
@@ -7543,7 +7549,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Site.ui" line="803" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="837" />
@@ -7558,7 +7564,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Site.ui" line="895" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="929" />
@@ -7578,12 +7584,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Site.ui" line="1014" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1045" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1068" />
@@ -7608,7 +7614,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Site.ui" line="1187" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1218" />
@@ -7618,7 +7624,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Site.ui" line="1244" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WMS Vincoli archeoligici&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Constrângeri arheologice WMS&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WMS restricții arheologice&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1270" />
@@ -7633,7 +7639,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Site.ui" line="1435" />
         <source>Nazione</source>
-        <translation>Naţiune</translation>
+        <translation>Țară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1453" />
@@ -7653,12 +7659,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Site.ui" line="1529" />
         <source>Comune</source>
-        <translation>Comun</translation>
+        <translation>Comună</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1601" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1632" />
@@ -7683,7 +7689,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Site.ui" line="1806" />
         <source>Definizione</source>
-        <translation>Definiţie</translation>
+        <translation>Definiție</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1824" />
@@ -7950,7 +7956,7 @@ Pasul 3 - Reporniți Qgis și faceți clic pe butonul Run Test pentru a verifica
     <message>
         <location filename="../gui/ui/Struttura.ui" line="462" />
         <source>pyArchInit Gestione Scavi - Scheda Struttura</source>
-        <translation>pyArchInit Excavation Management - fila Structură</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - Fișa Structură</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="484" />
@@ -7975,12 +7981,12 @@ Pasul 3 - Reporniți Qgis și faceți clic pe butonul Run Test pentru a verifica
     <message>
         <location filename="../gui/ui/Struttura.ui" line="559" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="579" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="602" />
@@ -7990,12 +7996,12 @@ Pasul 3 - Reporniți Qgis și faceți clic pe butonul Run Test pentru a verifica
     <message>
         <location filename="../gui/ui/Struttura.ui" line="622" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="642" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="662" />
@@ -8010,7 +8016,7 @@ Pasul 3 - Reporniți Qgis și faceți clic pe butonul Run Test pentru a verifica
     <message>
         <location filename="../gui/ui/Struttura.ui" line="705" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="808" />
@@ -8020,7 +8026,7 @@ Pasul 3 - Reporniți Qgis și faceți clic pe butonul Run Test pentru a verifica
     <message>
         <location filename="../gui/ui/Struttura.ui" line="847" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Carica tutte vie per singole strutture&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Încărcați toate rutele pentru structuri individuale&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Încarcă toate vizualizările pentru structuri individuale&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="886" />
@@ -8030,7 +8036,7 @@ Pasul 3 - Reporniți Qgis și faceți clic pe butonul Run Test pentru a verifica
     <message>
         <location filename="../gui/ui/Struttura.ui" line="903" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="999" />
@@ -8055,12 +8061,12 @@ Pasul 3 - Reporniți Qgis și faceți clic pe butonul Run Test pentru a verifica
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1169" />
         <source>Sito </source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1255" />
         <source>Sigla struttura</source>
-        <translation>Abrevierea structurii</translation>
+        <translation>Sigla structurii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1215" />
@@ -8080,7 +8086,7 @@ Pasul 3 - Reporniți Qgis și faceți clic pe butonul Run Test pentru a verifica
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1313" />
         <source>Definizione</source>
-        <translation>Definiţie</translation>
+        <translation>Definiție</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1434" />
@@ -8123,7 +8129,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1536" />
         <source>Iniziale </source>
-        <translation>Iniţială</translation>
+        <translation>Inițială</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1549" />
@@ -8143,12 +8149,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1634" />
         <source>Datazione estesa</source>
-        <translation>Întâlniri extinse</translation>
+        <translation>Datare extinsă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1649" />
         <source>Rapporti</source>
-        <translation>Rapoarte</translation>
+        <translation>Relații</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2914" />
@@ -8168,12 +8174,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1746" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1751" />
         <source>Sigla</source>
-        <translation>Acronim</translation>
+        <translation>Siglă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1756" />
@@ -8183,7 +8189,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1774" />
         <source>Rapporti struttura</source>
-        <translation>Rapoarte de structură</translation>
+        <translation>Relațiile structurii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1782" />
@@ -8218,7 +8224,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2210" />
         <source>Misure</source>
-        <translation>Măsuri</translation>
+        <translation>Dimensiuni</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2224" />
@@ -8253,7 +8259,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1939" />
         <source>Carica i poligoni di struttura</source>
-        <translation>Poligoane de structură de încărcare</translation>
+        <translation>Încarcă poligoanele structurii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1949" />
@@ -8283,22 +8289,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2057" />
         <source>Convert</source>
-        <translation>Convertit</translation>
+        <translation>Convertește</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2084" />
         <source>Esportazioni Strutture</source>
-        <translation>Structuri exporturi</translation>
+        <translation>Exporturi structuri</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2103" />
         <source>Stampa</source>
-        <translation>Presa</translation>
+        <translation>Tipărire</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2120" />
         <source>Schede Strutture</source>
-        <translation>Structuri file</translation>
+        <translation>Fișe structuri</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2127" />
@@ -8318,7 +8324,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2177" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Lo &amp;quot;0&amp;quot; indica la prima pagina da convertire&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The &amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2183" />
@@ -8338,12 +8344,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1360" />
         <source>Data compilazione</source>
-        <translation>Compilarea datelor</translation>
+        <translation>Data întocmirii</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1373" />
         <source>Nome compilatore</source>
-        <translation>Numele compilatorului</translation>
+        <translation>Numele autorului fișei</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="1386" />
@@ -8366,7 +8372,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2298" />
         <source>Ubicazione</source>
-        <translation>Locaţie</translation>
+        <translation>Amplasare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2303" />
@@ -8376,7 +8382,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2327" />
         <source>Media</source>
-        <translation>Medie</translation>
+        <translation>Media</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2395" />
@@ -8396,12 +8402,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2470" />
         <source>Stato</source>
-        <translation>Stat</translation>
+        <translation>Stare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2475" />
         <source>Grado</source>
-        <translation>Nota</translation>
+        <translation>Grad</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2480" />
@@ -8416,7 +8422,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2495" />
         <source>N. ambienti</source>
-        <translation>Fără medii</translation>
+        <translation>Nr. încăperi</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2502" />
@@ -8436,22 +8442,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2573" />
         <source>Prospetto ingresso</source>
-        <translation>Cota de intrare</translation>
+        <translation>Fațada intrării</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2590" />
         <source>Orientamento ambienti</source>
-        <translation>Orientare spre mediu</translation>
+        <translation>Orientarea încăperilor</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2638" />
         <source>Relazione topografica</source>
-        <translation>Raport topografic</translation>
+        <translation>Relație topografică</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2655" />
         <source>Prospetto</source>
-        <translation>Prospect</translation>
+        <translation>Fațadă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2686" />
@@ -8466,12 +8472,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2718" />
         <source>Quota</source>
-        <translation>Distribuie</translation>
+        <translation>Cotă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2725" />
         <source>Orientamento ingresso</source>
-        <translation>Orientare la intrare</translation>
+        <translation>Orientarea intrării</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2732" />
@@ -8486,7 +8492,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2786" />
         <source>Potenzialita' archeologica</source>
-        <translation>Potenţial arheologic</translation>
+        <translation>Potențial arheologic</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2801" />
@@ -8501,7 +8507,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2855" />
         <source>Ambiente</source>
-        <translation>Mediu</translation>
+        <translation>Încăpere</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2865" />
@@ -8516,7 +8522,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2888" />
         <source>Elementi datanti</source>
-        <translation>Elemente de întâlnire</translation>
+        <translation>Elemente de datare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Struttura.ui" line="2935" />
@@ -8559,12 +8565,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="122" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="141" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="163" />
@@ -8574,12 +8580,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="182" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="201" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="220" />
@@ -8594,7 +8600,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="234" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="653" />
@@ -8604,7 +8610,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="669" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Thesaurus.ui" line="762" />
@@ -8817,32 +8823,32 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="481" />
         <source>pyArchInit Gestione Scavi - Scheda US/USM</source>
-        <translation>pyArchInit Excavation Management - fila US/USM</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - Fișa US/USZ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="5258" />
         <source>Localizzazione</source>
-        <translation>Locaţie</translation>
+        <translation>Localizare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="5730" />
         <source>Nr. Cat. Internazionale</source>
-        <translation>International Cat. Nu</translation>
+        <translation>Nr. cat. internațional</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="11512" />
         <source>Nr. Cat. Genenerale</source>
-        <translation>general Cat. Nu</translation>
+        <translation>Nr. cat. general</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="9638" />
         <source>Quadrato/Parete</source>
-        <translation>Pătrat/Perete</translation>
+        <translation>Carou/Perete</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="11042" />
         <source>Nr. Cat. Interno</source>
-        <translation>Internă Cat. Nu</translation>
+        <translation>Nr. cat. intern</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="10575" />
@@ -8852,12 +8858,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="7291" />
         <source>Ambiente</source>
-        <translation>Mediu</translation>
+        <translation>Încăpere</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="9174" />
         <source>Saggio</source>
-        <translation>Înţelept</translation>
+        <translation>Sondaj</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="6691" />
@@ -9017,7 +9023,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="10398" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;GIS Viewer US&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;GIS Viewer SUA&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Vizualizator GIS US&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="47709" />
@@ -9032,12 +9038,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19324" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="11820" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12297" />
@@ -9052,7 +9058,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="51620" />
         <source>Elenco US/Foto</source>
-        <translation>Lista SUA/Foto</translation>
+        <translation>Lista US/Foto</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13706" />
@@ -9062,7 +9068,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14174" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;GIS VIEW USM&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;GIS VIEW USM&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;VIZUALIZARE GIS USZ&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="55025" />
@@ -9077,7 +9083,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="46260" />
         <source>Singole schede US</source>
-        <translation>Carduri unice din SUA</translation>
+        <translation>Fișe US individuale</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="52586" />
@@ -9087,12 +9093,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16552" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17029" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17506" />
@@ -9107,7 +9113,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18432" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="2872" />
@@ -9132,7 +9138,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="2399" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="23188" />
@@ -9162,17 +9168,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="40265" />
         <source>Sito </source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="41205" />
         <source>Unita tipo</source>
-        <translation>Unitate tipică</translation>
+        <translation>Tip unitate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="40735" />
         <source>US/USM</source>
-        <translation>SUA/USM</translation>
+        <translation>US/USZ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="41697" />
@@ -9182,7 +9188,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="45730" />
         <source>Attivita' di cantiere</source>
-        <translation>Activitati de santier</translation>
+        <translation>Activități de șantier</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="45735" />
@@ -9197,7 +9203,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="45745" />
         <source>Fondazione</source>
-        <translation>Fundaţie</translation>
+        <translation>Fundație</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="45750" />
@@ -9212,22 +9218,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="45760" />
         <source>Muro</source>
-        <translation>Perete</translation>
+        <translation>Zid</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="45765" />
         <source>Pavimentazione</source>
-        <translation>Pardoseala</translation>
+        <translation>Pardoseală</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="45770" />
         <source>Pavimentazione a mosaico</source>
-        <translation>Podele din mozaic</translation>
+        <translation>Pardoseală cu mozaic</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="45775" />
         <source>Palo</source>
-        <translation>Pol</translation>
+        <translation>Stâlp</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="44722" />
@@ -9247,12 +9253,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12712" />
         <source>Osservazioni</source>
-        <translation>Observatii</translation>
+        <translation>Observații</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12530" />
         <source>Elementi datanti</source>
-        <translation>Elemente de întâlnire</translation>
+        <translation>Elemente de datare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12731" />
@@ -9295,7 +9301,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13337" />
         <source>Metodo di scavo</source>
-        <translation>Metoda de excavare</translation>
+        <translation>Metoda de săpătură</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13259" />
@@ -9305,12 +9311,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12840" />
         <source>Datazione</source>
-        <translation>Întâlniri</translation>
+        <translation>Datare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12978" />
         <source>Scavato</source>
-        <translation>Sapat</translation>
+        <translation>Săpat</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13071" />
@@ -9340,7 +9346,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12812" />
         <source>Iniziale </source>
-        <translation>Iniţială</translation>
+        <translation>Inițială</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13127" />
@@ -9350,12 +9356,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13099" />
         <source>Attivita'</source>
-        <translation>Activitate'</translation>
+        <translation>Activitate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13161" />
         <source>Struttura</source>
-        <translation>Structura</translation>
+        <translation>Structură</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13838" />
@@ -9370,7 +9376,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13442" />
         <source>Vai all'US</source>
-        <translation>Vai all'US</translation>
+        <translation>Mergi la US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18793" />
@@ -9385,12 +9391,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14031" />
         <source>Rapp</source>
-        <translation>Reprezentant</translation>
+        <translation>Rel.</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14041" />
         <source>Unità tipo</source>
-        <translation>Unitate tipică</translation>
+        <translation>Tip unitate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14051" />
@@ -9400,17 +9406,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="31126" />
         <source>Dati Fisici - Dati Schedatura</source>
-        <translation>Date fizice - Date de arhivare</translation>
+        <translation>Date fizice - Date de înregistrare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14170" />
         <source>Flottazione</source>
-        <translation>Plutirea</translation>
+        <translation>Flotație</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14218" />
         <source>Inclusi Artificiali</source>
-        <translation>Inclusiv Artificial</translation>
+        <translation>Incluziuni artificiale</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16923" />
@@ -9420,12 +9426,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14257" />
         <source>Posizione</source>
-        <translation>Poziţie</translation>
+        <translation>Poziție</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14273" />
         <source>Formazione</source>
-        <translation>Antrenamentul</translation>
+        <translation>Formare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14299" />
@@ -9445,12 +9451,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14347" />
         <source>Apporto</source>
-        <translation>Contribuţie</translation>
+        <translation>Aport</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14352" />
         <source>Sottrazione</source>
-        <translation>Scădere</translation>
+        <translation>Îndepărtare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14357" />
@@ -9470,7 +9476,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14394" />
         <source>Marrone chiaro</source>
-        <translation>maro deschis</translation>
+        <translation>Maro deschis</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14399" />
@@ -9495,12 +9501,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14451" />
         <source>Modo formazione</source>
-        <translation>Modul de antrenament</translation>
+        <translation>Mod de formare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18469" />
         <source>Consistenza</source>
-        <translation>Consecvență</translation>
+        <translation>Consistență</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16352" />
@@ -9515,67 +9521,67 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14571" />
         <source>Affidabilita'</source>
-        <translation>fiabilitate'</translation>
+        <translation>Fiabilitate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14642" />
         <source>Comp. inorganici</source>
-        <translation>comp. anorganic</translation>
+        <translation>Comp. anorganice</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14713" />
         <source>Argillosa</source>
-        <translation>Argilos</translation>
+        <translation>Argiloasă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14718" />
         <source>Compatta</source>
-        <translation>Compact</translation>
+        <translation>Compactă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14723" />
         <source>Friabile</source>
-        <translation>sfărâmicios</translation>
+        <translation>Friabilă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14728" />
         <source>Sabbiosa</source>
-        <translation>Sandy</translation>
+        <translation>Nisipoasă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14792" />
         <source>                     Campioni                </source>
-        <translation>Campioni</translation>
+        <translation>Probe</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14809" />
         <source>Setacciatura</source>
-        <translation>Cernerea</translation>
+        <translation>Cernere</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14869" />
         <source>Comp. organici</source>
-        <translation>Comp. organic</translation>
+        <translation>Comp. organice</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15056" />
         <source>Scarso</source>
-        <translation>Rar</translation>
+        <translation>Slab</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14966" />
         <source>Buona</source>
-        <translation>Bun</translation>
+        <translation>Bună</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14971" />
         <source>Discreta</source>
-        <translation>Discret</translation>
+        <translation>Satisfăcătoare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14976" />
         <source>Ottima</source>
-        <translation>Excelent</translation>
+        <translation>Excelentă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15025" />
@@ -9595,32 +9601,32 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15066" />
         <source>Discreto</source>
-        <translation>Discret</translation>
+        <translation>Satisfăcător</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15071" />
         <source>Ottimo</source>
-        <translation>Optimal</translation>
+        <translation>Excelent</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15342" />
         <source>Responsabile compilazione sul campo</source>
-        <translation>Responsabil pentru compilarea terenului</translation>
+        <translation>Responsabil de înregistrarea pe teren</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15270" />
         <source>Data schedatura</source>
-        <translation>Data schedatura</translation>
+        <translation>Data înregistrării</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="32010" />
         <source>Cod. Ente Schedatore</source>
-        <translation>Codul organismului de depunere</translation>
+        <translation>Cod instituție responsabilă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15405" />
         <source>Data rilevazione</source>
-        <translation>Recunoașterea datelor</translation>
+        <translation>Data documentării</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15156" />
@@ -9630,12 +9636,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="32051" />
         <source>Ref. N.</source>
-        <translation>Ref. Nu.</translation>
+        <translation>Ref. N.</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15226" />
         <source>Data rielaborazione</source>
-        <translation>Rielaborarea datelor</translation>
+        <translation>Data revizuirii</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15421" />
@@ -9645,12 +9651,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15188" />
         <source>Responsabile scientifico delle indagini</source>
-        <translation>Director științific al investigațiilor</translation>
+        <translation>Responsabil științific al cercetărilor</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15172" />
         <source>Responsabile rielaborazione</source>
-        <translation>Responsabil de reluare</translation>
+        <translation>Responsabil de revizuire</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="32190" />
@@ -9660,7 +9666,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15462" />
         <source>Soprintendenza</source>
-        <translation>Supraveghere</translation>
+        <translation>Autoritatea de protecție a patrimoniului</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15509" />
@@ -9740,7 +9746,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15670" />
         <source>Misure US</source>
-        <translation>măsurători SUA</translation>
+        <translation>Dimensiuni US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15705" />
@@ -9755,62 +9761,62 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15787" />
         <source>Spessore (metri)</source>
-        <translation>grosime (metri)</translation>
+        <translation>Grosime (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15857" />
         <source>Quota assoluta (metri)</source>
-        <translation>Înălțimea absolută (metri)</translation>
+        <translation>Cotă absolută (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15910" />
         <source>Quota relativa (metri)</source>
-        <translation>Altitudine relativă (metri)</translation>
+        <translation>Cotă relativă (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15957" />
         <source>Quota max assoluta (metri)</source>
-        <translation>Altitudine maximă absolută (metri)</translation>
+        <translation>Cotă max. absolută (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16004" />
         <source>Quota max relativa  (metri)</source>
-        <translation>Altitudine maximă relativă (metri)</translation>
+        <translation>Cotă max. relativă (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16051" />
         <source>Quota min assoluta (metri)</source>
-        <translation>Înălțimea minimă absolută (metri)</translation>
+        <translation>Cotă min. absolută (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16098" />
         <source>Quota min relativa  (metri)</source>
-        <translation>Altitudine minimă relativă (metri)</translation>
+        <translation>Cotă min. relativă (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16145" />
         <source>Altezza min. (metri)</source>
-        <translation>Min. inaltime (metri)</translation>
+        <translation>Înălțime min. (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16192" />
         <source>Profondità min. (metri) </source>
-        <translation>Min. adâncime (metri)</translation>
+        <translation>Adâncime min. (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16239" />
         <source>Profondità max. (metri) </source>
-        <translation>Max. adâncime (metri)</translation>
+        <translation>Adâncime max. (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16278" />
         <source>Documentazione</source>
-        <translation>Documentare</translation>
+        <translation>Documentație</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16322" />
         <source>Tipo documentazione</source>
-        <translation>Tip documentatie</translation>
+        <translation>Tip documentație</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16327" />
@@ -9830,22 +9836,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16453" />
         <source>Tecnica Edilizia USM</source>
-        <translation>Tehnica de construcție USM</translation>
+        <translation>Tehnica de construcție USZ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16468" />
         <source>Dati specifici USM </source>
-        <translation>Date specifice USM</translation>
+        <translation>Date specifice USZ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16516" />
         <source>Lunghezza USM  (metri)</source>
-        <translation>lungime USM (metri)</translation>
+        <translation>Lungime USZ (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16532" />
         <source>Altezza USM  (metri)</source>
-        <translation>Înălțimea USM (metri)</translation>
+        <translation>Înălțime USZ (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16727" />
@@ -9855,7 +9861,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16760" />
         <source>Sezione muraria</source>
-        <translation>Secțiune de perete</translation>
+        <translation>Secțiunea zidului</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16776" />
@@ -9865,37 +9871,37 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16808" />
         <source>Tipologia dell'opera</source>
-        <translation>Tipul muncii</translation>
+        <translation>Tipologia zidăriei</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16862" />
         <source>Reimpiego</source>
-        <translation>Reutilizați</translation>
+        <translation>Reutilizare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16939" />
         <source>Campioni malta</source>
-        <translation>Mostre din Malta</translation>
+        <translation>Probe de mortar</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16974" />
         <source>Campioni mattone</source>
-        <translation>Mostre de cărămidă</translation>
+        <translation>Probe de cărămidă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16990" />
         <source>Provenienza materiali</source>
-        <translation>Originea materială</translation>
+        <translation>Proveniența materialelor</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17006" />
         <source>Tecnica costruttiva</source>
-        <translation>Tehnica construcției</translation>
+        <translation>Tehnică de construcție</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17022" />
         <source>Campioni pietra</source>
-        <translation>Mostre de piatră</translation>
+        <translation>Probe de piatră</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17109" />
@@ -9935,12 +9941,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17285" />
         <source>Impasto</source>
-        <translation>Aluat</translation>
+        <translation>Pastă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17695" />
         <source>Posa in opera</source>
-        <translation>Posa în operă</translation>
+        <translation>Punere în operă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17338" />
@@ -9950,42 +9956,42 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17364" />
         <source>Crudi</source>
-        <translation>Brut</translation>
+        <translation>Nearse</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17369" />
         <source>Cotti</source>
-        <translation>Fiertă</translation>
+        <translation>Arse</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17374" />
         <source>Cotti al sole</source>
-        <translation>Gătit la soare</translation>
+        <translation>Uscate la soare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17379" />
         <source>Semifusi</source>
-        <translation>Semi-topit</translation>
+        <translation>Semitopite</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17926" />
         <source>Tenera</source>
-        <translation>Tender</translation>
+        <translation>Moale</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17931" />
         <source>Dura</source>
-        <translation>Greu</translation>
+        <translation>Dură</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17936" />
         <source>Molto dura</source>
-        <translation>Foarte dur</translation>
+        <translation>Foarte dură</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17441" />
         <source>Triangolari</source>
-        <translation>Triunghiular</translation>
+        <translation>Triunghiulare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17446" />
@@ -9995,47 +10001,47 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17451" />
         <source>Rettangolari</source>
-        <translation>Dreptunghiular</translation>
+        <translation>Dreptunghiulare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17456" />
         <source>Spezzoni</source>
-        <translation>Clipuri</translation>
+        <translation>Fragmente</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17498" />
         <source>Depurato</source>
-        <translation>Purificată</translation>
+        <translation>Fină</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17503" />
         <source>Poco depurato</source>
-        <translation>Prost purificat</translation>
+        <translation>Semifină</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17529" />
         <source>Filari orizzontali</source>
-        <translation>Rânduri orizontale</translation>
+        <translation>Asize orizontale</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17534" />
         <source>Filari ondulati</source>
-        <translation>Rânduri ondulate</translation>
+        <translation>Asize ondulate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17539" />
         <source>Spina pesce</source>
-        <translation>oase de pește</translation>
+        <translation>În os de pește</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17544" />
         <source>Alternati</source>
-        <translation>Alterna</translation>
+        <translation>Alternate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17549" />
         <source>Sfalsati</source>
-        <translation>Eșalonat</translation>
+        <translation>Decalate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17569" />
@@ -10045,7 +10051,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17667" />
         <source>Taglio</source>
-        <translation>Tăiați</translation>
+        <translation>Cioplire</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17720" />
@@ -10060,32 +10066,32 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17730" />
         <source>Altro</source>
-        <translation>Alte</translation>
+        <translation>Altele</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17756" />
         <source>Sfaldati</source>
-        <translation>fulgioasă</translation>
+        <translation>Exfoliate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17761" />
         <source>Spaccati</source>
-        <translation>Împărțiți-vă</translation>
+        <translation>Despicate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17766" />
         <source>Sbozzati</source>
-        <translation>Spații goale</translation>
+        <translation>Cioplite grosier</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17771" />
         <source>Squadrati</source>
-        <translation>Pătrat</translation>
+        <translation>Echarisate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17776" />
         <source>Spianati</source>
-        <translation>Pregătește-te</translation>
+        <translation>Netezite</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17802" />
@@ -10100,42 +10106,42 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17849" />
         <source>A scalpello</source>
-        <translation>Daltă</translation>
+        <translation>Cu dalta</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17854" />
         <source>A sega</source>
-        <translation>Un fierăstrău</translation>
+        <translation>Cu fierăstrăul</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17859" />
         <source>A martellina</source>
-        <translation>Cu un ciocan</translation>
+        <translation>Cu ciocanul</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17885" />
         <source>Corsi regolari</source>
-        <translation>Cursuri regulate</translation>
+        <translation>Asize regulate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17890" />
         <source>Corsi irregolari</source>
-        <translation>Cursuri neregulate</translation>
+        <translation>Asize neregulate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17895" />
         <source>Corsi alternati</source>
-        <translation>Cursuri alternante</translation>
+        <translation>Asize alternante</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17900" />
         <source>Sparsi</source>
-        <translation>împrăștiat</translation>
+        <translation>Dispersate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17988" />
         <source>Leganti USM</source>
-        <translation>Lianti USM</translation>
+        <translation>Lianți USZ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18579" />
@@ -10145,7 +10151,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18041" />
         <source>Inerti</source>
-        <translation>Inert</translation>
+        <translation>Agregate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18150" />
@@ -10160,7 +10166,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18226" />
         <source>Rifinitura</source>
-        <translation>Finisare</translation>
+        <translation>Finisaj</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18321" />
@@ -10170,7 +10176,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18891" />
         <source>Inclusi</source>
-        <translation>Inclus</translation>
+        <translation>Incluziuni</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18452" />
@@ -10180,12 +10186,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18477" />
         <source>Altre caratteristiche USM</source>
-        <translation>Alte caracteristici USM</translation>
+        <translation>Alte caracteristici USZ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18498" />
         <source>quota min (metri)</source>
-        <translation>inaltime minima (metri)</translation>
+        <translation>cotă min. (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18544" />
@@ -10195,7 +10201,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18563" />
         <source>Consistenza e Texture</source>
-        <translation>Consistență și textura</translation>
+        <translation>Consistență și textură</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18770" />
@@ -10205,17 +10211,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18938" />
         <source>quota max (metri)</source>
-        <translation>inaltime maxima (metri)</translation>
+        <translation>cotă max. (metri)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18982" />
         <source>Caratteristiche dei giunti</source>
-        <translation>Caracteristicile articulațiilor</translation>
+        <translation>Caracteristicile rosturilor</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19024" />
         <source>Unita edilizia riassuntiva</source>
-        <translation>Rezumat unitate de clădire</translation>
+        <translation>Unitate de construcție de sinteză</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19040" />
@@ -10230,17 +10236,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19172" />
         <source>Altezza modulo 5 corsi</source>
-        <translation>Inaltime modul 5 cursuri</translation>
+        <translation>Înălțimea modulului de 5 asize</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19188" />
         <source>Letti di posa</source>
-        <translation>Așezarea paturi</translation>
+        <translation>Straturi de pozare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19217" />
         <source>Media</source>
-        <translation>Medie</translation>
+        <translation>Media</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="35051" />
@@ -10250,7 +10256,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19277" />
         <source>Lista US</source>
-        <translation>Lista SUA</translation>
+        <translation>Lista US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19304" />
@@ -10260,7 +10266,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19290" />
         <source>vai alla scheda</source>
-        <translation>accesați fila</translation>
+        <translation>mergi la fișă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="35635" />
@@ -10325,7 +10331,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="32421" />
         <source>Selezione del sito per i controlli</source>
-        <translation>Selectarea site-ului pentru controale</translation>
+        <translation>Selectarea sitului pentru verificări</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="33865" />
@@ -10375,7 +10381,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="36603" />
         <source>Export to Extended Matrix</source>
-        <translation>Exportați în matrice extinsă</translation>
+        <translation>Exportă în Extended Matrix</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39467" />
@@ -10395,27 +10401,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39526" />
         <source>Disegna US</source>
-        <translation>Desenați noi</translation>
+        <translation>Desenează US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39608" />
         <source>Apri schede US selezionate</source>
-        <translation>Deschideți filele din SUA selectate</translation>
+        <translation>Deschide fișele US selectate</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39565" />
         <source>Apri schede US</source>
-        <translation>Deschideți filele SUA</translation>
+        <translation>Deschide fișele US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39491" />
         <source>Attivazione Preview pianta US</source>
-        <translation>Activarea previzualizării plantelor din SUA</translation>
+        <translation>Activarea previzualizării planului US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="51128" />
         <source>Preview pianta US</source>
-        <translation>Previzualizarea fabricii SUA</translation>
+        <translation>Previzualizare plan US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39621" />
@@ -10440,7 +10446,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39737" />
         <source>Esportazione Tavole</source>
-        <translation>Export de tabele</translation>
+        <translation>Export planșe</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39704" />
@@ -10450,7 +10456,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="47657" />
         <source>Esportazioni US</source>
-        <translation>exporturile SUA</translation>
+        <translation>Exporturi US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="20938" />
@@ -10460,7 +10466,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="22297" />
         <source>Stampa</source>
-        <translation>Presa</translation>
+        <translation>Tipărire</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="21836" />
@@ -10470,12 +10476,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="21387" />
         <source>Schede US</source>
-        <translation>carduri din SUA</translation>
+        <translation>Fișe US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="20489" />
         <source>Elenco US</source>
-        <translation>Lista SUA</translation>
+        <translation>Lista US</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="22765" />
@@ -10525,12 +10531,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="26496" />
         <source>Convert</source>
-        <translation>Convertit</translation>
+        <translation>Convertește</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="27859" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Lo &amp;quot;0&amp;quot; indica la prima pagina da convertire&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The &amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="27865" />
@@ -10575,7 +10581,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="42701" />
         <source>CON</source>
-        <translation>CU</translation>
+        <translation>CON</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="42706" />
@@ -10595,7 +10601,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="42721" />
         <source>Combinar</source>
-        <translation>Combina</translation>
+        <translation>Combinar</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="42726" />
@@ -10610,7 +10616,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="42736" />
         <source>property</source>
-        <translation>proprietate</translation>
+        <translation>property</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13932" />
@@ -10620,12 +10626,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13812" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Controllo rapporti errori stratigrafci&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Controlul rapoartelor de erori stratigrafice&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Verificarea erorilor în relațiile stratigrafice&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13815" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;controllo rapporti stratigrafici&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;controlul relațiilor stratigrafice&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;verificarea relațiilor stratigrafice&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13458" />
@@ -10645,12 +10651,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="31033" />
         <source>Close</source>
-        <translation>Aproape</translation>
+        <translation>Închide</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13743" />
         <source>Fix</source>
-        <translation>Fix</translation>
+        <translation>Corectează</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19229" />
@@ -10660,7 +10666,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="20040" />
         <source>Esportazioni US-USM</source>
-        <translation>Exporturile SUA-USM</translation>
+        <translation>Exporturi US-USZ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="24694" />
@@ -10690,7 +10696,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="968" />
         <source>Numero record corrente</source>
-        <translation>Numero record curent</translation>
+        <translation>Numărul înregistrării curente</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="3815" />
@@ -10700,17 +10706,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="6206" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Inserire numero di saggio&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți numărul eseului&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți numărul sondajului&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="6679" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Inserire il settore di scavo. Se la stessa us è presente in più settori. aggiuggere gli stessi con la virgola + spazio come separatore. es: 1, 2, 3&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Intrați în sectorul de excavare. Dacă aceeași SUA este prezentă în mai multe sectoare. adăugați aceleași cu virgula + spațiu ca separator. ex: 1, 2, 3&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți sectorul de săpătură. Dacă aceeași US este prezentă în mai multe sectoare, adăugați-le separate prin virgulă + spațiu. ex.: 1, 2, 3&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="7764" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Inserire numero di quadrato o parete&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți numărul pătratului sau al peretelui&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți numărul caroului sau al peretelui&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="11988" />
@@ -10720,7 +10726,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="10111" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Inserire il numero dell'ambiente&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți numărul camerei&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți numărul încăperii&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12561" />
@@ -10748,7 +10754,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12662" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Inserire quali sono gli elementi datanti&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți elementele de întâlnire&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți elementele de datare&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12693" />
@@ -10758,17 +10764,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="12784" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Inseire le strutture collegate alla us corrente. Va riempita prima la scheda struttura.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți structurile conectate la noi actual. Formularul de structură trebuie completat mai întâi.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Introduceți structurile legate de US curentă. Mai întâi trebuie completată fișa structurii.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13315" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;La periodizzazione è collegata alla scheda Periodizzazione.Creare quindi prima una scheda di periodizzazione e assegnare un codice ad ogni periodo/fase. Dopo di che le combobox periodi e fasi verranno popolate e si potrà scegliere il valore da assegnare&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Periodizarea este legată de fila Periodizare. Prin urmare, creați mai întâi o filă de periodizare și atribuiți un cod fiecărei perioade/fază. După care se vor completa casetele combinate cu perioade și faze și puteți alege valoarea de atribuit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Periodizarea este legată de fișa Periodizare. Creați mai întâi o fișă de periodizare și atribuiți un cod fiecărei perioade/faze. După aceea listele de perioade și faze vor fi completate și veți putea alege valoarea de atribuit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13413" />
         <source>Rapporti Stratigrafici</source>
-        <translation>Rapoarte stratigrafice</translation>
+        <translation>Relații stratigrafice</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13547" />
@@ -10778,22 +10784,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14061" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13774" />
         <source>close</source>
-        <translation>aproape</translation>
+        <translation>închide</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13854" />
         <source>visualizza matrix</source>
-        <translation>matrice de vizualizare</translation>
+        <translation>vizualizează matricea</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13915" />
         <source>Rapporti Stratigrafici per EM</source>
-        <translation>Rapoarte stratigrafice pentru EM</translation>
+        <translation>Relații stratigrafice pentru EM</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="14046" />
@@ -10808,12 +10814,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15082" />
         <source>Dati schedatura</source>
-        <translation>Arhivarea datelor</translation>
+        <translation>Date de înregistrare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15099" />
         <source>Ente Responsabile</source>
-        <translation>Organismul responsabil</translation>
+        <translation>Instituția responsabilă</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15595" />
@@ -10823,17 +10829,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15598" />
         <source>Sincronizza Record</source>
-        <translation>Sincronizza Record</translation>
+        <translation>Sincronizează înregistrarea</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15611" />
         <source>Sincronizza TM, RA e N per tutti i record del sito</source>
-        <translation>Sincronizați TM, RA și N pentru toate înregistrările site-ului</translation>
+        <translation>Sincronizați TM, RA și N pentru toate înregistrările sitului</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15614" />
         <source>Sincronizza Tutto DB</source>
-        <translation>Sincronizați toate bazele de date</translation>
+        <translation>Sincronizează toată baza de date</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15632" />
@@ -10863,12 +10869,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="38984" />
         <source>Extended Matrix</source>
-        <translation>Matrice extinsă</translation>
+        <translation>Extended Matrix</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39756" />
         <source>symbology</source>
-        <translation>simbolologie</translation>
+        <translation>simbologie</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="41678" />
@@ -10878,7 +10884,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="42177" />
         <source>Inserire il valore dell'US. [Valore integer]</source>
-        <translation>Introduceți valoarea SUA. [Valoare întreagă]</translation>
+        <translation>Introduceți numărul US. [Valoare întreagă]</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="42656" />
@@ -10888,7 +10894,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="43686" />
         <source>Inserire l'area di lavoro. [valore integer]</source>
-        <translation>Intrați în zona de lucru. [valoare întreagă]</translation>
+        <translation>Introduceți zona de lucru. [valoare întreagă]</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="44744" />
@@ -10913,7 +10919,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="46740" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Nuova ricerca. &lt;/p&gt;&lt;p&gt;Se attiivi &lt;span style=" font-family:'JetBrains Mono','monospace'; color:#89ca78;"&gt;Ctrl+Shift+N &lt;/span&gt;&lt;span style=" font-family:'JetBrains Mono','monospace'; color:#000000;"&gt;fai una ricerca avanzata sui campi settore e struttura&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Căutare nouă. &lt;/p&gt;&lt;p&gt;Dacă activați &lt;span style=" font-family:'JetBrains Mono','monospace'; color:#89ca78;"&gt;Ctrl+Shift+N &lt;/span&gt;&lt;span style=" font-family:'JetBrains Mono','monospace'; color:#000000; color:#000000;"&gt;faceți un câmp de căutare avansată în sectorul și &lt;/span&gt;&lt;/p&gt; pe sectorul și structurarea &lt;/span&gt;&lt;/p&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Căutare nouă. &lt;/p&gt;&lt;p&gt;Cu &lt;span style=" font-family:'JetBrains Mono','monospace'; color:#89ca78;"&gt;Ctrl+Shift+N &lt;/span&gt;&lt;span style=" font-family:'JetBrains Mono','monospace'; color:#000000;"&gt;faceți o căutare avansată pe câmpurile sector și structură&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="47220" />
@@ -10938,7 +10944,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="49207" />
         <source>Report</source>
-        <translation>Rapoarte</translation>
+        <translation>Raport</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="49674" />
@@ -10953,17 +10959,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="50619" />
         <source>Gestione di esportazione matrix e controllo stratigrafico</source>
-        <translation>Managementul exporturilor matriceale și controlul stratigrafic</translation>
+        <translation>Gestionarea exportului matricei și verificarea stratigrafică</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="51093" />
         <source>Ultimo record</source>
-        <translation>Ultimul record</translation>
+        <translation>Ultima înregistrare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="51125" />
         <source>Visualizzazione e localizzazione della/e us nella finestra mappa</source>
-        <translation>Afișarea și locația SUA(lor) în fereastra hărții</translation>
+        <translation>Afișarea și localizarea US în fereastra hărții</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="52100" />
@@ -10983,7 +10989,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="53094" />
         <source>Primo record</source>
-        <translation>Primo record</translation>
+        <translation>Prima înregistrare</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="53585" />
@@ -10993,7 +10999,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="54065" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Numero di record da cui partire per la ricerca. Se viene impostato un valore maggiore di 1 esso darà moltiplicato per quel valore. es: valore 2 - il record successivo sarà il 4; record 3 il record successivo sarà il 6&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Numărul de înregistrări din care începe căutarea. Dacă este setată o valoare mai mare decât 1, aceasta va fi înmulțită cu acea valoare. ex: valoarea 2 - urmatoarea inregistrare va fi 4; recordul 3 următorul record va fi 6&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Numărul înregistrării de la care începe căutarea. Dacă se setează o valoare mai mare decât 1, pasul va fi înmulțit cu acea valoare. ex.: valoarea 2 - înregistrarea următoare va fi 4; valoarea 3 - înregistrarea următoare va fi 6&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="54535" />
@@ -11008,7 +11014,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="55511" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Importa le schede da un file csv con la struttura di us_table&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Importați file dintr-un fișier csv cu structura us_table&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Importă fișe dintr-un fișier csv cu structura us_table&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
 </context>
 <context>
@@ -11036,7 +11042,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2288" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2192" />
@@ -11051,12 +11057,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2256" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2528" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2467" />
@@ -11071,12 +11077,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2595" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2368" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2563" />
@@ -11091,7 +11097,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="3355" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="3273" />
@@ -11264,12 +11270,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="634" />
         <source>Localizzazione</source>
-        <translation>Locaţie</translation>
+        <translation>Localizare</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="776" />
         <source>Nazione</source>
-        <translation>Naţiune</translation>
+        <translation>Țară</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="763" />
@@ -11279,7 +11285,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="940" />
         <source>Localizzazione non georeferenziata</source>
-        <translation>Locație negeoreferențiată</translation>
+        <translation>Localizare negeoreferențiată</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="725" />
@@ -11294,7 +11300,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="693" />
         <source>Comune</source>
-        <translation>Comun</translation>
+        <translation>Comună</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="890" />
@@ -11304,17 +11310,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1102" />
         <source>Localita'</source>
-        <translation>Locaţie</translation>
+        <translation>Localitate</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="831" />
         <source>Indirizzo</source>
-        <translation>Adresa</translation>
+        <translation>Adresă</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1136" />
         <source>Loc. georef</source>
-        <translation>Georef. locaţie</translation>
+        <translation>Loc. georef.</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1111" />
@@ -11329,17 +11335,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1134" />
         <source>Carta CTR</source>
-        <translation>card CTR</translation>
+        <translation>Harta CTR</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1044" />
         <source>Foglio catastale</source>
-        <translation>Fișa de carte funciară</translation>
+        <translation>Foaie cadastrală</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1270" />
         <source>Descrizione sito</source>
-        <translation>Descrierea site-ului</translation>
+        <translation>Descrierea sitului</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="969" />
@@ -11349,7 +11355,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1400" />
         <source>Rilievo e Ricognizione</source>
-        <translation>Sondaj și recunoaștere</translation>
+        <translation>Ridicare topografică și cercetare de teren</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2029" />
@@ -11364,12 +11370,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="995" />
         <source>Coord. Piane</source>
-        <translation>Coord. Plat</translation>
+        <translation>Coord. plane</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1083" />
         <source>Quota</source>
-        <translation>Distribuie</translation>
+        <translation>Cotă</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1471" />
@@ -11379,7 +11385,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1124" />
         <source>Andamento terreno/pendenza</source>
-        <translation>Tendință teren/pantă</translation>
+        <translation>Morfologia terenului/pantă</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1057" />
@@ -11389,17 +11395,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1366" />
         <source>Dati UT</source>
-        <translation>date UT</translation>
+        <translation>Date UT</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1989" />
         <source>Data</source>
-        <translation>Date</translation>
+        <translation>Dată</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1570" />
         <source>Ora/meteo</source>
-        <translation>Timp/vreme</translation>
+        <translation>Ora/vremea</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2009" />
@@ -11414,7 +11420,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1651" />
         <source>Reperti per mq</source>
-        <translation>Constatări pe m2</translation>
+        <translation>Descoperiri pe m2</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1667" />
@@ -11429,7 +11435,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2116" />
         <source>Datazione I</source>
-        <translation>Întâlnire cu I</translation>
+        <translation>Datare I</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1760" />
@@ -11444,7 +11450,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2146" />
         <source>Datazione II</source>
-        <translation>Dating II</translation>
+        <translation>Datare II</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1853" />
@@ -11454,17 +11460,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1507" />
         <source>Enti tutela e vincoli</source>
-        <translation>Organisme de protecție și constrângeri</translation>
+        <translation>Instituții de protecție și restricții</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1530" />
         <source>Indagini preliminari</source>
-        <translation>Investigatii preliminare</translation>
+        <translation>Investigații preliminare</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1653" />
         <source>Documentazione</source>
-        <translation>Documentare</translation>
+        <translation>Documentație</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1765" />
@@ -11479,7 +11485,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1737" />
         <source>Tipo documentazione</source>
-        <translation>Tip documentatie</translation>
+        <translation>Tip documentație</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1742" />
@@ -11519,7 +11525,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2164" />
         <source>Singole schede UT</source>
-        <translation>Carduri UT individuale</translation>
+        <translation>Fișe UT individuale</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2213" />
@@ -11539,7 +11545,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2224" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WMS Vincoli archeoligici&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Constrângeri arheologice WMS&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WMS restricții arheologice&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2343" />
@@ -11559,17 +11565,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="563" />
         <source>Scheda UT</source>
-        <translation>card UT</translation>
+        <translation>Fișă UT</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="680" />
         <source>Località</source>
-        <translation>Locaţie</translation>
+        <translation>Localitate</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="877" />
         <source>CAP</source>
-        <translation>CAPAC</translation>
+        <translation>Cod poștal</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="922" />
@@ -11579,7 +11585,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1381" />
         <source>Meteo</source>
-        <translation>Prognoza meteo</translation>
+        <translation>Vremea</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1415" />
@@ -11589,7 +11595,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1431" />
         <source>Datazione</source>
-        <translation>Întâlniri</translation>
+        <translation>Datare</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1461" />
@@ -11604,12 +11610,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1841" />
         <source>Media</source>
-        <translation>Medie</translation>
+        <translation>Media</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1193" />
         <source>Metodo GPS</source>
-        <translation>metoda GPS</translation>
+        <translation>Metoda GPS</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1213" />
@@ -11634,7 +11640,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1550" />
         <source>Tipo survey</source>
-        <translation>Tip sondaj</translation>
+        <translation>Tip cercetare de teren</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1570" />
@@ -11644,17 +11650,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1596" />
         <source>Condizioni meteo</source>
-        <translation>Conditii meteo</translation>
+        <translation>Condiții meteo</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1616" />
         <source>Team survey</source>
-        <translation>Sondaj în echipă</translation>
+        <translation>Echipa de cercetare</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1636" />
         <source>Doc. fotografica</source>
-        <translation>Document fotografic</translation>
+        <translation>Doc. fotografică</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="1643" />
@@ -11707,7 +11713,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2019" />
         <source>Metodo Rilievo</source>
-        <translation>Metoda sondajului</translation>
+        <translation>Metoda de ridicare</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2039" />
@@ -11722,17 +11728,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2059" />
         <source>Rep. Datanti</source>
-        <translation>Rep. Dating</translation>
+        <translation>Rep. de datare</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2069" />
         <source>Enti Tutela/Vincoli</source>
-        <translation>Organisme de protecție/Restricții</translation>
+        <translation>Instituții de protecție/Restricții</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2079" />
         <source>Indagini Preliminari</source>
-        <translation>Investigatii preliminare</translation>
+        <translation>Investigații preliminare</translation>
     </message>
     <message>
         <location filename="../gui/ui/UT_ui.ui" line="2089" />
@@ -12073,7 +12079,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2435" />
         <source>Destinazione</source>
-        <translation>Destinaţie</translation>
+        <translation>Destinație</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2403" />
@@ -12123,7 +12129,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2004" />
         <source>PYQUOTEUSM</source>
-        <translation>PICOTEUSM</translation>
+        <translation>PYQUOTEUSM</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2013" />
@@ -12133,22 +12139,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2022" />
         <source>PYSTRUTTURE</source>
-        <translation>PISTRUCTURILE</translation>
+        <translation>PYSTRUTTURE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2031" />
         <source>PYREPERTI</source>
-        <translation>PIREARTI</translation>
+        <translation>PYREPERTI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2040" />
         <source>PYINDIVIDUI</source>
-        <translation>PIINDIZII</translation>
+        <translation>PYINDIVIDUI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2049" />
         <source>PYCAMPIONI</source>
-        <translation>PYSAMPLES</translation>
+        <translation>PYCAMPIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2058" />
@@ -12158,22 +12164,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2067" />
         <source>PYSEZIONI</source>
-        <translation>PISECȚII</translation>
+        <translation>PYSEZIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2076" />
         <source>PYDOCUMENTAZIONE</source>
-        <translation>PIDOCUMENTARE</translation>
+        <translation>PYDOCUMENTAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2085" />
         <source>PYLINEERIFERIMENTO</source>
-        <translation>PYLINEREFERINȚĂ</translation>
+        <translation>PYLINEERIFERIMENTO</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2094" />
         <source>PYRIPARTIZIONI_SPAZIALI</source>
-        <translation>PYRIDIPARTMENTS_SPACE</translation>
+        <translation>PYRIPARTIZIONI_SPAZIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1675" />
@@ -12188,22 +12194,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1693" />
         <source>PERIODIZZAZIONE</source>
-        <translation>PERIODIZARE</translation>
+        <translation>PERIODIZZAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1702" />
         <source>INVENTARIO_MATERIALI</source>
-        <translation>MATERIALS_VENTORY</translation>
+        <translation>INVENTARIO_MATERIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1738" />
         <source>STRUTTURA</source>
-        <translation>STRUCTURA</translation>
+        <translation>STRUTTURA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1747" />
         <source>TOMBA</source>
-        <translation>MORMÂNT</translation>
+        <translation>TOMBA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1756" />
@@ -12213,37 +12219,37 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1765" />
         <source>SCHEDAIND</source>
-        <translation>FIȘĂ INDUSTRIALĂ</translation>
+        <translation>SCHEDAIND</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1774" />
         <source>DETSESSO</source>
-        <translation>DETESS</translation>
+        <translation>DETSESSO</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1783" />
         <source>DETETA</source>
-        <translation>DETALIAT</translation>
+        <translation>DETETA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1792" />
         <source>ARCHEOZOOLOGY</source>
-        <translation>ARHEOZOOLOGIE</translation>
+        <translation>ARCHEOZOOLOGY</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1801" />
         <source>CAMPIONI</source>
-        <translation>PROBE</translation>
+        <translation>CAMPIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1810" />
         <source>DOCUMENTAZIONE</source>
-        <translation>DOCUMENTARE</translation>
+        <translation>DOCUMENTAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1819" />
         <source>MEDIA</source>
-        <translation>MEDIE</translation>
+        <translation>MEDIA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1828" />
@@ -12253,7 +12259,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1837" />
         <source>MEDIATOENTITY</source>
-        <translation>MEDIATOENTITATE</translation>
+        <translation>MEDIATOENTITY</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1846" />
@@ -12468,22 +12474,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="918" />
         <source>allow</source>
-        <translation>permite</translation>
+        <translation>allow</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="923" />
         <source>prefer</source>
-        <translation>prefera</translation>
+        <translation>prefer</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="928" />
         <source>require</source>
-        <translation>cere</translation>
+        <translation>require</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="933" />
         <source>disable</source>
-        <translation>dezactivați</translation>
+        <translation>disable</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1082" />
@@ -12503,12 +12509,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1720" />
         <source>TMA_MATERIALI</source>
-        <translation>TMA_MATERIALE</translation>
+        <translation>TMA_MATERIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1729" />
         <source>POTTERY</source>
-        <translation>CERAMICĂ</translation>
+        <translation>POTTERY</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2264" />
@@ -12536,22 +12542,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2837" />
         <source>strocked</source>
-        <translation>mângâiat</translation>
+        <translation>strocked</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2827" />
         <source>dashed</source>
-        <translation>întreruptă</translation>
+        <translation>dashed</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2842" />
         <source>dotted</source>
-        <translation>punctat</translation>
+        <translation>dotted</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2847" />
         <source>bold</source>
-        <translation>îndrăzneţ</translation>
+        <translation>bold</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2515" />
@@ -12611,7 +12617,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2655" />
         <source>filled</source>
-        <translation>umplut</translation>
+        <translation>filled</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="698" />
@@ -12626,27 +12632,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2717" />
         <source>none</source>
-        <translation>nici unul</translation>
+        <translation>none</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2732" />
         <source>box</source>
-        <translation>cutie</translation>
+        <translation>box</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2737" />
         <source>dot</source>
-        <translation>punct</translation>
+        <translation>dot</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2742" />
         <source>icurve</source>
-        <translation>icurba</translation>
+        <translation>icurve</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2747" />
         <source>curve</source>
-        <translation>curbe</translation>
+        <translation>curve</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2727" />
@@ -12656,7 +12662,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2722" />
         <source>tee</source>
-        <translation>tricou</translation>
+        <translation>tee</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2545" />
@@ -12666,22 +12672,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2550" />
         <source>triangle</source>
-        <translation>triunghi</translation>
+        <translation>triangle</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2540" />
         <source>circle</source>
-        <translation>cerc</translation>
+        <translation>circle</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2555" />
         <source>plaintext</source>
-        <translation>text simplu</translation>
+        <translation>plaintext</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2560" />
         <source>octagon</source>
-        <translation>octogon</translation>
+        <translation>octagon</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2868" />
@@ -12711,32 +12717,32 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2445" />
         <source>white</source>
-        <translation>alb</translation>
+        <translation>white</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2450" />
         <source>yellow</source>
-        <translation>galben</translation>
+        <translation>yellow</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2455" />
         <source>gray</source>
-        <translation>gri</translation>
+        <translation>gray</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2460" />
         <source>green</source>
-        <translation>verde</translation>
+        <translation>green</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2470" />
         <source>blue</source>
-        <translation>albastru</translation>
+        <translation>blue</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2475" />
         <source>red</source>
-        <translation>roşu</translation>
+        <translation>red</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="955" />
@@ -12761,7 +12767,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2752" />
         <source>diamond</source>
-        <translation>diamant</translation>
+        <translation>diamond</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="1323" />
@@ -12809,7 +12815,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_directory_creator_ui.ui" line="558" />
         <source>Tipo reperto</source>
-        <translation>Tip de găsire</translation>
+        <translation>Tip descoperire</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_directory_creator_ui.ui" line="585" />
@@ -12839,7 +12845,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_directory_creator_ui.ui" line="708" />
         <source>Struttura</source>
-        <translation>Structura</translation>
+        <translation>Structură</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_directory_creator_ui.ui" line="728" />
@@ -12882,12 +12888,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="518" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="537" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="562" />
@@ -12897,12 +12903,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="584" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="606" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="625" />
@@ -12917,7 +12923,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="661" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="697" />
@@ -12927,7 +12933,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="713" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="806" />
@@ -12957,7 +12963,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="971" />
         <source>Sito </source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="978" />
@@ -13637,7 +13643,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_images_export_ui.ui" line="585" />
         <source>Tipo reperto</source>
-        <translation>Tip de găsire</translation>
+        <translation>Tip descoperire</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_images_export_ui.ui" line="612" />
@@ -13722,7 +13728,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Images_directory_export.ui" line="1171" />
         <source>Pottery / US</source>
-        <translation>Ceramică / SUA</translation>
+        <translation>Ceramică / US</translation>
     </message>
 </context>
 <context>
@@ -13745,7 +13751,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Pdf_export.ui" line="593" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_export.ui" line="659" />
@@ -13803,7 +13809,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="468" />
         <source>pyArchInit Gestione Scavi - Scheda Tomba</source>
-        <translation>pyArchInit Excavation Management - fila Tomb</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - Fișa Mormânt</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2908" />
@@ -13813,7 +13819,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2959" />
         <source>Iniziale </source>
-        <translation>Iniţială</translation>
+        <translation>Inițială</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="3004" />
@@ -13823,7 +13829,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="3016" />
         <source>Datazione estesa</source>
-        <translation>Întâlniri extinse</translation>
+        <translation>Datare extinsă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2972" />
@@ -13853,7 +13859,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="584" />
         <source>Prev rec</source>
-        <translation>Prec</translation>
+        <translation>Înregistrarea anterioară</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="609" />
@@ -13873,7 +13879,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="728" />
         <source>Order by</source>
-        <translation>Comandă până la</translation>
+        <translation>Ordonează după</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="770" />
@@ -13883,12 +13889,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="795" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="852" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="883" />
@@ -13903,7 +13909,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="933" />
         <source>search !!!</source>
-        <translation>cauta!!!</translation>
+        <translation>caută !!!</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="961" />
@@ -13918,7 +13924,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1019" />
         <source>Ordinamento</source>
-        <translation>Triere</translation>
+        <translation>Sortare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1112" />
@@ -13948,12 +13954,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1237" />
         <source>Nr Scheda</source>
-        <translation>Card Nr</translation>
+        <translation>Nr. fișă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1255" />
         <source>Sito </source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1386" />
@@ -13973,7 +13979,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1579" />
         <source>Ad inumazione</source>
-        <translation>La înmormântare</translation>
+        <translation>Prin inhumație</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1584" />
@@ -13983,12 +13989,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1589" />
         <source>Ad incinerazione diretta</source>
-        <translation>Incinerare directă</translation>
+        <translation>Prin incinerare directă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1594" />
         <source>Ad incinerazione indiretta</source>
-        <translation>Incinerarea indirectă</translation>
+        <translation>Prin incinerare indirectă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1599" />
@@ -14008,17 +14014,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1633" />
         <source>In cassa fittile</source>
-        <translation>In cassa fittile</translation>
+        <translation>În sicriu de teracotă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1638" />
         <source>In cassa lignea</source>
-        <translation>In cassa lignea</translation>
+        <translation>În sicriu de lemn</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1643" />
         <source>In urna litica</source>
-        <translation>In urna litica</translation>
+        <translation>În urnă de piatră</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1648" />
@@ -14028,12 +14034,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1751" />
         <source>Tipo copertura</source>
-        <translation>Tip coperta</translation>
+        <translation>Tip acoperire</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1689" />
         <source>Non rilevabile</source>
-        <translation>Nedetectabil</translation>
+        <translation>Nedeterminabil</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1694" />
@@ -14043,12 +14049,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1699" />
         <source>Tegole alla cappuccina</source>
-        <translation>Gresie stil Cappuccina</translation>
+        <translation>Țigle în două ape (alla cappuccina)</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1704" />
         <source>In cassa</source>
-        <translation>In cassa</translation>
+        <translation>În sicriu</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1424" />
@@ -14071,17 +14077,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1810" />
         <source>Corredo</source>
-        <translation>Kit</translation>
+        <translation>Inventar funerar</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1823" />
         <source>Corredo assente</source>
-        <translation>Kit lipsește</translation>
+        <translation>Inventar funerar absent</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="1828" />
         <source>Corredo presente</source>
-        <translation>Kit prezent</translation>
+        <translation>Inventar funerar prezent</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2197" />
@@ -14139,17 +14145,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2098" />
         <source>Ogg. rinv. all'esterno (riferimeto RA)</source>
-        <translation>Ogg. rinv. all'esterno (riferimeto RA)</translation>
+        <translation>Obiecte găsite în exterior (referință RA)</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2115" />
         <source>Corredo tomba</source>
-        <translation>Bunuri funerare</translation>
+        <translation>Inventarul mormântului</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2122" />
         <source>Presenza corredo</source>
-        <translation>Prezența trusei</translation>
+        <translation>Prezența inventarului funerar</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2802" />
@@ -14159,7 +14165,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2155" />
         <source>Segnacoli</source>
-        <translation>Semne</translation>
+        <translation>Marcaje funerare</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2206" />
@@ -14179,12 +14185,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2402" />
         <source>Attivazione Preview pianta US</source>
-        <translation>Activarea previzualizării plantelor din SUA</translation>
+        <translation>Activarea previzualizării planului US</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2428" />
         <source>Preview pianta US</source>
-        <translation>Previzualizarea fabricii SUA</translation>
+        <translation>Previzualizare plan US</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2269" />
@@ -14194,7 +14200,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2474" />
         <source>Apri schede US selezionate</source>
-        <translation>Deschideți filele din SUA selectate</translation>
+        <translation>Deschide fișele US selectate</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2491" />
@@ -14204,7 +14210,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2494" />
         <source>apri schede US</source>
-        <translation>deschide filele SUA</translation>
+        <translation>deschide fișele US</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2479" />
@@ -14229,12 +14235,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2542" />
         <source>Convert</source>
-        <translation>Convertit</translation>
+        <translation>Convertește</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2579" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Lo &amp;quot;0&amp;quot; indica la prima pagina da convertire&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The &amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&amp;quot;0&amp;quot; indică prima pagină de convertit&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2585" />
@@ -14254,7 +14260,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2645" />
         <source>Esportazioni Tombe</source>
-        <translation>Exporturi Morminte</translation>
+        <translation>Exporturi morminte</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2318" />
@@ -14264,7 +14270,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2354" />
         <source>Stampa</source>
-        <translation>Presa</translation>
+        <translation>Tipărire</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2335" />
@@ -14274,7 +14280,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2325" />
         <source>Schede Tombe</source>
-        <translation>Cărți de mormânt</translation>
+        <translation>Fișe morminte</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2308" />
@@ -14289,17 +14295,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2626" />
         <source>Rif. struttura</source>
-        <translation>Structura ref</translation>
+        <translation>Ref. structură</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2692" />
         <source>Sigla</source>
-        <translation>Acronim</translation>
+        <translation>Siglă</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2699" />
         <source>N.riferimento</source>
-        <translation>Referinta nr</translation>
+        <translation>Nr. referință</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2730" />
@@ -14309,7 +14315,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2735" />
         <source>Scarso</source>
-        <translation>Rar</translation>
+        <translation>Slab</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2740" />
@@ -14319,7 +14325,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2745" />
         <source>Discreto</source>
-        <translation>Discret</translation>
+        <translation>Satisfăcător</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2750" />
@@ -14329,7 +14335,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2755" />
         <source>Ottimo</source>
-        <translation>Optimal</translation>
+        <translation>Excelent</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2773" />
@@ -14339,7 +14345,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2826" />
         <source>Nr Individuo</source>
-        <translation>Individ Nr</translation>
+        <translation>Nr. individ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2301" />
@@ -14370,7 +14376,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Archeozoology.py" line="2314" />
         <source>Clipper</source>
-        <translation>Maşină de tuns</translation>
+        <translation>Mașină de tuns</translation>
     </message>
 </context>
 <context>
@@ -14500,17 +14506,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Inserire il valore dell'US. [Valore integer]</source>
-        <translation>Introduceți valoarea SUA. [Valoare întreagă]</translation>
+        <translation>Introduceți numărul US. [Valoare întreagă]</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Inserire l'area di lavoro. [valore integer]</source>
-        <translation>Intrați în zona de lucru. [valoare întreagă]</translation>
+        <translation>Introduceți zona de lucru. [valoare întreagă]</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Rapporti Stratigrafici per EM</source>
-        <translation>Rapoarte stratigrafice pentru EM</translation>
+        <translation>Relații stratigrafice pentru EM</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14525,7 +14531,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Materiali all'aperto</source>
-        <translation>Materiali all'aperto</translation>
+        <translation>Materiale în aer liber</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14545,7 +14551,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Il sistema ha trovato più di una località, scegline una o tutte</source>
-        <translation>Sistemul a găsit mai multe locații, alegeți una sau toate</translation>
+        <translation>Sistemul a găsit mai multe localități, alegeți una sau toate</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14555,7 +14561,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Percorso file backup...</source>
-        <translation>Backup fișier percorso...</translation>
+        <translation>Calea fișierului de backup...</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14585,12 +14591,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>📦 Lista Backup</source>
-        <translation>📦 Lista de rezervă</translation>
+        <translation>📦 Lista backup-urilor</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>🔄 Ripristina</source>
-        <translation>🔄 Resetați</translation>
+        <translation>🔄 Restaurează</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14630,7 +14636,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>POTTERY</source>
-        <translation>CERAMICĂ</translation>
+        <translation>POTTERY</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14640,7 +14646,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>TMA_MATERIALI</source>
-        <translation>TMA_MATERIALE</translation>
+        <translation>TMA_MATERIALI</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14665,12 +14671,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>pyArchInit Gestione Scavi - Scheda Ceramica</source>
-        <translation>pyArchInit Excavation Management - Fila Ceramica</translation>
+        <translation>pyArchInit Gestiunea săpăturilor - Fișa Ceramică</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>-- Tutti --</source>
-        <translation>-- Toată lumea --</translation>
+        <translation>-- Toate --</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14685,7 +14691,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Area/US:</source>
-        <translation>Zona/SUA:</translation>
+        <translation>Zonă/US:</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14730,7 +14736,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Sito:</source>
-        <translation>Site:</translation>
+        <translation>Sit:</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14740,7 +14746,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>US:</source>
-        <translation>NE:</translation>
+        <translation>US:</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14755,7 +14761,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Nr. Inv.</source>
-        <translation>Inv. Nu.</translation>
+        <translation>Nr. inv.</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14765,7 +14771,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Tags Struttura</source>
-        <translation>Structura etichetelor</translation>
+        <translation>Etichete structură</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14780,12 +14786,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Order</source>
-        <translation>Comanda</translation>
+        <translation>Ordine</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Order panel</source>
-        <translation>Panoul de comandă</translation>
+        <translation>Panou de ordonare</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14820,7 +14826,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Structure</source>
-        <translation>Structura</translation>
+        <translation>Structură</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14830,17 +14836,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Pottery / Specific shape</source>
-        <translation>Ceramica / Forma specifica</translation>
+        <translation>Ceramică / Formă specifică</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Pottery / US</source>
-        <translation>Ceramică / SUA</translation>
+        <translation>Ceramică / US</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>code</source>
-        <translation>cozile</translation>
+        <translation>cod</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14925,7 +14931,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Grid</source>
-        <translation>Striga</translation>
+        <translation>Grilă</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -14940,7 +14946,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Inventory Materials</source>
-        <translation>Materiale de inventar</translation>
+        <translation>Inventarul materialelor</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -15050,7 +15056,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Scale (cm):</source>
-        <translation>Cântare (cm):</translation>
+        <translation>Scară (cm):</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -15065,7 +15071,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Site:</source>
-        <translation>Site:</translation>
+        <translation>Sit:</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -15133,7 +15139,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_plugin.ui" line="809" />
         <source>1:N</source>
-        <translation>1:Nu</translation>
+        <translation>1:N</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_plugin.ui" line="916" />
@@ -15143,12 +15149,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_plugin.ui" line="701" />
         <source>Ricognizione del territorio</source>
-        <translation>Recunoașterea teritoriului</translation>
+        <translation>Cercetarea de teren a teritoriului</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_plugin.ui" line="875" />
         <source>Media</source>
-        <translation>Medie</translation>
+        <translation>Media</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_plugin.ui" line="1083" />
@@ -15192,7 +15198,7 @@ p, li { white-space: pre-wrap; }
 &lt;html&gt;&lt;head&gt;&lt;meta name="qrichtext" content="1" /&gt;&lt;style type="text/css"&gt;
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=" font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;"&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'Sans Serif'; font-size:11pt; font-weight:600; color:#aaspan&gt;Support&lt;/ArchInit;
+&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'Sans Serif'; font-size:11pt; font-weight:600; color:#aa0000;"&gt;Asistență pyArchInit&lt;/span&gt;&lt;/p&gt;
 &lt;p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-family:'Sans Serif'; font-size:9pt;"&gt;&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'Sans Serif'; font-size:9pt;"&gt;&lt;br /&gt;&lt;/span&gt;&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'Sans Serif'; font-size:9pt;"&gt;Site oficial&lt;/span&gt;&lt;/p&gt;
@@ -15200,14 +15206,14 @@ p, li { white-space: pre-wrap; }
 &lt;p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:8pt; text-decoration: underline; color:#0000ff;"&gt;&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-size:8pt; text-decoration: underline; color:#0000ff;"&gt;&lt;br /&gt;&lt;/span&gt;&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'Sans Serif'; font-size:9pt;"&gt;Blog&lt;/span&gt;&lt;/p&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;a href="http://pyarchinit.blogspot.it/"&gt;&lt;span style=" font-size:8pt; text-decoration: underline; culoare:#0000ff;"&gt;http://pyarchinit.blogspot.it/&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;a href="http://pyarchinit.blogspot.it/"&gt;&lt;span style=" font-size:8pt; text-decoration: underline; color:#0000ff;"&gt;http://pyarchinit.blogspot.it/&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:8pt; text-decoration: underline; color:#0000ff;"&gt;&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-size:8pt; text-decoration: underline; color:#0000ff;"&gt;&lt;br /&gt;&lt;/span&gt;&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'Sans Serif'; font-size:9pt;"&gt;Depozitul Github&lt;/span&gt;&lt;/p&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;a href="https://github.com/pyarchinit/"&gt;&lt;span style=" font-size:8pt; text-decoration: underline; culoare:#0000ff;"&gt;https://github.com/pyarchinit/&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;a href="https://github.com/pyarchinit/"&gt;&lt;span style=" font-size:8pt; text-decoration: underline; color:#0000ff;"&gt;https://github.com/pyarchinit/&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:8pt; text-decoration: underline; color:#0000ff;"&gt;&lt;/p&gt;
 &lt;p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:8pt; text-decoration: underline; color:#0000ff;"&gt;&lt;/p&gt;
-&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'Sans Serif'; font-size:9pt;"&gt;Lista de corespondență online&lt;/span&gt;&lt;/p&gt;
+&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;span style=" font-family:'Sans Serif'; font-size:9pt;"&gt;Listă de discuții online&lt;/span&gt;&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;&lt;a href="pyarchinit-users@googlegroups.com"&gt;&lt;span style=" text-decoration: underline; color:#0000ff;"&gt;pyarchinit-users@googlegroups.com&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
@@ -15564,8 +15570,8 @@ Database: {database}</source>
         <translation>Profilul de conexiune la baza de date „{name}” a fost salvat cu succes!
 
 Server: {server}
-Gazdă: {gazdă}:{port}
-Baza de date: {baza de date}</translation>
+Gazdă: {host}:{port}
+Baza de date: {database}</translation>
     </message>
     <message>
         <location filename="../gui/pyarchinitConfigDialog.py" line="1805" />
@@ -15791,7 +15797,7 @@ Blocarea expiră automat după 5 minute dacă este deconectată.</translation>
     <message>
         <location filename="../gui/pyarchinitConfigDialog.py" line="1271" />
         <source>&lt;b&gt;Summary:&lt;/b&gt; {total} tables analyzed, {diffs} with differences&lt;br&gt;📤 Records only in local: &lt;b&gt;{local}&lt;/b&gt; | 📥 Records only in remote: &lt;b&gt;{remote}&lt;/b&gt; | ✏️ Modified: &lt;b&gt;{modified}&lt;/b&gt;</source>
-        <translation>&lt;b&gt;Rezumat:&lt;/b&gt; {total} tabele analizate, {diferențe} cu diferențe&lt;br&gt;📤 Înregistrări numai în local: &lt;b&gt;{local}&lt;/b&gt; | 📥 Înregistrează numai la distanță: &lt;b&gt;{remote}&lt;/b&gt; | ✏️ Modificat: &lt;b&gt;{modified}&lt;/b&gt;</translation>
+        <translation>&lt;b&gt;Rezumat:&lt;/b&gt; {total} tabele analizate, {diffs} cu diferențe&lt;br&gt;📤 Înregistrări numai în local: &lt;b&gt;{local}&lt;/b&gt; | 📥 Înregistrează numai la distanță: &lt;b&gt;{remote}&lt;/b&gt; | ✏️ Modificat: &lt;b&gt;{modified}&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../gui/pyarchinitConfigDialog.py" line="1285" />
@@ -15876,7 +15882,7 @@ Blocarea expiră automat după 5 minute dacă este deconectată.</translation>
     <message>
         <location filename="../gui/pyarchinitConfigDialog.py" line="1411" />
         <source>Close</source>
-        <translation>Aproape</translation>
+        <translation>Închide</translation>
     </message>
     <message>
         <location filename="../gui/pyarchinitConfigDialog.py" line="1446" />
@@ -16244,7 +16250,7 @@ Continua?</translation>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Close</source>
-        <translation>Aproape</translation>
+        <translation>Închide</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -16400,8 +16406,8 @@ Database: {database}</source>
         <translation>Profilul de conexiune la baza de date „{name}” a fost salvat cu succes!
 
 Server: {server}
-Gazdă: {gazdă}:{port}
-Baza de date: {baza de date}</translation>
+Gazdă: {host}:{port}
+Baza de date: {database}</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -16477,12 +16483,12 @@ Baza de date: {baza de date}</translation>
     <message>
         <location filename="../tabs/Fauna.py" line="309" />
         <source>New record</source>
-        <translation>Record nou</translation>
+        <translation>Înregistrare nouă</translation>
     </message>
     <message>
         <location filename="../tabs/Fauna.py" line="313" />
         <source>Save</source>
-        <translation>Salva</translation>
+        <translation>Salvează</translation>
     </message>
     <message>
         <location filename="../tabs/Fauna.py" line="317" />
@@ -16522,7 +16528,7 @@ Baza de date: {baza de date}</translation>
     <message>
         <location filename="../tabs/Fauna.py" line="366" />
         <source>Sito</source>
-        <translation>Site</translation>
+        <translation>Sit</translation>
     </message>
     <message>
         <location filename="../tabs/Fauna.py" line="371" />
@@ -16532,7 +16538,7 @@ Baza de date: {baza de date}</translation>
     <message>
         <location filename="../tabs/Fauna.py" line="374" />
         <source>Saggio</source>
-        <translation>Înţelept</translation>
+        <translation>Sondaj</translation>
     </message>
     <message>
         <location filename="../tabs/Fauna.py" line="380" />
@@ -16692,7 +16698,7 @@ Baza de date: {baza de date}</translation>
     <message>
         <location filename="../tabs/Fauna.py" line="578" />
         <source>Osservazioni</source>
-        <translation>Observatii</translation>
+        <translation>Observații</translation>
     </message>
     <message>
         <location filename="../tabs/Fauna.py" line="582" />
@@ -16729,7 +16735,7 @@ Dacă nu este bifată, afișează doar SUA la nivelul exact.</translation>
     <message>
         <location filename="../tabs/Inv_Materiali.py" line="1282" />
         <source>Filtra i record per Nr. Inventario, Nr. Reperto o Anno</source>
-        <translation>Filtrați înregistrările după Nr. inventar, Nr. expoziție sau An</translation>
+        <translation>Filtrați înregistrările după Nr. inventar, Nr. descoperire sau An</translation>
     </message>
     <message>
         <location filename="../tabs/Inv_Materiali.py" line="1285" />
@@ -16739,7 +16745,7 @@ Dacă nu este bifată, afișează doar SUA la nivelul exact.</translation>
     <message>
         <location filename="../tabs/Inv_Materiali.py" line="1288" />
         <source>Filter records by Inventory Nr., Find Nr. or Year</source>
-        <translation>Filtrați înregistrările după Nr. inventar, Găsiți Nr. sau Anul</translation>
+        <translation>Filtrați înregistrările după Nr. inventar, Nr. descoperire sau An</translation>
     </message>
 </context>
 <context>
@@ -16925,7 +16931,7 @@ Acest lucru menține actualizat indexul de căutare a similarității fără rec
     <message>
         <location filename="../tabs/Tma.py" line="284" />
         <source>Apri ricerca avanzata per US e cassette</source>
-        <translation>Deschideți căutarea avansată pentru SUA și casete</translation>
+        <translation>Deschide căutarea avansată pentru US și cutii</translation>
     </message>
     <message>
         <location filename="../tabs/Tma.py" line="290" />
@@ -16943,7 +16949,7 @@ Acest lucru menține actualizat indexul de căutare a similarității fără rec
     <message>
         <location filename="../tabs/US_USM.py" line="8159" />
         <source>Aggiorna Area/Sito nei rapporti (Ctrl+U)</source>
-        <translation>Actualizați zona/site-ul în rapoarte (Ctrl+U)</translation>
+        <translation>Actualizează zona/situl în relații (Ctrl+U)</translation>
     </message>
     <message>
         <location filename="../tabs/US_USM.py" line="8167" />
@@ -16963,7 +16969,7 @@ Acest lucru menține actualizat indexul de căutare a similarității fără rec
     <message>
         <location filename="../tabs/US_USM.py" line="9871"/>
         <source>Inserire come TESTO (non numero intero). Il campo accetta valori alfanumerici come '1', '1A', '42-bis', 'USM01'. Le US sono identificate per (sito, area, us, unita_tipo).</source>
-        <translation>Introduceți ca TEXT (nu ca număr întreg). Câmpul acceptă valori alfanumerice precum '1', '1A', '42-bis', 'USM01'. UE sunt identificate prin (sit, arie, ue, tip_unitate).</translation>
+        <translation>Introduceți ca TEXT (nu ca număr întreg). Câmpul acceptă valori alfanumerice precum '1', '1A', '42-bis', 'USM01'. US sunt identificate prin (sit, zonă, us, tip_unitate).</translation>
     </message>
     <message>
         <location filename="../tabs/US_USM.py" line="9871"/>
@@ -17054,7 +17060,7 @@ Wenn deaktiviert, zeigt nur US der genauen Ei bine.</translation>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Filter records by Inventory Nr., Find Nr. or Year</source>
-        <translation>Filtrați înregistrările după Nr. inventar, Găsiți Nr. sau Anul</translation>
+        <translation>Filtrați înregistrările după Nr. inventar, Nr. descoperire sau An</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -17094,7 +17100,7 @@ Wenn deaktiviert, zeigt nur US der genauen Ei bine.</translation>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Aggiorna Area/Sito nei rapporti (Ctrl+U)</source>
-        <translation>Actualizați zona/site-ul în rapoarte (Ctrl+U)</translation>
+        <translation>Actualizează zona/situl în relații (Ctrl+U)</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -17135,7 +17141,7 @@ Wenn deaktiviert, zeigt nur US der genauen Ei bine.</translation>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Filtra i record per Nr. Inventario, Nr. Reperto o Anno</source>
-        <translation>Filtrați înregistrările după Nr. inventar, Nr. expoziție sau An</translation>
+        <translation>Filtrați înregistrările după Nr. inventar, Nr. descoperire sau An</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
@@ -17201,7 +17207,7 @@ Wenn deaktiviert, zeigt nur US der genauen Ei bine.</translation>
     <message>
         <location filename="../tabs/Site.py" line="1483" />
         <source>Apri ricerca avanzata per US e cassette</source>
-        <translation>Deschideți căutarea avansată pentru SUA și casete</translation>
+        <translation>Deschide căutarea avansată pentru US și cutii</translation>
     </message>
     <message>
         <location filename="../tabs/Site.py" line="1483" />

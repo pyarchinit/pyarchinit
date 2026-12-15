@@ -183,7 +183,7 @@ class GraphvizVisualizer:
                         'UE': '#90EE90', '\u03a3\u039c': '#90EE90', 'JS': '#90EE90',
                         # USM equivalents (all languages)
                         'USM': '#FFD700', 'WSU': '#FFD700', 'MSE': '#FFD700',
-                        'UEM': '#FFD700', 'USZ': '#FFD700', '\u03a4\u03a3\u039c': '#FFD700',
+                        'UEM': '#FFD700', 'USZ': '#FFD700', '\u03a4\u03a3\u039c': '#FFD700', '\u03a4\u039a\u0395': '#FFD700',  # ΤΚΕ, earlier Greek label
                         'JSM': '#FFD700',
                         # Other types
                         'USF': '#87CEEB', 'USD': '#DEB887', 'USR': '#DDA0DD',

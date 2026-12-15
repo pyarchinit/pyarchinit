@@ -238,7 +238,7 @@ FAUNA_TRANSLATIONS = {
         "ca_ES": "Dades d'Identificació (de la UE)",
         "ro_RO": "Date de Identificare (de la US)",
         "pt_PT": "Dados de Identificação (de US)",
-        "el_GR": "Δεδομένα Ταυτοποίησης (από ΣΕ)",
+        "el_GR": "Δεδομένα Ταυτοποίησης (από ΣΜ)",
         "pl_PL": "Dane identyfikacyjne (z JS)",
         "it_IT": "Dati Identificativi (da US)"
     },
@@ -251,7 +251,7 @@ FAUNA_TRANSLATIONS = {
         "ca_ES": "Seleccionar UE",
         "ro_RO": "Selectează US",
         "pt_PT": "Selecionar US",
-        "el_GR": "Επιλογή ΣΕ",
+        "el_GR": "Επιλογή ΣΜ",
         "pl_PL": "Wybierz JS",
         "it_IT": "Seleziona US"
     },
@@ -303,7 +303,7 @@ FAUNA_TRANSLATIONS = {
         "ca_ES": "Datació UE",
         "ro_RO": "Datarea US",
         "pt_PT": "Datação US",
-        "el_GR": "Χρονολόγηση ΣΕ",
+        "el_GR": "Χρονολόγηση ΣΜ",
         "pl_PL": "Datowanie JS",
         "it_IT": "Datazione US"
     },
@@ -580,7 +580,7 @@ FAUNA_TRANSLATIONS = {
         "ca_ES": "Combustió Altres Materials UE",
         "ro_RO": "Combustie Alte Materiale US",
         "pt_PT": "Combustão Outros Materiais US",
-        "el_GR": "Καύση Λοιπών Υλικών ΣΕ",
+        "el_GR": "Καύση Λοιπών Υλικών ΣΜ",
         "pl_PL": "Spalenie innych materiałów JS",
         "it_IT": "Combustione Altri Materiali US"
     },

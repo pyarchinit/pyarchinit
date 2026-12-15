@@ -24,7 +24,7 @@
 import ast
 from datetime import date
 
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -70,9 +70,11 @@ class NumberedCanvas_TOMBAsheet(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_TOMBAindex(canvas.Canvas):
@@ -97,9 +99,11 @@ class NumberedCanvas_TOMBAindex(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 # Labels of the two tomb lists, every language (14 Dec 2026). Before, the
@@ -347,6 +351,8 @@ class single_Tomba_pdf_sheet(object):
         self.quota_max_ind = data[25]
         self.quota_min_strutt = data[26]
         self.quota_max_strutt = data[27]
+        # a blank sheet to fill in by hand (pdf_blank_export)
+        self._blank = bool(getattr(data, 'blank', False))
 
     def datestrfdate(self):
         now = date.today()
@@ -526,7 +532,8 @@ class single_Tomba_pdf_sheet(object):
 
         # 1-2 rows
         sito = field('site', v(self.sito))
-        sigla_struttura = field('structure', v(self.sigla_struttura) + '-' + v(self.nr_struttura))
+        sigla_struttura = field('structure', '' if self._blank else
+                                v(self.sigla_struttura) + '-' + v(self.nr_struttura))
         nr_individuo = field('individual', v(self.nr_individuo))
         nr_scheda = field('sheet_no', v(self.nr_scheda_taf))
 
@@ -671,7 +678,7 @@ class generate_tomba_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Scheda Tomba.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_TOMBAsheet, 'it'))
         f.close()
     def build_Tomba_sheets_de(self, records):
         elements = []
@@ -682,7 +689,7 @@ class generate_tomba_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Formular_taphonomie.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_TOMBAsheet, 'de'))
         f.close()
     def build_Tomba_sheets_en(self, records):
         elements = []
@@ -693,7 +700,7 @@ class generate_tomba_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Taphonomic_form.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_TOMBAsheet, 'en'))
         f.close()
 
     def build_Tomba_sheets_fr(self, records):
@@ -706,7 +713,7 @@ class generate_tomba_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fiche_Taphonomie.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_TOMBAsheet, 'fr'))
         f.close()
 
     def build_Tomba_sheets_es(self, records):
@@ -719,7 +726,7 @@ class generate_tomba_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Ficha_Tafonomia.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_TOMBAsheet, 'es'))
         f.close()
 
     def build_Tomba_sheets_ar(self, records):
@@ -732,7 +739,7 @@ class generate_tomba_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Bitaqa_Tafonomia.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_TOMBAsheet, 'ar'))
         f.close()
 
     def build_Tomba_sheets_ca(self, records):
@@ -745,7 +752,7 @@ class generate_tomba_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fitxa_Tafonomia.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_TOMBAsheet, 'ca'))
         f.close()
 
     def build_Tomba_sheets_pl(self, records):
@@ -758,7 +765,7 @@ class generate_tomba_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Karta_Tafonomia.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_TOMBAsheet, 'pl'))
         f.close()
 
     # Romanian, Portuguese, Greek (15 Dec 2026): their own labels; before,
@@ -774,13 +781,31 @@ class generate_tomba_pdf(object):
     def build_Tomba_sheets_el(self, records):
         self._build_Tomba_sheets_lang(records, 'el')
 
+    def build_Tomba_sheets_lang(self, records, lang):
+        """The tomb sheets in *lang* (English for an unknown language)."""
+        code = str(lang or 'en')[:2].lower()
+        suffix = '' if code == 'it' else '_' + code
+        return getattr(self, 'build_Tomba_sheets' + suffix, self.build_Tomba_sheets_en)(records)
+
+    def build_Tomba_blank_sheet_lang(self, lang):
+        """A blank tomb sheet in *lang*, to fill in by hand (15 Dec 2026):
+        the layout of the sheet, no value, description, interpretation and
+        grave goods stretched to the bottom of the page. Returns the paths
+        written."""
+        from .pdf_blank_export import empty_record, export_blank
+        # the grave goods list shows items of five values
+        return export_blank(self, lambda records: self.build_Tomba_sheets_lang(records, lang),
+                            empty_record(28), lang,
+                            free_text={6: 4, 7: 3, 18: 2, 17: 2, 10: 1, 8: 0.5, 23: 0.5},
+                            probes={17: str([['QZ17QZ'] * 5])})
+
     def _build_Tomba_sheets_lang(self, records, lang):
         elements = []
         for record in records:
             elements += [single_Tomba_pdf_sheet(record).create_sheet(lang), PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, self.TOMBA_SHEET_FILES[lang])
         with open(filename, "wb") as f:
-            SimpleDocTemplate(f).build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
+            SimpleDocTemplate(f).build(elements, canvasmaker=lang_canvas(NumberedCanvas_TOMBAsheet, lang))
 
     def build_index_Tomba(self, records, sito, lang=None):
         """The two tomb lists (tombs; their stratigraphic references) in
@@ -822,5 +847,5 @@ class generate_tomba_pdf(object):
             with open(filename, "wb") as f:
                 doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=10,
                                         bottomMargin=20, leftMargin=10, rightMargin=10)
-                doc.build(lst, canvasmaker=NumberedCanvas_TOMBAindex)
+                doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_TOMBAindex, lang))
 

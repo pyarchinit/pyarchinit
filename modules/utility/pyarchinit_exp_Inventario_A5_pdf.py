@@ -60,6 +60,15 @@ A5_LABELS = {
         'material': 'Material:', 'photo': 'Photo', 'drawn': 'Drw.', 'stored': 'Stor.',
         'box': 'box', 'no_image': 'Image<br/>not<br/>available',
     },
+    # German (15 Dec 2026); before, English
+    'de': {
+        'date': 'DATUM', 'layer': 'Schicht', 'su': 'SE', 'find_spot': 'oder Fundstelle',
+        'room': 'Raum oder Areal', 'elevation': 'Höhe:', 'interface': 'Interface zwischen SE',
+        'object': 'OBJEKT:', 'measures': 'Maße:', 'description': 'Beschreibung:',
+        'chronology': 'Chronologie', 'ware': 'Warenart', 'decoration': 'VERZIERUNG:',
+        'material': 'Material:', 'photo': 'Foto', 'drawn': 'Gez.', 'stored': 'Aufb.',
+        'box': 'Kiste', 'no_image': 'Bild<br/>nicht<br/>verfügbar',
+    },
     'pl': {
         'date': 'DATA', 'layer': 'Warstwa', 'su': 'JS', 'find_spot': 'lub punkt znal.',
         'room': 'Pomieszczenie lub obszar', 'elevation': 'Rzędna:', 'interface': 'granica JS',
@@ -120,7 +129,7 @@ A5_LABELS = {
     },
     'el': {
         'date': 'ΗΜΕΡΟΜΗΝΙΑ', 'layer': 'Στρώμα', 'su': 'ΣΜ', 'find_spot': 'ή σημείο εύρεσης',
-        'room': 'Χώρος ή τομέας', 'elevation': 'Υψόμετρο:', 'interface': 'διεπιφάνεια μεταξύ ΣΜ',
+        'room': 'Χώρος ή περιοχή', 'elevation': 'Υψόμετρο:', 'interface': 'διεπιφάνεια μεταξύ ΣΜ',
         'object': 'ΕΥΡΗΜΑ:', 'measures': 'Διαστ.:', 'description': 'Περιγραφή:',
         'chronology': 'Χρονολόγηση', 'ware': 'Κατηγορία', 'decoration': 'ΔΙΑΚΟΣΜΗΣΗ:',
         'material': 'Υλικό:', 'photo': 'Φωτ.', 'drawn': 'Σχέδ.', 'stored': 'Φύλ.',
@@ -162,7 +171,7 @@ class NumberedCanvas_InventarioA5(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont(_REGULAR, 8)
         self.drawRightString(21 * cm, 0.3 * cm,
-                             page_label(self._pageNumber, page_count))
+                             page_label(self._pageNumber, page_count, label_lang(getattr(self, 'lang', None) or 'it')))
 
     def draw_headers(self):
         # Draw header titles for landscape A5 format (24x12 cm)
@@ -218,6 +227,33 @@ class generate_inventario_pdf_a5:
                               leftMargin=3*cm, rightMargin=3*cm)
         doc.build(elements, canvasmaker=CustomCanvas)
         f.close()
+
+
+    def build_Inventario_a5_blank(self, lang='it', left_title='', right_title=''):
+        """The A5 card of ``lang`` to fill in by hand (15 Dec 2026): every
+        label, no value, no date, no picture; an empty frame for the drawing
+        or photo, the description taking the rest of the card. Written as
+        «scheda_Inventario_A5_<blank>.pdf»; returns the path."""
+        from .pdf_blank_sheet import FillFrame, Grow, blank_record, write_blank_pdf
+        from .pdf_lang_builder import pdf_lang
+        lang = pdf_lang(lang)
+        sheet = single_Inventario_pdf_sheet_a5(blank_record(29), left_title, right_title, lang)
+        box, gap, main = sheet.create_blank_sheet()
+        page = FillFrame([box, gap, main], [None, None, Grow(rows=(2,))])
+
+        class CustomCanvas(NumberedCanvas_InventarioA5):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.left_title = left_title
+                self.right_title = right_title
+                self.lang = lang
+
+        return write_blank_pdf(self.PDF_path, 'scheda_Inventario_A5.pdf', lang, [page], CustomCanvas,
+                               pagesize=(24*cm, 12*cm), showBoundary=0, topMargin=0.8*cm,
+                               # 0.6 cm (0.2 for the filled card): the card
+                               # reaches the frame's bottom, the page number
+                               # (0.3 cm) stays under it
+                               bottomMargin=0.6*cm, leftMargin=3*cm, rightMargin=3*cm)
 
 
 class single_Inventario_pdf_sheet_a5:
@@ -562,6 +598,54 @@ class single_Inventario_pdf_sheet_a5:
 
         # Return elements wrapped in KeepTogether
         return KeepTogether(data_list)
+
+    def create_blank_sheet(self):
+        """The card's flowables with no values (box, gap, main table), for
+        :meth:`generate_inventario_pdf_a5.build_Inventario_a5_blank`: every
+        field a ruled cell at least one handwritten line (0.8 cm) tall."""
+        from .pdf_blank_sheet import HAND_LINE
+        lab = self.lab
+        ar = is_arabic(self.lang)
+        P = paragraph_for(self.lang)
+        styLabel = ParagraphStyle('blank_label', fontSize=7, fontName=_BOLD, alignment=TA_LEFT, leading=8)
+        styNum = ParagraphStyle('blank_num', fontSize=11, fontName=_BOLD, alignment=TA_CENTER, leading=12)
+
+        def L(*keys):
+            text = ' '.join(lab[k] for k in keys)
+            return P("<b>%s</b>" % (text if text.rstrip().endswith((':', '؛')) or keys[-1] in
+                                    ('date', 'find_spot', 'room') else text + ':'), styLabel)
+
+        def rtl(rows, widths, spans):
+            """Columns right to left for Arabic (spans follow)."""
+            if not ar:
+                return rows, widths, spans
+            last = len(widths) - 1
+            rows, widths = mirror_rows(rows, widths)
+            spans = [(last - c1, r0, last - c0, r1) for c0, r0, c1, r1 in spans]
+            return rows, widths, spans
+
+        grid = [('GRID', (0, 0), (-1, -1), 0.5, colors.black), ('BOX', (0, 0), (-1, -1), 1, colors.black),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                ('TOPPADDING', (0, 0), (-1, -1), 2), ('BOTTOMPADDING', (0, 0), (-1, -1), 2)]
+        width = 18 * cm - 12                         # the frame's width (6 pt paddings)
+        rows, widths, spans = rtl([[P("<b>N°</b>", styNum), L('date')],
+                                   ['', L('layer', 'find_spot')],
+                                   ['', L('room')],
+                                   ['', L('elevation')]], [3 * cm, width - 3 * cm], [(0, 0, 0, 3)])
+        box = Table(rows, colWidths=widths, rowHeights=[HAND_LINE] * 4)
+        box.setStyle(TableStyle(grid + [('SPAN', (c0, r0), (c1, r1)) for c0, r0, c1, r1 in spans]))
+
+        half = width / 2.0
+        rows, widths, spans = rtl([[L('object'), L('material')],
+                                   [L('measures'), ''],
+                                   [L('description'), ''],
+                                   # decoration and chronology each in its own cell
+                                   [P("<b><i>%s</i></b>" % lab['decoration'], styLabel), L('photo')],
+                                   [L('chronology'), L('drawn')],
+                                   [L('ware'), L('stored', 'box')]], [half, half], [(1, 1, 1, 2)])
+        main = Table(rows, colWidths=widths, rowHeights=[HAND_LINE, HAND_LINE, None, HAND_LINE, HAND_LINE, HAND_LINE])
+        main.setStyle(TableStyle(grid + [('SPAN', (c0, r0), (c1, r1)) for c0, r0, c1, r1 in spans]))
+        return box, Spacer(0, 0.15 * cm), main
 
     def parse_measurements_inline(self):
         """Parse measurements for inline display"""

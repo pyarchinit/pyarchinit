@@ -96,7 +96,11 @@ class Connection(object):
             self.logger.log(f"SSL Mode: {conn_str_dict['sslmode']}")
 
             if conn_str_dict["server"] == 'postgres':
-                sslmode = conn_str_dict.get("sslmode", "allow")
+                # A translated keyword («permetti», «erlauben» …) may sit in
+                # config.cfg: the sslmode box saved its visible text until
+                # 5.26.0. libpq only knows its own words.
+                from ..utility.combo_codes import normalize_sslmode
+                sslmode = normalize_sslmode(conn_str_dict.get("sslmode", "allow"))
                 try:
                     conn_str = "%s://%s:%s@%s:%s/%s?sslmode=%s" % (
                     "postgresql", conn_str_dict["user"], conn_str_dict["password"], conn_str_dict["host"],

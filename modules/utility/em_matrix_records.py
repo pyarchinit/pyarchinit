@@ -62,12 +62,19 @@ def _kinds():
     arabo… La posizione nella lista è il significato, ed è la stessa in
     tutte le lingue.
     """
-    from .pyarchinit_i18n_stratigraphic import RELATIONSHIPS
+    from .pyarchinit_i18n_stratigraphic import RELATIONSHIPS, LEGACY_RELATIONSHIPS
 
     tabella: Dict[str, Tuple[str, bool]] = {}
     for voci in RELATIONSHIPS.values():
         for indice, voce in enumerate(voci):
             if indice < len(REL_INDEX_KIND):
+                tabella.setdefault(str(voce).strip().lower(),
+                                   REL_INDEX_KIND[indice])
+    # le grafie di prima (spagnolo «Le se apoya», catalano «S’recolza en»…),
+    # ancora nelle schede scritte prima del 15 dic 2026
+    for per_indice in LEGACY_RELATIONSHIPS.values():
+        for indice, vecchie in per_indice.items():
+            for voce in vecchie:
                 tabella.setdefault(str(voce).strip().lower(),
                                    REL_INDEX_KIND[indice])
     return tabella

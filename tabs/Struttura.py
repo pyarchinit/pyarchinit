@@ -63,6 +63,7 @@ from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS
 from ..modules.utility.pyarchinit_exp_Strutturasheet_pdf import generate_struttura_pdf
 from ..modules.utility.pyarchinit_exp_Struttura_AR_pdf import generate_struttura_AR_pdf
+from ..modules.utility.pdf_blank_sheet import add_blank_sheet_button
 from ..gui.sortpanelmain import SortPanelMain
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
 from ..modules.utility.remote_image_loader import load_icon, get_image_path, is_remote_url, initialize as init_remote_loader
@@ -575,6 +576,12 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
 
         # Add theme toggle button (positioned in top-right corner)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
+        # «Scheda vuota» (15 Dec 2026): the sheet with no values, to print
+        # and fill in by hand, next to the sheet's PDF button
+        try:
+            add_blank_sheet_button(self, self.pushButton_print, self.export_blank_sheet, self.L)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print('blank sheet button: %s' % e)
 
         self.currentLayerId = None
         self.mDockWidget_export.setHidden(True)
@@ -1913,6 +1920,13 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
                     QMessageBox.warning(self, warn, empty, QMessageBox.StandardButton.Ok)
             except Exception as e:  # noqa: BLE001
                 QMessageBox.warning(self, warn, str(e), QMessageBox.StandardButton.Ok)
+
+    def export_blank_sheet(self):
+        """«Scheda vuota»: the structure sheet (the AR layout this form prints) in the form's language with every field
+        empty and the pages filled, to print and fill in by hand
+        (pdf_blank_export). Returns the paths, None on error."""
+        from ..modules.utility.pdf_blank_export import run_blank_export
+        return run_blank_export(self, self.L, lambda: generate_struttura_AR_pdf().build_Struttura_AR_blank_sheet_lang(self.L))
 
     def on_pushButton_print_pressed(self):
         self.export_pdf(self.checkBox_s_us.isChecked(), self.checkBox_e_us.isChecked())

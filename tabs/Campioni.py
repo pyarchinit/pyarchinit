@@ -34,6 +34,7 @@ from ..modules.gis.pyarchinit_pyqgis import Pyarchinit_pyqgis
 from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_exp_Campsheet_pdf import generate_campioni_pdf
 from ..modules.utility.pdf_lang_builder import pdf_builder, pdf_message
+from ..modules.utility.pdf_blank_sheet import add_blank_sheet_button
 from ..gui.sortpanelmain import SortPanelMain
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
@@ -204,7 +205,8 @@ class pyarchinit_Campioni(QDialog, MAIN_DIALOG_CLASS):
             "Τύπος δείγματος": "tipo_campione",
             "Περιγραφή": "descrizione",
             "Περιοχή": "area",
-            "ΣΕ": "us",
+            "ΣΜ": "us",
+            "ΣΕ": "us",  # earlier label, still accepted
             "Αρ. καταγρ. υλικού": "numero_inventario_materiale",
             "Αρ. κιβωτίου": "nr_cassa",
             "Τόπος φύλαξης": "luogo_conservazione"
@@ -361,7 +363,7 @@ class pyarchinit_Campioni(QDialog, MAIN_DIALOG_CLASS):
             "Τύπος δείγματος",
             "Περιγραφή",
             "Περιοχή",
-            "ΣΕ",
+            "ΣΜ",
             "Αρ. καταγρ. υλικού",
             "Αρ. κιβωτίου",
             "Τόπος φύλαξης"
@@ -433,6 +435,12 @@ class pyarchinit_Campioni(QDialog, MAIN_DIALOG_CLASS):
         # Apply theme
         ThemeManager.apply_theme(self)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
+        # «Scheda vuota» (15 Dec 2026): the sheet with no values, to print
+        # and fill in by hand, next to the sheet's PDF button
+        try:
+            add_blank_sheet_button(self, self.pushButton_exp_champ_sheet_pdf, self.export_blank_sheet, self.L)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print('blank sheet button: %s' % e)
 
         self.currentLayerId = None
         try:
@@ -1352,6 +1360,13 @@ class pyarchinit_Campioni(QDialog, MAIN_DIALOG_CLASS):
         except Exception as e:
             QMessageBox.warning(self, 'PDF', '{}: {}'.format(pdf_message('failed', self.L), e),
                                 QMessageBox.StandardButton.Ok)
+
+    def export_blank_sheet(self):
+        """«Scheda vuota»: the sample sheet in the form's language with every
+        field empty and the page filled, to print and fill in by hand
+        (pdf_blank_sheet). Returns the paths, None on error."""
+        from ..modules.utility.pdf_blank_export import run_blank_export
+        return run_blank_export(self, self.L, lambda: [generate_campioni_pdf().build_Champ_sheets_blank(self.L)])
 
     def on_pushButton_exp_champ_sheet_pdf_pressed(self):
         try:

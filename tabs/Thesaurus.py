@@ -894,7 +894,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             },
             'el': {
                 'Τοποθεσία': 'site_table',
-                'ΣΕ': 'us_table',
+                'ΣΜ': 'us_table',
                 'ΤΜ': 'ut_table',
                 'Πανίδα': 'fauna_table',
                 'Κατάλογος Υλικών': 'inventario_materiali_table',

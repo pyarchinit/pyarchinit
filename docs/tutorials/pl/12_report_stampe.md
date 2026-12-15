@@ -178,6 +178,15 @@ Tabela zbiorcza z kolumnami:
 - Stan zachowania
 - Obserwacje
 
+## Puste karty do wypełnienia ręcznie
+
+Każdą kartę drukowaną do PDF można wydrukować także **pustą**, aby wypełnić ją ręcznie w terenie. Przycisk **„Pusta karta”** znajduje się obok przycisku eksportu PDF karty (JS/JSM, Periodyzacja, Struktura, Grób, Osobniki, Zabytki, Próbki, Dokumentacja, Zabytki kamienne, Archeozoologia, JT, TMA).
+
+- Karta jest w języku interfejsu, ze wszystkimi etykietami i bez wartości.
+- Pola tekstu swobodnego (opis, interpretacja, uwagi…) sięgają do dołu każdej strony; krótkie pola mają co najmniej jedną linię do pisania.
+- Karta JS daje dwa pliki: kartę stratygraficzną i kartę murów. Karta Zabytków daje kartę i kartę inwentarzową A5.
+- Nazwa pliku to nazwa zwykłej karty z „_pusta”: pusta karta nigdy nie zastępuje wypełnionej.
+
 ## Obsługiwane języki
 
 System generuje raporty zgodnie z językiem systemu:

@@ -23,7 +23,7 @@
 
 from datetime import date
 
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 
 # bibliografia is stored as a Python literal ("[['Autore', ...]]"). A plain
 # text or the 'None' of an empty field made eval() raise (SyntaxError, or
@@ -213,7 +213,7 @@ class NumberedCanvas_Invlapsheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))  # scheda us verticale 200mm x 20 mm
 
 
 class single_Invlap_pdf_sheet:
@@ -913,7 +913,7 @@ class generate_reperti_pdf:
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'scheda_reperti_lapidei.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Invlapsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Invlapsheet, 'it'))
         f.close()
 
     def build_Invlap_sheets_de(self, records):
@@ -925,7 +925,7 @@ class generate_reperti_pdf:
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Stoneformular.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Invlapsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Invlapsheet, 'de'))
         f.close()
     def build_Invlap_sheets_en(self, records):
         self._build_Invlap_sheets_lang(records, 'en')
@@ -954,6 +954,34 @@ class generate_reperti_pdf:
     def build_Invlap_sheets_el(self, records):
         self._build_Invlap_sheets_lang(records, 'el')
 
+    def build_Invlap_sheets_blank(self, lang):
+        """Blank stone-find sheet to fill in by hand (15 Dec 2026): the sheet
+        of ``lang`` with every field empty, no date, on two full pages (19
+        fields with room for a handwritten line do not fit on one): page 1
+        identification and measurements, page 2 — under the title row again —
+        description, working and state of preservation, comparisons, dating,
+        bibliography and author. Written as «<sheet>_<blank>.pdf»; returns
+        the path."""
+        from .pdf_blank_sheet import FillFrame, Grow, HAND_LINE, blank_record, take_rows, write_blank_pdf
+        from .pdf_lang_builder import pdf_lang
+        lang = pdf_lang(lang)
+        sheet = single_Invlap_pdf_sheet(blank_record(20))
+        sheet.datestrfdate = lambda: ''
+        if lang == 'it':
+            table, name = sheet.create_sheet(), 'scheda_reperti_lapidei.pdf'
+        elif lang == 'de':
+            table, name = sheet.create_sheet_de(), 'Stoneformular.pdf'
+        else:
+            lang = label_lang(lang)
+            table, name = sheet._create_sheet_lang(lang), INVLAP_LABELS[lang]['file_sheet']
+        floor = HAND_LINE + 18          # 10 pt labels
+        first = take_rows(table, range(0, 13))
+        second = take_rows(table, [0] + list(range(13, 19)))
+        pages = [FillFrame([first], [Grow(rows=(1, 2, 3, 4, 5), weights=(1, 1, 1, 1, 1), floor=floor)]),
+                 FillFrame([second], [Grow(rows=(1, 2, 3, 4, 5), weights=(5, 2.5, 2, 1, 2), floor=floor)])]
+        return write_blank_pdf(self.PDF_path, name, lang, pages,
+                               lang_canvas(NumberedCanvas_Invlapsheet, lang))
+
     def _build_Invlap_sheets_lang(self, records, lang):
         lang = label_lang(lang)
         T = INVLAP_LABELS[lang]
@@ -965,6 +993,6 @@ class generate_reperti_pdf:
         filename = '{}{}{}'.format(self.PDF_path, os.sep, T['file_sheet'])
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Invlapsheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Invlapsheet, lang))
         f.close()   
 

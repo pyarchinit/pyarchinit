@@ -124,12 +124,15 @@ def _to_italian(tipo: str) -> str:
     """The same relationship in Italian, the vocabulary of the tables above:
     a record written in Polish says «Przykrywa», in English «Covers»."""
     try:
-        from .pyarchinit_i18n_stratigraphic import RELATIONSHIPS
+        from .pyarchinit_i18n_stratigraphic import RELATIONSHIPS, RELATIONSHIP_ALIASES
     except ImportError:                              # loaded outside the package
         try:
-            from modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS
+            from modules.utility.pyarchinit_i18n_stratigraphic import (
+                RELATIONSHIPS, RELATIONSHIP_ALIASES)
         except ImportError:
             return tipo
+    # an earlier spelling (Spanish «Le se apoya» …) reads as its current word
+    tipo = RELATIONSHIP_ALIASES.get(tipo, tipo)
     for terms in RELATIONSHIPS.values():
         if tipo in terms:
             return RELATIONSHIPS["it"][terms.index(tipo)]

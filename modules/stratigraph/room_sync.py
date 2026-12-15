@@ -107,18 +107,25 @@ def _pairs(value, area: str = "", site: str = "") -> Optional[set]:
     """A rapporti field as a set of ``(type, us, area, site)`` — pyArchInit's
     four elements. An empty area or site is the unit's own (how pyArchInit
     reads ``['Copre', '2', '', '']``), so it equals the written-out form;
-    the same number in ANOTHER area is another unit."""
+    the same number in ANOTHER area is another unit. A relation word in an
+    earlier spelling (Spanish «Le se apoya», Catalan «S’recolza en»…) counts
+    as its current word, so old and new records are the same relation."""
     try:
         items = ast.literal_eval(value) if isinstance(value, str) else (value or [])
     except (ValueError, SyntaxError):
         return None
+    try:
+        from ..utility.pyarchinit_i18n_stratigraphic import canonical_relationship
+    except Exception:                               # noqa: BLE001
+        def canonical_relationship(term):
+            return term
     out = set()
     for x in items:
         if not isinstance(x, (list, tuple)) or len(x) < 2:
             continue
         a = str(x[2]).strip() if len(x) > 2 and str(x[2] or "").strip() else str(area or "")
         z = str(x[3]).strip() if len(x) > 3 and str(x[3] or "").strip() else str(site or "")
-        out.add((str(x[0]).strip(), str(x[1]).strip(), a, z))
+        out.add((canonical_relationship(str(x[0]).strip()), str(x[1]).strip(), a, z))
     return out
 
 

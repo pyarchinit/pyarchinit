@@ -23,7 +23,7 @@
 
 from datetime import date
 
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -188,7 +188,7 @@ CAMP_LABELS = {
     },
     'el': {
         'sheet_title': 'Δελτίο δείγματος', 'site': 'Θέση', 'sample_type': 'Τύπος δείγματος',
-        'sample_no': 'Αρ. δείγματος', 'area': 'Τομέας', 'su': 'ΣΜ', 'inv_no': 'Αρ. ευρετηρίου υλικού',
+        'sample_no': 'Αρ. δείγματος', 'area': 'Περιοχή', 'su': 'ΣΜ', 'inv_no': 'Αρ. ευρετηρίου υλικού',
         'description': 'Περιγραφή', 'place': 'Τόπος φύλαξης', 'box_no': 'Αρ. κιβωτίου',
         'index_title': '<b>ΚΑΤΑΛΟΓΟΣ ΔΕΙΓΜΑΤΩΝ</b><br/><b>Θέση: %s,  Ημερομηνία: %s</b>',
         'index_inv': 'Αρ. ευρετ. υλικού',
@@ -226,7 +226,7 @@ class NumberedCanvas_Campionisheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_Campioniindex(canvas.Canvas):
@@ -253,7 +253,7 @@ class NumberedCanvas_Campioniindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_CASSEindex(canvas.Canvas):
@@ -280,7 +280,7 @@ class NumberedCanvas_CASSEindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))  # scheda us verticale 200mm x 20 mm
 
 
 class single_Campioni_pdf_sheet(object):
@@ -1285,7 +1285,7 @@ class generate_campioni_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Scheda Campioni.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Campionisheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Campionisheet, 'it'))
         f.close()
     def build_Champ_sheets_de(self, records):
         elements = []
@@ -1296,7 +1296,7 @@ class generate_campioni_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Formular_proben.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Campionisheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Campionisheet, 'de'))
         f.close()
     def build_Champ_sheets_en(self, records):
         self._build_Champ_sheets_lang(records, 'en')
@@ -1336,8 +1336,29 @@ class generate_campioni_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, T['file_sheet'])
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Campionisheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Campionisheet, lang))
         f.close()   
+    def build_Champ_sheets_blank(self, lang):
+        """Blank sample sheet to fill in by hand (15 Dec 2026): the sheet of
+        ``lang`` with every field empty, no date; the description takes the
+        free height, every other field at least one handwritten line.
+        Written as «<sheet>_<blank>.pdf»; returns the path."""
+        from .pdf_blank_sheet import FillFrame, Grow, HAND_LINE, blank_record, write_blank_pdf
+        from .pdf_lang_builder import pdf_lang
+        lang = pdf_lang(lang)
+        sheet = single_Campioni_pdf_sheet(blank_record(9))
+        sheet.datestrfdate = lambda: ''
+        if lang == 'it':
+            table, name = sheet.create_sheet(), 'Scheda Campioni.pdf'
+        elif lang == 'de':
+            table, name = sheet.create_sheet_de(), 'Formular_proben.pdf'
+        else:
+            lang = label_lang(lang)
+            table, name = sheet._create_sheet_lang(lang), CAMP_LABELS[lang]['file_sheet']
+        page = FillFrame([table], [Grow(rows=(4,), floor=HAND_LINE + 14.5)])
+        return write_blank_pdf(self.PDF_path, name, lang, [page],
+                               lang_canvas(NumberedCanvas_Campionisheet, lang))
+
     def build_index_Campioni(self, records, sito):
         home = os.environ['PYARCHINIT_HOME']
 
@@ -1384,7 +1405,7 @@ class generate_campioni_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Campioniindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Campioniindex, 'it'))
 
         f.close()
     def build_index_Campioni_de(self, records, sito):
@@ -1434,7 +1455,7 @@ class generate_campioni_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Campioniindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Campioniindex, 'de'))
 
         f.close()
     def build_index_Campioni_en(self, records, sito):
@@ -1518,7 +1539,7 @@ class generate_campioni_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Campioniindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Campioniindex, lang))
 
         f.close()   
     def build_index_Casse(self, records, sito):

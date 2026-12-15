@@ -344,6 +344,13 @@ class pyarchinit_Fauna(QDialog):
         self.pushButton_exp_pdf_sheet = self.toolbar.addAction("📄")
         self.pushButton_exp_pdf_sheet.setToolTip(self.tr("Export PDF sheets"))
         self.pushButton_exp_pdf_sheet.triggered.connect(self.on_pushButton_exp_pdf_sheet_pressed)
+        # «Scheda vuota» (15 Dec 2026): the sheet with no values, to print
+        # and fill in by hand, next to the sheet's PDF action
+        try:
+            from ..modules.utility.pdf_blank_export import add_blank_sheet_action
+            add_blank_sheet_action(self, self.toolbar, self.pushButton_exp_pdf_sheet, self.export_blank_sheet, self.L)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print('blank sheet button: %s' % e)
 
     def create_tab_identificativi(self) -> QWidget:
         """Create the identification data tab."""
@@ -2841,6 +2848,13 @@ class pyarchinit_Fauna(QDialog):
             QMessageBox.critical(self, "Errore" if self.L == 'it' else "Error", error_msg)
             import traceback
             traceback.print_exc()
+
+    def export_blank_sheet(self):
+        """«Scheda vuota»: the fauna sheet in the form's language with every
+        field empty and the page filled, to print and fill in by hand
+        (pdf_blank_export). Returns the paths, None on error."""
+        from ..modules.utility.pdf_blank_export import run_blank_export
+        return run_blank_export(self, self.L, lambda: generate_fauna_pdf().build_Fauna_blank_sheet_lang(self.L))
 
     def on_pushButton_exp_pdf_sheet_pressed(self):
         """Export Fauna records to PDF sheets."""

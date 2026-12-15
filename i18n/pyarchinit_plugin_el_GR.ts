@@ -355,7 +355,7 @@
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="140" />
         <source>US</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="156" />
@@ -1888,7 +1888,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6881" />
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:10pt; color:#ff0000;"&gt;US&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:10pt; color:#ff0000;"&gt;SU&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:10pt; color:#ff0000;"&gt;ΣΜ&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../gui/ui/Archeozoology.ui" line="6896" />
@@ -2761,7 +2761,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1081" />
         <source>US</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Campioni.ui" line="1103" />
@@ -3790,7 +3790,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1354" />
         <source>US</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1314" />
@@ -3830,7 +3830,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1378" />
         <source>Nr. st.</source>
-        <translation>No. SU</translation>
+        <translation>Αρ. ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1404" />
@@ -3990,7 +3990,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="1964" />
         <source>SU</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_image_viewer_dialog.ui" line="2182" />
@@ -4596,7 +4596,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="2902" />
         <source>US</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Schedaind.ui" line="2941" />
@@ -4720,7 +4720,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1493" />
         <source>US</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Inv_Materiali.ui" line="696" />
@@ -4910,7 +4910,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tma.ui" line="1084" />
         <source>Elenco US/Foto</source>
-        <translation>SU/Photos List</translation>
+        <translation>Κατάλογος ΣΜ/Φωτογραφιών</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tma.ui" line="1187" />
@@ -6272,7 +6272,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="540" />
         <source>US</source>
-        <translation>US</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_Pottery_ui.ui" line="3069" />
@@ -6928,7 +6928,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="1190" />
         <source>US</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_rel_check_ui.ui" line="1073" />
@@ -7725,12 +7725,12 @@ Step 3 - Riavviare Qgis e cliccare sul pulsante Run Test per verificare l'output
     <message>
         <location filename="../gui/ui/Site.ui" line="1948" />
         <source>US</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1953" />
         <source>USM</source>
-        <translation>WSU</translation>
+        <translation>ΤΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="1961" />
@@ -7745,12 +7745,12 @@ Step 3 - Riavviare Qgis e cliccare sul pulsante Run Test per verificare l'output
     <message>
         <location filename="../gui/ui/Site.ui" line="2023" />
         <source>Numero di scheda US da cui partire</source>
-        <translation>Αριθμός of SU sheet from which to start</translation>
+        <translation>Αριθμός δελτίου ΣΜ από τον οποίο θα ξεκινήσει</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="2040" />
         <source>Genera US</source>
-        <translation>Δημιουργία US</translation>
+        <translation>Δημιουργία ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Site.ui" line="2059" />
@@ -8813,7 +8813,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="481" />
         <source>pyArchInit Gestione Scavi - Scheda US/USM</source>
-        <translation>pyArchInit Excavation Management - SU/WSU sheet</translation>
+        <translation>pyArchInit Διαχείριση Ανασκαφών - Δελτίο ΣΜ/ΤΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="5258" />
@@ -9048,7 +9048,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="51620" />
         <source>Elenco US/Foto</source>
-        <translation>SU/Photos List</translation>
+        <translation>Κατάλογος ΣΜ/Φωτογραφιών</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13706" />
@@ -9073,7 +9073,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="46260" />
         <source>Singole schede US</source>
-        <translation>Single SU form</translation>
+        <translation>Μεμονωμένα δελτία ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="52586" />
@@ -9138,12 +9138,12 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="42671" />
         <source>US</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="42676" />
         <source>USM</source>
-        <translation>WSU</translation>
+        <translation>ΤΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="43207" />
@@ -9168,7 +9168,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="40735" />
         <source>US/USM</source>
-        <translation>SU/WSU</translation>
+        <translation>ΣΜ/ΤΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="41697" />
@@ -9366,7 +9366,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13442" />
         <source>Vai all'US</source>
-        <translation>Go to the SU</translation>
+        <translation>Μετάβαση στη ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18793" />
@@ -9736,7 +9736,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15670" />
         <source>Misure US</source>
-        <translation>SU measures</translation>
+        <translation>Μετρήσεις ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="15705" />
@@ -9826,22 +9826,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16453" />
         <source>Tecnica Edilizia USM</source>
-        <translation>WSU Building Technology</translation>
+        <translation>Οικοδομική τεχνική ΤΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16468" />
         <source>Dati specifici USM </source>
-        <translation>WSU specific data </translation>
+        <translation>Ειδικά δεδομένα ΤΣΜ </translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16516" />
         <source>Lunghezza USM  (metri)</source>
-        <translation>WSU length (meters)</translation>
+        <translation>Μήκος ΤΣΜ (μέτρα)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16532" />
         <source>Altezza USM  (metri)</source>
-        <translation>Ύψος WSU (meters)</translation>
+        <translation>Ύψος ΤΣΜ (μέτρα)</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="16727" />
@@ -10131,7 +10131,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="17988" />
         <source>Leganti USM</source>
-        <translation>WSU Binders</translation>
+        <translation>Συνδετικά υλικά ΤΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18579" />
@@ -10176,7 +10176,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18477" />
         <source>Altre caratteristiche USM</source>
-        <translation>Άλλο WSU features</translation>
+        <translation>Άλλα χαρακτηριστικά ΤΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="18498" />
@@ -10246,7 +10246,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19277" />
         <source>Lista US</source>
-        <translation>SU List</translation>
+        <translation>Λίστα ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="19304" />
@@ -10391,27 +10391,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39526" />
         <source>Disegna US</source>
-        <translation>Draw SU</translation>
+        <translation>Σχεδίαση ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39608" />
         <source>Apri schede US selezionate</source>
-        <translation>Άνοιγμα SU form selected</translation>
+        <translation>Άνοιγμα επιλεγμένων δελτίων ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39565" />
         <source>Apri schede US</source>
-        <translation>Άνοιγμα SU form</translation>
+        <translation>Άνοιγμα δελτίων ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39491" />
         <source>Attivazione Preview pianta US</source>
-        <translation>Activation Προεπισκόπηση SU map</translation>
+        <translation>Ενεργοποίηση προεπισκόπησης κάτοψης ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="51128" />
         <source>Preview pianta US</source>
-        <translation>SU map preview</translation>
+        <translation>Προεπισκόπηση κάτοψης ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="39621" />
@@ -10466,12 +10466,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="21387" />
         <source>Schede US</source>
-        <translation>SU form</translation>
+        <translation>Δελτία ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="20489" />
         <source>Elenco US</source>
-        <translation>SU List</translation>
+        <translation>Κατάλογος ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="22765" />
@@ -10611,7 +10611,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13932" />
         <source>Update relation. for EM</source>
-        <translation>Ενημέρωση relation for WSU</translation>
+        <translation>Ενημέρωση σχέσεων για EM</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="13812" />
@@ -10656,7 +10656,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="20040" />
         <source>Esportazioni US-USM</source>
-        <translation>SU-WSU Εξαγωγές</translation>
+        <translation>Εξαγωγές ΣΜ-ΤΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="24694" />
@@ -10959,7 +10959,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/US_USM.ui" line="51125" />
         <source>Visualizzazione e localizzazione della/e us nella finestra mappa</source>
-        <translation>Display and locate US in map window</translation>
+        <translation>Εμφάνιση και εντοπισμός της/των ΣΜ στο παράθυρο χάρτη</translation>
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="52100" />
@@ -12095,7 +12095,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1968" />
         <source>PYSITO_POINT</source>
-        <translation>PYSITE_POINT</translation>
+        <translation>PYSITO_POINT</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1977" />
@@ -12105,7 +12105,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1986" />
         <source>PYUSM</source>
-        <translation>PYWSU</translation>
+        <translation>PYUSM</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1995" />
@@ -12115,57 +12115,57 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2004" />
         <source>PYQUOTEUSM</source>
-        <translation>PYQUOTEWSU</translation>
+        <translation>PYQUOTEUSM</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2013" />
         <source>PYUS_NEGATIVE</source>
-        <translation>PY_SU_NEGATIVE</translation>
+        <translation>PYUS_NEGATIVE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2022" />
         <source>PYSTRUTTURE</source>
-        <translation>PYSTRUCTURE</translation>
+        <translation>PYSTRUTTURE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2031" />
         <source>PYREPERTI</source>
-        <translation>PYREPERTS</translation>
+        <translation>PYREPERTI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2040" />
         <source>PYINDIVIDUI</source>
-        <translation>PYINDIVIDUALS</translation>
+        <translation>PYINDIVIDUI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2049" />
         <source>PYCAMPIONI</source>
-        <translation>PYSAMPLES</translation>
+        <translation>PYCAMPIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2058" />
         <source>PYTOMBA</source>
-        <translation>PYTOMB</translation>
+        <translation>PYTOMBA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2067" />
         <source>PYSEZIONI</source>
-        <translation>PYSECTIONS</translation>
+        <translation>PYSEZIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2076" />
         <source>PYDOCUMENTAZIONE</source>
-        <translation>PYDOCUMENTATION</translation>
+        <translation>PYDOCUMENTAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2085" />
         <source>PYLINEERIFERIMENTO</source>
-        <translation>REFERENCE LINE</translation>
+        <translation>PYLINEERIFERIMENTO</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="2094" />
         <source>PYRIPARTIZIONI_SPAZIALI</source>
-        <translation>PYSPATIAL_PARTITIONS</translation>
+        <translation>PYRIPARTIZIONI_SPAZIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1675" />
@@ -12180,32 +12180,32 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1693" />
         <source>PERIODIZZAZIONE</source>
-        <translation>PERIODIZATION</translation>
+        <translation>PERIODIZZAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1702" />
         <source>INVENTARIO_MATERIALI</source>
-        <translation>MATERIALS_INVENTORY</translation>
+        <translation>INVENTARIO_MATERIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1738" />
         <source>STRUTTURA</source>
-        <translation>STRUCTURE</translation>
+        <translation>STRUTTURA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1747" />
         <source>TOMBA</source>
-        <translation>TOMB</translation>
+        <translation>TOMBA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1756" />
         <source>PYARCHINIT_THESAURUS_SIGLE</source>
-        <translation>PYARCHINIT_THESAURUS_ABBREVIATIONS</translation>
+        <translation>PYARCHINIT_THESAURUS_SIGLE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1765" />
         <source>SCHEDAIND</source>
-        <translation>SUFORM</translation>
+        <translation>SCHEDAIND</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1774" />
@@ -12215,22 +12215,22 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1783" />
         <source>DETETA</source>
-        <translation>ΑΝΙΧΝΕΥΣΗ</translation>
+        <translation>DETETA</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1792" />
         <source>ARCHEOZOOLOGY</source>
-        <translation>ARCHAEOZOOLOGY</translation>
+        <translation>ARCHEOZOOLOGY</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1801" />
         <source>CAMPIONI</source>
-        <translation>SAMPLES</translation>
+        <translation>CAMPIONI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1810" />
         <source>DOCUMENTAZIONE</source>
-        <translation>ΤΕΚΜΗΡΙΩΣΗ</translation>
+        <translation>DOCUMENTAZIONE</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1819" />
@@ -12495,7 +12495,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1720" />
         <source>TMA_MATERIALI</source>
-        <translation>TMA_MATERIALS</translation>
+        <translation>TMA_MATERIALI</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1729" />
@@ -12528,7 +12528,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2837" />
         <source>strocked</source>
-        <translation>stroked</translation>
+        <translation>strocked</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2827" />
@@ -12608,7 +12608,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="698" />
         <source>US positive</source>
-        <translation>SU positive</translation>
+        <translation>Θετικές ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2712" />
@@ -12638,7 +12638,7 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2747" />
         <source>curve</source>
-        <translation>curves</translation>
+        <translation>curve</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2727" />
@@ -12758,17 +12758,17 @@ p, li { white space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="1323" />
         <source>US negative</source>
-        <translation>SU negative</translation>
+        <translation>Αρνητικές ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="1804" />
         <source>US conteporanee</source>
-        <translation>US contemporary</translation>
+        <translation>Σύγχρονες ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2285" />
         <source>USV connection</source>
-        <translation>SU connection</translation>
+        <translation>Σύνδεση USV</translation>
     </message>
     <message>
         <location filename="../gui/ui/Setting_Matrix.ui" line="2766" />
@@ -13378,7 +13378,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="2768" />
         <source>1 s</source>
-        <translation>1 SU</translation>
+        <translation>1 s</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="2812" />
@@ -13388,7 +13388,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="2856" />
         <source>2 s</source>
-        <translation>2 SU</translation>
+        <translation>2 s</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="2900" />
@@ -13398,7 +13398,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="2944" />
         <source>3 s</source>
-        <translation>3 SU</translation>
+        <translation>3 s</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="3672" />
@@ -13423,7 +13423,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="3226" />
         <source>8 s</source>
-        <translation>8 SU</translation>
+        <translation>8 s</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="3270" />
@@ -13433,7 +13433,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Deteta.ui" line="3314" />
         <source>9 s</source>
-        <translation>9 SU</translation>
+        <translation>9 s</translation>
     </message>
     <message>
         <location filename="../gui/ui/Deteta.ui" line="3358" />
@@ -13569,12 +13569,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Images_directory_export.ui" line="1116" />
         <source>US in periodi e fasi</source>
-        <translation>SU / in periods and phases</translation>
+        <translation>ΣΜ σε περιόδους και φάσεις</translation>
     </message>
     <message>
         <location filename="../gui/ui/Images_directory_export.ui" line="1121" />
         <source>US</source>
-        <translation>SU</translation>
+        <translation>ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinit_images_export_ui.ui" line="755" />
@@ -13714,7 +13714,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Images_directory_export.ui" line="1171" />
         <source>Pottery / US</source>
-        <translation>Κεραμική / SU</translation>
+        <translation>Κεραμική / ΣΜ</translation>
     </message>
 </context>
 <context>
@@ -13742,7 +13742,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Pdf_export.ui" line="659" />
         <source>Scheda US</source>
-        <translation>SU form</translation>
+        <translation>Δελτίο ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Pdf_export.ui" line="646" />
@@ -14171,12 +14171,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2402" />
         <source>Attivazione Preview pianta US</source>
-        <translation>Activation Προεπισκόπηση SU plant</translation>
+        <translation>Ενεργοποίηση προεπισκόπησης κάτοψης ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2428" />
         <source>Preview pianta US</source>
-        <translation>SU map preview</translation>
+        <translation>Προεπισκόπηση κάτοψης ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2269" />
@@ -14186,7 +14186,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2474" />
         <source>Apri schede US selezionate</source>
-        <translation>Άνοιγμα SU form selected</translation>
+        <translation>Άνοιγμα επιλεγμένων δελτίων ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2491" />
@@ -14196,7 +14196,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2494" />
         <source>apri schede US</source>
-        <translation>open SU cards</translation>
+        <translation>άνοιγμα δελτίων ΣΜ</translation>
     </message>
     <message>
         <location filename="../gui/ui/Tomba.ui" line="2479" />
@@ -14416,7 +14416,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../tabs/Tma.py" line="3057" />
         <source>Attiva per cercare tutte le US in un intervallo numerico</source>
-        <translation>Activate to search all SUs in a numerical range</translation>
+        <translation>Ενεργοποιήστε για αναζήτηση όλων των ΣΜ σε αριθμητικό εύρος</translation>
     </message>
 </context>
 <context>
@@ -16504,12 +16504,12 @@ Database: {database}</translation>
     <message>
         <location filename="../tabs/Fauna.py" line="350" />
         <source>Dati Identificativi (da US)</source>
-        <translation>Identification Data (from SU)</translation>
+        <translation>Στοιχεία ταυτοποίησης (από ΣΜ)</translation>
     </message>
     <message>
         <location filename="../tabs/Fauna.py" line="361" />
         <source>Seleziona US</source>
-        <translation>Επιλογή SU</translation>
+        <translation>Επιλογή ΣΜ</translation>
     </message>
     <message>
         <location filename="../tabs/Fauna.py" line="366" />
@@ -16529,7 +16529,7 @@ Database: {database}</translation>
     <message>
         <location filename="../tabs/Fauna.py" line="380" />
         <source>Datazione US</source>
-        <translation>SU Χρονολόγηση</translation>
+        <translation>Χρονολόγηση ΣΜ</translation>
     </message>
     <message>
         <location filename="../tabs/Fauna.py" line="385" />
@@ -16634,7 +16634,7 @@ Database: {database}</translation>
     <message>
         <location filename="../tabs/Fauna.py" line="525" />
         <source>Combustione Altri Materiali US</source>
-        <translation>Combustion Άλλο SU Υλικά</translation>
+        <translation>Καύση άλλων υλικών ΣΜ</translation>
     </message>
     <message>
         <location filename="../tabs/Fauna.py" line="530" />
@@ -16698,19 +16698,22 @@ Database: {database}</translation>
         <location filename="../tabs/Gis_Time_controller.py" line="133" />
         <source>Se attivo, mostra tutte le US fino al livello selezionato.
 Se disattivo, mostra solo le US del livello esatto.</source>
-        <translation>If active, show all SUs up to the selected level. If inactive, show only the SUs of the exact level.</translation>
+        <translation>Αν είναι ενεργό, εμφανίζει όλες τις ΣΜ έως το επιλεγμένο επίπεδο.
+Αν είναι ανενεργό, εμφανίζει μόνο τις ΣΜ του συγκεκριμένου επιπέδου.</translation>
     </message>
     <message>
         <location filename="../tabs/Gis_Time_controller.py" line="136" />
         <source>Wenn aktiviert, zeigt alle US bis zur ausgewählten Ebene.
 Wenn deaktiviert, zeigt nur US der genauen Ebene.</source>
-        <translation>When enabled, shows all SUs up to the selected level. When disabled, shows only SUs of the exact level.</translation>
+        <translation>Αν είναι ενεργό, εμφανίζει όλες τις ΣΜ έως το επιλεγμένο επίπεδο.
+Αν είναι ανενεργό, εμφανίζει μόνο τις ΣΜ του συγκεκριμένου επιπέδου.</translation>
     </message>
     <message>
         <location filename="../tabs/Gis_Time_controller.py" line="139" />
         <source>If checked, shows all US up to selected level.
 If unchecked, shows only US at exact level.</source>
-        <translation>If checked, shows all SU up to selected level. If unchecked, shows only SU at exact level.</translation>
+        <translation>Αν είναι ενεργό, εμφανίζει όλες τις ΣΜ έως το επιλεγμένο επίπεδο.
+Αν είναι ανενεργό, εμφανίζει μόνο τις ΣΜ του συγκεκριμένου επιπέδου.</translation>
     </message>
 </context>
 <context>
@@ -16952,7 +16955,7 @@ This keeps the similarity search index up-to-date without manual rebuild.</sourc
     <message>
         <location filename="../tabs/US_USM.py" line="9871"/>
         <source>Inserire come TESTO (non numero intero). Il campo accetta valori alfanumerici come '1', '1A', '42-bis', 'USM01'. Le US sono identificate per (sito, area, us, unita_tipo).</source>
-        <translation>Εισάγετε ως ΚΕΙΜΕΝΟ (όχι ως ακέραιο). Το πεδίο δέχεται αλφαριθμητικές τιμές όπως '1', '1A', '42-bis', 'USM01'. Οι ΣΕ προσδιορίζονται από (θέση, περιοχή, σε, τύπος_μονάδας).</translation>
+        <translation>Εισάγετε ως ΚΕΙΜΕΝΟ (όχι ως ακέραιο). Το πεδίο δέχεται αλφαριθμητικές τιμές όπως '1', '1A', '42-bis', 'USM01'. Οι ΣΜ προσδιορίζονται από (θέση, περιοχή, ΣΜ, τύπος_μονάδας).</translation>
     </message>
     <message>
         <location filename="../tabs/US_USM.py" line="9871"/>

@@ -178,6 +178,15 @@ Summary table with columns:
 - Conservation status
 - Observations
 
+## Blank sheets to fill in by hand
+
+Every sheet that is printed to PDF can also be printed **blank**, to fill in by hand in the field. The **“Blank sheet”** button sits next to the sheet's PDF export button (SU/WSU, Periodization, Structure, Tomb, Individuals, Finds, Samples, Documentation, Stone finds, Archaeozoology, TU, TMA).
+
+- The sheet comes out in the interface language, with every label and no values.
+- Free-text fields (description, interpretation, observations…) stretch to the bottom of every page; short fields get at least one line to write on.
+- The SU form produces two files: the stratigraphic and the masonry sheet. The Finds form produces the sheet and the A5 inventory card.
+- The file name is the normal sheet's with “_blank”: a blank sheet never replaces a filled one.
+
 ## Supported Languages
 
 System generates reports based on system language:

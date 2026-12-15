@@ -306,7 +306,7 @@ TMA_TRANSLATIONS = {
         "ca_ES": "Obrir cerca avançada per a UE i caixes",
         "ro_RO": "Deschide căutarea avansată pentru US și cutii",
         "pt_PT": "Abrir pesquisa avançada para US e caixas",
-        "el_GR": "Άνοιγμα προχωρημένης αναζήτησης για ΣΕ και κιβώτια",
+        "el_GR": "Άνοιγμα προχωρημένης αναζήτησης για ΣΜ και κιβώτια",
         "pl_PL": "Otwórz wyszukiwanie zaawansowane dla JS i skrzynek",
         "it_IT": "Apri ricerca avanzata per US e cassette"
     },

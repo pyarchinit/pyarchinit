@@ -34,6 +34,7 @@ from ..modules.gis.pyarchinit_pyqgis import Pyarchinit_pyqgis
 #from ..modules.utility.pdf_models.pyarchinit_exp_Findssheet_pdf import generate_pdf
 from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_exp_UTsheet_pdf import generate_pdf
+from ..modules.utility.pdf_blank_sheet import add_blank_sheet_button
 from ..gui.sortpanelmain import SortPanelMain
 # Analysis imports
 try:
@@ -1515,6 +1516,12 @@ class pyarchinit_UT(QDialog, MAIN_DIALOG_CLASS):
         # Apply theme
         ThemeManager.apply_theme(self)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
+        # «Scheda vuota» (15 Dec 2026): the sheet with no values, to print
+        # and fill in by hand, next to the sheet's PDF button
+        try:
+            add_blank_sheet_button(self, self.pushButton_pdf_exp, self.export_blank_sheet, self.L)
+        except Exception as e:  # noqa: BLE001 — the form works without it
+            print('blank sheet button: %s' % e)
 
         self.currentLayerId = None
         self.HOME = os.environ['PYARCHINIT_HOME']
@@ -3011,6 +3018,13 @@ class pyarchinit_UT(QDialog, MAIN_DIALOG_CLASS):
             return 0
         else:
             return 1
+
+    def export_blank_sheet(self):
+        """«Scheda vuota»: the UT sheet in the form's language with every field
+        empty and the pages filled, to print and fill in by hand
+        (pdf_blank_export). Returns the paths, None on error."""
+        from ..modules.utility.pdf_blank_export import run_blank_export
+        return run_blank_export(self, self.L, lambda: generate_pdf().build_UT_blank_sheet_lang(self.L))
 
     def on_pushButton_pdf_exp_pressed(self):
         """Export individual UT sheets to PDF."""

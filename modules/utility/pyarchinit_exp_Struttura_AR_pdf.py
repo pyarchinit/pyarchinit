@@ -18,7 +18,7 @@ import os
 import ast
 from datetime import date
 
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -413,9 +413,13 @@ class NumberedCanvas_Struttura_AR(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont(FONT, 8)
-        self.drawRightString(200 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, FONT), 8)
+        # below the 0.8 cm bottom margin: at 10 mm the label sat inside the
+        # frame and touched the last box of a full page (15 Dec 2026)
+        self.drawRightString(200 * mm, 4 * mm,
+                             page_label(self._pageNumber, page_count, lang))
 
 
 class single_Struttura_AR_pdf_sheet:
@@ -466,8 +470,12 @@ class single_Struttura_AR_pdf_sheet:
         self.id_struttura = data[36] if len(data) > 36 else None
         if self.id_struttura is None and hasattr(data, 'id_struttura'):
             self.id_struttura = data.id_struttura
+        # a blank sheet to fill in by hand (pdf_blank_export)
+        self._blank = bool(getattr(data, 'blank', False))
 
     def datestrfdate(self):
+        if getattr(self, '_blank', False):
+            return ''
         now = date.today()
         return now.strftime("%d-%m-%Y")
 
@@ -527,7 +535,9 @@ class single_Struttura_AR_pdf_sheet:
         return None
 
     def _create_placeholder_image(self, width=5*cm, height=5*cm):
-        if getattr(self, '_lang', 'it') == 'ar':
+        if getattr(self, '_blank', False):
+            text, style = '', ParagraphStyle('placeholder', fontName=FONT, fontSize=9, alignment=TA_CENTER)
+        elif getattr(self, '_lang', 'it') == 'ar':
             text = ar_markup(AR_LABELS['ar']['no_image'])
             style = ParagraphStyle('placeholder_ar', fontName=AR_FONT, fontSize=9, alignment=TA_CENTER)
         else:
@@ -562,6 +572,8 @@ class single_Struttura_AR_pdf_sheet:
         ar = lang == 'ar' and arabic_ready()
         self._lang = 'ar' if ar else lang
         L = AR_LABELS['ar'] if ar else _labels(lang)
+        # a blank sheet (pdf_blank_export) shows nothing for an empty value
+        dash = '' if self._blank else '-'
 
         # Styles
         styTitle = ParagraphStyle('title', fontSize=14, fontName=FONT_BOLD, alignment=TA_CENTER, leading=16, spaceAfter=6)
@@ -692,7 +704,7 @@ class single_Struttura_AR_pdf_sheet:
         elements.append(Spacer(0, 0.4*cm))
 
         # Image and Conservation section
-        image_path = self.get_first_image()
+        image_path = None if self._blank else self.get_first_image()
         if image_path and os.path.exists(image_path):
             try:
                 img = Image(image_path)
@@ -713,13 +725,13 @@ class single_Struttura_AR_pdf_sheet:
 
         left_info = [
             [lab(L['conservation'])],
-            [val(stato_str or '-')],
+            [val(stato_str or dash)],
             [Spacer(0, 0.2*cm)],
             [lab(L['topographic_rel'])],
-            [val(self.safe_str(self.relazione_topografica) or '-')],
+            [val(self.safe_str(self.relazione_topografica) or dash)],
             [Spacer(0, 0.2*cm)],
             [lab(L['arch_potential'])],
-            [val(self.safe_str(self.potenzialita_archeologica) or '-')],
+            [val(self.safe_str(self.potenzialita_archeologica) or dash)],
         ]
         left_table = table(left_info, [12*cm], [('VALIGN', (0, 0), (-1, -1), 'TOP')])
 
@@ -750,8 +762,8 @@ class single_Struttura_AR_pdf_sheet:
              lab(L['n_rooms']), val(self.safe_str(self.n_ambienti))],
             [lab(L['entrance_orient']), val(self.safe_str(self.orientamento_ingresso)),
              lab(L['planimetric_dev']), val(self.safe_str(self.sviluppo_planimetrico))],
-            [lab(L['entrance_facade']), val(prosp_str or '-'), '', ''],
-            [lab(L['room_orient']), val(orient_str or '-'), '', ''],
+            [lab(L['entrance_facade']), val(prosp_str or dash), '', ''],
+            [lab(L['room_orient']), val(orient_str or dash), '', ''],
         ]
         elements.append(table(spatial_data, [2.5*cm, 6.5*cm, 2.5*cm, 7*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
@@ -767,7 +779,7 @@ class single_Struttura_AR_pdf_sheet:
         elem_cost = self.parse_table_data(self.elementi_costitutivi)
         elem_str = self._join([f"{e[0]} ({e[1]})" for e in elem_cost if isinstance(e, (list, tuple)) and len(e) >= 2]) if elem_cost else ''
 
-        elements.append(table([[lab(L['constituent_elem']), val(elem_str or '-')]], [3.5*cm, 15*cm], [
+        elements.append(table([[lab(L['constituent_elem']), val(elem_str or dash)]], [3.5*cm, 15*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('BACKGROUND', (0, 0), (0, 0), colors.Color(0.92, 0.92, 0.92)),
@@ -778,7 +790,7 @@ class single_Struttura_AR_pdf_sheet:
         # =================== PAGE 2 ===================
         # Section: DESCRIPTION
         elements.append(section(L['description']))
-        elements.append(table([[val(self.safe_str(self.descrizione) or '-', styDesc)]], [18.5*cm], [
+        elements.append(table([[val(self.safe_str(self.descrizione) or dash, styDesc)]], [18.5*cm], [
             ('BOX', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
@@ -788,7 +800,7 @@ class single_Struttura_AR_pdf_sheet:
 
         # Section: INTERPRETATION
         elements.append(section(L['interpretation']))
-        elements.append(table([[val(self.safe_str(self.interpretazione) or '-', styDesc)]], [18.5*cm], [
+        elements.append(table([[val(self.safe_str(self.interpretazione) or dash, styDesc)]], [18.5*cm], [
             ('BOX', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
@@ -805,12 +817,12 @@ class single_Struttura_AR_pdf_sheet:
 
         period_data = [
             [lab(L['initial']),
-             lab(L['period_start']), val(per_init or '-'),
-             lab(L['phase_start']), val(fas_init or '-')],
+             lab(L['period_start']), val(per_init or dash),
+             lab(L['phase_start']), val(fas_init or dash)],
             [lab(L['final']),
-             lab(L['period_end']), val(per_fin or '-'),
-             lab(L['phase_end']), val(fas_fin or '-')],
-            [lab(L['extended_dating']), val(self.safe_str(self.datazione_estesa) or '-'), '', '', ''],
+             lab(L['period_end']), val(per_fin or dash),
+             lab(L['phase_end']), val(fas_fin or dash)],
+            [lab(L['extended_dating']), val(self.safe_str(self.datazione_estesa) or dash), '', '', ''],
         ]
         elements.append(table(period_data, [2.5*cm, 2.5*cm, 5*cm, 2.5*cm, 6*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
@@ -832,9 +844,9 @@ class single_Struttura_AR_pdf_sheet:
         elem_str_str = self._join([f"{e[0]}: {e[1]}" for e in elem_str_data if isinstance(e, (list, tuple)) and len(e) >= 2]) if elem_str_data else ''
 
         comp_data = [
-            [lab(L['materials']), val(mat_str or '-')],
-            [lab(L['structural_elem']), val(elem_str_str or '-')],
-            [lab(L['decorative_motif']), val(self.safe_str(self.motivo_decorativo) or '-')],
+            [lab(L['materials']), val(mat_str or dash)],
+            [lab(L['structural_elem']), val(elem_str_str or dash)],
+            [lab(L['decorative_motif']), val(self.safe_str(self.motivo_decorativo) or dash)],
         ]
         elements.append(table(comp_data, [3.5*cm, 15*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
@@ -866,9 +878,9 @@ class single_Struttura_AR_pdf_sheet:
         # Elevations
         elev_data = [
             [lab(L['elevation']),
-             lab(L['elev_min']), val(self.safe_str(self.quota_min) or '-'),
-             lab(L['elev_max']), val(self.safe_str(self.quota_max) or '-'),
-             lab(L['elev']), val(self.safe_str(self.quota) or '-')]
+             lab(L['elev_min']), val(self.safe_str(self.quota_min) or dash),
+             lab(L['elev_max']), val(self.safe_str(self.quota_max) or dash),
+             lab(L['elev']), val(self.safe_str(self.quota) or dash)]
         ]
         elements.append(table(elev_data, [2*cm, 2*cm, 4*cm, 2*cm, 4*cm, 1.5*cm, 3*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
@@ -896,10 +908,10 @@ class single_Struttura_AR_pdf_sheet:
         fasi_str = self._join([f"{f[0]}: {f[1]}" for f in fasi if isinstance(f, (list, tuple)) and len(f) >= 2]) if fasi else ''
 
         arch_data = [
-            [lab(L['relations']), val(rapp_str_str or '-')],
-            [lab(L['artifacts']), val(manuf_str or '-')],
-            [lab(L['dating_elements']), val(self.safe_str(self.elementi_datanti) or '-')],
-            [lab(L['functional_phases']), val(fasi_str or '-')],
+            [lab(L['relations']), val(rapp_str_str or dash)],
+            [lab(L['artifacts']), val(manuf_str or dash)],
+            [lab(L['dating_elements']), val(self.safe_str(self.elementi_datanti) or dash)],
+            [lab(L['functional_phases']), val(fasi_str or dash)],
         ]
         elements.append(table(arch_data, [3.5*cm, 15*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
@@ -917,7 +929,7 @@ class single_Struttura_AR_pdf_sheet:
         elements.append(Spacer(0, 0.3*cm))
 
         # Footer note
-        footer_text = f"{L['footer']} - {self.datestrfdate()}"
+        footer_text = L['footer'] if self._blank else f"{L['footer']} - {self.datestrfdate()}"
         if ar:
             elements.append(Paragraph(ar_text(footer_text),
                                       ParagraphStyle('footer_ar', fontName=AR_FONT, fontSize=7, alignment=TA_LEFT)))
@@ -951,8 +963,21 @@ class generate_struttura_AR_pdf:
             doc = SimpleDocTemplate(f, pagesize=A4,
                                     topMargin=0.8*cm, bottomMargin=0.8*cm,
                                     leftMargin=1*cm, rightMargin=1*cm)
-            doc.build(elements, canvasmaker=NumberedCanvas_Struttura_AR)
+            doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Struttura_AR, lang))
         return filename
+
+    #: free-text fields of the AR sheet and their share of a blank page
+    BLANK_FREE_TEXT = {21: 1, 23: 1, 32: 1, 30: 1, 6: 4, 7: 3, 13: 1, 14: 1, 31: 1, 15: 1, 33: 1, 34: 1, 35: 1}
+
+    def build_Struttura_AR_blank_sheet_lang(self, lang):
+        """A blank structure sheet (the AR layout the Structure form prints)
+        in *lang*, to fill in by hand (15 Dec 2026): no value, no «-», no
+        date, no picture, every page filled to the bottom. Returns the
+        paths written."""
+        from .pdf_blank_export import empty_record, export_blank
+        return export_blank(self, lambda records: self.build_Struttura_AR_sheets_lang(records, lang),
+                            empty_record(37, {36: None}), lang, free_text=self.BLANK_FREE_TEXT, skip={36},
+                            reserve=10)
 
     def build_Struttura_AR_sheets(self, records):
         return self.build_Struttura_AR_sheets_lang(records, 'it')

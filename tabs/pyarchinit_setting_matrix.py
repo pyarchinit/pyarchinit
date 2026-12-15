@@ -24,8 +24,11 @@ from qgis.PyQt.QtWidgets import *
 from qgis.PyQt.uic import loadUiType
 
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
-MAIN_DIALOG_CLASS, _ = loadUiType(
-    os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Setting_Matrix.ui'))
+from ..modules.utility.combo_codes import restore_source_texts
+
+_UI_PATH = os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Setting_Matrix.ui')
+MAIN_DIALOG_CLASS, _ = loadUiType(_UI_PATH)
+_GRAPHVIZ_BOXES = ['combo_box'] + ['combo_box_%d' % n for n in range(2, 41)]
 
 
 class Setting_Matrix(QDialog,MAIN_DIALOG_CLASS):
@@ -33,4 +36,9 @@ class Setting_Matrix(QDialog,MAIN_DIALOG_CLASS):
     def __init__(self):
         super().__init__()
         self.setupUi(self) 
+        # Shapes, styles, arrows and colours are Graphviz keywords: the
+        # catalogues translated them («kasten», «tricou», «rempli» …) and dot
+        # rejected the matrix. Those boxes (combo_box*) show their .ui text
+        # again; the poster boxes stay translated (read by position).
+        restore_source_texts(self, _UI_PATH, names=_GRAPHVIZ_BOXES)
     

@@ -326,6 +326,9 @@ class pyarchinit_Pottery(QDialog, MAIN_DIALOG_CLASS):
         # Apply theme
         ThemeManager.apply_theme(self)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
+        # No «Scheda vuota» here (15 Dec 2026): the pottery PDF sheet is the
+        # underwater-survey layout (dive ID, depth, retrieved…), not this
+        # form's fields, so its export stays off and so does the blank one.
 
         self.mDockWidget_4.setHidden(True)
         self.mDockWidget_export.setHidden(True)

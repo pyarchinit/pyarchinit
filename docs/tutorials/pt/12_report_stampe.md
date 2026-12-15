@@ -178,6 +178,15 @@ Tabela resumida com colunas:
 - Estado de conservação
 - Observações
 
+## Fichas em branco para preencher à mão
+
+Cada ficha impressa em PDF pode também ser impressa **em branco**, para ser preenchida à mão no terreno. O botão **«Ficha em branco»** está junto ao botão de exportação PDF da ficha (UE/UEM, Periodização, Estrutura, Sepultura, Indivíduos, Espólio, Amostras, Documentação, Material lítico, Arqueozoologia, UT, TMA).
+
+- A ficha sai na língua da interface, com todas as etiquetas e nenhum valor.
+- Os campos de texto livre (descrição, interpretação, observações…) estendem-se até ao fim de cada página; os campos curtos têm pelo menos uma linha para escrever.
+- A ficha UE produz dois ficheiros: a ficha estratigráfica e a de alvenaria. A ficha de Espólio produz a ficha e o cartão de inventário A5.
+- O nome do ficheiro é o da ficha normal com «_em_branco»: uma ficha em branco nunca substitui uma preenchida.
+
 ## Idiomas Suportados
 
 O sistema gera relatórios com base no idioma do sistema:

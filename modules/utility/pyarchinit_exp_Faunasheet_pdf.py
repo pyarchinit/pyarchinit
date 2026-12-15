@@ -26,7 +26,7 @@ from datetime import date
 from xml.sax.saxutils import escape as _xml_escape
 import os
 
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4, A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -57,6 +57,8 @@ MARGIN_RIGHT = 1.5 * cm
 MARGIN_TOP = 1.5 * cm
 MARGIN_BOTTOM = 2 * cm
 USABLE_WIDTH = PAGE_WIDTH - MARGIN_LEFT - MARGIN_RIGHT
+# empty rows of the species and bone-measurement tables on a blank sheet
+BLANK_TABLE_ROWS = 4
 
 # Colors for professional look
 HEADER_BG = colors.HexColor('#2C3E50')  # Dark blue-gray
@@ -88,9 +90,11 @@ class NumberedCanvas_Faunasheet(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 6)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 6)
         self.drawRightString(200 * mm, 20 * mm,
-                             page_label(self._pageNumber, page_count))
+                             page_label(self._pageNumber, page_count, lang))
 
 
 class NumberedCanvas_Faunaindex(canvas.Canvas):
@@ -115,9 +119,11 @@ class NumberedCanvas_Faunaindex(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Helvetica", 8)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Helvetica"), 8)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))
+                             page_label(self._pageNumber, page_count, lang))
 
 
 class single_Fauna_pdf_sheet(object):
@@ -164,6 +170,8 @@ class single_Fauna_pdf_sheet(object):
         self.classi_reperti_associazione = data[33]
         self.osservazioni = data[34]
         self.interpretazione = data[35]
+        # a blank sheet to fill in by hand (pdf_blank_export)
+        self._blank = bool(getattr(data, 'blank', False))
 
     def datestrfdate(self):
         now = date.today()
@@ -294,7 +302,7 @@ class single_Fauna_pdf_sheet(object):
         """Create a field paragraph with label and value (*width*: of the
         cell, used by the Arabic sheet to wrap the value line by line)"""
         style = styles['longtext'] if long else styles['value']
-        val_str = str(value) if value and str(value) != 'None' else '-'
+        val_str = str(value) if value and str(value) != 'None' else ('' if self._blank else '-')
         if self._ar:
             width -= 10                       # cell padding: 4 left, 6 right
             return Paragraph("<b>%s</b><br/>%s" % (
@@ -396,9 +404,18 @@ class single_Fauna_pdf_sheet(object):
                     formatted_parts.append(header)
         return '; '.join(formatted_parts) if formatted_parts else '-'
 
+    def _blank_row_heights(self, table_data):
+        """Natural heights, or on a blank sheet a handwriting line (0.8 cm)
+        for every empty row under the header."""
+        if not self._blank:
+            return None
+        return [None] + [0.8 * cm] * (len(table_data) - 1)
+
     def _create_specie_psi_table(self, specie_psi_str, labels, styles):
         """Create a proper table for specie_psi data with columns"""
         rows = self._parse_specie_psi(specie_psi_str)
+        if self._blank:
+            rows = [['', '']] * BLANK_TABLE_ROWS
 
         # Also check legacy fields
         if not rows and self.specie:
@@ -423,7 +440,7 @@ class single_Fauna_pdf_sheet(object):
                 self._cell(row[1], value_style, col_widths[1] - 10)
             ])
 
-        table = Table(table_data, colWidths=col_widths)
+        table = Table(table_data, colWidths=col_widths, rowHeights=self._blank_row_heights(table_data))
         table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), SECTION_BG),
             ('BACKGROUND', (0, 1), (-1, -1), LABEL_BG),
@@ -438,6 +455,8 @@ class single_Fauna_pdf_sheet(object):
     def _create_misure_table(self, misure_str, labels, styles):
         """Create a proper table for bone measurements with columns"""
         rows = self._parse_misure_ossa(misure_str)
+        if self._blank:
+            rows = [[''] * 6] * BLANK_TABLE_ROWS
 
         if not rows:
             return None
@@ -468,7 +487,7 @@ class single_Fauna_pdf_sheet(object):
         col_widths = [USABLE_WIDTH * 0.25, USABLE_WIDTH * 0.25,
                       USABLE_WIDTH * 0.125, USABLE_WIDTH * 0.125,
                       USABLE_WIDTH * 0.125, USABLE_WIDTH * 0.125]
-        table = Table(table_data, colWidths=col_widths)
+        table = Table(table_data, colWidths=col_widths, rowHeights=self._blank_row_heights(table_data))
         table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), SECTION_BG),
             ('BACKGROUND', (0, 1), (-1, -1), LABEL_BG),
@@ -698,7 +717,8 @@ class single_Fauna_pdf_sheet(object):
         ]))
         elements.append(tafo_header_table)
 
-        combustion_other = labels['yes'] if self.combustione_altri_materiali_us else labels['no']
+        combustion_other = labels['yes'] if self.combustione_altri_materiali_us else \
+            ('' if self._blank else labels['no'])
         tafo_data = [
             [self._make_field(labels['fragmentation'], self.stato_frammentazione, styles),
              self._make_field(labels['preservation'], self.stato_conservazione, styles),
@@ -760,9 +780,11 @@ class single_Fauna_pdf_sheet(object):
         if self._ar:
             footer_style = ar_style(footer_style)
             footer_style.alignment = TA_LEFT
-            footer = Paragraph(ar_text(f"{labels['generated']} {self.datestrfdate()} - PyArchInit"), footer_style)
+            footer = Paragraph(ar_text("PyArchInit" if self._blank else
+                                       f"{labels['generated']} {self.datestrfdate()} - PyArchInit"), footer_style)
         else:
-            footer = Paragraph(f"{labels['generated']} {self.datestrfdate()} - PyArchInit", footer_style)
+            footer = Paragraph("PyArchInit" if self._blank else
+                               f"{labels['generated']} {self.datestrfdate()} - PyArchInit", footer_style)
         elements.append(footer)
 
         # Create main table containing all elements
@@ -1380,15 +1402,35 @@ class generate_fauna_pdf(object):
 
     HOME = os.environ['PYARCHINIT_HOME']
 
+    def _pdf_folder(self):
+        """The PDF folder of ``HOME``, unless ``PDF_path`` is set on the
+        instance (the blank sheet writes in a folder of its own)."""
+        return vars(self).get('PDF_path') or os.path.join(self.HOME, 'pyarchinit_PDF_folder')
+
     def datestrfdate(self):
         now = date.today()
         today = now.strftime("%d-%m-%Y")
         return today
 
+    def build_Fauna_sheets_lang(self, records, lang):
+        """The fauna sheets in *lang* (the builder the form picks)."""
+        from .pdf_lang_builder import pdf_builder
+        return pdf_builder(self, 'build_Fauna_sheets', lang)(records)
+
+    def build_Fauna_blank_sheet_lang(self, lang):
+        """A blank fauna sheet in *lang*, to fill in by hand (15 Dec 2026):
+        the layout of the sheet, no value, no «-», no date, empty rows for
+        species and bone measurements, the notes stretched to the bottom of
+        the page. Returns the paths written."""
+        from .pdf_blank_export import empty_record, export_blank
+        return export_blank(self, lambda records: self.build_Fauna_sheets_lang(records, lang), empty_record(36), lang,
+                            free_text={34: 3, 35: 3, 12: 2, 30: 2, 33: 1, 27: 1}, skip={20, 21},
+                            reserve=6)            # the page number is drawn on the frame's edge
+
     def build_Fauna_sheets(self, records):
         """Build PDF sheets in Italian"""
         home = self.HOME
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_PDF_folder')
+        home_DB_path = self._pdf_folder()
         filename = '{}{}{}'.format(home_DB_path, os.sep, 'scheda_Fauna.pdf')
 
         f = open(filename, "wb")
@@ -1402,13 +1444,13 @@ class generate_fauna_pdf(object):
             story.append(single_fauna_sheet.create_sheet())
             story.append(PageBreak())
 
-        doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        doc.build(story, canvasmaker=lang_canvas(NumberedCanvas_Faunasheet, 'it'))
         f.close()
 
     def build_Fauna_sheets_de(self, records):
         """Build PDF sheets in German"""
         home = self.HOME
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_PDF_folder')
+        home_DB_path = self._pdf_folder()
         filename = '{}{}{}'.format(home_DB_path, os.sep, 'Fauna_formular.pdf')
 
         f = open(filename, "wb")
@@ -1422,13 +1464,13 @@ class generate_fauna_pdf(object):
             story.append(single_fauna_sheet.create_sheet_de())
             story.append(PageBreak())
 
-        doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        doc.build(story, canvasmaker=lang_canvas(NumberedCanvas_Faunasheet, 'de'))
         f.close()
 
     def build_Fauna_sheets_en(self, records):
         """Build PDF sheets in English"""
         home = self.HOME
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_PDF_folder')
+        home_DB_path = self._pdf_folder()
         filename = '{}{}{}'.format(home_DB_path, os.sep, 'Fauna_record.pdf')
 
         f = open(filename, "wb")
@@ -1442,13 +1484,13 @@ class generate_fauna_pdf(object):
             story.append(single_fauna_sheet.create_sheet_en())
             story.append(PageBreak())
 
-        doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        doc.build(story, canvasmaker=lang_canvas(NumberedCanvas_Faunasheet, 'en'))
         f.close()
 
     def build_Fauna_sheets_fr(self, records):
         """Build PDF sheets in French"""
         home = self.HOME
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_PDF_folder')
+        home_DB_path = self._pdf_folder()
         filename = '{}{}{}'.format(home_DB_path, os.sep, 'fiche_Faune.pdf')
 
         f = open(filename, "wb")
@@ -1462,13 +1504,13 @@ class generate_fauna_pdf(object):
             story.append(single_fauna_sheet.create_sheet_fr())
             story.append(PageBreak())
 
-        doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        doc.build(story, canvasmaker=lang_canvas(NumberedCanvas_Faunasheet, 'fr'))
         f.close()
 
     def build_Fauna_sheets_es(self, records):
         """Build PDF sheets in Spanish"""
         home = self.HOME
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_PDF_folder')
+        home_DB_path = self._pdf_folder()
         filename = '{}{}{}'.format(home_DB_path, os.sep, 'ficha_Fauna.pdf')
 
         f = open(filename, "wb")
@@ -1482,13 +1524,13 @@ class generate_fauna_pdf(object):
             story.append(single_fauna_sheet.create_sheet_es())
             story.append(PageBreak())
 
-        doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        doc.build(story, canvasmaker=lang_canvas(NumberedCanvas_Faunasheet, 'es'))
         f.close()
 
     def build_Fauna_sheets_ar(self, records):
         """Build PDF sheets in Arabic"""
         home = self.HOME
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_PDF_folder')
+        home_DB_path = self._pdf_folder()
         filename = '{}{}{}'.format(home_DB_path, os.sep, 'fauna_bitaqa.pdf')
 
         f = open(filename, "wb")
@@ -1502,13 +1544,13 @@ class generate_fauna_pdf(object):
             story.append(single_fauna_sheet.create_sheet_ar())
             story.append(PageBreak())
 
-        doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        doc.build(story, canvasmaker=lang_canvas(NumberedCanvas_Faunasheet, 'ar'))
         f.close()
 
     def build_Fauna_sheets_ca(self, records):
         """Build PDF sheets in Catalan"""
         home = self.HOME
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_PDF_folder')
+        home_DB_path = self._pdf_folder()
         filename = '{}{}{}'.format(home_DB_path, os.sep, 'fitxa_Fauna.pdf')
 
         f = open(filename, "wb")
@@ -1522,13 +1564,13 @@ class generate_fauna_pdf(object):
             story.append(single_fauna_sheet.create_sheet_ca())
             story.append(PageBreak())
 
-        doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        doc.build(story, canvasmaker=lang_canvas(NumberedCanvas_Faunasheet, 'ca'))
         f.close()
 
     def build_Fauna_sheets_pl(self, records):
         """Build PDF sheets in Polish"""
         home = self.HOME
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_PDF_folder')
+        home_DB_path = self._pdf_folder()
         filename = '{}{}{}'.format(home_DB_path, os.sep, 'karta_Fauna.pdf')
 
         f = open(filename, "wb")
@@ -1542,12 +1584,12 @@ class generate_fauna_pdf(object):
             story.append(single_fauna_sheet.create_sheet_pl())
             story.append(PageBreak())
 
-        doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        doc.build(story, canvasmaker=lang_canvas(NumberedCanvas_Faunasheet, 'pl'))
         f.close()
 
     def _build_Fauna_sheets_labels(self, records, lang):
         """Sheets in *lang* (a FAUNA_LABELS language); returns the file path."""
-        filename = os.path.join(self.HOME, 'pyarchinit_PDF_folder', FAUNA_PDF_FILES[lang])
+        filename = os.path.join(self._pdf_folder(), FAUNA_PDF_FILES[lang])
         with open(filename, "wb") as f:
             doc = SimpleDocTemplate(f, pagesize=A4,
                                     leftMargin=MARGIN_LEFT, rightMargin=MARGIN_RIGHT,
@@ -1556,7 +1598,7 @@ class generate_fauna_pdf(object):
             for record in records:
                 story.append(getattr(single_Fauna_pdf_sheet(record), 'create_sheet_' + lang)())
                 story.append(PageBreak())
-            doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+            doc.build(story, canvasmaker=lang_canvas(NumberedCanvas_Faunasheet, lang))
         return filename
 
     def build_Fauna_sheets_ro(self, records):

@@ -117,6 +117,17 @@ class ComboBoxDelegate(QItemDelegate):
     def setEditorData(self, editor, index):
         text = index.model().data(index, Qt.DisplayRole)  # .String()
         i = editor.findText(text)
+        if i == -1 and text:
+            # a relation stored in an earlier spelling (Spanish «Le se apoya»,
+            # Catalan «S’recolza en»…) opens on its current word, not on the
+            # first item (which would silently turn it into «Igual a»)
+            try:
+                from .pyarchinit_i18n_stratigraphic import canonical_relationship
+                current = canonical_relationship(text)
+                if current != text:
+                    i = editor.findText(current)
+            except Exception:
+                pass
         if i == -1:
             i = 0
         editor.setCurrentIndex(i)

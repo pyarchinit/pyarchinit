@@ -800,6 +800,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-12-15 | — | 5.25.2-alpha: etichette polacche in tutte le schede PDF ed elenchi (US, foto, Individui, Periodizzazione, Campioni, Documentazione, Lapidei, Reperti, analisi UT); testi con «<»/«&» protetti, esportazione US parziale segnalata, scheda reperti con righe che crescono, elenchi casse, Documentazione in/de con etichette proprie. |
 | 2026-12-15 | — | 5.25.3-alpha: arabo vero in tutte le schede PDF ed elenchi (arabic-reshaper + python-bidi, font DejaVu Sans, elenchi da destra a sinistra); senza librerie si torna all'inglese. Elenco UT con valori interi, scheda UT con data e numero di pagina nella lingua, elenco TMA senza `LayoutError`. |
 | 2026-12-15 | — | 5.25.4-alpha: tutte le schede PDF ed elenchi con etichette proprie in francese, spagnolo, catalano, rumeno, portoghese e greco (Cambria, nomi di file nella lingua); scheda TMA in en/de/pl, Ceramica italiana e suoi elenchi in 11 lingue, valori con «<» protetti, report UT senza parole italiane. |
+| 2026-12-15 | — | 5.26.0-alpha: pulsante «Scheda vuota» in tutte le schede (PDF senza valori, campi allungati fino al fondo di ogni pagina, 11 lingue); numero di pagina nella lingua della scheda; rapporti es/ca corretti con i termini vecchi come alias; ΣΜ/ΤΣΜ in greco; 635 traduzioni rumene corrette; strumento d'importazione e impostazioni matrix non più rotti dalle traduzioni. |
 
 ---
 

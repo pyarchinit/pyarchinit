@@ -24,7 +24,7 @@
 from datetime import date
 from html import escape
 
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT_BOLD
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
@@ -95,9 +95,11 @@ class NumberedCanvas_Periodizzazioneindex(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_Periodizzazionesheet(canvas.Canvas):
@@ -122,9 +124,11 @@ class NumberedCanvas_Periodizzazionesheet(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 # Labels of the periodization sheet and list in French, Spanish, Catalan,
@@ -355,8 +359,12 @@ class single_Periodizzazione_pdf_sheet(object):
         self.cron_finale = data[4]
         self.datazione_estesa = data[5]
         self.descrizione = data[6]
+        # a blank sheet to fill in by hand (pdf_blank_export): no date
+        self._blank = bool(getattr(data, 'blank', False))
 
     def datestrfdate(self):
+        if self._blank:
+            return ''
         now = date.today()
         today = now.strftime("%d-%m-%Y")
         return today
@@ -774,7 +782,7 @@ class generate_Periodizzazione_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Scheda Periodizzazione.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Periodizzazionesheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Periodizzazionesheet, 'it'))
         f.close()
     def build_Periodizzazione_sheets_de(self, records):
         elements = []
@@ -785,7 +793,7 @@ class generate_Periodizzazione_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'formular_period.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Periodizzazionesheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Periodizzazionesheet, 'de'))
         f.close()
     def build_Periodizzazione_sheets_pl(self, records):
         return self.build_Periodizzazione_sheets_en(records, 'pl')
@@ -807,7 +815,7 @@ class generate_Periodizzazione_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Periodizzazionesheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Periodizzazionesheet, lang))
         f.close()
 
     def build_index_Periodizzazione(self, records, sito):
@@ -857,7 +865,7 @@ class generate_Periodizzazione_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Periodizzazioneindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Periodizzazioneindex, 'it'))
 
         f.close()
     def build_index_Periodizzazione_de(self, records, sito):
@@ -908,7 +916,7 @@ class generate_Periodizzazione_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Periodizzazioneindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Periodizzazioneindex, 'de'))
 
         f.close()
     #: heading, table getter and file name of the English list and of the Polish one
@@ -1034,7 +1042,7 @@ class generate_Periodizzazione_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Periodizzazioneindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Periodizzazioneindex, lang))
 
         f.close()
 
@@ -1049,6 +1057,15 @@ class generate_Periodizzazione_pdf(object):
 
     def build_Periodizzazione_sheets_lang(self, records, lang):
         return getattr(self, 'build_Periodizzazione_sheets' + self._suffix(lang))(records)
+
+    def build_Periodizzazione_blank_sheet_lang(self, lang):
+        """A blank periodization sheet in *lang*, to fill in by hand (15 Dec
+        2026): the layout of :meth:`build_Periodizzazione_sheets_lang`, no
+        value and no date, the description stretched to the bottom of the
+        page. Returns the paths written."""
+        from .pdf_blank_export import empty_record, export_blank
+        return export_blank(self, lambda records: self.build_Periodizzazione_sheets_lang(records, lang),
+                            empty_record(7), lang, free_text={6: 6, 5: 1})
 
     def build_index_Periodizzazione_lang(self, records, sito, lang):
         return getattr(self, 'build_index_Periodizzazione' + self._suffix(lang))(records, sito)

@@ -178,6 +178,15 @@ Taula recapitulativa amb columnes:
 - Estat conservació
 - Observacions
 
+## Fitxes en blanc per omplir a mà
+
+Cada fitxa que s'imprimeix en PDF es pot imprimir també **en blanc**, per omplir-la a mà al camp. El botó **«Fitxa en blanc»** és al costat del botó d'exportació PDF de la fitxa (UE/UEM, Periodització, Estructura, Tomba, Individus, Materials, Mostres, Documentació, Material lític, Arqueozoologia, UT, TMA).
+
+- La fitxa surt en la llengua de la interfície, amb totes les etiquetes i cap valor.
+- Els camps de text lliure (descripció, interpretació, observacions…) s'allarguen fins al final de cada pàgina; els camps curts tenen almenys una línia per escriure.
+- La fitxa UE produeix dos fitxers: la fitxa estratigràfica i la de murs. La fitxa de Materials produeix la fitxa i la targeta d'inventari A5.
+- El nom del fitxer és el de la fitxa normal amb «_en_blanc»: una fitxa en blanc mai substitueix una d'omplerta.
+
 ## Llengües Suportades
 
 El sistema genera informes segons la llengua del sistema:

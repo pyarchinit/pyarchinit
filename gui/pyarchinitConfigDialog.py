@@ -53,6 +53,7 @@ from modules.db.database_sync import DatabaseSyncManager, get_sync_config_from_s
 from modules.db.db_createdump import CreateDatabase, RestoreSchema, DropDatabase, SchemaDump
 from modules.db.media_migration_mapper import MediaMigrationMapper
 from modules.db import db_migrator
+from modules.utility import combo_codes
 from modules.utility.pyarchinit_OS_utility import Pyarchinit_OS_Utility
 from modules.utility.pyarchinit_theme_manager import ThemeManager
 
@@ -134,6 +135,11 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
         # Set up the user interface from Designer.
 
         self.setupUi(self)
+
+        # The boxes whose items are code names (mapper classes, geometry
+        # mappers, servers, sslmode, Si/No): each item carries its code, and
+        # the code reads it with _combo_code(), never the translated text.
+        combo_codes.tag_config_dialog(self)
 
         # Fix overlap between DB Settings and Path Settings by wrapping first tab in scroll area
         self._fix_settings_tab_overlap()
@@ -755,9 +761,9 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
                 if hasattr(self, 'lineEdit_Password'):
                     self.lineEdit_Password.setText(profile.get('password', ''))
                 if hasattr(self, 'comboBox_sslmode'):
-                    idx = self.comboBox_sslmode.findText(profile.get('sslmode', 'allow'))
-                    if idx >= 0:
-                        self.comboBox_sslmode.setCurrentIndex(idx)
+                    combo_codes.select_code(
+                        self.comboBox_sslmode,
+                        combo_codes.normalize_sslmode(profile.get('sslmode', 'allow')))
 
                 QMessageBox.information(
                     self,
@@ -802,7 +808,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             'database': db_name,
             'user': self.lineEdit_User.text() if hasattr(self, 'lineEdit_User') else 'postgres',
             'password': self.lineEdit_Password.text() if hasattr(self, 'lineEdit_Password') else '',
-            'sslmode': self.comboBox_sslmode.currentText() if hasattr(self, 'comboBox_sslmode') else 'allow',
+            'sslmode': self._combo_code(self.comboBox_sslmode) if hasattr(self, 'comboBox_sslmode') else 'allow',
         }
 
         # Load existing profiles
@@ -2753,17 +2759,17 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             "Le modifiche agli utenti saranno attive dal prossimo login")
 
     def convert_db(self):
-        if self.comboBox_server_rd.currentText()=='postgres':
+        if self._combo_code(self.comboBox_server_rd)=='postgres':
             self.pushButton_convert_db_pg.setHidden(True)
             self.pushButton_convert_db_sl.show()
-        if self.comboBox_server_rd.currentText()=='sqlite':
+        if self._combo_code(self.comboBox_server_rd)=='sqlite':
             self.pushButton_convert_db_sl.setHidden(True)
             self.pushButton_convert_db_pg.show()
     
-        if self.comboBox_server_rd.currentText()=='postgres' and self.comboBox_server_wt.currentText()=='postgres' or self.comboBox_server_rd.currentText()=='':
+        if self._combo_code(self.comboBox_server_rd)=='postgres' and self._combo_code(self.comboBox_server_wt)=='postgres' or self._combo_code(self.comboBox_server_rd)=='':
             self.pushButton_convert_db_sl.setHidden(True)
             self.pushButton_convert_db_pg.setHidden(True)
-        if self.comboBox_server_rd.currentText()=='sqlite' and self.comboBox_server_wt.currentText()=='sqlite' or self.comboBox_server_rd.currentText()=='':
+        if self._combo_code(self.comboBox_server_rd)=='sqlite' and self._combo_code(self.comboBox_server_wt)=='sqlite' or self._combo_code(self.comboBox_server_rd)=='':
             self.pushButton_convert_db_sl.setHidden(True)
             self.pushButton_convert_db_pg.setHidden(True)
 
@@ -2846,6 +2852,10 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             
             process= os.system('start cmd /k ogr2ogr  --config SQLITE_LIST_ALL_TABLES YES -progress  -f PostgreSQL  PG:"dbname='+self.lineEdit_database_wt.text()+' active_schema=public schemas=public host='+self.lineEdit_host_wt.text()+' port='+self.lineEdit_port_wt.text()+' user='+self.lineEdit_username_wt.text()+' password='+self.lineEdit_pass_wt.text()+'" -lco GEOMETRY_NAME="the_geom" -lco SPATIAL_INDEX=YES '+ path +' -skipfailures -update -append')
     
+    def _combo_code(self, combo):
+        """The code of the item a code box shows (see modules/utility/combo_codes)."""
+        return str(combo_codes.combo_code(combo))
+
     def sito_active(self):
         conn = Connection()
         conn_str = conn.conn_str()
@@ -2853,6 +2863,14 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
         sito_set_str = sito_set['sito_set']
         return sito_set_str
     def check_table(self):
+        """Fill the field box of the import tab with the columns of the chosen sheet.
+
+        The table comes from the mapper class of the chosen item (its code,
+        not its translated text). It used to be picked by position, and the
+        positions were those of the list before TMA and TMA_MATERIALI were
+        added: from the fifth item on, every sheet showed the fields of
+        another table.
+        """
         self.comboBox_mapper_read.update()
         self.comboBox_Database.update()
         conn = Connection()
@@ -2861,458 +2879,43 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
         conn_user = conn.datauser()
         conn_host = conn.datahost()
         conn_port = conn.dataport()
-        port_int  = conn_port["port"]
-        port_int.replace("'", "")
-        #QMessageBox.warning(self, "Attenzione", port_int, QMessageBox.Ok)
         conn_password = conn.datapassword()
 
-
-        
         self.DB_MANAGER = Pyarchinit_db_management(conn_str)
         self.DB_MANAGER.connection()
-        test_conn = conn_str.find('sqlite')
-        if test_conn == 0:
-            sqlite_DB_path = '{}{}{}'.format(self.HOME, os.sep,
-                                           "pyarchinit_DB_folder")
-            uri = QgsDataSourceUri()
-            uri.setDatabase(sqlite_DB_path +os.sep+ conn_sqlite["db_name"])
-            schema = ''
-            if self.comboBox_mapper_read.currentIndex()==1:
-                try:
-                    table = 'site_table'
-                    geom_column = ''
-                    uri.setDataSource(schema, table,geom_column)
-                    vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                    pr = vlayer.dataProvider()
-                    fi= pr.fields().names()[1:-1]
-                    
-                    self.mFeature_field_rd.clear()
-                    self.mFeature_field_rd.addItems(fi)
-                except:
-                    pass
-            elif self.comboBox_mapper_read.currentIndex()==2:
-                
-                table = 'us_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)    
-            
-            elif self.comboBox_mapper_read.currentIndex()==3:
-                
-                table = 'periodizzazione_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)                        
-            elif self.comboBox_mapper_read.currentIndex()==4:
-                
-                table = 'inventario_materiali_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-
-            elif self.comboBox_mapper_read.currentIndex() == 5:
-
-                table = 'pottery_table'
-                geom_column = ''
-                uri.setDataSource(schema, table, geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi = pr.fields().names()[1:-1]
-
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-
-            elif self.comboBox_mapper_read.currentIndex()==6:
-                
-                table = 'struttura_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-
-            elif self.comboBox_mapper_read.currentIndex()==7:
-                
-                table = 'tomba_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==8:
-                
-                table = 'pyarchinit_thesaurus_sigle'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-
-            elif self.comboBox_mapper_read.currentIndex()==9:
-                
-                table = 'individui_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==10:
-                
-                table = 'detsesso_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==11:
-                
-                table = 'deteta_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==12:
-                
-                table = 'archeozoology_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==13:
-                
-                table = 'campioni_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==14:
-                
-                table = 'documentazione_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==15:
-                
-                table = 'media_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==16:
-                
-                table = 'media_thumb_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==17:
-                
-                table = 'media_to_entity_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-                
-            elif self.comboBox_mapper_read.currentIndex()==18:
-                
-                table = 'ut_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'spatialite')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)    
-            
-            try:
-                self.mFeature_value_rd.clearEditText()
-                self.mFeature_value_rd.update()
-                self.value_check(table)
-            except:
-                pass
+        table = combo_codes.mapper_table(self._combo_code(self.comboBox_mapper_read))
+        if not table:
+            return
+        uri = QgsDataSourceUri()
+        if conn_str.find('sqlite') == 0:
+            sqlite_DB_path = '{}{}{}'.format(self.HOME, os.sep, "pyarchinit_DB_folder")
+            uri.setDatabase(sqlite_DB_path + os.sep + conn_sqlite["db_name"])
+            schema, provider = '', 'spatialite'
         else:
-            uri = QgsDataSourceUri()
-            uri.setConnection(conn_host["host"], conn_port["port"], conn_sqlite["db_name"], conn_user['user'], conn_password['password'])
-            schema = 'public'
-            if self.comboBox_mapper_read.currentIndex()==1:
-                try:
-                    table = 'site_table'
-                    geom_column = ''
-                    uri.setDataSource(schema, table,geom_column)
-                    vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                    pr = vlayer.dataProvider()
-                    fi= pr.fields().names()[1:-1]
-                    
-                    self.mFeature_field_rd.clear()
-                    self.mFeature_field_rd.addItems(fi)
-                except:
-                    pass
-            elif self.comboBox_mapper_read.currentIndex()==2:
-                
-                table = 'us_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)    
-            
-            elif self.comboBox_mapper_read.currentIndex()==3:
-                
-                table = 'periodizzazione_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)                        
-            elif self.comboBox_mapper_read.currentIndex()==4:
-                
-                table = 'inventario_materiali_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-
-
-            elif self.comboBox_mapper_read.currentIndex() == 5:
-
-                table = 'pottery_table'
-                geom_column = ''
-                uri.setDataSource(schema, table, geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi = pr.fields().names()[1:-1]
-
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-
-
-            elif self.comboBox_mapper_read.currentIndex()==6:
-                
-                table = 'struttura_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==7:
-                
-                table = 'tomba_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==8:
-                
-                table = 'pyarchinit_thesaurus_sigle'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==9:
-                
-                table = 'individui_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==10:
-                
-                table = 'detsesso_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==11:
-                
-                table = 'deteta_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==12:
-                
-                table = 'archeozoology_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==13:
-                
-                table = 'campioni_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==14:
-                
-                table = 'documentazione_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==15:
-                
-                table = 'media_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==16:
-                
-                table = 'media_thumb_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-            elif self.comboBox_mapper_read.currentIndex()==17:
-                
-                table = 'media_to_entity_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)
-                
-            elif self.comboBox_mapper_read.currentIndex()==18:
-                
-                table = 'ut_table'
-                geom_column = ''
-                uri.setDataSource(schema, table,geom_column)
-                vlayer = QgsVectorLayer(uri.uri(), table, 'postgres')
-                pr = vlayer.dataProvider()
-                fi= pr.fields().names()[1:-1]
-                
-                self.mFeature_field_rd.clear()
-                self.mFeature_field_rd.addItems(fi)    
-            
+            uri.setConnection(conn_host["host"], conn_port["port"], conn_sqlite["db_name"],
+                              conn_user['user'], conn_password['password'])
+            schema, provider = 'public', 'postgres'
+        try:
+            uri.setDataSource(schema, table, '')
+            vlayer = QgsVectorLayer(uri.uri(), table, provider)
+            fi = vlayer.dataProvider().fields().names()[1:-1]
+            self.mFeature_field_rd.clear()
+            self.mFeature_field_rd.addItems(fi)
+        except Exception:
+            pass
         try:
             self.mFeature_value_rd.clearEditText()
             self.mFeature_value_rd.update()
             self.value_check(table)
-        except:
+        except Exception:
             pass
+
     def value_check(self,table):
         try:
             self.mFeature_value_rd.clear()
             self.mFeature_value_rd.update()
             if self.mFeature_field_rd.currentTextChanged:
-                sito_vl2 = self.UTILITY.tup_2_list_III(self.DB_MANAGER.group_by(table, self.mFeature_field_rd.currentText(), self.comboBox_mapper_read.currentText()))
+                sito_vl2 = self.UTILITY.tup_2_list_III(self.DB_MANAGER.group_by(table, self.mFeature_field_rd.currentText(), self._combo_code(self.comboBox_mapper_read)))
 
             try:
                 sito_vl2.remove('')
@@ -3739,7 +3342,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             self.mFeature_value_rd.clear()
             self.mFeature_value_rd.update()
             if self.mFeature_field_rd.currentTextChanged:
-                sito_vl = self.UTILITY.tup_2_list_III(self.DB_MANAGER.group_by(table, self.mFeature_field_rd.currentText(), self.comboBox_geometry_read.currentText()))
+                sito_vl = self.UTILITY.tup_2_list_III(self.DB_MANAGER.group_by(table, self.mFeature_field_rd.currentText(), self._combo_code(self.comboBox_geometry_read)))
 
                 try:
                     sito_vl.remove('')
@@ -5139,7 +4742,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
     
     def geometry_conn(self):
         pass
-        # if self.comboBox_server_rd.currentText()!='sqlite':
+        # if self._combo_code(self.comboBox_server_rd)!='sqlite':
             # self.pushButton_import_geometry.setEnabled(False)
         # else:
             # self.pushButton_import_geometry.setEnabled(True)
@@ -5906,10 +5509,10 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
                 self.PARAMS_DICT['PASSWORD'] = str(self.lineEdit_Password.text())
                 self.PARAMS_DICT['PORT'] = str(self.lineEdit_Port.text())
                 self.PARAMS_DICT['USER'] = str(self.lineEdit_User.text())
-                self.PARAMS_DICT['SSLMODE'] = str(self.comboBox_sslmode.currentText())
+                self.PARAMS_DICT['SSLMODE'] = combo_codes.normalize_sslmode(self._combo_code(self.comboBox_sslmode))
                 self.PARAMS_DICT['THUMB_PATH'] = str(self.lineEdit_Thumb_path.text())
                 self.PARAMS_DICT['THUMB_RESIZE'] = str(self.lineEdit_Thumb_resize.text())
-                self.PARAMS_DICT['EXPERIMENTAL'] = str(self.comboBox_experimental.currentText())
+                self.PARAMS_DICT['EXPERIMENTAL'] = combo_codes.experimental_code(self._combo_code(self.comboBox_experimental))
                 self.PARAMS_DICT['SITE_SET'] = str(self.comboBox_sito.currentText())
                 self.PARAMS_DICT['LOGO'] = str(self.lineEdit_logo.text())
                 self.save_dict()
@@ -6265,14 +5868,14 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
     def set_db_import_from_parameter(self):
         #QMessageBox.warning(self, "ok", "entered in read.", QMessageBox.Ok)
 
-        if self.comboBox_server_rd.currentText() == 'postgres':
+        if self._combo_code(self.comboBox_server_rd) == 'postgres':
             
             self.lineEdit_host_rd.setText('localhost')
             self.lineEdit_username_rd.setText('postgres')
             self.lineEdit_database_rd.setText('pyarchinit')
             self.lineEdit_port_rd.setText('5432')
 
-        if self.comboBox_server_rd.currentText() == 'sqlite':
+        if self._combo_code(self.comboBox_server_rd) == 'sqlite':
             #QMessageBox.warning(self, "ok", "entered in if", QMessageBox.Ok)
 
             self.lineEdit_host_rd.setText('')
@@ -6285,15 +5888,15 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
     def set_db_import_to_parameter(self):
         #QMessageBox.warning(self, "ok", "entered in write", QMessageBox.Ok)
         #self.comboBox_server_wt.clear()
-        if self.comboBox_server_wt.currentText() == 'postgres' and not self.comboBox_Database.currentText()=='postgres':
+        if self._combo_code(self.comboBox_server_wt) == 'postgres' and not self.comboBox_Database.currentText()=='postgres':
             QMessageBox.warning(self, "Attenzione", "Devi essere connesso\n prima al db di postgres", QMessageBox.Ok)
             self.comboBox_server_wt.clear()
 
-        if self.comboBox_server_wt.currentText() == 'sqlite' and not self.comboBox_Database.currentText()=='sqlite':
+        if self._combo_code(self.comboBox_server_wt) == 'sqlite' and not self.comboBox_Database.currentText()=='sqlite':
             QMessageBox.warning(self, "Attenzione", "Devi essere connesso\n prima al db di sqlite", QMessageBox.Ok)
             self.comboBox_server_wt.clear()
 
-        if self.comboBox_server_wt.currentText() == 'postgres' and self.comboBox_Database.currentText()=='postgres':
+        if self._combo_code(self.comboBox_server_wt) == 'postgres' and self.comboBox_Database.currentText()=='postgres':
             
             self.lineEdit_host_wt.setText(str(self.lineEdit_Host.text()))
             
@@ -6306,7 +5909,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             self.lineEdit_pass_wt.setText(str(self.lineEdit_Password.text()))
 
         
-        if self.comboBox_server_wt.currentText() == 'sqlite'and self.comboBox_Database.currentText()=='sqlite':
+        if self._combo_code(self.comboBox_server_wt) == 'sqlite'and self.comboBox_Database.currentText()=='sqlite':
             #QMessageBox.warning(self, "ok", "entered in if", QMessageBox.Ok)
             #self.self.comboBox_server_wt.clear()
             self.lineEdit_host_wt.setText('')
@@ -6367,10 +5970,10 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
                 self.PARAMS_DICT['PASSWORD'] = str(self.lineEdit_Password.text())
                 self.PARAMS_DICT['PORT'] = str(self.lineEdit_Port.text())
                 self.PARAMS_DICT['USER'] = str(self.lineEdit_User.text())
-                self.PARAMS_DICT['SSLMODE'] = str(self.comboBox_sslmode.currentText())
+                self.PARAMS_DICT['SSLMODE'] = combo_codes.normalize_sslmode(self._combo_code(self.comboBox_sslmode))
                 self.PARAMS_DICT['THUMB_PATH'] = str(self.lineEdit_Thumb_path.text())
                 self.PARAMS_DICT['THUMB_RESIZE'] = str(self.lineEdit_Thumb_resize.text())
-                self.PARAMS_DICT['EXPERIMENTAL'] = str(self.comboBox_experimental.currentText())
+                self.PARAMS_DICT['EXPERIMENTAL'] = combo_codes.experimental_code(self._combo_code(self.comboBox_experimental))
                 self.PARAMS_DICT['SITE_SET'] = str(self.comboBox_sito.currentText())
                 self.PARAMS_DICT['LOGO'] = str(self.lineEdit_logo.text())
                 self.logger.log("Saving parameters to dict")
@@ -7214,17 +6817,15 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
         self.lineEdit_Port.setText(self.PARAMS_DICT['PORT'])
         self.lineEdit_User.setText(self.PARAMS_DICT['USER'])
         # Set SSLMODE combobox
-        sslmode = self.PARAMS_DICT.get('SSLMODE', 'allow')
-        index = self.comboBox_sslmode.findText(sslmode)
-        if index >= 0:
-            self.comboBox_sslmode.setCurrentIndex(index)
+        sslmode = combo_codes.normalize_sslmode(self.PARAMS_DICT.get('SSLMODE', 'allow'))
+        combo_codes.select_code(self.comboBox_sslmode, sslmode)
         self.lineEdit_Thumb_path.setText(self.PARAMS_DICT['THUMB_PATH'])
         self.lineEdit_Thumb_resize.setText(self.PARAMS_DICT['THUMB_RESIZE'])
 
-        try:
-            self.comboBox_experimental.setEditText(self.PARAMS_DICT['EXPERIMENTAL'])
-        except:
-            self.comboBox_experimental.setEditText("No")
+        # Si/No by code: config.cfg may hold «Yes», «Ja», «Ναι» … saved by
+        # earlier versions, the box shows it in the user's language.
+        combo_codes.select_code(self.comboBox_experimental,
+                                combo_codes.experimental_code(self.PARAMS_DICT.get('EXPERIMENTAL', '')))
         self.comboBox_sito.setCurrentText(self.PARAMS_DICT['SITE_SET'])    ###############
         self.lineEdit_logo.setText(self.PARAMS_DICT['LOGO'])
     def test_def(self):
@@ -7367,7 +6968,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
            
             ####RICAVA I DATI IN LETTURA PER LA CONNESSIONE DALLA GUI
             conn_str_dict_read = {
-                "server": str(self.comboBox_server_rd.currentText()),
+                "server": self._combo_code(self.comboBox_server_rd),
                 "user": str(self.lineEdit_username_rd.text()),
                 "password": str(self.lineEdit_pass_rd.text()),
                 "host": str(self.lineEdit_host_rd.text()),
@@ -7404,7 +7005,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             search_dict = {
                 self.mFeature_field_rd.currentText(): "'" + str(self.mFeature_value_rd.currentText()) + "'"
             }
-            mapper_class_read = str(self.comboBox_geometry_read.currentText())
+            mapper_class_read = self._combo_code(self.comboBox_geometry_read)
             res_read = self.DB_MANAGER_read.query_bool(search_dict, mapper_class_read)
             ####INSERISCE I DATI DA UPLOADARE DENTRO ALLA LISTA DATA_LIST_TOIMP
             data_list_toimp = []
@@ -7413,7 +7014,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             QMessageBox.warning(self, "Total record to import", str(len(data_list_toimp)), QMessageBox.Ok)
             ####RICAVA I DATI IN LETTURA PER LA CONNESSIONE DALLA GUI
             conn_str_dict_write = {
-                "server": str(self.comboBox_server_wt.currentText()),
+                "server": self._combo_code(self.comboBox_server_wt),
                 "user": str(self.lineEdit_username_wt.text()),
                 "password": str(self.lineEdit_pass_wt.text()),
                 "host": str(self.lineEdit_host_wt.text()),
@@ -7442,7 +7043,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             self.DB_MANAGER_write = Pyarchinit_db_management(conn_str_write)
             test = self.DB_MANAGER_write.connection()
             test = str(test)
-            mapper_class_write = str(self.comboBox_geometry_read.currentText())
+            mapper_class_write = self._combo_code(self.comboBox_geometry_read)
             ####inserisce i dati dentro al database
             ####PYUNITASTRATIGRAFICHE TABLE
             if mapper_class_write == 'PYUS' :
@@ -7880,7 +7481,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
         if msg == QMessageBox.Yes:
             # Get current database connection settings
             conn_str_dict = {
-                "server": str(self.comboBox_server_wt.currentText()),
+                "server": self._combo_code(self.comboBox_server_wt),
                 "user": str(self.lineEdit_username_wt.text()),
                 "password": str(self.lineEdit_pass_wt.text()),
                 "host": str(self.lineEdit_host_wt.text()),
@@ -8325,7 +7926,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
     def _import_connection(self, side):
         """Connection string of one half of the import tab: 'rd' is where
         the data is read, 'wt' where it is written."""
-        server = str(getattr(self, 'comboBox_server_%s' % side).currentText())
+        server = self._combo_code(getattr(self, 'comboBox_server_%s' % side))
         db_name = str(getattr(self, 'lineEdit_database_%s' % side).text()).strip()
         if server == 'postgres':
             return "postgresql://%s:%s@%s:%s/%s?sslmode=allow&client_encoding=utf8" % (
@@ -8429,7 +8030,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
         chosen import option never leaks into the rest of the QGIS session."""
         self._install_import_conflict_hook()
         try:
-            scelta = str(self.comboBox_mapper_read.currentText())
+            scelta = self._combo_code(self.comboBox_mapper_read)
             # "ALL" copia tutto il database in un colpo solo (dati e
             # geometrie); le schede che il vecchio codice non sapeva
             # scrivere passano dallo stesso motore.
@@ -8528,7 +8129,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             ####RICAVA I DATI IN LETTURA PER LA CONNESSIONE DALLA GUI
             conn_str_read=''
             conn_str_dict_read = {
-                "server": str(self.comboBox_server_rd.currentText()),
+                "server": self._combo_code(self.comboBox_server_rd),
                 "user": str(self.lineEdit_username_rd.text()),
                 "password": str(self.lineEdit_pass_rd.text()),
                 "host": str(self.lineEdit_host_rd.text()),
@@ -8577,7 +8178,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             search_dict = {
                 self.mFeature_field_rd.currentText(): "'" + str(self.mFeature_value_rd.currentText()) + "'"
             }
-            mapper_class_read = str(self.comboBox_mapper_read.currentText())
+            mapper_class_read = self._combo_code(self.comboBox_mapper_read)
             
             # Handle ALL case separately
             if mapper_class_read == "ALL":
@@ -8594,7 +8195,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
 
             ####RICAVA I DATI IN LETTURA PER LA CONNESSIONE DALLA GUI
             conn_str_dict_write = {
-                "server": str(self.comboBox_server_wt.currentText()),
+                "server": self._combo_code(self.comboBox_server_wt),
                 "user": str(self.lineEdit_username_wt.text()),
                 "password": str(self.lineEdit_pass_wt.text()),
                 "host": str(self.lineEdit_host_wt.text()),
@@ -8630,7 +8231,7 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
 
 
 
-            mapper_class_write = str(self.comboBox_mapper_read.currentText())
+            mapper_class_write = self._combo_code(self.comboBox_mapper_read)
 
 
 

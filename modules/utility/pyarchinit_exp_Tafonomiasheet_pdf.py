@@ -23,7 +23,7 @@
 
 from datetime import date
 
-from .pdf_page_label import page_label
+from .pdf_page_label import label_font, page_label
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -68,7 +68,8 @@ class NumberedCanvas_TOMBAsheet(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Helvetica", 8)
+        # Cambria for the Greek «Σελ. 1 από 2» (Helvetica has no «ό»)
+        self.setFont(label_font(getattr(self, "pdf_lang", None), "Helvetica"), 8)
         self.drawRightString(200 * mm, 20 * mm,
                              page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
@@ -95,7 +96,8 @@ class NumberedCanvas_TOMBAindex(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Helvetica", 8)
+        # Cambria for the Greek «Σελ. 1 από 2» (Helvetica has no «ό»)
+        self.setFont(label_font(getattr(self, "pdf_lang", None), "Helvetica"), 8)
         self.drawRightString(270 * mm, 10 * mm,
                              page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 

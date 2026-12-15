@@ -28,7 +28,7 @@ from numpy import *
 import io
 from html import escape
 
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT, AR_FONT_BOLD
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
@@ -489,8 +489,8 @@ _SU_SHEET_SIX = {
     "FILLED BY": ("REMPLI PAR", "RELLENADO POR", "OMPLERT PER", "UMPLUT DE", "PREENCHIDO POR", "ΓΕΜΙΖΕΤΑΙ ΑΠΟ"),
     "CUTS": ("COUPE", "CORTA", "TALLA", "TAIE", "CORTA", "ΤΕΜΝΕΙ"),
     "CUTTED BY": ("COUPÉ PAR", "CORTADO POR", "TALLAT PER", "TĂIAT DE", "CORTADO POR", "ΤΕΜΝΕΤΑΙ ΑΠΟ"),
-    "ABUTS": ("S’APPUIE SUR", "SE APOYA EN", "S’RECOLZA EN", "SE SPRIJINĂ PE", "APOIA-SE EM", "ΕΦΑΠΤΕΤΑΙ"),
-    "SUPPORT": ("LUI S’APPUIE", "LE SE APOYA", "LI ES RECOLZA", "I SE SPRIJINĂ", "APOIADO POR", "ΥΠΟΣΤΗΡΙΖΕΙ"),
+    "ABUTS": ("S’APPUIE SUR", "SE APOYA EN", "ES RECOLZA EN", "SE SPRIJINĂ PE", "APOIA-SE EM", "ΕΦΑΠΤΕΤΑΙ"),
+    "SUPPORT": ("LUI S’APPUIE", "SE LE APOYA", "SE LI RECOLZA", "I SE SPRIJINĂ", "APOIADO POR", "ΥΠΟΣΤΗΡΙΖΕΙ"),
     "SEQUENCE STRATIGRAPHIC": (
         "SÉQUENCE STRATIGRAPHIQUE", "SECUENCIA ESTRATIGRÁFICA", "SEQÜÈNCIA ESTRATIGRÀFICA", "SECVENȚA STRATIGRAFICĂ",
         "SEQUÊNCIA ESTRATIGRÁFICA", "ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΗ ΑΚΟΛΟΥΘΙΑ"),
@@ -685,7 +685,8 @@ def _vertical(text):
 #: stratigraphic layout. Before (14 Dec 2026) each layout was drawn only for
 #: its own two codes, so an English user with Italian 'US' records, or any
 #: USVs/DOC record, got a page with the logo and no sheet.
-_MASONRY_UNIT_TYPES = frozenset(('USM', 'WSU', 'MSE', 'UEM', 'USZ', '\u03a4\u03a3\u039c', 'JSM'))
+_MASONRY_UNIT_TYPES = frozenset(('USM', 'WSU', 'MSE', 'UEM', 'USZ', '\u03a4\u03a3\u039c', 'JSM',
+                                 '\u03a4\u039a\u0395'))  # ΤΚΕ: earlier Greek label, still accepted
 
 
 def _is_masonry(unit_type):
@@ -772,9 +773,11 @@ class NumberedCanvas_USsheet(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(200 * mm, 8 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_USindex(canvas.Canvas):
@@ -799,9 +802,11 @@ class NumberedCanvas_USindex(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_page_number(self, page_count):
-        self.setFont("Cambria", 5)
+        lang = getattr(self, 'pdf_lang', None)    # the sheet's language (lang_canvas)
+        lang = str(lang)[:2].lower() if lang else None
+        self.setFont(label_font(lang, "Cambria"), 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, lang))  # scheda us verticale 200mm x 20 mm
 
 
 class single_US_pdf_sheet(object):
@@ -4203,9 +4208,9 @@ class US_index_pdf_sheet(object):
         'fr': ("Zone", "US", "Définition US", "Couvre", "Couvert par", "Coupe", "Coupé par",
                "Remplit", "Rempli par", "S’appuie sur", "Lui s’appuie", "Égal à", "Se lie à"),
         'es': ("Área", "UE", "Definición UE", "Cubre", "Cubierto por", "Corta", "Cortado por",
-               "Rellena", "Rellenado por", "Se apoya en", "Le se apoya", "Igual a", "Se liga a"),
+               "Rellena", "Rellenado por", "Se apoya en", "Se le apoya", "Igual a", "Se liga a"),
         'ca': ("Àrea", "UE", "Definició UE", "Cobreix", "Cobert per", "Talla", "Tallat per",
-               "Omple", "Omplert per", "S’recolza en", "Li es recolza", "Igual a", "Es lliga a"),
+               "Omple", "Omplert per", "Es recolza en", "Se li recolza", "Igual a", "Es lliga a"),
         'ro': ("Zonă", "US", "Definiție US", "Acoperă", "Acoperit de", "Taie", "Tăiat de",
                "Umple", "Umplut de", "Se sprijină pe", "I se sprijină", "Egal cu", "Se leagă de"),
         'pt': ("Área", "UE", "Definição UE", "Cobre", "Coberto por", "Corta", "Cortado por",
@@ -4900,7 +4905,7 @@ class generate_US_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm),  topMargin=10, bottomMargin=20,
                                 leftMargin=10, rightMargin=10)
-        doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements_us_iccd, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'it'))
 
         f.close()
 
@@ -4950,7 +4955,7 @@ class generate_US_pdf(object):
         # f = open(filename, "wb")
 
         # doc = SimpleDocTemplate(f, pagesize=A4)
-        # doc.build(elements_us_pyarchinit, canvasmaker=NumberedCanvas_USsheet)
+        # doc.build(elements_us_pyarchinit, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'en'))
 
         # f.close()
 
@@ -4960,7 +4965,7 @@ class generate_US_pdf(object):
         # f = open(filename, "wb")
 
         # doc = SimpleDocTemplate(f, pagesize=A4)
-        # doc.build(elements_ususm_pyarchinit, canvasmaker=NumberedCanvas_USsheet)
+        # doc.build(elements_ususm_pyarchinit, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'en'))
 
         # f.close()
 
@@ -4971,7 +4976,7 @@ class generate_US_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm),  topMargin=10, bottomMargin=20,
                                 leftMargin=10, rightMargin=10)
-        doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements_us_iccd, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'en'))
 
         f.close()
     
@@ -5021,7 +5026,7 @@ class generate_US_pdf(object):
         # f = open(filename, "wb")
 
         # doc = SimpleDocTemplate(f, pagesize=A4)
-        # doc.build(elements_us_pyarchinit, canvasmaker=NumberedCanvas_USsheet)
+        # doc.build(elements_us_pyarchinit, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'de'))
 
         # f.close()
 
@@ -5031,7 +5036,7 @@ class generate_US_pdf(object):
         # f = open(filename, "wb")
 
         # doc = SimpleDocTemplate(f, pagesize=A4)
-        # doc.build(elements_ususm_pyarchinit, canvasmaker=NumberedCanvas_USsheet)
+        # doc.build(elements_ususm_pyarchinit, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'de'))
 
         # f.close()
 
@@ -5042,7 +5047,7 @@ class generate_US_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm),  topMargin=10, bottomMargin=20,
                                 leftMargin=10, rightMargin=10)
-        doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements_us_iccd, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'de'))
 
         f.close()
 
@@ -5083,7 +5088,7 @@ class generate_US_pdf(object):
         with open(filename, "wb") as f:
             doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm), topMargin=10, bottomMargin=20,
                                     leftMargin=10, rightMargin=10)
-            doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
+            doc.build(elements_us_iccd, canvasmaker=lang_canvas(NumberedCanvas_USsheet, lang))
 
     def build_US_sheets_fr(self, records):
         return self._build_US_sheets_iccd(records, 'fr')
@@ -5127,7 +5132,7 @@ class generate_US_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm), topMargin=10, bottomMargin=20,
                                 leftMargin=10, rightMargin=10)
-        doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements_us_iccd, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'ar'))
 
         f.close()
 
@@ -5179,7 +5184,7 @@ class generate_US_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm), topMargin=10, bottomMargin=20,
                                 leftMargin=10, rightMargin=10)
-        doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(elements_us_iccd, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'pl'))
 
         f.close()
 
@@ -5233,7 +5238,7 @@ class generate_US_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(A3), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_USindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USindex, 'it'))
 
         f.close()
         
@@ -5286,7 +5291,7 @@ class generate_US_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(lst, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'it'))
 
         f.close()
     def build_index_Foto_2(self, records, sito):
@@ -5338,7 +5343,7 @@ class generate_US_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(lst, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'it'))
 
         f.close()
         
@@ -5392,7 +5397,7 @@ class generate_US_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(A3), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_USindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USindex, 'de'))
 
         f.close()
         
@@ -5446,7 +5451,7 @@ class generate_US_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(lst, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'de'))
 
         f.close()
     def build_index_Foto_2_de(self, records, sito):
@@ -5499,7 +5504,7 @@ class generate_US_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(lst, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'de'))
 
         f.close()
     
@@ -5647,7 +5652,7 @@ class generate_US_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(A3), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_USindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USindex, lang))
 
         f.close()
         
@@ -5707,7 +5712,7 @@ class generate_US_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(lst, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USsheet, lang))
 
         f.close()
     def build_index_Foto_2_en(self, records, sito):
@@ -5760,7 +5765,7 @@ class generate_US_pdf(object):
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=A4)
-        doc.build(lst, canvasmaker=NumberedCanvas_USsheet)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'en'))
 
         f.close()
 
@@ -5783,6 +5788,48 @@ class generate_US_pdf(object):
         """The SU sheets in *lang* (English layout where there is none)."""
         suffix = self._SHEET_SUFFIX.get(self._lang(lang), '_en')
         return getattr(self, 'build_US_sheets' + suffix)(records)
+
+    #: free-text fields of the SU sheet and their share of a blank page:
+    #: definitions, description, interpretation, observations, inclusions,
+    #: samples, relations, criteria, formation, components, dating elements,
+    #: state of preservation, masonry notes (15 Dec 2026)
+    BLANK_FREE_TEXT = {3: 0.5, 4: 0.5, 5: 4, 6: 3, 75: 3, 15: 1, 16: 0.5, 17: 0.2, 61: 1, 62: 1,
+                       63: 1, 64: 1, 34: 1, 21: 0.5, 50: 1, 93: 1, 94: 1, 95: 1}
+    #: ASCII tags of the two blank files (ΣΜ / ΤΣΜ are not ASCII)
+    _BLANK_TAG = {'ΣΜ': 'SM', 'ΤΣΜ': 'TSM'}
+
+    def build_US_blank_sheets_lang(self, lang):
+        """Two blank SU sheets in *lang*, to fill in by hand: the
+        stratigraphic and the masonry one (15 Dec 2026). Same layout and
+        labels as :meth:`build_US_sheets_lang`, no value, the boxes stretched
+        to fill every page; the unit code (US/USM, SU/WSU…) heads the sheet.
+        Returns the paths written (``*_vuota.pdf``, ``*_blank.pdf``…)."""
+        from .pdf_blank_export import empty_record, export_blank
+        from . import pyarchinit_i18n_stratigraphic as strat
+        code = self._lang(lang)
+        # the relation and documentation boxes are picked by the entry's
+        # type: one entry of every type, so the probe finds every box
+        groups = (strat.CONNECTED_GROUP, strat.SAME_AS_GROUP, strat.COVERS_GROUP, strat.COVERED_BY_GROUP,
+                  strat.FILLS_GROUP, strat.FILLED_BY_GROUP, strat.CUTS_GROUP, strat.CUT_BY_GROUP,
+                  strat.ABUTS_GROUP, strat.SUPPORTS_GROUP)
+        probes = {17: str([[list(g)[0], 'QZ17QZ'] for g in groups]),
+                  28: str([[d, 'QZ28QZ'] for d in ('ICCD-Piante', 'ICCD-Prospetti', 'ICCD-Sezioni', 'ICCD-Foto',
+                                                    'Maps', 'Sections', 'Elevations', 'Photo', 'Pflanzen',
+                                                    'Sektionen', 'Prospekte', 'Foto')])}
+        # the masonry sheet's two note boxes have no field behind them
+        T = _su_sheet_labels(lang)
+        make = _paragraph_maker(_is_ar(lang))
+        sty = getSampleStyleSheet()['Normal']
+        notes = {make('<b>%s</b>' % label, sty).getPlainText(): 1.5
+                 for label in ("NOTE SPECIFICHE DEL LEGANTE", "NOTE SPECIFICHE SUI MATERIALI",
+                               "BINDERSPEZIFISCHE HINWEISE", "BESONDERE HINWEISE ZU WERKSTOFFEN",
+                               T["LEGANTE NOTE"], T["MATERIALS NOTE"])}
+        paths = []
+        for unit in strat.UNIT_TYPE_ABBREV.get(code, strat.UNIT_TYPE_ABBREV['en']):
+            paths += export_blank(self, lambda records: self.build_US_sheets_lang(records, lang),
+                                  empty_record(115, {29: unit}), lang, free_text=self.BLANK_FREE_TEXT,
+                                  skip={29}, tag=self._BLANK_TAG.get(unit, unit), probes=probes, notes=notes)
+        return paths
 
     def build_index_US_lang(self, records, sito, lang):
         """The SU list in *lang* (English for a language without labels)."""
@@ -5840,7 +5887,7 @@ class generate_US_pdf(object):
         filename = '%s%s%s_%s_%s_%s_%s_%s_%s.pdf' % (
             self.PDF_path, os.sep, file_stem, dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second)
         with open(filename, "wb") as f:
-            SimpleDocTemplate(f, pagesize=A4).build(lst, canvasmaker=NumberedCanvas_USsheet)
+            SimpleDocTemplate(f, pagesize=A4).build(lst, canvasmaker=lang_canvas(NumberedCanvas_USsheet, lang))
 
     def build_index_Foto_2_ar(self, records, sito):
         """Arabic photo list without thumbnails, right to left (15 Dec
@@ -5871,4 +5918,4 @@ class generate_US_pdf(object):
         filename = '%s%s%s_%s_%s_%s_%s_%s_%s.pdf' % (
             self.PDF_path, os.sep, 'List_photos_ar', dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second)
         with open(filename, "wb") as f:
-            SimpleDocTemplate(f, pagesize=A4).build(lst, canvasmaker=NumberedCanvas_USsheet)
+            SimpleDocTemplate(f, pagesize=A4).build(lst, canvasmaker=lang_canvas(NumberedCanvas_USsheet, 'ar'))

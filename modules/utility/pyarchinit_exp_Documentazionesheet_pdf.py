@@ -25,7 +25,7 @@ import os
 from datetime import date
 
 from .pyarchinit_OS_utility import *
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -159,7 +159,7 @@ class NumberedCanvas_Documentazionesheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_Documentazioneindex(canvas.Canvas):
@@ -186,7 +186,7 @@ class NumberedCanvas_Documentazioneindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))  # scheda us verticale 200mm x 20 mm
 
 
 '''
@@ -213,7 +213,7 @@ class NumberedCanvas_CASSEindex(canvas.Canvas):
 
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 8)
-        self.drawRightString(270*mm, 10*mm, page_label(self._pageNumber, page_count)) #scheda us verticale 200mm x 20 mm
+        self.drawRightString(270*mm, 10*mm, page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None))) #scheda us verticale 200mm x 20 mm
 
 '''
 
@@ -820,7 +820,7 @@ class generate_documentazione_pdf:
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Scheda Documentazione.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Documentazionesheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Documentazionesheet, 'it'))
         f.close()
     def build_Documentazione_sheets_de(self, records):
         self._build_Documentazione_sheets_lang(records, 'de', lambda sheet: sheet.create_sheet_de())
@@ -863,8 +863,27 @@ class generate_documentazione_pdf:
         filename = '{}{}{}'.format(self.PDF_path, os.sep, T['file_sheet'])
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Documentazionesheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Documentazionesheet, lang))
         f.close()   
+    def build_Documentazione_sheets_blank(self, lang):
+        """Blank documentation sheet to fill in by hand (15 Dec 2026): the
+        sheet of ``lang`` with every field empty, no date; the notes take the
+        free height, every other field at least one handwritten line.
+        Written as «<sheet>_<blank>.pdf»; returns the path."""
+        from .pdf_blank_sheet import FillFrame, Grow, HAND_LINE, blank_record, write_blank_pdf
+        from .pdf_lang_builder import pdf_builder, pdf_lang
+        lang = pdf_lang(lang)
+        sheet = single_Documentazione_pdf_sheet(blank_record(9))
+        sheet.datestrfdate = lambda: ''
+        if lang == 'it':
+            table, name = sheet.create_sheet(), 'Scheda Documentazione.pdf'
+        else:
+            lang = label_lang(lang)
+            table, name = pdf_builder(sheet, 'create_sheet', lang)(), DOC_LABELS[lang]['file_sheet']
+        page = FillFrame([table], [Grow(rows=(3,), floor=HAND_LINE + 14.5)])
+        return write_blank_pdf(self.PDF_path, name, lang, [page],
+                               lang_canvas(NumberedCanvas_Documentazionesheet, lang))
+
     def build_index_Documentazione(self, records, sito):
         home = os.environ['PYARCHINIT_HOME']
 
@@ -911,7 +930,7 @@ class generate_documentazione_pdf:
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Documentazioneindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Documentazioneindex, 'it'))
 
         f.close()
     def build_index_Documentazione_de(self, records, sito):
@@ -998,7 +1017,7 @@ class generate_documentazione_pdf:
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
-        doc.build(lst, canvasmaker=NumberedCanvas_Documentazioneindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_Documentazioneindex, lang))
 
         f.close()
 

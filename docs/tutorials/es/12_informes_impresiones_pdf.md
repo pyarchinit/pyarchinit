@@ -178,6 +178,15 @@ Tabla resumen con columnas:
 - Estado de conservación
 - Observaciones
 
+## Fichas en blanco para rellenar a mano
+
+Cada ficha que se imprime en PDF se puede imprimir también **en blanco**, para rellenarla a mano en el campo. El botón **«Ficha en blanco»** está junto al botón de exportación PDF de la ficha (UE/UEM, Periodización, Estructura, Tumba, Individuos, Materiales, Muestras, Documentación, Material lítico, Arqueozoología, UT, TMA).
+
+- La ficha sale en el idioma de la interfaz, con todas las etiquetas y ningún valor.
+- Los campos de texto libre (descripción, interpretación, observaciones…) se alargan hasta el final de cada página; los campos cortos tienen al menos una línea para escribir.
+- La ficha UE produce dos archivos: la ficha estratigráfica y la de muros. La ficha de Materiales produce la ficha y la tarjeta de inventario A5.
+- El nombre del archivo es el de la ficha normal con «_en_blanco»: una ficha en blanco nunca sustituye a una rellenada.
+
 ## Idiomas Soportados
 
 El sistema genera informes según el idioma del sistema:

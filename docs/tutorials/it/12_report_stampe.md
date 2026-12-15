@@ -178,6 +178,15 @@ Tabella riassuntiva con colonne:
 - Stato conservazione
 - Osservazioni
 
+## Schede vuote da compilare a mano
+
+Ogni scheda che si stampa in PDF si può stampare anche **vuota**, per compilarla a mano sul campo. Il pulsante **«Scheda vuota»** sta accanto al pulsante di esportazione PDF della scheda (US/USM, Periodizzazione, Struttura, Tomba, Individui, Reperti, Campioni, Documentazione, Lapidei, Archeozoologia, UT, TMA).
+
+- La scheda esce nella lingua dell'interfaccia, con tutte le etichette e nessun valore.
+- I campi di testo libero (descrizione, interpretazione, osservazioni…) si allungano fino al fondo di ogni pagina; i campi brevi hanno almeno una riga per scrivere a mano.
+- Dalla scheda US escono due file: la scheda stratigrafica e quella muraria. Dalla scheda Reperti escono la scheda e la scheda inventario A5.
+- Il nome del file è quello della scheda normale con «_vuota» (es. `Scheda Tomba_vuota.pdf`): una scheda vuota non sostituisce mai una compilata.
+
 ## Lingue Supportate
 
 Il sistema genera report in base alla lingua di sistema:

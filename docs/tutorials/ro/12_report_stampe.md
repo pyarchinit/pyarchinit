@@ -178,6 +178,15 @@ Tabel rezumativ cu coloane:
 - Stare de conservare
 - Observații
 
+## Fișe goale de completat de mână
+
+Orice fișă tipărită în PDF poate fi tipărită și **goală**, pentru a fi completată de mână pe teren. Butonul **„Fișă goală”** se află lângă butonul de export PDF al fișei (US/USZ, Periodizare, Structură, Mormânt, Indivizi, Artefacte, Eșantioane, Documentație, Piese litice, Arheozoologie, UT, TMA).
+
+- Fișa apare în limba interfeței, cu toate etichetele și fără valori.
+- Câmpurile de text liber (descriere, interpretare, observații…) se întind până la sfârșitul fiecărei pagini; câmpurile scurte au cel puțin un rând pentru scris.
+- Fișa US produce două fișiere: fișa stratigrafică și cea de zidărie. Fișa Artefacte produce fișa și cartela de inventar A5.
+- Numele fișierului este cel al fișei normale cu „_goala”: o fișă goală nu înlocuiește niciodată una completată.
+
 ## Limbi Suportate
 
 Sistemul generează rapoarte în funcție de limba sistemului:

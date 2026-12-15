@@ -12189,7 +12189,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1684" />
         <source>US</source>
-        <translation>JS</translation>
+        <translation>US</translation>
     </message>
     <message>
         <location filename="../gui/ui/pyarchinitConfigDialog.ui" line="1693" />

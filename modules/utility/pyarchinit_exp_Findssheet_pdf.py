@@ -23,7 +23,7 @@
 import datetime
 from datetime import date
 from qgis.PyQt.QtWidgets import QDialog, QMessageBox
-from .pdf_page_label import page_label
+from .pdf_page_label import page_label, lang_canvas, label_font
 from reportlab.lib import colors
 
 # --- Safe eval override (post-2026-05-21 hotfix) ----------------------------
@@ -408,7 +408,7 @@ def _sheet_table(cell_schema, table_style):
     style = []
     for cmd in table_style:
         if tuple(cmd) == _SHEET_DESCRIPTION_SPAN:
-            style += [('SPAN', (0, 6), (17, 6)), ('SPAN', (0, 7), (17, 9))]
+            style += [('SPAN', (0, 6), (17, 6))]
         else:
             style.append(cmd)
     rows, style, heights, mins = _continue_tall_rows(
@@ -712,7 +712,7 @@ FINDS_LABELS = {
         'no_image': 'Δεν υπάρχει εικόνα στη βάση δεδομένων',
         'thumb_missing': 'Συνδεδεμένη εικόνα, \n αλλά λείπει η μικρογραφία',
         'site': 'Θέση', 'find_no': 'Αρ. RA', 'inv_no': 'Αρ. ευρετ.',
-        'strat_ref': 'Στρωματογραφικές αναφορές', 'area': 'Τομέας', 'su': 'ΣΜ', 'year': 'Έτος',
+        'strat_ref': 'Στρωματογραφικές αναφορές', 'area': 'Περιοχή', 'su': 'ΣΜ', 'year': 'Έτος',
         'typology': 'Τυπολογία', 'structure': 'Κατασκευή', 'material_class': 'Κατηγορία υλικού',
         'find_type': 'Τύπος ευρήματος', 'definition': 'Ορισμός',
         'preservation': 'Κατάσταση διατήρησης', 'dating': 'Χρονολόγηση', 'description': 'Περιγραφή',
@@ -725,7 +725,7 @@ FINDS_LABELS = {
         'box': 'Κιβώτιο', 'place': 'Τόπος φύλαξης',
         'list_title': '<b>ΚΑΤΑΛΟΓΟΣ ΕΥΡΗΜΑΤΩΝ</b><br/><b>Θέση: %s,  Ημερομηνία: %s</b>',
         'list_inv': 'Αρ. ευρετ.', 'list_find_type': 'Τύπος ευρήματος', 'list_class': 'Κατηγορία υλικού',
-        'list_area': 'Τομέας', 'list_washed': 'Πλυμ.', 'list_inventoried': 'Καταγρ.', 'list_diagnostic': 'Διαγν.',
+        'list_area': 'Περιοχή', 'list_washed': 'Πλυμ.', 'list_inventoried': 'Καταγρ.', 'list_diagnostic': 'Διαγν.',
         'list_box': 'Αρ. κιβ.', 'list_find_no': 'Αρ. RA', 'photo_id': 'ID φωτογρ.', 'drawing_id': 'ID σχεδίου',
         'boxes_title': '<b>ΚΑΤΑΛΟΓΟΣ ΚΙΒΩΤΙΩΝ</b><br/><b>Θέση: %s,  Ημερομηνία: %s</b>',
         'boxes_no': 'Αρ.', 'boxes_inv': 'Αρ. ευρετ. / τύπος υλικού', 'boxes_su': 'ΣΜ (κατασκευή)',
@@ -774,7 +774,7 @@ class NumberedCanvas_Findssheet(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(200 * mm, 20 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_FINDSindex(canvas.Canvas):
@@ -801,7 +801,7 @@ class NumberedCanvas_FINDSindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))  # scheda us verticale 200mm x 20 mm
 
 
 class NumberedCanvas_CASSEindex(canvas.Canvas):
@@ -828,10 +828,12 @@ class NumberedCanvas_CASSEindex(canvas.Canvas):
     def draw_page_number(self, page_count):
         self.setFont("Cambria", 5)
         self.drawRightString(270 * mm, 10 * mm,
-                             page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
+                             page_label(self._pageNumber, page_count, getattr(self, 'pdf_lang', None)))  # scheda us verticale 200mm x 20 mm
 
 
 class single_Finds_pdf_sheet(object):
+    blank = False    # True: the sheet to fill in by hand (no image placeholder)
+
     def __init__(self, data):
         self.id_invmat = data[0]
         self.sito = data[1]
@@ -955,6 +957,8 @@ class single_Finds_pdf_sheet(object):
         #     # else:
         #     #     # if th == None:
         #     mp=Paragraph("<b>Map</b><br/>" + str('Localizzazione non inserita'), styNormal)
+        if self.blank:  # blank sheet: an empty frame for the picture
+            th = ''
         if str(self.n_reperto)=='0':
             print("no schede RA")
             pass
@@ -962,6 +966,8 @@ class single_Finds_pdf_sheet(object):
             # 1 row
             sito = Paragraph("<b>Sito</b><br/>" + _esc(self.sito), styNormal)
             n_reperto = Paragraph("<b>N° reperto</b><br/>" + _esc(self.n_reperto) +"<br/>" "<b>(n. inv.: </b>" + _esc(self.numero_inventario)+"<b>)</b>", styNormal)
+            if self.blank:  # labels only, no «(n. inv.: )» around empty values
+                n_reperto = Paragraph("<b>N° reperto</b><br/><br/><b>N° inventario</b>", styNormal)
 
             # 2 row
             #riferimenti_stratigrafici = Paragraph("<b>Riferimenti stratigrafici</b>", styNormal)
@@ -1236,14 +1242,18 @@ class single_Finds_pdf_sheet(object):
             # else:
             #     # if th == None:
             th=Paragraph("<b>IMG</b><br/>" + str('Image not present into the db'), styNormal)
+        if self.blank:  # blank sheet: an empty frame for the picture
+            th = ''
         if str(self.n_reperto)=='0':
             print("no RA")
             pass
         else:
             # 1 row
-            sito = Paragraph("<b>Ausgrabungsstättesstätte</b><br/>" + _esc(self.sito), styNormal)
+            sito = Paragraph("<b>Ausgrabungsstätte</b><br/>" + _esc(self.sito), styNormal)
             n_reperto = Paragraph("<b>N° RA</b><br/>" + _esc(self.n_reperto) + "<br/>" "<b>(Referenzmaterial Best.-Nr. </b>" + _esc(
                 self.numero_inventario) + "<b>)</b>", styNormal)
+            if self.blank:  # labels only, no «( )» around empty values
+                n_reperto = Paragraph("<b>N° RA</b><br/><br/><b>Referenzmaterial Best.-Nr.</b>", styNormal)
 
             # 2 row
             riferimenti_stratigrafici = Paragraph("<b>Stratigraphische Referenz</b>", styNormal)
@@ -1550,6 +1560,8 @@ class single_Finds_pdf_sheet(object):
             #     # if th == None:
             th = P("<b>" + T['img'] + "</b><br/>" + T['no_image'], styNormal)
 
+        if self.blank:  # blank sheet: an empty frame for the picture
+            th = ''
         if str(self.n_reperto) == '0':
             print("no RA")
             pass
@@ -1562,6 +1574,9 @@ class single_Finds_pdf_sheet(object):
             n_reperto = P(
                 "<b>" + T['find_no'] + "</b><br/>" + _esc(self.n_reperto) + "<br/>" "<b>" + inv_open + T['inv_no'] + " </b>" + _esc(
                     self.numero_inventario) + "<b>" + inv_close + "</b>", styNormal)
+            if self.blank:  # labels only, no «( )» around empty values
+                n_reperto = P("<b>" + T['find_no'] + "</b><br/><br/><b>" + T['inv_no'].rstrip(': ') + "</b>",
+                              styNormal)
 
             # 2 row
             riferimenti_stratigrafici = P("<b>" + T['strat_ref'] + "</b>", styNormal)
@@ -2940,7 +2955,7 @@ class generate_reperti_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=15, bottomMargin=40,
                                 leftMargin=30, rightMargin=30)
-        doc.build(lst, canvasmaker=NumberedCanvas_FINDSindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_FINDSindex, 'it'))
 
         f.close()
     
@@ -3035,7 +3050,7 @@ class generate_reperti_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=15, bottomMargin=40,
                                 leftMargin=30, rightMargin=30)
-        doc.build(lst, canvasmaker=NumberedCanvas_FINDSindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_FINDSindex, lang))
 
         f.close()
     
@@ -3099,7 +3114,7 @@ class generate_reperti_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=15, bottomMargin=40,
                                 leftMargin=30, rightMargin=30)
-        doc.build(lst, canvasmaker=NumberedCanvas_FINDSindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_FINDSindex, 'de'))
 
         f.close()
     
@@ -3160,7 +3175,7 @@ class generate_reperti_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=15, bottomMargin=40,
                                 leftMargin=30, rightMargin=30)
-        doc.build(lst, canvasmaker=NumberedCanvas_FINDSindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_FINDSindex, 'it'))
 
         f.close()
     
@@ -3257,7 +3272,7 @@ class generate_reperti_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=15, bottomMargin=40,
                                 leftMargin=30, rightMargin=30)
-        doc.build(lst, canvasmaker=NumberedCanvas_FINDSindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_FINDSindex, lang))
 
         f.close()
     
@@ -3320,7 +3335,7 @@ class generate_reperti_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=15, bottomMargin=40,
                                 leftMargin=30, rightMargin=30)
-        doc.build(lst, canvasmaker=NumberedCanvas_FINDSindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_FINDSindex, 'de'))
 
         f.close()
     
@@ -3336,7 +3351,7 @@ class generate_reperti_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep,'Scheda Reperti.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Findssheet, 'it'))
         f.close()
     def build_Finds_sheets_de(self, records):
         elements = []
@@ -3349,7 +3364,7 @@ class generate_reperti_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Formular_Finds.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Findssheet, 'de'))
         f.close()
     def build_Finds_sheets_en(self, records):
         elements = []
@@ -3362,7 +3377,7 @@ class generate_reperti_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Finds_form.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Findssheet, 'en'))
         f.close()
 
     def build_Finds_sheets_fr(self, records):
@@ -3394,7 +3409,7 @@ class generate_reperti_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, FINDS_SHEET_FILES[lang])
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Findssheet, lang))
         f.close()
 
     def build_Finds_sheets_ar(self, records):
@@ -3409,7 +3424,7 @@ class generate_reperti_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Bitaqa_Mawad.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Findssheet, 'ar'))
         f.close()
 
     def build_Finds_sheets_pl(self, records):
@@ -3424,8 +3439,33 @@ class generate_reperti_pdf(object):
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Karta_Zabytkow.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
+        doc.build(elements, canvasmaker=lang_canvas(NumberedCanvas_Findssheet, 'pl'))
         f.close()
+
+    # Blank sheet to fill in by hand (15 Dec 2026): the sheet of the language
+    # with no values, no picture, no date; the description takes most of the
+    # free height, elements, measurements, technologies and bibliography the
+    # rest, every other field at least one handwritten line.
+    BLANK_FILES = {'it': 'Scheda Reperti.pdf', 'de': 'Formular_Finds.pdf', 'en': 'Finds_form.pdf',
+                   'ar': 'Bitaqa_Mawad.pdf', 'pl': 'Karta_Zabytkow.pdf'}
+    BLANK_GROW = dict(rows=(6, 8, 9, 10, 13), weights=(8, 1, 1, 1, 1.5))
+
+    def build_Finds_sheets_blank(self, lang):
+        """The finds sheet of ``lang`` with every field empty, filling the
+        page; written as «<sheet>_<blank>.pdf». Returns the path."""
+        from .pdf_blank_sheet import FillFrame, Grow, HAND_LINE, blank_record, take_rows, write_blank_pdf
+        from .pdf_lang_builder import pdf_builder, pdf_lang
+        lang = pdf_lang(lang)
+        sheet = single_Finds_pdf_sheet(blank_record(30))
+        sheet.blank = True
+        sheet.datestrfdate = lambda: ''
+        # without the empty band under the description (rows 7-9, 0 pt high:
+        # it hid the line between description and dating)
+        table = take_rows(pdf_builder(sheet, 'create_sheet', lang)(), list(range(7)) + list(range(10, 17)))
+        name = self.BLANK_FILES.get(lang) or FINDS_SHEET_FILES.get(lang, 'Finds_form.pdf')
+        page = FillFrame([table], [Grow(floor=HAND_LINE + 14.5, **self.BLANK_GROW)])
+        return write_blank_pdf(self.PDF_path, name, lang, [page],
+                               lang_canvas(NumberedCanvas_Findssheet, lang))
 
     def build_index_Finds(self, records, sito):
         home = os.environ['PYARCHINIT_HOME']
@@ -3475,7 +3515,7 @@ class generate_reperti_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=15, bottomMargin=40,
                                 leftMargin=30, rightMargin=30)
-        doc.build(lst, canvasmaker=NumberedCanvas_FINDSindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_FINDSindex, 'it'))
 
         f.close()
     def build_index_Finds_de(self, records, sito):
@@ -3504,7 +3544,7 @@ class generate_reperti_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>LISTE MATERIAL</b><br/><b>Ausgrabungsstättesstätte: %s,  Datum: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>LISTE MATERIAL</b><br/><b>Ausgrabungsstätte: %s,  Datum: %s</b>" % (sito, data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -3526,7 +3566,7 @@ class generate_reperti_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=15, bottomMargin=40,
                                 leftMargin=30, rightMargin=30)
-        doc.build(lst, canvasmaker=NumberedCanvas_FINDSindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_FINDSindex, 'de'))
 
         f.close()
     def build_index_Finds_en(self, records, sito):
@@ -3613,7 +3653,7 @@ class generate_reperti_pdf(object):
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0, topMargin=15, bottomMargin=40,
                                 leftMargin=30, rightMargin=30)
-        doc.build(lst, canvasmaker=NumberedCanvas_FINDSindex)
+        doc.build(lst, canvasmaker=lang_canvas(NumberedCanvas_FINDSindex, lang))
 
         f.close()   
     def build_index_Casse(self, records, sito):
