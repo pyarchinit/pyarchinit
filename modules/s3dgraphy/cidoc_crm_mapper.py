@@ -7,6 +7,7 @@ Maps archaeological data to CIDOC-CRM ontology for semantic interoperability
 
 from typing import Dict, List, Any, Optional
 import json
+import urllib.parse
 from datetime import datetime
 
 
@@ -74,6 +75,17 @@ class CIDOCCRMMapper:
         self.crmdig_namespace = "http://www.ics.forth.gr/isl/CRMdig/"
         self.pyarchinit_namespace = "http://pyarchinit.org/ontology/"
 
+    def unit_iri(self, node_data: Dict[str, Any]) -> str:
+        """The IRI of a unit: ``urn:uuid:<entity_uuid>`` when the record has
+        one (StratiGraph task 1.1 — the same id in every export and in every
+        database the record travels to), else the node id in pyArchInit's
+        namespace, percent-encoded (a site name has spaces)."""
+        uid = str(node_data.get('entity_uuid') or '').strip()
+        if uid:
+            return f"urn:uuid:{uid}"
+        return f"{self.pyarchinit_namespace}unit/" + urllib.parse.quote(
+            str(node_data.get('node_id', '')), safe='')
+
     def map_node_to_cidoc(self, node_data: Dict[str, Any]) -> Dict[str, Any]:
         """
         Map a stratigraphic unit node to CIDOC-CRM
@@ -94,19 +106,27 @@ class CIDOCCRMMapper:
                 'crmdig': self.crmdig_namespace,
                 'pyarchinit': self.pyarchinit_namespace
             },
-            '@id': f"{self.pyarchinit_namespace}unit/{node_data.get('node_id', '')}",
+            '@id': self.unit_iri(node_data),
             '@type': f"crm:{crm_class}",
-            'crm:P1_is_identified_by': {
+            'crm:P1_is_identified_by': [{
                 '@type': 'crm:E42_Identifier',
                 'crm:P2_has_type': 'Stratigraphic Unit Number',
                 'crm:P190_has_symbolic_content': node_data.get('us', '')
-            },
-            'crm:P3_has_note': node_data.get('description', ''),
+            }],
+            # a list: the interpretative definition is appended below
+            'crm:P3_has_note': [node_data.get('description', '')],
             'crm:P55_has_current_location': {
                 '@type': 'crm:E53_Place',
                 'crm:P87_is_identified_by': f"{node_data.get('sito', '')} - {node_data.get('area', '')}"
             }
         }
+
+        if node_data.get('entity_uuid'):
+            crm_entity['crm:P1_is_identified_by'].append({
+                '@type': 'crm:E42_Identifier',
+                'crm:P2_has_type': 'UUID',
+                'crm:P190_has_symbolic_content': str(node_data['entity_uuid'])
+            })
 
         # Add temporal information if available
         if node_data.get('periodo') or node_data.get('fase'):
@@ -149,7 +169,8 @@ class CIDOCCRMMapper:
 
         return crm_entity
 
-    def map_edge_to_cidoc(self, edge_data: Dict[str, Any]) -> Dict[str, Any]:
+    def map_edge_to_cidoc(self, edge_data: Dict[str, Any],
+                          iris: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         """
         Map a relationship edge to CIDOC-CRM property
 
@@ -165,8 +186,8 @@ class CIDOCCRMMapper:
         crm_relationship = {
             '@id': f"{self.pyarchinit_namespace}relationship/{edge_data.get('edge_id', '')}",
             '@type': f"crm:{crm_property}",
-            'crm:P14_carried_out_by': edge_data.get('edge_source', ''),
-            'crm:P15_was_influenced_by': edge_data.get('edge_target', ''),
+            'crm:P14_carried_out_by': self._end(edge_data.get('edge_source', ''), iris),
+            'crm:P15_was_influenced_by': self._end(edge_data.get('edge_target', ''), iris),
             'relationship_type': edge_type
         }
 
@@ -175,6 +196,12 @@ class CIDOCCRMMapper:
             crm_relationship['allen_relation'] = self._get_allen_relation(edge_type)
 
         return crm_relationship
+
+    def _end(self, node_id: Any, iris: Optional[Dict[str, str]]) -> Any:
+        """An edge end as a reference to its unit when the unit is known."""
+        if iris and str(node_id) in iris:
+            return {'@id': iris[str(node_id)]}
+        return node_id
 
     def _get_allen_relation(self, edge_type: str) -> str:
         """
@@ -225,6 +252,7 @@ class CIDOCCRMMapper:
             }
 
             # Map nodes
+            iris = {str(n.get('node_id', '')): self.unit_iri(n) for n in graph_data.get('nodes', [])}
             for node in graph_data.get('nodes', []):
                 crm_node = self.map_node_to_cidoc(node)
                 jsonld_doc['@graph'].append(crm_node)
@@ -232,7 +260,7 @@ class CIDOCCRMMapper:
 
             # Map edges
             for edge in graph_data.get('edges', []):
-                crm_edge = self.map_edge_to_cidoc(edge)
+                crm_edge = self.map_edge_to_cidoc(edge, iris)
                 jsonld_doc['@graph'].append(crm_edge)
 
             # Add site entity
@@ -278,28 +306,42 @@ class CIDOCCRMMapper:
             lines.append("@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .")
             lines.append("@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n")
 
+            def lit(value):
+                # a Turtle string literal: backslash, quotes and line breaks escaped
+                text = str(value).replace('\\', '\\\\').replace('"', '\\"')
+                return '"' + text.replace('\n', '\\n').replace('\r', '\\r') + '"'
+
+            # full IRIs: a site name has spaces, which a prefixed name cannot hold
+            iris = {str(n.get('node_id', '')): self.unit_iri(n) for n in graph_data.get('nodes', [])}
+
             # Add nodes as RDF triples
             for node in graph_data.get('nodes', []):
-                node_id = node.get('node_id', '')
-                node_uri = f"pyarchinit:unit/{node_id}"
+                node_uri = f"<{iris[str(node.get('node_id', ''))]}>"
                 node_type = self.CRM_CLASSES.get(node.get('node_type', ''), 'E18_Physical_Thing')
 
                 lines.append(f"{node_uri} a crm:{node_type} ;")
-                lines.append(f'    rdfs:label "{node.get("name", "")}" ;')
+                lines.append(f'    rdfs:label {lit(node.get("name", ""))} ;')
 
                 if node.get('description'):
-                    lines.append(f'    crm:P3_has_note """{node.get("description", "")}""" ;')
+                    lines.append(f'    crm:P3_has_note {lit(node.get("description", ""))} ;')
 
                 if node.get('us'):
-                    lines.append(f'    crm:P1_is_identified_by "{node.get("us", "")}" ;')
+                    lines.append(f'    crm:P1_is_identified_by {lit(node.get("us", ""))} ;')
 
-                lines.append(f'    crm:P55_has_current_location pyarchinit:place/{node.get("sito", "")}_{node.get("area", "")} .')
+                if node.get('entity_uuid'):
+                    lines.append(f'    crm:P1_is_identified_by {lit(node.get("entity_uuid"))} ;')
+
+                place = urllib.parse.quote(f'{node.get("sito", "")}_{node.get("area", "")}', safe='')
+                lines.append(f'    crm:P55_has_current_location <{self.pyarchinit_namespace}place/{place}> .')
                 lines.append("")
 
             # Add edges as RDF triples
             for edge in graph_data.get('edges', []):
-                source = f"pyarchinit:unit/{edge.get('edge_source', '')}"
-                target = f"pyarchinit:unit/{edge.get('edge_target', '')}"
+                def end(nid):
+                    return iris.get(str(nid)) or (f"{self.pyarchinit_namespace}unit/"
+                                                  + urllib.parse.quote(str(nid), safe=''))
+                source = f"<{end(edge.get('edge_source', ''))}>"
+                target = f"<{end(edge.get('edge_target', ''))}>"
                 prop = self.CRM_PROPERTIES.get(edge.get('edge_type', ''), 'P69_has_association_with')
 
                 lines.append(f"{source} crm:{prop} {target} .")

@@ -192,6 +192,7 @@ class S3DGraphyIntegration:
             node.periodo = us_data.get('periodo_iniziale', '')
             node.fase = us_data.get('fase_iniziale', '')
             node.datazione = us_data.get('datazione', '')
+            node.entity_uuid = us_data.get('entity_uuid') or ''
 
             # Map PyArchInit unit types to S3DGraphy node types
             # unita_tipo can be: US (stratigraphy), USM (masonry), USF (feature), etc.
@@ -369,7 +370,10 @@ class S3DGraphyIntegration:
                     'datazione': us_record.datazione,
                     'stato_di_conservazione': us_record.stato_di_conservazione,
                     'descrizione': us_record.descrizione,
-                    'interpretazione': us_record.interpretazione
+                    'interpretazione': us_record.interpretazione,
+                    # StratiGraph task 1.1: the record's stable id travels
+                    # with every export (15 Dec 2026)
+                    'entity_uuid': getattr(us_record, 'entity_uuid', None),
                 }
                 self.add_stratigraphic_unit(us_dict)
 
@@ -545,7 +549,8 @@ class S3DGraphyIntegration:
                 'periodo': ET.SubElement(graphml, 'key'),
                 'fase': ET.SubElement(graphml, 'key'),
                 'datazione': ET.SubElement(graphml, 'key'),
-                'edge_type': ET.SubElement(graphml, 'key')
+                'edge_type': ET.SubElement(graphml, 'key'),
+                'entity_uuid': ET.SubElement(graphml, 'key')
             }
 
             # Configure keys
@@ -598,6 +603,11 @@ class S3DGraphyIntegration:
             keys['edge_type'].set('for', 'edge')
             keys['edge_type'].set('attr.name', 'relationship_type')
             keys['edge_type'].set('attr.type', 'string')
+
+            keys['entity_uuid'].set('id', 'd10')
+            keys['entity_uuid'].set('for', 'node')
+            keys['entity_uuid'].set('attr.name', 'entity_uuid')
+            keys['entity_uuid'].set('attr.type', 'string')
 
             # Create graph element
             graph_elem = ET.SubElement(graphml, 'graph')
@@ -652,6 +662,11 @@ class S3DGraphyIntegration:
                     data_datazione = ET.SubElement(node_elem, 'data')
                     data_datazione.set('key', 'd8')
                     data_datazione.text = str(node.datazione)
+
+                if getattr(node, 'entity_uuid', ''):
+                    data_uuid = ET.SubElement(node_elem, 'data')
+                    data_uuid.set('key', 'd10')
+                    data_uuid.text = str(node.entity_uuid)
 
             # Add edges
             for edge in self.graph.edges:
@@ -723,7 +738,8 @@ class S3DGraphyIntegration:
                     "d_interpretativa": getattr(node, 'd_interpretativa', ''),
                     "periodo": getattr(node, 'periodo', ''),
                     "fase": getattr(node, 'fase', ''),
-                    "datazione": getattr(node, 'datazione', '')
+                    "datazione": getattr(node, 'datazione', ''),
+                    "entity_uuid": getattr(node, 'entity_uuid', '')
                 }
                 graph_data["nodes"].append(node_data)
 

@@ -5,6 +5,19 @@
 
 ---
 
+## [fix] - 2026-12-15 — Gli UUID viaggiano con le schede: sincronizzazione, migrazione, export — 5.27.2-alpha
+
+#### Fixed / Corretto
+- **Sincronizzazione fra database** (`modules/db/database_sync.py`): le schede del cantiere (personale, presenze, attrezzature, budget, computo metrico) non erano nell'elenco delle tabelle e non passavano mai; `tomba_table`, che nei file SQLite distribuiti non dichiara una chiave primaria, veniva saltata («could not get columns or pk»). Ora una tabella senza chiave dichiarata usa la sua colonna `id_…`.
+- **Migrazione fra database** (`modules/db/db_migrator.py`): il `node_uuid` (l'id di un record in un em.json e in una stanza) non è nel mapper e restava indietro: US, materiali e periodi arrivavano senza, e un database migrato non riconosceva più le sue US nella stanza (le avrebbe viste come nuove). Ora è copiato per chiave primaria dopo le colonne del mapper, anche quando la destinazione ha già righe e le rinumera; una destinazione senza la colonna la riceve.
+- **Export della scheda US** (JSON, GraphML, CIDOC-CRM JSON-LD e Turtle, `modules/s3dgraphy/s3dgraphy_integration.py`, `cidoc_crm_mapper.py`): portano l'`entity_uuid`; in CIDOC l'unità è `urn:uuid:<entity_uuid>` con un identificatore E42 di tipo «UUID», e gli archi puntano alle unità. Il JSON-LD non si scriveva affatto (una nota trattata come lista); il Turtle aveva IRI con spazi e testi non protetti: ora IRI complete e stringhe con escape.
+
+#### Verified / Verificato
+- Database d'esempio, SQLite→SQLite, quattro modalità di sincronizzazione: 11.308 UUID su 11.308 arrivati identici (prima ne mancavano 600–800). Migrazione completa: ogni `entity_uuid` e `node_uuid` della sorgente nella destinazione.
+- Andata e ritorno nella stanza (A→stanza→B, dev-stack, 15 dic): US 50/50, sito 1/1 e foto 150/150 con gli stessi UUID; i periodi no (vedi STRATIGRAPH_INTEGRATION.md §3.6).
+- Export della scheda US sul sito d'esempio: `entity_uuid` 51/51 in JSON, GraphML, JSON-LD e Turtle; JSON-LD (1125 triple) e Turtle (497) letti da rdflib.
+- Test: `tests/sync/test_uuid_preservation.py` (6) e tre nuovi in `tests/migrations/test_db_migrator.py`.
+
 ## [refactor] - 2026-12-15 — La base della stanza dalla libreria: s3dgraphy dev196 e `room_base` — 5.27.1-alpha
 
 #### Changed / Modificato

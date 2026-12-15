@@ -71,6 +71,12 @@ DATA_TABLES = [
     'pyuscaratterizzazioni',
     'pyuscarlinee',
     'relashionship_check_table',
+    # cantiere (gestione dello scavo): were never synced (found 15 Dec 2026)
+    'personale_table',
+    'presenze_table',
+    'attrezzature_table',
+    'budget_table',
+    'computo_metrico_table',
 ]
 
 # Thesaurus tables
@@ -475,10 +481,16 @@ class SQLiteAdapter(DatabaseAdapter):
     def get_primary_key(self, table: str) -> str:
         try:
             conn = self._get_connection()
-            cursor = conn.execute(f"PRAGMA table_info({table})")
-            for row in cursor:
+            rows = list(conn.execute(f"PRAGMA table_info({table})"))
+            for row in rows:
                 if row['pk'] == 1:
                     return row['name']
+            # no declared key (tomba_table in the shipped SQLite files:
+            # «id_tomba INTEGER» without PRIMARY KEY): the record's id
+            # column, which pyArchInit fills as the key — else the table
+            # was skipped whole («could not get columns or pk»)
+            if rows and str(rows[0]['name']).lower().startswith('id_'):
+                return rows[0]['name']
         except Exception as e:
             print(f"PK error for {table}: {e}")
         return ''

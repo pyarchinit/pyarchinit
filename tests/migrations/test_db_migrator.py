@@ -162,6 +162,72 @@ def test_the_identifiers_of_an_empty_destination_are_the_ones_of_the_source(tmp_
     assert before == after
 
 
+def test_the_uuids_travel_unchanged(tmp_path):
+    """entity_uuid (StratiGraph task 1.1) and node_uuid (the unit's id in an
+    em.json and in a room) are what a room, an em.json and another database
+    know a record by: a migration that minted new ones would make every
+    record a stranger to its own room (verified 15 Dec 2026)."""
+    import sqlite3
+    read, write, folder = _managers(tmp_path)
+    dbm.migrate(read, write)
+
+    def uuids(path):
+        con = sqlite3.connect(str(path))
+        out = {}
+        for (table,) in con.execute("select name from sqlite_master where type='table' "
+                                    "and sql not like '%VIRTUAL%'").fetchall():
+            try:
+                cols = [r[1] for r in con.execute("pragma table_info('%s')" % table)]
+            except sqlite3.OperationalError:
+                continue
+            for col in ("entity_uuid", "node_uuid"):
+                if col in cols:
+                    out[(table, col)] = {u for (u,) in con.execute(
+                        "select %s from '%s' where %s is not null and %s != ''" % (col, table, col, col))}
+        con.close()
+        return out
+
+    before, after = uuids(folder / "sorgente.sqlite"), uuids(folder / "destinazione.sqlite")
+    checked = 0
+    for key, values in before.items():
+        if values:
+            assert values <= after.get(key, set()), key
+            checked += len(values)
+    assert checked > 1000 and before[("us_table", "node_uuid")]
+
+
+def test_node_uuid_follows_its_record_when_the_numbers_change(tmp_path):
+    """A destination that already holds rows renumbers what arrives: the
+    node_uuid must land on the new number, not on the old one."""
+    import sqlite3
+    read, write, folder = _managers(tmp_path)
+    dst = folder / "destinazione.sqlite"
+    con = sqlite3.connect(str(dst))
+    con.execute("insert into periodizzazione_table (id_perfas, sito, periodo, fase, node_uuid) "
+                "values (1, 'Altro sito', 9, 9, 'gia-qui')")
+    con.commit(); con.close()
+    outcome = dbm.copy_table(read, write, 'PERIODIZZAZIONE')
+    assert outcome.existing == 1 and outcome.identities == outcome.written > 0
+    key = lambda path: sorted(tuple(map(str, r)) for r in sqlite3.connect(str(path)).execute(  # noqa: E731
+        "select sito, periodo, fase, node_uuid from periodizzazione_table "
+        "where node_uuid is not null and sito != 'Altro sito'"))
+    assert key(dst) == key(folder / "sorgente.sqlite")
+    ids = {r[0] for r in sqlite3.connect(str(dst)).execute("select id_perfas from periodizzazione_table")}
+    assert min(ids) == 1 and len(ids) == outcome.written + 1           # renumbered after 1
+
+
+def test_a_destination_without_the_node_uuid_column_gets_it(tmp_path):
+    import sqlite3
+    read, write, folder = _managers(tmp_path)
+    dst = folder / "destinazione.sqlite"
+    con = sqlite3.connect(str(dst))
+    con.execute("drop index if exists ix_periodizzazione_table_node_uuid")
+    con.execute("alter table periodizzazione_table drop column node_uuid")
+    con.commit(); con.close()
+    outcome = dbm.copy_table(read, write, 'PERIODIZZAZIONE')
+    assert outcome.identities == outcome.written > 0 and not outcome.error
+
+
 def test_running_it_twice_is_announced_before_and_not_after(tmp_path):
     read, write, _ = _managers(tmp_path)
     assert not [n for n, _ in dbm.already_filled(write, ['US', 'PYUS'])]

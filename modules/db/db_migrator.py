@@ -118,6 +118,7 @@ class TableOutcome(object):
         self.existing = 0       # rows the destination already held
         self.error = ''         # why the whole table could not be copied
         self.srid_aligned = 0   # SRID the destination was registered again with
+        self.identities = 0     # rows whose node_uuid (not in the mapper) was carried
 
     @property
     def ok(self):
@@ -215,6 +216,53 @@ def align_geometry_srid(manager, table, srid):
     return srid
 
 
+#: Columns no mapper declares but that a record is KNOWN BY outside this
+#: database: ``node_uuid`` is a unit's id in an em.json and in a StratiGraph
+#: room (added by the db updaters, read by the s3dgraphy bridge with SQL).
+#: Copied by primary key after the mapped columns, where both sides have it.
+UNMAPPED_IDENTITY = ('node_uuid',)
+
+
+def _columns_of(manager, table):
+    from sqlalchemy import inspect
+    try:
+        return {c['name'] for c in inspect(manager.engine).get_columns(table)}
+    except Exception:
+        return set()
+
+
+def _unmapped_identity(read_manager, write_manager, table, primary_key, mapped):
+    """``(columns, {source pk: (values…)})`` of the UNMAPPED_IDENTITY columns
+    both tables have and the mapper does not."""
+    source, destination = _columns_of(read_manager, table), _columns_of(write_manager, table)
+    cols = [c for c in UNMAPPED_IDENTITY if c in source and c not in mapped]
+    if not cols:
+        return [], {}
+    query = text('SELECT %s, %s FROM %s' % (primary_key, ', '.join(cols), table))
+    with read_manager.engine.connect() as conn:
+        values = {row[0]: tuple(row[1:]) for row in conn.execute(query)
+                  if any(v not in (None, '') for v in row[1:])}
+    if values:
+        # a destination the updater has not reached yet: the column as the
+        # updater makes it (TEXT), rather than ids silently left behind
+        missing = [c for c in cols if c not in destination]
+        if missing:
+            with write_manager.engine.begin() as conn:
+                for c in missing:
+                    conn.execute(text('ALTER TABLE %s ADD COLUMN %s TEXT' % (table, c)))
+    return cols, values
+
+
+def _write_unmapped_identity(write_manager, table, primary_key, cols, values, new_ids):
+    sets = ', '.join('%s = :%s' % (c, c) for c in cols)
+    query = text('UPDATE %s SET %s WHERE %s = :pk' % (table, sets, primary_key))
+    params = [dict(zip(cols, values[old]), pk=new) for old, new in new_ids.items() if old in values]
+    if params:
+        with write_manager.engine.begin() as conn:
+            conn.execute(query, params)
+    return len(params)
+
+
 def copy_table(read_manager, write_manager, name, on_row=None, search_dict=None):
     """Copy every row of one table from one database to the other.
 
@@ -273,6 +321,14 @@ def copy_table(read_manager, write_manager, name, on_row=None, search_dict=None)
             outcome.error = 'scrittura: %s' % _short(exc)
             return outcome
 
+    try:
+        extra_cols, extra = _unmapped_identity(read_manager, write_manager, table_name,
+                                               primary_key, set(columns))
+    except Exception as exc:
+        extra_cols, extra = [], {}
+        outcome.error = 'node_uuid: %s' % _short(exc)
+    new_ids = {}                                   # source pk → destination pk
+
     coerce = _empty_to_null(mapper)
     session = sessionmaker(bind=write_manager.engine)()
     try:
@@ -286,6 +342,7 @@ def copy_table(read_manager, write_manager, name, on_row=None, search_dict=None)
                 with session.begin_nested():
                     session.add(record)
                 outcome.written += 1
+                new_ids[getattr(row, primary_key, None)] = getattr(record, primary_key)
                 if not keep_ids:
                     next_id += 1
             except Exception as exc:
@@ -302,6 +359,14 @@ def copy_table(read_manager, write_manager, name, on_row=None, search_dict=None)
         outcome.error = _short(exc)
     finally:
         session.close()
+
+    if extra_cols and new_ids:
+        try:
+            outcome.identities = _write_unmapped_identity(write_manager, table_name, primary_key,
+                                                          extra_cols, extra, new_ids)
+        except Exception as exc:
+            if not outcome.error:
+                outcome.error = 'node_uuid: %s' % _short(exc)
 
     if outcome.written and keep_ids:
         try:
