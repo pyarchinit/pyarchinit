@@ -159,7 +159,9 @@ Pillow>=9.1.0
 # 1.6.0.dev149 (30 Nov 2026): the version stratigraph-server dev99 pins.
 # One change since dev144 (MICRO-BK1): a bucket stamp's declared.as_of is
 # the date the declaration was signed, not the date of the act.
-s3dgraphy==1.6.0.dev195
+# 1.6.0.dev196 (15 Dec 2026): s3dgraphy.room_base (ExtendedMatrix/s3Dgraphy#46,
+# pyArchInit's room_state made generic): base, cursor, live document, feed.
+s3dgraphy==1.6.0.dev196
 dtcstamp>=0.1.5
 
 # Remote Storage Backends (optional - install only if using remote storage)

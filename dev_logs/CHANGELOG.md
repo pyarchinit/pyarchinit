@@ -5,6 +5,20 @@
 
 ---
 
+## [refactor] - 2026-12-15 — La base della stanza dalla libreria: s3dgraphy dev196 e `room_base` — 5.27.1-alpha
+
+#### Changed / Modificato
+- **s3dgraphy 1.6.0.dev196** (pin in `requirements.txt`, installata in `ext_libs`; dev195 tenuta in `~/pyarchinit_dev/ext_libs_backup/`). Rispetto alla dev195 cambia solo l'aggiunta di `s3dgraphy.room_base` (ExtendedMatrix/s3Dgraphy#46, unita oggi): il codice di `room_state.py` reso generico nella libreria.
+- `modules/stratigraph/room_state.py` ora usa la libreria per dove sta la base (`BaseStore`), la lettura della stanza dalla base e dal cursore (`room_now`, `ops_after`, `apply_feed`; documento intero se il nodo rifiuta il cursore o arriva un grafo nuovo), il passo avanti della base dopo un invio (`advance`) e il documento vivo; `room_sync.fetch_document` / `live_document` sono quelli della libreria. Restano in pyArchInit la chiave (database senza password, sito, nodo, stanza), la base scartata quando il sito non ha più righe, il registro dei valori sovrascritti dal pull e le stanze in attesa. La cartella della base è la stessa di prima: le basi già salvate si ritrovano.
+
+#### Fixed / Corretto
+- **Una modifica inviata entra nella base anche se il campo nella stanza ha un orologio.** La libreria applica alla base le operazioni inviate come le applica la stanza (`apply_op`); pyArchInit le invia senza orologio (lo mette il nodo), e su un campo che nella stanza ne ha già uno sarebbero state scartate come vecchie: la modifica appena inviata sarebbe ricomparsa come «da inviare». Ora, per la base soltanto, prendono l'orologio del campo + 1 ms; l'operazione vera, con l'orologio del nodo, e le modifiche successive dei colleghi arrivano poi dal registro della stanza nell'ordine giusto.
+- **Una relazione tolta e inviata esce dalla base.** Senza orologio la libreria segna la rimozione con un segno vuoto che il documento vivo non legge come rimozione; ora prende l'orologio della relazione + 1 ms.
+
+#### Verified / Verificato
+- Andata e ritorno su due «computer» sul dev-stack locale (server dev149, client dev196; `~/pyarchinit_dev/cnr_test/cnr_roundtrip.py`): A invia il sito, B vuoto lo scarica (50 US, 150 foto, 56 piante), B modifica colore, descrizioni e un rapporto e invia — i campi avevano già un orologio nella stanza (il nodo risponde «newer») — A riceve tutto; confronto finale 0 da inviare da tutte e due le parti, stesso esito delle prove con dev195. Poi B toglie un rapporto e lo invia: preso dalla stanza, al confronto dopo 0 rimozioni da inviare (`removal_probe.py`).
+- `tests/sync/test_room_state.py`: i test della base adeguati alla libreria (rimozione = segno, lettura del documento vivo), più due nuovi: modifica inviata su un campo con orologio (e modifica successiva di un collega che vince) e cartella delle basi uguale a quella delle versioni precedenti.
+
 ## [feat] - 2026-12-15 — Fase 3: la query sul Catalogo del nodo — 5.27.0-alpha
 
 #### Added / Aggiunto

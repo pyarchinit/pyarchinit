@@ -13,6 +13,7 @@ from types import SimpleNamespace
 
 from modules.stratigraph import room_state as ST
 from modules.stratigraph import room_sync as RS
+from s3dgraphy import room_base as RB
 
 
 def _doc(nodes, edges):
@@ -81,7 +82,7 @@ def test_the_base_moves_by_what_was_sent_only():
         {"op": "add_edge", "id": "e", "source": "u1", "target": "u9", "edge_type": "overlies"},
         {"op": "update_field", "node_id": "u1", "field": "data.colore", "value": "Giallo"},
         {"op": "remove_edge", "id": "u1_overlies_u1"}])
-    sec = moved["graphs"]["S"]
+    sec = RS.live_document(moved)["graphs"]["S"]         # a removal is a tombstone
     assert [n["id"] for n in sec["nodes"]] == ["u1", "u9"]
     assert sec["nodes"][0]["data"]["colore"] == "Giallo"
     assert [(e["source"], e["target"]) for e in sec["edges"]] == [("u1", "u9")]
@@ -97,14 +98,15 @@ def test_the_room_is_read_from_the_cursor_and_again_whole_when_refused(tmp_path,
         {"graph_id": "S", "op": {"op": "update_field", "node_id": "u1", "field": "data.colore",
                                  "value": "Rosso", "ts": "2026-11-26T10:00:00.000Z",
                                  "author": "0000-0000-0000-0000"}}]}
-    monkeypatch.setattr(ST, "ops_after", lambda *a, **k: feed)
+    monkeypatch.setattr(ST.RB, "ops_after", lambda *a, **k: feed)
     answer, base, how = ST.room_now(url, "S", node="https://n/em", room="r", token="t")
-    assert how == {"read": "incremental", "operations": 1} and answer["cursor"] == "c:2"
+    assert how == {"read": "incremental", "operations": 1, "applied": 1, "refused": 0,
+                   "no_section": 0} and answer["cursor"] == "c:2"
     assert answer["doc"]["graphs"]["S"]["nodes"][0]["data"]["colore"] == "Rosso"
     assert base["doc"]["graphs"]["S"]["nodes"][0]["data"]["colore"] == "Bruno"   # the base stays
-    monkeypatch.setattr(ST, "ops_after", lambda *a, **k: {"granted": False, "reason": "unknown_cursor",
+    monkeypatch.setattr(ST.RB, "ops_after", lambda *a, **k: {"granted": False, "reason": "unknown_cursor",
                                                           "operations": [], "cursor": None})
-    monkeypatch.setattr(RS, "fetch_document", lambda *a: {"doc": {"graphs": {}}, "cursor": "c:9"})
+    monkeypatch.setattr(ST.RB, "fetch_document", lambda *a, **k: {"doc": {"graphs": {}}, "cursor": "c:9"})
     answer, _b, how = ST.room_now(url, "S", node="https://n/em", room="r", token="t")
     assert how == {"read": "full", "reason": "unknown_cursor"} and answer["cursor"] == "c:9"
 
@@ -134,7 +136,7 @@ def test_a_base_for_a_site_the_database_no_longer_holds_is_dropped(tmp_path, mon
     url = f"sqlite:///{db}"
     ST.save(url, "S", "https://n/em", "r", _doc([], []), "c:1", how="pull", home=str(tmp_path))
     monkeypatch.setenv("PYARCHINIT_HOME", str(tmp_path))
-    monkeypatch.setattr(RS, "fetch_document", lambda *a: {"doc": {"graphs": {}}, "cursor": "c:9"})
+    monkeypatch.setattr(ST.RB, "fetch_document", lambda *a, **k: {"doc": {"graphs": {}}, "cursor": "c:9"})
     answer, base, how = ST.room_now(url, "S", node="https://n/em", room="r", token="t")
     assert base is None and how == {"read": "full", "reason": "no_base"}
     assert ST.load(url, "S", "https://n/em", "r", str(tmp_path)) is None
@@ -193,3 +195,34 @@ def test_a_replaced_value_is_logged_and_restored(tmp_path, monkeypatch):
     assert done == {"restored": 2, "skipped": ["1.US5 · name"]}
     assert con.execute("SELECT colore, d_stratigrafica FROM us_table").fetchone() == ("Giallo", "Strato rivisto")
     assert ST.overwritten(url, "S", "n", "r") == []                       # done once
+
+
+def test_a_sent_edit_moves_the_base_even_when_the_room_field_has_a_clock():
+    """5.27.1: the base is moved by s3dgraphy.room_base, with apply_op. pyArchInit
+    sends edits unstamped (the node stamps them); for the base each takes the
+    field's clock + 1 ms, else a field a colleague had edited in the room would
+    refuse it as stale and the edit would come back as «to send»."""
+    unit = _unit("u1", "1", colore="Bruno")
+    unit["data"]["field_clocks"] = {"data.colore": {"ts": "2026-12-15T10:00:00.000Z", "by": "0000-X"}}
+    base = _doc([unit], [])
+    moved = ST.advance(base, "S", [{"op": "update_field", "node_id": "u1",
+                                    "field": "data.colore", "value": "Giallo"}], author="0000-ME")
+    assert moved["graphs"]["S"]["nodes"][0]["data"]["colore"] == "Giallo"
+    # the node's own stamp, replayed by the feed, and a colleague's later edit land on top
+    feed = [{"graph_id": "S", "op": {"op": "update_field", "node_id": "u1", "field": "data.colore",
+                                     "value": "Giallo", "ts": "2026-12-15T11:00:00.000Z",
+                                     "author": "0000-ME"}},
+            {"graph_id": "S", "op": {"op": "update_field", "node_id": "u1", "field": "data.colore",
+                                     "value": "Rosso", "ts": "2026-12-15T12:00:00.000Z",
+                                     "author": "0000-Y"}}]
+    doc, counts = RB.apply_feed(moved, feed)
+    assert doc["graphs"]["S"]["nodes"][0]["data"]["colore"] == "Rosso" and counts["applied"] == 2
+
+
+def test_bases_saved_before_the_library_are_still_found(tmp_path):
+    import hashlib
+    import os
+    url = f"sqlite:///{tmp_path / 'x.sqlite'}"
+    key = "|".join(("sqlite:" + os.path.abspath(str(tmp_path / "x.sqlite")), "S", "https://n/em", "r"))
+    old = os.path.join(str(tmp_path), "stratigraph_rooms", hashlib.sha1(key.encode()).hexdigest()[:16])
+    assert ST.state_dir(url, "S", "https://n/em/", "r", str(tmp_path)) == old

@@ -32,37 +32,27 @@ import ast
 import json
 import os
 import time
-import urllib.parse
-import urllib.request
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from .node_client import NodeError, _json, node_base
+from .node_client import NodeError, node_base
 
 
 # ── the room's document ──────────────────────────────────────────────────────
 
 def fetch_document(node: str, room: str, token: str) -> Dict[str, Any]:
     """``GET /v1/rooms/{room}/document`` → ``{doc, cursor, role, can_write…}``."""
-    url = f"{node_base(node)}/v1/rooms/{urllib.parse.quote(room, safe='')}/document"
-    return _json(urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"}))
+    from s3dgraphy.room_base import fetch_document as fetch
+    return fetch(node_base(node), room, token)
 
 
 def live_document(doc: Dict[str, Any]) -> Dict[str, Any]:
     """The room's document without what was removed in it. A removal in a
     room is a TOMBSTONE (the node or edge stays, marked removed, so a late
     edit cannot bring it back): read as live, a relation a colleague removed
-    was still «there», and a pull never removed it here (found 26 Nov 2026)."""
-    import copy
-    from s3dgraphy.crdt import live_edges, live_nodes
-    doc = copy.deepcopy(doc)
-    graphs = doc.get("graphs") or {}
-    for section in (graphs.values() if isinstance(graphs, dict) else graphs):
-        nodes = live_nodes(section)
-        alive = {n.get("id") for n in nodes}
-        section["nodes"] = nodes
-        section["edges"] = [e for e in live_edges(section)
-                            if e.get("source") in alive and e.get("target") in alive]
-    return doc
+    was still «there», and a pull never removed it here (found 26 Nov 2026).
+    Since 5.27.1 the library's (``s3dgraphy.room_base``, #46)."""
+    from s3dgraphy.room_base import live_document as live
+    return live(doc or {})
 
 
 def room_graph(answer: Dict[str, Any], workdir: str, name: str = "room.em.json") -> Tuple[Any, str, str]:
@@ -664,6 +654,7 @@ def push_new(found: Dict[str, Any], *, node: str, room: str, token: str,
     all. ``me``: the sender's identities (ORCID), so that replacing one's own
     earlier value is not shown as a conflict."""
     from s3dgraphy.room_import import node as nodeio
+    me = [m for m in me if m]
     delta = found["delta"]
     uploaded = 0
     provenance = None
@@ -727,7 +718,8 @@ def push_new(found: Dict[str, Any], *, node: str, room: str, token: str,
         # which stays a local edit to look at
         from . import room_state
         room_state.save(found["connection_url"], found["site"], node, room,
-                        room_state.advance(found["base_doc"], found["graph_id"], told["accepted"]),
+                        room_state.advance(found["base_doc"], found["graph_id"], told["accepted"],
+                                           author=me[0] if me else "pyarchinit"),
                         found.get("base_cursor"), how="send", not_here=found.get("not_here"))
         sent["base_saved"] = True
     return sent
