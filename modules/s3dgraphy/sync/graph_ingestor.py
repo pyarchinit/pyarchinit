@@ -384,6 +384,30 @@ def _aggiungi_al_thesaurus(conn, tabella, voci, lingua):
              "d": "%s — %s" % (che_cosa, estesa), "c": codice, "l": lingua})
 
 
+#: the ids an epoch takes when its row has no node_uuid: the projector's
+#: fallback and the pyarchinit importer's own
+_EPOCH_FALLBACK_ID = __import__("re").compile(r"^epoch(_|::)")
+
+
+def _epoch_node_uuid(conn, node, colonne_per=None):
+    """Il ``node_uuid`` che la riga di un'epoca prende (s3Dgraphy#49): l'id
+    dell'EpochNode, tranne un nome di ripiego (``epoch_<p>_<f>``,
+    ``epoch::…``) o un id che un'altra riga (di un altro sito) ha già —
+    l'indice su node_uuid è unico: allora None e la riga va senza."""
+    nid = str(getattr(node, "node_id", "") or "").strip()
+    if not nid or _EPOCH_FALLBACK_ID.match(nid):
+        return None
+    if colonne_per is not None and "node_uuid" not in colonne_per:
+        return None
+    try:
+        preso = conn.execute(
+            text("SELECT 1 FROM periodizzazione_table WHERE node_uuid = :u LIMIT 1"),
+            {"u": nid}).fetchone()
+    except Exception:
+        return None
+    return None if preso else nid
+
+
 def _pyarchinit_epoch(node):
     """Un'epoca scritta da pyArchInit (``epoch_<periodo>_<fase>``, o con
     periodo e fase negli attributi): ``{periodo, fase, descrizione,
@@ -391,16 +415,11 @@ def _pyarchinit_epoch(node):
     if not _is_epoch_node_local(node):
         return None
     eattrs = getattr(node, "attributes", None) or {}
-    periodo = eattrs.get("periodo")
-    fase = eattrs.get("fase")
-    # Fall back to parsing from node_id when attrs are stripped by the importer.
-    if periodo is None:
-        m = _re.match(r"^epoch_([^_]+)_(.+?)(_synthetic)?$",
-                      str(getattr(node, "node_id", "") or ""))
-        if m:
-            periodo, fase = m.group(1), m.group(2)
-    if periodo is None:
+    # attributes, data, then the id (s3Dgraphy#49: the id may be a uuid)
+    chiave = _emn.epoch_key(node)
+    if chiave is None:
         return None
+    periodo, fase = chiave
     # L'esportazione scrive datazione_estesa come NOME dell'epoca e la
     # descrizione del periodo come sua DESCRIZIONE: tornando, ognuna al suo
     # posto (prima la descrizione del periodo diventava il nome: 26 nov 2026).
@@ -828,12 +847,10 @@ class GraphIngestor:
                 for node in graph.nodes:
                     if not _is_epoch_node_local(node):
                         continue
-                    attrs = getattr(node, "attributes", None) or {}
-                    periodo = attrs.get("periodo")
-                    fase = attrs.get("fase")
-                    if periodo is None:
+                    key = _emn.epoch_key(node)      # attributes, data, id (#49)
+                    if key is None:
                         continue
-                    key = (str(periodo), str(fase) if fase is not None else "")
+                    periodo, fase = key
                     if key in existing_epochs:
                         continue
                     if create_missing_epochs:
@@ -1045,7 +1062,19 @@ class GraphIngestor:
                             periodo, fase = epoca["periodo"], epoca["fase"]
                             ekey = (str(periodo),
                                     str(fase) if fase is not None else "")
+                            # s3Dgraphy#49: la riga tiene l'id dell'epoca come
+                            # node_uuid, così l'esportazione successiva chiama
+                            # l'epoca come la stanza
+                            id_epoca = (_epoch_node_uuid(conn, node, colonne_per)
+                                        if con_uuid else None)
                             if ekey in existing_epochs:
+                                if id_epoca:            # una riga di prima: lo impara
+                                    conn.execute(
+                                        text("UPDATE periodizzazione_table SET node_uuid = :u "
+                                             "WHERE sito = :sito AND CAST(periodo AS TEXT) = :p "
+                                             "AND CAST(fase AS TEXT) = :f "
+                                             "AND (node_uuid IS NULL OR node_uuid = '')"),
+                                        {"u": id_epoca, "sito": sito, "p": ekey[0], "f": ekey[1]})
                                 continue
                             # The UNIQUE constraint on periodizzazione_table
                             # is (sito, periodo, fase), so populate sito.
@@ -1062,6 +1091,9 @@ class GraphIngestor:
                                 "cron_finale": epoca["cron_fin"],
                                 "datazione_estesa": epoca["datazione"],
                             }
+                            if id_epoca:
+                                colonne.append("node_uuid")
+                                valori["node_uuid"] = id_epoca
                             if "cont_per" in colonne_per and ekey in codici_periodo:
                                 colonne.append("cont_per")
                                 valori["cont_per"] = codici_periodo[ekey]
@@ -1710,16 +1742,9 @@ def _find_first_epoch(graph, node_uuid: str) -> tuple:
         target = by_id.get(getattr(e, "edge_target", None))
         if target is None or not _is_epoch_node_local(target):
             continue
-        attrs = getattr(target, "attributes", None) or {}
-        periodo = attrs.get("periodo")
-        fase = attrs.get("fase")
-        if periodo is None:
-            # Fall back to parsing the node_id format
-            tid = getattr(target, "node_id", "") or ""
-            m = _re.match(r"^epoch_([^_]+)_(.+?)(_synthetic)?$", str(tid))
-            if m:
-                periodo, fase = m.group(1), m.group(2)
-        return periodo, fase
+        # attributes, data, then the id (s3Dgraphy#49: the id may be a uuid)
+        chiave = _emn.epoch_key(target)
+        return chiave if chiave is not None else (None, None)
     return None, None
 
 

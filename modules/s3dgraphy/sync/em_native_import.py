@@ -300,10 +300,17 @@ def is_epoch(node) -> bool:
 
 
 def epoch_key(node) -> Optional[Tuple[str, str]]:
-    """(periodo, fase) di un'epoca scritta da pyArchInit: dagli attributi
-    o dall'id ``epoch_<periodo>_<fase>``. ``None`` per un'epoca di EMStudio."""
-    attrs = getattr(node, "attributes", None) or {}
-    periodo, fase = attrs.get("periodo"), attrs.get("fase")
+    """(periodo, fase) di un'epoca scritta da pyArchInit: dagli attributi,
+    dai dati (un'epoca letta da un em.json o da una stanza li tiene lì) o
+    dall'id ``epoch_<periodo>_<fase>``. ``None`` per un'epoca di EMStudio.
+
+    Dati prima dell'id: da s3Dgraphy#49 (15 dic 2026) l'id di un'epoca è il
+    ``node_uuid`` della sua riga e non dice più periodo e fase."""
+    periodo = fase = None
+    for bag in (getattr(node, "attributes", None), getattr(node, "data", None)):
+        if isinstance(bag, dict) and bag.get("periodo") not in (None, ""):
+            periodo, fase = bag.get("periodo"), bag.get("fase")
+            break
     if periodo is None:
         m = _EPOCH_ID.match(str(getattr(node, "node_id", "") or ""))
         if m:

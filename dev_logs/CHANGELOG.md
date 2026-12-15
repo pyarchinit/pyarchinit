@@ -5,6 +5,16 @@
 
 ---
 
+## [fix] - 2026-12-15 — I periodi tengono il loro UUID passando dalla stanza (s3Dgraphy#49) — 5.27.4-alpha
+
+#### Fixed / Corretto
+- E.D. ha deciso (s3Dgraphy#49): l'id di un'epoca sarà il `node_uuid` della sua riga di periodizzazione, `epoch_<periodo>_<fase>` solo per una riga che non ne ha. pyArchInit, al ritorno da una stanza, ricavava periodo e fase dagli attributi o dall'id `epoch_<p>_<f>`: con un id UUID non li avrebbe trovati e avrebbe preso le epoche per epoche di EMStudio, rinumerando i periodi dal più antico. Ora li legge anche dai dati dell'epoca (`em_native_import.epoch_key`, usata anche da `_pyarchinit_epoch` e dalla datazione delle US).
+- La riga del periodo creata al pull prende l'id dell'epoca come `node_uuid`; una riga già presente senza `node_uuid` lo impara; un `node_uuid` già presente non si sovrascrive; un id che un'altra riga (di un altro sito) ha già non si scrive due volte (l'indice è unico). Gli id di ripiego (`epoch_…`, `epoch::…`) non diventano `node_uuid`.
+
+#### Verified / Verificato
+- «Stanza di domani»: l'export del sito d'esempio con ogni epoca rinominata col `node_uuid` della sua riga, portato in un database vuoto: i 10 periodi tornano con periodo, fase e `node_uuid` giusti e le US datate. Senza la correzione tornavano con gli UUID scambiati fra loro. Le stanze di oggi (`epoch_<p>_<f>`) si leggono come prima.
+- Test: `tests/sync/test_epoch_identity.py` (3).
+
 ## [feat] - 2026-12-15 — Fase 3: «Prova il nodo» e matrice per fasi con gli UUID — 5.27.3-alpha
 
 #### Added / Aggiunto
