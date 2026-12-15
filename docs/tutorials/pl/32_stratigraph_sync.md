@@ -344,6 +344,18 @@ Praca jest zawsze w bazie danych; pokój to tylko miejsce docelowe. Jeśli węze
 
 Panel StratiGraph wymienia pod swoim przyciskiem oczekujące pokoje, a gdy połączenie wraca, zapisuje to w dzienniku aktywności. Oznaczenie znika przy pierwszej udanej wymianie z pokojem.
 
+### Wyszukiwanie w Katalogu węzła
+
+**Katalog** to lista badań opublikowanych w węźle StratiGraph. W oknie pokoju **Szukaj w Katalogu…** otwiera okno, które od razu szuka nazwy stanowiska; można zmienić tekst (tytuły, autorzy i miejsca), licencję, rodzaj (stanowisko lub krajobraz) i widok (lista albo **według cyfrowego bliźniaka**: kampania obok kampanii na tym samym zabytku). Dla każdego badania tabela pokazuje kod, tytuł, miejsce, daty, autorów z ORCID, licencję i **kto je widzi**.
+
+- **Czytaj w przeglądarce** otwiera badanie jako opowieść na stronie Katalogu.
+- **Pobierz em.json…** zapisuje badanie, plik, który otwierają EMStudio, EM Tools i pyArchInit.
+- **Importuj do pyArchInit…** pobiera je i otwiera import em.json w pyArchInit z tym plikiem i zaproponowaną nazwą stanowiska: **Anteprima** (podgląd), potem **Applica** (zastosuj). Zdjęcia i modele 3D zostają w węźle.
+
+**Cyfrowe bliźniaki** pyta rejestr Katalogu: czy istnieje już cyfrowy bliźniak tego, co wykopujesz? Rejestr podpowiada, nigdy nie zmusza, i mówi, które rejestry zapytał. Po zalogowaniu okno pokoju pyta samo i, jeśli Katalog zna bliźniaka podobnego do stanowiska, zapisuje to w dzienniku.
+
+Kto widzi co, decyduje Katalog. Bez logowania widać tylko badania publiczne; po **Zaloguj się** w oknie pokoju widać też karty badań z ograniczonym dostępem, ale treść badania niepublicznego otwiera się tylko osobom z rolą w jego pokoju. Okno mówi, który z dwóch przypadków zachodzi.
+
 ### Geometrie: stanowisko, sondaże, obszary i wkopy
 
 Razem ze stanowiskiem podróżują też rysunki z warstw GIS pyArchInit, jako obrysy w ich własnym układzie odniesienia: poligon **stanowiska** (`pyarchinit_siti_polygonal`), **sondaże** (`pyarchinit_sondaggi`), **obszary i sektory** (`pyarchinit_ripartizioni_spaziali`) oraz **wkopy**, czyli JS negatywowe (`pyunitastratigrafiche`). Wychodzą zarówno z SQLite, jak i z PostGIS.

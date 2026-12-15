@@ -344,6 +344,18 @@ La feina és sempre a la base de dades; la sala només n'és la destinació. Si 
 
 El tauler StratiGraph llista sota el seu botó les sales en espera i, quan torna la connexió, ho escriu al registre d'activitat. La marca desapareix amb el primer intercanvi correcte amb la sala.
 
+### Cercar al Catàleg del node
+
+El **Catàleg** és la llista dels estudis publicats en un node StratiGraph. A la finestra de la sala, **Cerca al Catàleg…** obre una finestra que ja cerca el nom del jaciment; es poden canviar el text (títols, autors i llocs), la llicència, el tipus (jaciment o paisatge) i la vista (llista o **per bessó digital**: una campanya al costat de l'altra sobre el mateix monument). Per a cada estudi la taula mostra codi, títol, lloc, dates, autors amb ORCID, llicència i **qui el veu**.
+
+- **Llegeix al navegador** obre l'estudi com a relat, a la pàgina del Catàleg.
+- **Descarrega em.json…** desa l'estudi, el fitxer que obren EMStudio, EM Tools i pyArchInit.
+- **Importa a pyArchInit…** el descarrega i obre la importació em.json de pyArchInit amb aquest fitxer i el nom del jaciment ja proposat: **Anteprima** (previsualització) i després **Applica** (aplica). Fotos i models 3D queden al node.
+
+**Bessons digitals** consulta el registre del Catàleg: ja hi ha un bessó digital del que estàs excavant? El registre suggereix, mai obliga, i diu quins registres ha consultat. Després d'iniciar la sessió, la finestra de la sala ho pregunta sola i, si el Catàleg coneix un bessó semblant al jaciment, ho escriu al registre.
+
+Qui veu què ho decideix el Catàleg. Sense accés només es veuen els estudis públics; després d'**Inicia sessió** a la finestra de la sala també les fitxes dels estudis restringits, però el contingut d'un estudi no públic només s'obre a qui té un rol a la seva sala. La finestra diu en quin dels dos casos ets.
+
 ### Geometries: jaciment, sondejos, àrees i retalls
 
 Amb el jaciment viatgen també els dibuixos de les capes SIG de pyArchInit, com a empremtes en el seu propi sistema de referència: el polígon del **jaciment** (`pyarchinit_siti_polygonal`), els **sondejos** (`pyarchinit_sondaggi`), **àrees i sectors** (`pyarchinit_ripartizioni_spaziali`) i els **retalls**, és a dir les UE negatives (`pyunitastratigrafiche`). Surten de SQLite i de PostGIS.

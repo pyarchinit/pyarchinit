@@ -344,6 +344,18 @@ Le travail est toujours dans la base de données ; la salle n'est que sa destina
 
 Le panneau StratiGraph liste sous son bouton les salles en attente et, quand la connexion revient, l'écrit dans le journal d'activité. La marque disparaît au premier échange réussi avec la salle.
 
+### Chercher dans le Catalogue du nœud
+
+Le **Catalogue** est la liste des études publiées sur un nœud StratiGraph. Dans la fenêtre de la salle, **Chercher dans le Catalogue…** ouvre une fenêtre qui cherche déjà le nom du site ; on peut changer le texte (titres, auteurs et lieux), la licence, le type (site ou paysage) et la vue (liste ou **par jumeau numérique** : une campagne à côté de l'autre sur le même monument). Pour chaque étude le tableau montre code, titre, lieu, dates, auteurs avec ORCID, licence et **qui la voit**.
+
+- **Lire dans le navigateur** ouvre l'étude comme un récit, sur la page du Catalogue.
+- **Télécharger em.json…** enregistre l'étude, le fichier qu'ouvrent EMStudio, EM Tools et pyArchInit.
+- **Importer dans pyArchInit…** la télécharge et ouvre l'import em.json de pyArchInit sur ce fichier, avec le nom du site déjà proposé : **Anteprima** (aperçu), puis **Applica** (appliquer). Photos et modèles 3D restent sur le nœud.
+
+**Jumeaux numériques** interroge le registre du Catalogue : existe-t-il déjà un jumeau numérique de ce que tu fouilles ? Le registre suggère, il n'oblige jamais, et dit quels registres il a interrogés. Après la connexion, la fenêtre de la salle le demande d'elle-même et, si le Catalogue connaît un jumeau qui ressemble au site, l'écrit dans le journal.
+
+Qui voit quoi, c'est le Catalogue qui le décide. Sans connexion on ne voit que les études publiques ; après **Se connecter** dans la fenêtre de la salle on voit aussi les fiches des études restreintes, mais le contenu d'une étude non publique ne s'ouvre qu'à ceux qui ont un rôle dans sa salle. La fenêtre dit dans quel cas on est.
+
 ### Géométries : site, sondages, zones et creusements
 
 Avec le site voyagent aussi les dessins des couches SIG de pyArchInit, comme empreintes dans leur propre système de référence : le polygone du **site** (`pyarchinit_siti_polygonal`), les **sondages** (`pyarchinit_sondaggi`), **zones et secteurs** (`pyarchinit_ripartizioni_spaziali`) et les **creusements**, c'est-à-dire les US négatives (`pyunitastratigrafiche`). Ils partent de SQLite et de PostGIS.

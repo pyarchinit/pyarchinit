@@ -344,6 +344,18 @@ Il lavoro è sempre nel database; la stanza è solo dove va. Se il nodo non risp
 
 Il pannello StratiGraph elenca sotto il pulsante le stanze in attesa e, quando la connessione torna, lo scrive nel registro delle attività. Il segno sparisce al primo scambio riuscito con la stanza.
 
+### Cercare nel Catalogo del nodo
+
+Il **Catalogo** è l'elenco degli studi pubblicati su un nodo StratiGraph. Nella finestra della stanza, **Cerca nel Catalogo…** apre una finestra che cerca già il nome del sito; si possono cambiare il testo (titoli, autori e luoghi), la licenza, il tipo (sito o paesaggio) e la vista (elenco o **per gemello digitale**, cioè una campagna accanto all'altra sullo stesso monumento). Per ogni studio la tabella mostra codice, titolo, luogo, date, autori con ORCID, licenza e **chi lo vede**.
+
+- **Leggi nel browser** apre lo studio come racconto, nella pagina del Catalogo.
+- **Scarica em.json…** salva lo studio, il file che EMStudio, EM Tools e pyArchInit sanno aprire.
+- **Importa in pyArchInit…** lo scarica e apre l'importazione em.json di pyArchInit su quel file, con il nome del sito già proposto: **Anteprima**, poi **Applica**. Foto e modelli 3D restano sul nodo.
+
+**Gemelli digitali** interroga il registro del Catalogo: c'è già un gemello digitale per quello che stai scavando? Il registro suggerisce, non obbliga, e dice quali registri ha interrogato. Dopo l'accesso, la finestra della stanza lo chiede da sé e, se il Catalogo conosce un gemello simile al sito, lo scrive nel registro.
+
+Chi vede cosa lo decide il Catalogo. Senza accesso si vedono solo gli studi pubblici; dopo **Accedi** nella finestra della stanza si vedono anche le schede degli studi riservati, ma il contenuto di uno studio non pubblico si apre solo a chi ha un ruolo nella sua stanza. La finestra dice quale dei due casi è.
+
 ### Geometrie: sito, saggi, aree e tagli
 
 Con il sito viaggiano anche i disegni dei layer GIS di pyArchInit, come impronte nel loro sistema di riferimento: il poligono del **sito** (`pyarchinit_siti_polygonal`), i **saggi** (`pyarchinit_sondaggi`), **aree e settori** (`pyarchinit_ripartizioni_spaziali`) e i **tagli**, cioè le US negative (`pyunitastratigrafiche`). Partono da SQLite e da PostGIS.

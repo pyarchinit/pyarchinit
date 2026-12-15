@@ -344,6 +344,18 @@ El trabajo está siempre en la base de datos; la sala es solo su destino. Si el 
 
 El panel StratiGraph lista bajo su botón las salas en espera y, cuando vuelve la conexión, lo escribe en el registro de actividad. La marca desaparece con el primer intercambio correcto con la sala.
 
+### Buscar en el Catálogo del nodo
+
+El **Catálogo** es la lista de los estudios publicados en un nodo StratiGraph. En la ventana de la sala, **Buscar en el Catálogo…** abre una ventana que ya busca el nombre del sitio; se pueden cambiar el texto (títulos, autores y lugares), la licencia, el tipo (sitio o paisaje) y la vista (lista o **por gemelo digital**: una campaña junto a otra sobre el mismo monumento). Para cada estudio la tabla muestra código, título, lugar, fechas, autores con ORCID, licencia y **quién lo ve**.
+
+- **Leer en el navegador** abre el estudio como relato, en la página del Catálogo.
+- **Descargar em.json…** guarda el estudio, el archivo que abren EMStudio, EM Tools y pyArchInit.
+- **Importar en pyArchInit…** lo descarga y abre la importación em.json de pyArchInit con ese archivo y el nombre del sitio ya propuesto: **Anteprima** (vista previa) y luego **Applica** (aplicar). Fotos y modelos 3D quedan en el nodo.
+
+**Gemelos digitales** consulta el registro del Catálogo: ¿existe ya un gemelo digital de lo que estás excavando? El registro sugiere, nunca obliga, y dice qué registros consultó. Tras iniciar sesión, la ventana de la sala lo pregunta sola y, si el Catálogo conoce un gemelo parecido al sitio, lo escribe en el registro.
+
+Quién ve qué lo decide el Catálogo. Sin acceso solo se ven los estudios públicos; tras **Iniciar sesión** en la ventana de la sala también las fichas de los estudios restringidos, pero el contenido de un estudio no público solo se abre a quien tiene un rol en su sala. La ventana dice en cuál de los dos casos estás.
+
 ### Geometrías: sitio, sondeos, áreas y cortes
 
 Con el sitio viajan también los dibujos de las capas SIG de pyArchInit, como huellas en su propio sistema de referencia: el polígono del **sitio** (`pyarchinit_siti_polygonal`), los **sondeos** (`pyarchinit_sondaggi`), **áreas y sectores** (`pyarchinit_ripartizioni_spaziali`) y los **cortes**, es decir las UE negativas (`pyunitastratigrafiche`). Salen de SQLite y de PostGIS.

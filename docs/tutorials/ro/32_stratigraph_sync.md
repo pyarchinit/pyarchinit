@@ -344,6 +344,18 @@ Munca este mereu în baza de date; camera este doar destinația ei. Dacă nodul 
 
 Panoul StratiGraph listează sub butonul său camerele în așteptare și, când revine conexiunea, scrie asta în jurnalul de activitate. Marcajul dispare la primul schimb reușit cu camera.
 
+### Căutarea în Catalogul nodului
+
+**Catalogul** este lista studiilor publicate pe un nod StratiGraph. În fereastra camerei, **Caută în Catalog…** deschide o fereastră care caută deja numele sitului; se pot schimba textul (titluri, autori și locuri), licența, tipul (sit sau peisaj) și vizualizarea (listă sau **pe geamăn digital**: o campanie lângă alta pe același monument). Pentru fiecare studiu tabelul arată codul, titlul, locul, datele, autorii cu ORCID, licența și **cine îl vede**.
+
+- **Citește în browser** deschide studiul ca poveste, pe pagina Catalogului.
+- **Descarcă em.json…** salvează studiul, fișierul pe care îl deschid EMStudio, EM Tools și pyArchInit.
+- **Importă în pyArchInit…** îl descarcă și deschide importul em.json din pyArchInit cu acest fișier și cu numele sitului deja propus: **Anteprima** (previzualizare), apoi **Applica** (aplică). Fotografiile și modelele 3D rămân pe nod.
+
+**Gemeni digitali** întreabă registrul Catalogului: există deja un geamăn digital pentru ce sapi? Registrul sugerează, nu obligă niciodată, și spune ce registre a întrebat. După autentificare, fereastra camerei întreabă singură și, dacă Catalogul cunoaște un geamăn asemănător sitului, îl scrie în jurnal.
+
+Cine vede ce decide Catalogul. Fără autentificare se văd doar studiile publice; după **Autentificare** în fereastra camerei se văd și fișele studiilor restricționate, dar conținutul unui studiu care nu e public se deschide doar celor cu un rol în camera lui. Fereastra spune în care dintre cele două cazuri ești.
+
 ### Geometrii: sit, sondaje, zone și tăieturi
 
 Odată cu situl călătoresc și desenele straturilor GIS din pyArchInit, ca amprente în propriul sistem de referință: poligonul **sitului** (`pyarchinit_siti_polygonal`), **sondajele** (`pyarchinit_sondaggi`), **zonele și sectoarele** (`pyarchinit_ripartizioni_spaziali`) și **tăieturile**, adică US negative (`pyunitastratigrafiche`). Pleacă din SQLite și din PostGIS.

@@ -344,6 +344,18 @@ Die Arbeit ist immer in der Datenbank; der Raum ist nur ihr Ziel. Antwortet der 
 
 Das StratiGraph-Panel listet die wartenden Räume unter seiner Schaltfläche auf und schreibt ins Aktivitätsprotokoll, wenn die Verbindung zurückkommt. Die Markierung verschwindet beim ersten erfolgreichen Austausch mit dem Raum.
 
+### Im Katalog des Knotens suchen
+
+Der **Katalog** listet die auf einem StratiGraph-Knoten veröffentlichten Studien. Im Raumfenster öffnet **Im Katalog suchen…** ein Fenster, das bereits nach dem Namen der Fundstelle sucht; Text (Titel, Autoren und Orte), Lizenz, Art (Fundstelle oder Landschaft) und Ansicht (Liste oder **nach digitalem Zwilling**: eine Kampagne neben der anderen am selben Denkmal) lassen sich ändern. Für jede Studie zeigt die Tabelle Kürzel, Titel, Ort, Daten, Autoren mit ORCID, Lizenz und **wer sie sieht**.
+
+- **Im Browser lesen** öffnet die Studie als Erzählung auf der Seite des Katalogs.
+- **em.json herunterladen…** speichert die Studie, die Datei, die EMStudio, EM Tools und pyArchInit öffnen.
+- **In pyArchInit importieren…** lädt sie herunter und öffnet den em.json-Import von pyArchInit mit dieser Datei und vorgeschlagenem Fundstellennamen: **Anteprima** (Vorschau), dann **Applica** (anwenden). Fotos und 3D-Modelle bleiben auf dem Knoten.
+
+**Digitale Zwillinge** fragt das Register des Katalogs: Gibt es schon einen digitalen Zwilling für das, was du ausgräbst? Das Register schlägt vor, es verpflichtet nie, und sagt, welche Register es gefragt hat. Nach der Anmeldung fragt das Raumfenster von selbst und schreibt ins Protokoll, wenn der Katalog einen ähnlichen Zwilling kennt.
+
+Wer was sieht, entscheidet der Katalog. Ohne Anmeldung nur öffentliche Studien; nach **Anmelden** im Raumfenster auch die Karten eingeschränkter Studien, aber der Inhalt einer nicht öffentlichen Studie öffnet sich nur mit einer Rolle in ihrem Raum. Das Fenster sagt, welcher Fall vorliegt.
+
 ### Geometrien: Fundstelle, Sondagen, Areale und Eingriffe
 
 Mit der Fundstelle reisen auch die Zeichnungen der GIS-Layer von pyArchInit, als Footprints in ihrem eigenen Bezugssystem: das Polygon der **Fundstelle** (`pyarchinit_siti_polygonal`), die **Sondagen** (`pyarchinit_sondaggi`), **Areale und Sektoren** (`pyarchinit_ripartizioni_spaziali`) und die **Eingriffe**, also die negativen SE (`pyunitastratigrafiche`). Sie gehen von SQLite und von PostGIS aus.

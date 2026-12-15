@@ -343,6 +343,18 @@ O trabalho está sempre na base de dados; a sala é apenas o seu destino. Se o n
 
 O painel StratiGraph lista sob o seu botão as salas em espera e, quando a ligação volta, escreve-o no registo de atividade. A marca desaparece na primeira troca bem-sucedida com a sala.
 
+### Pesquisar no Catálogo do nó
+
+O **Catálogo** é a lista dos estudos publicados num nó StratiGraph. Na janela da sala, **Pesquisar no Catálogo…** abre uma janela que já procura o nome do sítio; podem mudar-se o texto (títulos, autores e lugares), a licença, o tipo (sítio ou paisagem) e a vista (lista ou **por gémeo digital**: uma campanha ao lado da outra sobre o mesmo monumento). Para cada estudo a tabela mostra código, título, lugar, datas, autores com ORCID, licença e **quem o vê**.
+
+- **Ler no navegador** abre o estudo como narrativa, na página do Catálogo.
+- **Descarregar em.json…** guarda o estudo, o ficheiro que o EMStudio, o EM Tools e o pyArchInit abrem.
+- **Importar para o pyArchInit…** descarrega-o e abre a importação em.json do pyArchInit com esse ficheiro e o nome do sítio já proposto: **Anteprima** (pré-visualização) e depois **Applica** (aplicar). Fotos e modelos 3D ficam no nó.
+
+**Gémeos digitais** consulta o registo do Catálogo: já existe um gémeo digital do que estás a escavar? O registo sugere, nunca obriga, e diz que registos consultou. Depois de iniciar sessão, a janela da sala pergunta sozinha e, se o Catálogo conhece um gémeo parecido com o sítio, escreve-o no registo.
+
+Quem vê o quê é o Catálogo que decide. Sem sessão só se veem os estudos públicos; depois de **Iniciar sessão** na janela da sala veem-se também as fichas dos estudos restritos, mas o conteúdo de um estudo não público só abre a quem tem um papel na sua sala. A janela diz em qual dos dois casos estás.
+
 ### Geometrias: sítio, sondagens, áreas e cortes
 
 Com o sítio viajam também os desenhos das camadas SIG do pyArchInit, como pegadas no seu próprio sistema de referência: o polígono do **sítio** (`pyarchinit_siti_polygonal`), as **sondagens** (`pyarchinit_sondaggi`), **áreas e sectores** (`pyarchinit_ripartizioni_spaziali`) e os **cortes**, ou seja as UE negativas (`pyunitastratigrafiche`). Partem do SQLite e do PostGIS.

@@ -343,6 +343,18 @@ The work is always in the database; the room is only where it goes. If the node 
 
 The StratiGraph panel lists the waiting rooms under its button and, when the connection comes back, writes it in the activity log. The mark goes away at the first successful exchange with the room.
 
+### Searching the node's Catalogue
+
+The **Catalogue** lists the studies published on a StratiGraph node. In the room window, **Search the Catalogue…** opens a window that already searches the site's name; you can change the text (titles, authors and places), the licence, the kind (site or landscape) and the view (list, or **by digital twin**: one campaign next to another on the same monument). For each study the table shows code, title, place, dates, authors with ORCID, licence and **who sees it**.
+
+- **Read in the browser** opens the study as a story, on the Catalogue's page.
+- **Download em.json…** saves the study, the file EMStudio, EM Tools and pyArchInit can open.
+- **Import into pyArchInit…** downloads it and opens pyArchInit's em.json import on that file, with the site name already proposed: **Anteprima** (preview), then **Applica** (apply). Photos and 3D models stay on the node.
+
+**Digital twins** asks the Catalogue's register: is there already a digital twin for what you are digging? The register suggests, it never obliges, and it says which registers it asked. After signing in, the room window asks on its own and, if the Catalogue knows a twin resembling the site, writes it in the log.
+
+Who sees what is the Catalogue's decision. Without signing in you see public studies only; after **Sign in** in the room window you also see the cards of restricted studies, but the content of a study that is not public opens only to those with a role in its room. The window says which of the two you are in.
+
 ### Geometries: site, trenches, areas and cuts
 
 The drawings of pyArchInit's GIS layers travel with the site too, as footprints in their own reference system: the **site** polygon (`pyarchinit_siti_polygonal`), the **trenches** (`pyarchinit_sondaggi`), **areas and sectors** (`pyarchinit_ripartizioni_spaziali`) and the **cuts**, i.e. the negative SU (`pyunitastratigrafiche`). They leave from SQLite and from PostGIS.

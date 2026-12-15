@@ -97,6 +97,10 @@ class StratiGraphRoomDialog(QDialog):
         self.btn_changes = QPushButton(ct("button"))
         self.btn_changes.setToolTip(ct("button_tip"))
         self.btn_changes.setEnabled(False)
+        # the studies published on the node: search, digital twins, import
+        from .stratigraph_catalog_i18n import t as kt
+        self.btn_catalog = QPushButton(kt("button"))
+        self.btn_catalog.setToolTip(kt("button_tip"))
         self.me = {}                   # whoami of the signed-in person: orcid, name
         self._found = None             # the last contribution (pyArchInit → room)
         self._pull = None              # the last dry pull (room → pyArchInit)
@@ -120,6 +124,7 @@ class StratiGraphRoomDialog(QDialog):
         changes = QHBoxLayout()
         changes.addWidget(self.btn_changes)
         changes.addWidget(self.btn_fix_provenance)
+        changes.addWidget(self.btn_catalog)
         changes.addStretch(1)
         root = QVBoxLayout(self)
         root.addLayout(form)
@@ -133,6 +138,7 @@ class StratiGraphRoomDialog(QDialog):
         self.btn_sign.clicked.connect(self._sign_in)
         self.btn_send.clicked.connect(self._send)
         self.btn_provenance.clicked.connect(self._provenance)
+        self.btn_catalog.clicked.connect(self._catalog)
         self.btn_fix_provenance.clicked.connect(self._fix_provenance)
         self.btn_compare.clicked.connect(self._compare)
         self.btn_push.clicked.connect(self._push)
@@ -161,6 +167,40 @@ class StratiGraphRoomDialog(QDialog):
         node, site, room = self._target()
         StratiGraphChangesDialog(self.connection_url, node=node, site=site, room=room,
                                  session=self.session, me=self.me, parent=self).exec()
+
+    def _catalog(self):
+        from .stratigraph_catalog_dialog import StratiGraphCatalogDialog
+        dialog = StratiGraphCatalogDialog(self.node.text().strip(), session=self.session,
+                                          me=self.me, query=self.site.currentText(), parent=self)
+        dialog.show()
+        self._catalog_dialog = dialog                  # kept alive while open
+        dialog.search()
+
+    def _twin_hint(self):
+        """After signing in: does the Catalogue already know a digital twin that
+        resembles this site? Said once in the log, a suggestion; silent when the
+        Catalogue does not answer (it is not what the person asked for)."""
+        from ..modules.stratigraph import catalog_client as C
+        from .stratigraph_catalog_i18n import t as kt
+        node, site = self.node.text().strip(), self.site.currentText().strip()
+        token = self.session.access_token() if self.session is not None else None
+        if not site:
+            return
+
+        def work():
+            return C.twins(C.catalog_for(node), site, token=token).get("twins") or []
+
+        def done(twins):
+            if twins:
+                names = ", ".join((w.get("label") or w.get("key") or "?") for w in twins[:5])
+                self._say(kt("twin_hint", n=len(twins), site=site, list=names,
+                             button=kt("button").rstrip(".…")))
+
+        job = _Job(work, self)
+        job.done.connect(done)
+        job.failed.connect(lambda *_: None)
+        self._twin_job = job
+        job.start()
 
     def _restore(self):
         from ..modules.stratigraph import room_state
@@ -272,6 +312,7 @@ class StratiGraphRoomDialog(QDialog):
             self.who.setText(t("may_create", name=name, may=who.get('may_create')))
             self._say(t("signed_in", name=name))
             self._busy(False)
+            self._twin_hint()
 
         self._run(work, done)
 

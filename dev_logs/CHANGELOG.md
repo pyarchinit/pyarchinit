@@ -5,6 +5,21 @@
 
 ---
 
+## [feat] - 2026-12-15 — Fase 3: la query sul Catalogo del nodo — 5.27.0-alpha
+
+#### Added / Aggiunto
+- **Catalogo del nodo** (`modules/stratigraph/catalog_client.py`, stdlib, senza Qt): l'indirizzo lo dice il nodo (`GET /v1/node` → `offers`, voce `stratigraph-catalog`), altrimenti `/catalog` accanto al nodo. Ricerca degli studi pubblicati (testo su titoli, autori e luoghi; licenza; sito o paesaggio; elenco o raggruppati per gemello digitale), registro dei gemelli digitali (`/catalog/twins`: «c'è già un gemello per quello che scavo?», con i registri interrogati e quanti studi non ne hanno), scheda riassunta per una persona (codice, titolo, luogo e dove sta, date, autori con ORCID, licenza e se è quella predefinita, chi lo vede ed eventuale embargo, stanza, versione), em.json scaricato intero.
+- **«Cerca nel Catalogo…»** nella finestra della stanza (`gui/stratigraph_catalog_dialog.py`, testi in 11 lingue in `gui/stratigraph_catalog_i18n.py`): tabella degli studi o dei gemelli, «Leggi nel browser», «Scarica em.json…», «Importa in pyArchInit…» (scarica in `$PYARCHINIT_HOME/stratigraph_catalog/` e apre l'importazione em.json già esistente sul file, con il nome del sito proposto: Anteprima, poi Applica), «Apri il Catalogo nel browser». Si apre con il nome del sito già cercato.
+- Dopo l'accesso, la finestra della stanza chiede al Catalogo se conosce già un gemello digitale simile al sito e, se sì, lo dice nel registro: un suggerimento, non un obbligo; zitta se il Catalogo non risponde.
+
+#### Changed / Modificato
+- Visibilità: decide il Catalogo, pyArchInit chiede soltanto. Senza accesso solo gli studi pubblici (embargo passato); con l'accesso della finestra della stanza anche le schede degli studi riservati; il contenuto di uno studio non pubblico solo con un ruolo nella sua stanza. Un 401 o 403 è spiegato con le stesse categorie di errore del nodo (accesso / ruolo / senza rete).
+- `STRATIGRAPH_INTEGRATION.md`: §3.8 «Wrapper per accesso KG» 40% → 90%, task 3.3 75% → 85%, s3Dgraphy#46 unita (base e cursore passano alla libreria con la prossima dev su PyPI).
+
+#### Verified / Verificato
+- Catalogo del dev-stack (stratigraph-catalog 1.6.0.dev3): due studi di prova (uno riservato, uno pubblico) → anonimo vede 1, con accesso 2; em.json pubblico scaricato (702 KB); riservato: 401 senza accesso, 403 «nessuna stanza» con accesso; registro dei gemelli: catalogo «ok», nuvola collaborativa «non ancora attiva». Il nodo CNR dichiara il suo Catalogo allo stesso modo (oggi vuoto, come quello del dev-stack: nessun client pubblica ancora).
+- `tests/sync/test_catalog_query.py` (12 test, nodo e Catalogo finti): indirizzo dal nodo e di riserva, visibilità, filtri vuoti non mandati, gemelli, scaricamento, 401/403/senza rete, scheda, testi in 11 lingue, finestra che elenca studi e gemelli.
+
 ## [feat] - 2026-12-15 — Fase 3: errori dell'invio scheda per scheda e lavoro senza rete — 5.26.3-alpha
 
 #### Added / Aggiunto
