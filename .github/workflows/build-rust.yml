@@ -78,7 +78,8 @@ jobs:
         if: matrix.smoke
         shell: bash
         run: |
-          bin=$(find extracted -name "*.so" -o -name "*.pyd" | head -1)
+          # glob in Python: on Windows runners `find` is find.exe
+          bin=$(python -c "import glob; print(sorted(glob.glob('extracted/**/*.so', recursive=True) + glob.glob('extracted/**/*.pyd', recursive=True))[0])")
           echo "testing $bin"
           python _rust_core/smoke_test.py "$bin"
 
