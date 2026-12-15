@@ -276,6 +276,15 @@ def _esc(value):
     return '' if value is None else _xml_escape(str(value))
 
 
+def _caps(text, lang):
+    """Upper case; Greek capitals without accents (ΚΙΒΩΤΙΟ, not ΚΙΒΏΤΙΟ)."""
+    text = str(text).upper()
+    if lang == 'el':
+        import unicodedata
+        text = unicodedata.normalize('NFC', unicodedata.normalize('NFD', text).replace('\u0301', ''))
+    return text
+
+
 def _box_no(value):
     """Box number of the box list. The form sends it as '<b>N</b>': keep it
     bold, escape what is inside."""
@@ -528,6 +537,214 @@ FINDS_LABELS = {
         'file_list': 'Qaimat_al_Mawad.pdf', 'file_boxes': 'Qaimat_al_Sanadiq.pdf',
         'file_foto': 'Qaimat_al_Qita_suwar', 'file_foto2': 'Qaimat_al_Jard',
     },
+    # French, Spanish, Catalan, Romanian, Portuguese and Greek (15 Dec 2026):
+    # before, the English labels (the sheet's fr/es/ca methods were English
+    # copies). Unit codes as in pyarchinit_i18n_stratigraphic; drawn in
+    # Cambria (ș ț and Greek included). The narrow list columns get short
+    # labels, as Polish does.
+    'fr': {
+        'sheet_title': 'FICHE MOBILIER', 'img': 'Image',
+        'no_image': 'Image absente de la base de données',
+        'thumb_missing': 'Image associée, \n mais miniature manquante',
+        'site': 'Site', 'find_no': 'N° RA', 'inv_no': 'N° inv.',
+        'strat_ref': 'Références stratigraphiques', 'area': 'Zone', 'su': 'US', 'year': 'Année',
+        'typology': 'Typologie', 'structure': 'Structure', 'material_class': 'Classe de matériau',
+        'find_type': "Type d'objet", 'definition': 'Définition',
+        'preservation': 'État de conservation', 'dating': 'Datation', 'description': 'Description',
+        'elements': "Éléments de l'objet", 'element_item': 'Élément : %s, unité de mesure : %s, quantité : %s',
+        'measurements': 'Mesures', 'technologies': 'Technologies',
+        'technology_item': 'Technologie : %s, position : %s, type de quantité : %s, unité de mesure : %s, quantité : %s',
+        'biblio': 'Références bibliographiques',
+        'biblio_item': '<b>Auteur : %s, Année : %s, Titre : %s, P. : %s, Fig. : %s</b>', 'biblio_sep': '<br/>',
+        'inventoried': 'Répertorié', 'diagnostic': 'Diagnostique', 'store': 'Dépôt', 'washed': 'Lavé',
+        'box': 'Caisse', 'place': 'Lieu de conservation',
+        'list_title': '<b>LISTE DU MOBILIER</b><br/><b>Site : %s,  Date : %s</b>',
+        'list_inv': 'N° inv.', 'list_find_type': "Type d'objet", 'list_class': 'Classe de matériau',
+        'list_area': 'Zone', 'list_washed': 'Lavé', 'list_inventoried': 'Rép.', 'list_diagnostic': 'Diag.',
+        'list_box': 'N° caisse', 'list_find_no': 'N° RA', 'photo_id': 'ID photo', 'drawing_id': 'ID dessin',
+        'boxes_title': '<b>LISTE DES CAISSES</b><br/><b>Site : %s,  Date : %s</b>',
+        'boxes_no': 'N°', 'boxes_inv': 'N° inv. / type de matériau', 'boxes_su': 'US (structure)',
+        'foto_title': '<b>INVENTAIRE DU MOBILIER</b><br/><b> Site : %s </b><br/><b>  Date : %s</b>',
+        'foto_find_no': 'N° RA', 'foto_type': "Type d'objet", 'foto_dating': 'Datation',
+        'foto_preservation': 'État de conservation', 'foto_container_type': 'Type de contenant',
+        'foto_container_no': 'N° contenant', 'not_in_db': 'Absente de la base de données',
+        'foto_thumb_missing': 'Image associée, \n mais miniature manquante',
+        'foto2_title': "<b>LISTE D'INVENTAIRE</b><br/><b> Site : %s </b><br/><b>  Date : %s</b>",
+        'foto2_inv': 'N° inv.', 'foto2_inventoried': 'Rép.', 'foto2_container_no': 'N° contenant',
+        'foto2_place': 'Lieu de conservation',
+        'file_list': 'Liste_mobilier.pdf', 'file_boxes': 'Liste_caisses.pdf',
+        'file_foto': 'Liste_mobilier_miniatures', 'file_foto2': 'Liste_inventaire',
+    },
+    'es': {
+        'sheet_title': 'FICHA DE MATERIAL', 'img': 'Imagen',
+        'no_image': 'Imagen no presente en la base de datos',
+        'thumb_missing': 'Imagen asociada, \n pero falta la miniatura',
+        'site': 'Sitio', 'find_no': 'N.º RA', 'inv_no': 'N.º inv.',
+        'strat_ref': 'Referencias estratigráficas', 'area': 'Área', 'su': 'UE', 'year': 'Año',
+        'typology': 'Tipología', 'structure': 'Estructura', 'material_class': 'Clase de material',
+        'find_type': 'Tipo de hallazgo', 'definition': 'Definición',
+        'preservation': 'Estado de conservación', 'dating': 'Datación', 'description': 'Descripción',
+        'elements': 'Elementos del hallazgo', 'element_item': 'Elemento: %s, unidad de medida: %s, cantidad: %s',
+        'measurements': 'Medidas', 'technologies': 'Tecnologías',
+        'technology_item': 'Tecnología: %s, posición: %s, tipo de cantidad: %s, unidad de medida: %s, cantidad: %s',
+        'biblio': 'Referencias bibliográficas',
+        'biblio_item': '<b>Autor: %s, Año: %s, Título: %s, Pág.: %s, Fig.: %s</b>', 'biblio_sep': '<br/>',
+        'inventoried': 'Registrado', 'diagnostic': 'Diagnóstico', 'store': 'Almacén', 'washed': 'Lavado',
+        'box': 'Caja', 'place': 'Lugar de conservación',
+        'list_title': '<b>LISTA DE MATERIALES</b><br/><b>Sitio: %s,  Fecha: %s</b>',
+        'list_inv': 'N.º inv.', 'list_find_type': 'Tipo de hallazgo', 'list_class': 'Clase de material',
+        'list_area': 'Área', 'list_washed': 'Lav.', 'list_inventoried': 'Reg.', 'list_diagnostic': 'Diag.',
+        'list_box': 'N.º caja', 'list_find_no': 'N.º RA', 'photo_id': 'ID foto', 'drawing_id': 'ID dibujo',
+        'boxes_title': '<b>LISTA DE CAJAS</b><br/><b>Sitio: %s,  Fecha: %s</b>',
+        'boxes_no': 'N.º', 'boxes_inv': 'N.º inv. / tipo de material', 'boxes_su': 'UE (estructura)',
+        'foto_title': '<b>INVENTARIO DE HALLAZGOS</b><br/><b> Sitio: %s </b><br/><b>  Fecha: %s</b>',
+        'foto_find_no': 'N.º RA', 'foto_type': 'Tipo de hallazgo', 'foto_dating': 'Datación',
+        'foto_preservation': 'Estado de conservación', 'foto_container_type': 'Tipo de contenedor',
+        'foto_container_no': 'N.º contenedor', 'not_in_db': 'No está en la base de datos',
+        'foto_thumb_missing': 'Imagen asociada, \n pero falta la miniatura',
+        'foto2_title': '<b>LISTA DE INVENTARIO</b><br/><b> Sitio: %s </b><br/><b>  Fecha: %s</b>',
+        'foto2_inv': 'N.º inv.', 'foto2_inventoried': 'Reg.', 'foto2_container_no': 'N.º contenedor',
+        'foto2_place': 'Lugar de conservación',
+        'file_list': 'Lista_materiales.pdf', 'file_boxes': 'Lista_cajas.pdf',
+        'file_foto': 'Lista_hallazgos_miniaturas', 'file_foto2': 'Lista_inventario',
+    },
+    'ca': {
+        'sheet_title': 'FITXA DE MATERIAL', 'img': 'Imatge',
+        'no_image': 'Imatge no present a la base de dades',
+        'thumb_missing': 'Imatge associada, \n però falta la miniatura',
+        'site': 'Jaciment', 'find_no': 'Núm. RA', 'inv_no': 'Núm. inv.',
+        'strat_ref': 'Referències estratigràfiques', 'area': 'Àrea', 'su': 'UE', 'year': 'Any',
+        'typology': 'Tipologia', 'structure': 'Estructura', 'material_class': 'Classe de material',
+        'find_type': 'Tipus de troballa', 'definition': 'Definició',
+        'preservation': 'Estat de conservació', 'dating': 'Datació', 'description': 'Descripció',
+        'elements': 'Elements de la troballa', 'element_item': 'Element: %s, unitat de mesura: %s, quantitat: %s',
+        'measurements': 'Mesures', 'technologies': 'Tecnologies',
+        'technology_item': 'Tecnologia: %s, posició: %s, tipus de quantitat: %s, unitat de mesura: %s, quantitat: %s',
+        'biblio': 'Referències bibliogràfiques',
+        'biblio_item': '<b>Autor: %s, Any: %s, Títol: %s, Pàg.: %s, Fig.: %s</b>', 'biblio_sep': '<br/>',
+        'inventoried': 'Registrat', 'diagnostic': 'Diagnòstic', 'store': 'Magatzem', 'washed': 'Rentat',
+        'box': 'Caixa', 'place': 'Lloc de conservació',
+        'list_title': '<b>LLISTA DE MATERIALS</b><br/><b>Jaciment: %s,  Data: %s</b>',
+        'list_inv': 'Núm. inv.', 'list_find_type': 'Tipus de troballa', 'list_class': 'Classe de material',
+        'list_area': 'Àrea', 'list_washed': 'Rent.', 'list_inventoried': 'Reg.', 'list_diagnostic': 'Diag.',
+        'list_box': 'Núm. caixa', 'list_find_no': 'Núm. RA', 'photo_id': 'ID foto', 'drawing_id': 'ID dibuix',
+        'boxes_title': '<b>LLISTA DE CAIXES</b><br/><b>Jaciment: %s,  Data: %s</b>',
+        'boxes_no': 'Núm.', 'boxes_inv': 'Núm. inv. / tipus de material', 'boxes_su': 'UE (estructura)',
+        'foto_title': '<b>INVENTARI DE TROBALLES</b><br/><b> Jaciment: %s </b><br/><b>  Data: %s</b>',
+        'foto_find_no': 'Núm. RA', 'foto_type': 'Tipus de troballa', 'foto_dating': 'Datació',
+        'foto_preservation': 'Estat de conservació', 'foto_container_type': 'Tipus de contenidor',
+        'foto_container_no': 'Núm. contenidor', 'not_in_db': 'No és a la base de dades',
+        'foto_thumb_missing': 'Imatge associada, \n però falta la miniatura',
+        'foto2_title': "<b>LLISTA D'INVENTARI</b><br/><b> Jaciment: %s </b><br/><b>  Data: %s</b>",
+        'foto2_inv': 'Núm. inv.', 'foto2_inventoried': 'Reg.', 'foto2_container_no': 'Núm. contenidor',
+        'foto2_place': 'Lloc de conservació',
+        'file_list': 'Llista_materials.pdf', 'file_boxes': 'Llista_caixes.pdf',
+        'file_foto': 'Llista_troballes_miniatures', 'file_foto2': 'Llista_inventari',
+    },
+    'ro': {
+        'sheet_title': 'FIȘA ARTEFACTULUI', 'img': 'Imagine',
+        'no_image': 'Imagine absentă din baza de date',
+        'thumb_missing': 'Imagine asociată, \n dar miniatura lipsește',
+        'site': 'Sit', 'find_no': 'Nr. RA', 'inv_no': 'Nr. inv.',
+        'strat_ref': 'Referințe stratigrafice', 'area': 'Zonă', 'su': 'US', 'year': 'An',
+        'typology': 'Tipologie', 'structure': 'Structură', 'material_class': 'Clasă de material',
+        'find_type': 'Tip artefact', 'definition': 'Definiție',
+        'preservation': 'Stare de conservare', 'dating': 'Datare', 'description': 'Descriere',
+        'elements': 'Elementele artefactului', 'element_item': 'Element: %s, unitate de măsură: %s, cantitate: %s',
+        'measurements': 'Măsurători', 'technologies': 'Tehnologii',
+        'technology_item': 'Tehnologie: %s, poziție: %s, tip cantitate: %s, unitate de măsură: %s, cantitate: %s',
+        'biblio': 'Referințe bibliografice',
+        'biblio_item': '<b>Autor: %s, An: %s, Titlu: %s, Pag.: %s, Fig.: %s</b>', 'biblio_sep': '<br/>',
+        'inventoried': 'Înregistrat', 'diagnostic': 'Diagnostic', 'store': 'Depozit', 'washed': 'Spălat',
+        'box': 'Cutie', 'place': 'Loc de conservare',
+        'list_title': '<b>LISTA MATERIALELOR</b><br/><b>Sit: %s,  Data: %s</b>',
+        'list_inv': 'Nr. inv.', 'list_find_type': 'Tip artefact', 'list_class': 'Clasă de material',
+        'list_area': 'Zonă', 'list_washed': 'Spăl.', 'list_inventoried': 'Înreg.', 'list_diagnostic': 'Diag.',
+        'list_box': 'Nr. cutie', 'list_find_no': 'Nr. RA', 'photo_id': 'ID foto', 'drawing_id': 'ID desen',
+        'boxes_title': '<b>LISTA CUTIILOR</b><br/><b>Sit: %s,  Data: %s</b>',
+        'boxes_no': 'Nr.', 'boxes_inv': 'Nr. inv. / tip de material', 'boxes_su': 'US (structură)',
+        'foto_title': '<b>INVENTARUL ARTEFACTELOR</b><br/><b> Sit: %s </b><br/><b>  Data: %s</b>',
+        'foto_find_no': 'Nr. RA', 'foto_type': 'Tip artefact', 'foto_dating': 'Datare',
+        'foto_preservation': 'Stare de conservare', 'foto_container_type': 'Tip container',
+        'foto_container_no': 'Nr. container', 'not_in_db': 'Absentă din baza de date',
+        'foto_thumb_missing': 'Imagine asociată, \n dar miniatura lipsește',
+        'foto2_title': '<b>LISTA DE INVENTAR</b><br/><b> Sit: %s </b><br/><b>  Data: %s</b>',
+        'foto2_inv': 'Nr. inv.', 'foto2_inventoried': 'Înreg.', 'foto2_container_no': 'Nr. container',
+        'foto2_place': 'Loc de conservare',
+        'file_list': 'Lista_materiale.pdf', 'file_boxes': 'Lista_cutii.pdf',
+        'file_foto': 'Lista_artefacte_miniaturi', 'file_foto2': 'Lista_inventar',
+    },
+    'pt': {
+        'sheet_title': 'FICHA DE ACHADO', 'img': 'Imagem',
+        'no_image': 'Imagem não presente na base de dados',
+        'thumb_missing': 'Imagem associada, \n mas falta a miniatura',
+        'site': 'Sítio', 'find_no': 'N.º RA', 'inv_no': 'N.º inv.',
+        'strat_ref': 'Referências estratigráficas', 'area': 'Área', 'su': 'UE', 'year': 'Ano',
+        'typology': 'Tipologia', 'structure': 'Estrutura', 'material_class': 'Classe de material',
+        'find_type': 'Tipo de achado', 'definition': 'Definição',
+        'preservation': 'Estado de conservação', 'dating': 'Datação', 'description': 'Descrição',
+        'elements': 'Elementos do achado', 'element_item': 'Elemento: %s, unidade de medida: %s, quantidade: %s',
+        'measurements': 'Medições', 'technologies': 'Tecnologias',
+        'technology_item': 'Tecnologia: %s, posição: %s, tipo de quantidade: %s, unidade de medida: %s, quantidade: %s',
+        'biblio': 'Referências bibliográficas',
+        'biblio_item': '<b>Autor: %s, Ano: %s, Título: %s, Pág.: %s, Fig.: %s</b>', 'biblio_sep': '<br/>',
+        'inventoried': 'Registado', 'diagnostic': 'Diagnóstico', 'store': 'Depósito', 'washed': 'Lavado',
+        'box': 'Caixa', 'place': 'Local de conservação',
+        'list_title': '<b>LISTA DE MATERIAIS</b><br/><b>Sítio: %s,  Data: %s</b>',
+        'list_inv': 'N.º inv.', 'list_find_type': 'Tipo de achado', 'list_class': 'Classe de material',
+        'list_area': 'Área', 'list_washed': 'Lav.', 'list_inventoried': 'Reg.', 'list_diagnostic': 'Diag.',
+        'list_box': 'N.º caixa', 'list_find_no': 'N.º RA', 'photo_id': 'ID foto', 'drawing_id': 'ID desenho',
+        'boxes_title': '<b>LISTA DE CAIXAS</b><br/><b>Sítio: %s,  Data: %s</b>',
+        'boxes_no': 'N.º', 'boxes_inv': 'N.º inv. / tipo de material', 'boxes_su': 'UE (estrutura)',
+        'foto_title': '<b>INVENTÁRIO DOS ACHADOS</b><br/><b> Sítio: %s </b><br/><b>  Data: %s</b>',
+        'foto_find_no': 'N.º RA', 'foto_type': 'Tipo de achado', 'foto_dating': 'Datação',
+        'foto_preservation': 'Estado de conservação', 'foto_container_type': 'Tipo de contentor',
+        'foto_container_no': 'N.º contentor', 'not_in_db': 'Não está na base de dados',
+        'foto_thumb_missing': 'Imagem associada, \n mas falta a miniatura',
+        'foto2_title': '<b>LISTA DE INVENTÁRIO</b><br/><b> Sítio: %s </b><br/><b>  Data: %s</b>',
+        'foto2_inv': 'N.º inv.', 'foto2_inventoried': 'Reg.', 'foto2_container_no': 'N.º contentor',
+        'foto2_place': 'Local de conservação',
+        'file_list': 'Lista_materiais.pdf', 'file_boxes': 'Lista_caixas.pdf',
+        'file_foto': 'Lista_achados_miniaturas', 'file_foto2': 'Lista_inventario',
+    },
+    'el': {
+        'sheet_title': 'ΔΕΛΤΙΟ ΕΥΡΗΜΑΤΟΣ', 'img': 'Εικόνα',
+        'no_image': 'Δεν υπάρχει εικόνα στη βάση δεδομένων',
+        'thumb_missing': 'Συνδεδεμένη εικόνα, \n αλλά λείπει η μικρογραφία',
+        'site': 'Θέση', 'find_no': 'Αρ. RA', 'inv_no': 'Αρ. ευρετ.',
+        'strat_ref': 'Στρωματογραφικές αναφορές', 'area': 'Τομέας', 'su': 'ΣΜ', 'year': 'Έτος',
+        'typology': 'Τυπολογία', 'structure': 'Κατασκευή', 'material_class': 'Κατηγορία υλικού',
+        'find_type': 'Τύπος ευρήματος', 'definition': 'Ορισμός',
+        'preservation': 'Κατάσταση διατήρησης', 'dating': 'Χρονολόγηση', 'description': 'Περιγραφή',
+        'elements': 'Στοιχεία ευρήματος', 'element_item': 'Στοιχείο: %s, μονάδα μέτρησης: %s, ποσότητα: %s',
+        'measurements': 'Μετρήσεις', 'technologies': 'Τεχνολογίες',
+        'technology_item': 'Τεχνολογία: %s, θέση: %s, τύπος ποσότητας: %s, μονάδα μέτρησης: %s, ποσότητα: %s',
+        'biblio': 'Βιβλιογραφικές αναφορές',
+        'biblio_item': '<b>Συγγραφέας: %s, Έτος: %s, Τίτλος: %s, Σελ.: %s, Εικ.: %s</b>', 'biblio_sep': '<br/>',
+        'inventoried': 'Καταγεγραμμένο', 'diagnostic': 'Διαγνωστικό', 'store': 'Αποθήκη', 'washed': 'Πλυμένο',
+        'box': 'Κιβώτιο', 'place': 'Τόπος φύλαξης',
+        'list_title': '<b>ΚΑΤΑΛΟΓΟΣ ΕΥΡΗΜΑΤΩΝ</b><br/><b>Θέση: %s,  Ημερομηνία: %s</b>',
+        'list_inv': 'Αρ. ευρετ.', 'list_find_type': 'Τύπος ευρήματος', 'list_class': 'Κατηγορία υλικού',
+        'list_area': 'Τομέας', 'list_washed': 'Πλυμ.', 'list_inventoried': 'Καταγρ.', 'list_diagnostic': 'Διαγν.',
+        'list_box': 'Αρ. κιβ.', 'list_find_no': 'Αρ. RA', 'photo_id': 'ID φωτογρ.', 'drawing_id': 'ID σχεδίου',
+        'boxes_title': '<b>ΚΑΤΑΛΟΓΟΣ ΚΙΒΩΤΙΩΝ</b><br/><b>Θέση: %s,  Ημερομηνία: %s</b>',
+        'boxes_no': 'Αρ.', 'boxes_inv': 'Αρ. ευρετ. / τύπος υλικού', 'boxes_su': 'ΣΜ (κατασκευή)',
+        'foto_title': '<b>ΚΑΤΑΛΟΓΟΣ ΑΠΟΓΡΑΦΗΣ ΕΥΡΗΜΑΤΩΝ</b><br/><b> Θέση: %s </b><br/><b>  Ημερομηνία: %s</b>',
+        'foto_find_no': 'Αρ. RA', 'foto_type': 'Τύπος ευρήματος', 'foto_dating': 'Χρονολόγηση',
+        'foto_preservation': 'Κατάσταση διατήρησης', 'foto_container_type': 'Τύπος περιέκτη',
+        'foto_container_no': 'Αρ. περιέκτη', 'not_in_db': 'Δεν υπάρχει στη βάση δεδομένων',
+        'foto_thumb_missing': 'Συνδεδεμένη εικόνα, \n αλλά λείπει η μικρογραφία',
+        'foto2_title': '<b>ΚΑΤΑΛΟΓΟΣ ΑΠΟΓΡΑΦΗΣ</b><br/><b> Θέση: %s </b><br/><b>  Ημερομηνία: %s</b>',
+        'foto2_inv': 'Αρ. ευρετ.', 'foto2_inventoried': 'Καταγρ.', 'foto2_container_no': 'Αρ. περιέκτη',
+        'foto2_place': 'Τόπος φύλαξης',
+        'file_list': 'Katalogos_evrimaton.pdf', 'file_boxes': 'Katalogos_kivotion.pdf',
+        'file_foto': 'Katalogos_evrimaton_mikrografies', 'file_foto2': 'Katalogos_apografis',
+    },
+}
+# The finds sheet of these languages: their own file names (fr/es/ca as before).
+FINDS_SHEET_FILES = {
+    'fr': 'Fiche_Materiel.pdf', 'es': 'Ficha_Materiales.pdf', 'ca': 'Fitxa_Materials.pdf',
+    'ro': 'Fisa_Materiale.pdf', 'pt': 'Ficha_Materiais.pdf', 'el': 'Deltio_Evrimaton.pdf',
 }
 
 from .pyarchinit_OS_utility import *
@@ -1572,28 +1789,30 @@ class single_Finds_pdf_sheet(object):
 
             return t
 
+    # fr, es, ca, ro, pt, el (15 Dec 2026): the English layout with their own
+    # labels (fr/es/ca used to be English copies; ro/pt/el reached English).
     def create_sheet_fr(self):
-        """French version of Finds sheet - uses English structure.
-        TODO: Add proper French translations for all labels.
-        """
-        return self.create_sheet_en()
+        return self._create_sheet_lang('fr')
 
     def create_sheet_es(self):
-        """Spanish version of Finds sheet - uses English structure.
-        TODO: Add proper Spanish translations for all labels.
-        """
-        return self.create_sheet_en()
+        return self._create_sheet_lang('es')
+
+    def create_sheet_ca(self):
+        return self._create_sheet_lang('ca')
+
+    def create_sheet_ro(self):
+        return self._create_sheet_lang('ro')
+
+    def create_sheet_pt(self):
+        return self._create_sheet_lang('pt')
+
+    def create_sheet_el(self):
+        return self._create_sheet_lang('el')
 
     def create_sheet_ar(self):
         """Arabic: the English layout, Arabic labels, text right to left
         (English labels when Arabic cannot be drawn)."""
         return self._create_sheet_lang('ar')
-
-    def create_sheet_ca(self):
-        """Catalan version of Finds sheet - uses English structure.
-        TODO: Add proper Catalan translations for all labels.
-        """
-        return self.create_sheet_en()
 
     def create_sheet_pl(self):
         """Polish version of Finds sheet: the English layout, Polish labels."""
@@ -1709,7 +1928,7 @@ class Box_labels_Finds_pdf_sheet(object):
         )
         cassa_badge_inner = Table(
             [
-                [P(t['cassa'].upper(), styCassaLabel)],
+                [P(_caps(t['cassa'], lang), styCassaLabel)],
                 [P(f"<b>{cassa_num}</b>", styCassaBadge)],
             ],
             colWidths=[4.5 * cm],
@@ -2734,6 +2953,24 @@ class generate_reperti_pdf(object):
     def build_index_Foto_ar(self, records, sito):
         self._build_index_Foto_lang(records, sito, 'ar')
 
+    def build_index_Foto_fr(self, records, sito):
+        self._build_index_Foto_lang(records, sito, 'fr')
+
+    def build_index_Foto_es(self, records, sito):
+        self._build_index_Foto_lang(records, sito, 'es')
+
+    def build_index_Foto_ca(self, records, sito):
+        self._build_index_Foto_lang(records, sito, 'ca')
+
+    def build_index_Foto_ro(self, records, sito):
+        self._build_index_Foto_lang(records, sito, 'ro')
+
+    def build_index_Foto_pt(self, records, sito):
+        self._build_index_Foto_lang(records, sito, 'pt')
+
+    def build_index_Foto_el(self, records, sito):
+        self._build_index_Foto_lang(records, sito, 'el')
+
     def _build_index_Foto_lang(self, records, sito, lang):
         lang = label_lang(lang)
         T = FINDS_LABELS[lang]
@@ -2936,6 +3173,24 @@ class generate_reperti_pdf(object):
     def build_index_Foto_2_ar(self, records, sito):
         self._build_index_Foto_2_lang(records, sito, 'ar')
 
+    def build_index_Foto_2_fr(self, records, sito):
+        self._build_index_Foto_2_lang(records, sito, 'fr')
+
+    def build_index_Foto_2_es(self, records, sito):
+        self._build_index_Foto_2_lang(records, sito, 'es')
+
+    def build_index_Foto_2_ca(self, records, sito):
+        self._build_index_Foto_2_lang(records, sito, 'ca')
+
+    def build_index_Foto_2_ro(self, records, sito):
+        self._build_index_Foto_2_lang(records, sito, 'ro')
+
+    def build_index_Foto_2_pt(self, records, sito):
+        self._build_index_Foto_2_lang(records, sito, 'pt')
+
+    def build_index_Foto_2_el(self, records, sito):
+        self._build_index_Foto_2_lang(records, sito, 'el')
+
     def _build_index_Foto_2_lang(self, records, sito, lang):
         lang = label_lang(lang)
         T = FINDS_LABELS[lang]
@@ -3111,30 +3366,32 @@ class generate_reperti_pdf(object):
         f.close()
 
     def build_Finds_sheets_fr(self, records):
-        """French version"""
-        elements = []
-        for i in range(len(records)):
-            single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            sheet = single_finds_sheet.create_sheet_fr()
-            if sheet is None:  # n_reperto 0: no RA sheet
-                continue
-            elements += [sheet, PageBreak()]
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fiche_Materiel.pdf')
-        f = open(filename, "wb")
-        doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
-        f.close()
+        self._build_Finds_sheets_lang(records, 'fr')
 
     def build_Finds_sheets_es(self, records):
-        """Spanish version"""
+        self._build_Finds_sheets_lang(records, 'es')
+
+    def build_Finds_sheets_ca(self, records):
+        self._build_Finds_sheets_lang(records, 'ca')
+
+    def build_Finds_sheets_ro(self, records):
+        self._build_Finds_sheets_lang(records, 'ro')
+
+    def build_Finds_sheets_pt(self, records):
+        self._build_Finds_sheets_lang(records, 'pt')
+
+    def build_Finds_sheets_el(self, records):
+        self._build_Finds_sheets_lang(records, 'el')
+
+    def _build_Finds_sheets_lang(self, records, lang):
+        """The finds sheets of fr, es, ca, ro, pt, el: their own labels."""
         elements = []
         for i in range(len(records)):
-            single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            sheet = single_finds_sheet.create_sheet_es()
+            sheet = single_Finds_pdf_sheet(records[i])._create_sheet_lang(lang)
             if sheet is None:  # n_reperto 0: no RA sheet
                 continue
             elements += [sheet, PageBreak()]
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Ficha_Materiales.pdf')
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, FINDS_SHEET_FILES[lang])
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
@@ -3150,21 +3407,6 @@ class generate_reperti_pdf(object):
                 continue
             elements += [sheet, PageBreak()]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Bitaqa_Mawad.pdf')
-        f = open(filename, "wb")
-        doc = SimpleDocTemplate(f)
-        doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
-        f.close()
-
-    def build_Finds_sheets_ca(self, records):
-        """Catalan version"""
-        elements = []
-        for i in range(len(records)):
-            single_finds_sheet = single_Finds_pdf_sheet(records[i])
-            sheet = single_finds_sheet.create_sheet_ca()
-            if sheet is None:  # n_reperto 0: no RA sheet
-                continue
-            elements += [sheet, PageBreak()]
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Fitxa_Materials.pdf')
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_Findssheet)
@@ -3296,6 +3538,24 @@ class generate_reperti_pdf(object):
     def build_index_Finds_ar(self, records, sito):
         self._build_index_Finds_lang(records, sito, 'ar')
 
+    def build_index_Finds_fr(self, records, sito):
+        self._build_index_Finds_lang(records, sito, 'fr')
+
+    def build_index_Finds_es(self, records, sito):
+        self._build_index_Finds_lang(records, sito, 'es')
+
+    def build_index_Finds_ca(self, records, sito):
+        self._build_index_Finds_lang(records, sito, 'ca')
+
+    def build_index_Finds_ro(self, records, sito):
+        self._build_index_Finds_lang(records, sito, 'ro')
+
+    def build_index_Finds_pt(self, records, sito):
+        self._build_index_Finds_lang(records, sito, 'pt')
+
+    def build_index_Finds_el(self, records, sito):
+        self._build_index_Finds_lang(records, sito, 'el')
+
     def _build_index_Finds_lang(self, records, sito, lang):
         lang = label_lang(lang)
         T = FINDS_LABELS[lang]
@@ -3337,8 +3597,9 @@ class generate_reperti_pdf(object):
         styles = exp_index.makeStyles()
         # Updated colWidths to include n_reperto, photo_id and drawing_id columns (13 total)
         colWidths = [50, 70, 70, 70, 30, 30, 30, 30, 30, 40, 40, 80, 80]
-        if is_arabic(lang):            # Arabic labels are wider; the first column on the right
+        if is_arabic(lang) or lang == 'el':     # wider labels: wider short columns
             colWidths = [50, 70, 70, 70, 42, 42, 42, 42, 42, 46, 46, 70, 70]
+        if is_arabic(lang):            # the first column on the right
             table_data, colWidths = mirror_rows(table_data, colWidths)
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
@@ -3475,6 +3736,24 @@ class generate_reperti_pdf(object):
     def build_index_Casse_ar(self, records, sito):
         self._build_index_Casse_lang(records, sito, 'ar')
 
+    def build_index_Casse_fr(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'fr')
+
+    def build_index_Casse_es(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'es')
+
+    def build_index_Casse_ca(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'ca')
+
+    def build_index_Casse_ro(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'ro')
+
+    def build_index_Casse_pt(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'pt')
+
+    def build_index_Casse_el(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'el')
+
     def _build_index_Casse_lang(self, records, sito, lang):
         lang = label_lang(lang)
         T = FINDS_LABELS[lang]
@@ -3541,7 +3820,7 @@ class generate_reperti_pdf(object):
         'ca': 'Etiquetes_caixes_materials.pdf',
         'ro': 'Etichete_cutii_materiale.pdf',
         'pt': 'Etiquetas_caixas_materiais.pdf',
-        'el': 'Box_labels_finds_el.pdf',
+        'el': 'Etiketes_kivotion_evrimaton.pdf',
         'pl': 'Etykiety_skrzynek_zabytkow.pdf',
         'ar': 'Mulsaqat_Sanadiq_al_Mawad.pdf',
     }

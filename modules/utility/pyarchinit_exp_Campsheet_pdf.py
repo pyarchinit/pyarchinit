@@ -119,6 +119,86 @@ CAMP_LABELS = {
         'file_sheet': 'Bitaqat_al_Ayyina.pdf', 'file_index': 'Qaimat_al_Ayyinat.pdf',
         'file_boxes': 'Qaimat_Sanadiq_al_Ayyinat.pdf', 'file_labels': 'Mulsaqat_Sanadiq_al_Ayyinat.pdf',
     },
+    # French, Spanish, Catalan, Romanian, Portuguese, Greek (15 Dec 2026):
+    # before, the English PDFs. Unit codes as in pyarchinit_i18n_stratigraphic.
+    'fr': {
+        'sheet_title': 'Fiche échantillon', 'site': 'Site', 'sample_type': "Type d'échantillon",
+        'sample_no': "N° d'échantillon", 'area': 'Zone', 'su': 'US', 'inv_no': 'N° inv. mobilier',
+        'description': 'Description', 'place': 'Lieu de conservation', 'box_no': 'N° caisse',
+        'index_title': '<b>LISTE DES ÉCHANTILLONS</b><br/><b>Site : %s,  Date : %s</b>',
+        'index_inv': 'N° inv. mobilier',
+        'boxes_title': "<b>LISTE DES CAISSES D'ÉCHANTILLONS</b><br/><b>Site : %s,  Date : %s</b>",
+        'boxes_no': 'N°', 'boxes_inv': "N° inv. / type d'échantillon", 'boxes_su': 'US (structure)',
+        'label_box': 'Caisse n° ', 'label_site': 'Site : ',
+        'label_inv': "Liste n° inv. / type d'échantillon", 'label_su': 'Liste US / (structure)',
+        'file_sheet': 'Fiche_echantillon.pdf', 'file_index': 'Liste_echantillons.pdf',
+        'file_boxes': 'Liste_caisses_echantillons.pdf', 'file_labels': 'Etiquettes_caisses_echantillons.pdf',
+    },
+    'es': {
+        'sheet_title': 'Ficha de muestra', 'site': 'Sitio', 'sample_type': 'Tipo de muestra',
+        'sample_no': 'N.º de muestra', 'area': 'Área', 'su': 'UE', 'inv_no': 'N.º inv. material',
+        'description': 'Descripción', 'place': 'Lugar de conservación', 'box_no': 'N.º caja',
+        'index_title': '<b>LISTA DE MUESTRAS</b><br/><b>Sitio: %s,  Fecha: %s</b>',
+        'index_inv': 'N.º inv. material',
+        'boxes_title': '<b>LISTA DE CAJAS DE MUESTRAS</b><br/><b>Sitio: %s,  Fecha: %s</b>',
+        'boxes_no': 'N.º', 'boxes_inv': 'N.º inv. / tipo de muestra', 'boxes_su': 'UE (estructura)',
+        'label_box': 'Caja n.º ', 'label_site': 'Sitio: ',
+        'label_inv': 'Lista n.º inv. / tipo de muestra', 'label_su': 'Lista UE / (estructura)',
+        'file_sheet': 'Ficha_muestra.pdf', 'file_index': 'Lista_muestras.pdf',
+        'file_boxes': 'Lista_cajas_muestras.pdf', 'file_labels': 'Etiquetas_cajas_muestras.pdf',
+    },
+    'ca': {
+        'sheet_title': 'Fitxa de mostra', 'site': 'Jaciment', 'sample_type': 'Tipus de mostra',
+        'sample_no': 'Núm. de mostra', 'area': 'Àrea', 'su': 'UE', 'inv_no': 'Núm. inv. material',
+        'description': 'Descripció', 'place': 'Lloc de conservació', 'box_no': 'Núm. caixa',
+        'index_title': '<b>LLISTA DE MOSTRES</b><br/><b>Jaciment: %s,  Data: %s</b>',
+        'index_inv': 'Núm. inv. material',
+        'boxes_title': '<b>LLISTA DE CAIXES DE MOSTRES</b><br/><b>Jaciment: %s,  Data: %s</b>',
+        'boxes_no': 'Núm.', 'boxes_inv': 'Núm. inv. / tipus de mostra', 'boxes_su': 'UE (estructura)',
+        'label_box': 'Caixa núm. ', 'label_site': 'Jaciment: ',
+        'label_inv': 'Llista núm. inv. / tipus de mostra', 'label_su': 'Llista UE / (estructura)',
+        'file_sheet': 'Fitxa_mostra.pdf', 'file_index': 'Llista_mostres.pdf',
+        'file_boxes': 'Llista_caixes_mostres.pdf', 'file_labels': 'Etiquetes_caixes_mostres.pdf',
+    },
+    'ro': {
+        'sheet_title': 'Fișa eșantionului', 'site': 'Sit', 'sample_type': 'Tip eșantion',
+        'sample_no': 'Nr. eșantion', 'area': 'Zonă', 'su': 'US', 'inv_no': 'Nr. inv. material',
+        'description': 'Descriere', 'place': 'Loc de conservare', 'box_no': 'Nr. cutie',
+        'index_title': '<b>LISTA EȘANTIOANELOR</b><br/><b>Sit: %s,  Data: %s</b>',
+        'index_inv': 'Nr. inv. material',
+        'boxes_title': '<b>LISTA CUTIILOR CU EȘANTIOANE</b><br/><b>Sit: %s,  Data: %s</b>',
+        'boxes_no': 'Nr.', 'boxes_inv': 'Nr. inv. / tip eșantion', 'boxes_su': 'US (structură)',
+        'label_box': 'Cutia nr. ', 'label_site': 'Sit: ',
+        'label_inv': 'Lista nr. inv. / tip eșantion', 'label_su': 'Lista US / (structură)',
+        'file_sheet': 'Fisa_esantion.pdf', 'file_index': 'Lista_esantioane.pdf',
+        'file_boxes': 'Lista_cutii_esantioane.pdf', 'file_labels': 'Etichete_cutii_esantioane.pdf',
+    },
+    'pt': {
+        'sheet_title': 'Ficha de amostra', 'site': 'Sítio', 'sample_type': 'Tipo de amostra',
+        'sample_no': 'N.º de amostra', 'area': 'Área', 'su': 'UE', 'inv_no': 'N.º inv. material',
+        'description': 'Descrição', 'place': 'Local de conservação', 'box_no': 'N.º caixa',
+        'index_title': '<b>LISTA DE AMOSTRAS</b><br/><b>Sítio: %s,  Data: %s</b>',
+        'index_inv': 'N.º inv. material',
+        'boxes_title': '<b>LISTA DE CAIXAS DE AMOSTRAS</b><br/><b>Sítio: %s,  Data: %s</b>',
+        'boxes_no': 'N.º', 'boxes_inv': 'N.º inv. / tipo de amostra', 'boxes_su': 'UE (estrutura)',
+        'label_box': 'Caixa n.º ', 'label_site': 'Sítio: ',
+        'label_inv': 'Lista n.º inv. / tipo de amostra', 'label_su': 'Lista UE / (estrutura)',
+        'file_sheet': 'Ficha_amostra.pdf', 'file_index': 'Lista_amostras.pdf',
+        'file_boxes': 'Lista_caixas_amostras.pdf', 'file_labels': 'Etiquetas_caixas_amostras.pdf',
+    },
+    'el': {
+        'sheet_title': 'Δελτίο δείγματος', 'site': 'Θέση', 'sample_type': 'Τύπος δείγματος',
+        'sample_no': 'Αρ. δείγματος', 'area': 'Τομέας', 'su': 'ΣΜ', 'inv_no': 'Αρ. ευρετηρίου υλικού',
+        'description': 'Περιγραφή', 'place': 'Τόπος φύλαξης', 'box_no': 'Αρ. κιβωτίου',
+        'index_title': '<b>ΚΑΤΑΛΟΓΟΣ ΔΕΙΓΜΑΤΩΝ</b><br/><b>Θέση: %s,  Ημερομηνία: %s</b>',
+        'index_inv': 'Αρ. ευρετ. υλικού',
+        'boxes_title': '<b>ΚΑΤΑΛΟΓΟΣ ΚΙΒΩΤΙΩΝ ΔΕΙΓΜΑΤΩΝ</b><br/><b>Θέση: %s,  Ημερομηνία: %s</b>',
+        'boxes_no': 'Αρ.', 'boxes_inv': 'Αρ. ευρετ. / τύπος δείγματος', 'boxes_su': 'ΣΜ (κατασκευή)',
+        'label_box': 'Κιβώτιο αρ. ', 'label_site': 'Θέση: ',
+        'label_inv': 'Κατάλογος αρ. ευρετ. / τύπων δείγματος', 'label_su': 'Κατάλογος ΣΜ / (κατασκευή)',
+        'file_sheet': 'Deltio_deigmatos.pdf', 'file_index': 'Katalogos_deigmaton.pdf',
+        'file_boxes': 'Katalogos_kivotion_deigmaton.pdf', 'file_labels': 'Etiketes_kivotion_deigmaton.pdf',
+    },
 }
 
 
@@ -1227,6 +1307,24 @@ class generate_campioni_pdf(object):
     def build_Champ_sheets_ar(self, records):
         self._build_Champ_sheets_lang(records, 'ar')
 
+    def build_Champ_sheets_fr(self, records):
+        self._build_Champ_sheets_lang(records, 'fr')
+
+    def build_Champ_sheets_es(self, records):
+        self._build_Champ_sheets_lang(records, 'es')
+
+    def build_Champ_sheets_ca(self, records):
+        self._build_Champ_sheets_lang(records, 'ca')
+
+    def build_Champ_sheets_ro(self, records):
+        self._build_Champ_sheets_lang(records, 'ro')
+
+    def build_Champ_sheets_pt(self, records):
+        self._build_Champ_sheets_lang(records, 'pt')
+
+    def build_Champ_sheets_el(self, records):
+        self._build_Champ_sheets_lang(records, 'el')
+
     def _build_Champ_sheets_lang(self, records, lang):
         lang = label_lang(lang)
         T = CAMP_LABELS[lang]
@@ -1347,6 +1445,24 @@ class generate_campioni_pdf(object):
 
     def build_index_Campioni_ar(self, records, sito):
         self._build_index_Campioni_lang(records, sito, 'ar')
+
+    def build_index_Campioni_fr(self, records, sito):
+        self._build_index_Campioni_lang(records, sito, 'fr')
+
+    def build_index_Campioni_es(self, records, sito):
+        self._build_index_Campioni_lang(records, sito, 'es')
+
+    def build_index_Campioni_ca(self, records, sito):
+        self._build_index_Campioni_lang(records, sito, 'ca')
+
+    def build_index_Campioni_ro(self, records, sito):
+        self._build_index_Campioni_lang(records, sito, 'ro')
+
+    def build_index_Campioni_pt(self, records, sito):
+        self._build_index_Campioni_lang(records, sito, 'pt')
+
+    def build_index_Campioni_el(self, records, sito):
+        self._build_index_Campioni_lang(records, sito, 'el')
 
     def _build_index_Campioni_lang(self, records, sito, lang):
         lang = label_lang(lang)
@@ -1517,6 +1633,24 @@ class generate_campioni_pdf(object):
     def build_index_Casse_ar(self, records, sito):
         self._build_index_Casse_lang(records, sito, 'ar')
 
+    def build_index_Casse_fr(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'fr')
+
+    def build_index_Casse_es(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'es')
+
+    def build_index_Casse_ca(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'ca')
+
+    def build_index_Casse_ro(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'ro')
+
+    def build_index_Casse_pt(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'pt')
+
+    def build_index_Casse_el(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'el')
+
     def _build_index_Casse_lang(self, records, sito, lang):
         lang = label_lang(lang)
         T = CAMP_LABELS[lang]
@@ -1608,6 +1742,24 @@ class generate_campioni_pdf(object):
 
     def build_box_labels_Campioni_ar(self, records, sito):
         self._build_box_labels_Campioni_lang(records, sito, 'ar')
+
+    def build_box_labels_Campioni_fr(self, records, sito):
+        self._build_box_labels_Campioni_lang(records, sito, 'fr')
+
+    def build_box_labels_Campioni_es(self, records, sito):
+        self._build_box_labels_Campioni_lang(records, sito, 'es')
+
+    def build_box_labels_Campioni_ca(self, records, sito):
+        self._build_box_labels_Campioni_lang(records, sito, 'ca')
+
+    def build_box_labels_Campioni_ro(self, records, sito):
+        self._build_box_labels_Campioni_lang(records, sito, 'ro')
+
+    def build_box_labels_Campioni_pt(self, records, sito):
+        self._build_box_labels_Campioni_lang(records, sito, 'pt')
+
+    def build_box_labels_Campioni_el(self, records, sito):
+        self._build_box_labels_Campioni_lang(records, sito, 'el')
 
     def _build_box_labels_Campioni_lang(self, records, sito, lang):
         lang = label_lang(lang)

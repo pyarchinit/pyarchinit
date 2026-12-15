@@ -117,6 +117,74 @@ INVLAP_LABELS = {
         'biblio_item': '<b>المؤلف:</b> %s، السنة: %s، العنوان: %s، الصفحة: %s، الشكل: %s',
         'file_sheet': 'Bitaqat_al_Qita_al_Hajariyya.pdf',
     },
+    # French, Spanish, Catalan, Romanian, Portuguese, Greek (15 Dec 2026):
+    # before, the English sheet; length and width the right way round.
+    'fr': {
+        'sheet_title': 'FICHE LAPIDAIRE', 'site': 'Contexte', 'sheet_no': 'N° fiche', 'place': 'Emplacement',
+        'material': 'Matériau', 'object': 'Objet', 'typology': 'Typologie',
+        'bed_lower': 'D (lit de pose)', 'bed_upper': "D (lit d'attente)", 'torus': 'Tore',
+        'thickness': 'Épaisseur', 'length': 'Longueur', 'width': 'Largeur', 'h': 'h',
+        'working': 'Façonnage et état de conservation', 'comparisons': 'Comparaisons',
+        'chronology': 'Chronologie', 'compiler': 'Rédacteur', 'description': 'Description',
+        'bibliography': 'Bibliographie',
+        'biblio_item': '<b>Auteur :</b> %s, Année : %s, Titre : %s, P. : %s, Fig. : %s',
+        'file_sheet': 'Fiche_lapidaire.pdf',
+    },
+    'es': {
+        'sheet_title': 'FICHA DE MATERIAL LAPÍDEO', 'site': 'Contexto', 'sheet_no': 'N.º ficha',
+        'place': 'Ubicación', 'material': 'Material', 'object': 'Objeto', 'typology': 'Tipología',
+        'bed_lower': 'D (lecho de asiento)', 'bed_upper': 'D (lecho de espera)', 'torus': 'Toro',
+        'thickness': 'Espesor', 'length': 'Longitud', 'width': 'Anchura', 'h': 'h',
+        'working': 'Labra y estado de conservación', 'comparisons': 'Paralelos',
+        'chronology': 'Cronología', 'compiler': 'Autor de la ficha', 'description': 'Descripción',
+        'bibliography': 'Bibliografía',
+        'biblio_item': '<b>Autor:</b> %s, Año: %s, Título: %s, Pág.: %s, Fig.: %s',
+        'file_sheet': 'Ficha_material_lapideo.pdf',
+    },
+    'ca': {
+        'sheet_title': 'FITXA DE MATERIAL LAPIDI', 'site': 'Context', 'sheet_no': 'Núm. fitxa',
+        'place': 'Ubicació', 'material': 'Material', 'object': 'Objecte', 'typology': 'Tipologia',
+        'bed_lower': 'D (llit de posada)', 'bed_upper': "D (llit d'espera)", 'torus': 'Tor',
+        'thickness': 'Gruix', 'length': 'Longitud', 'width': 'Amplada', 'h': 'h',
+        'working': 'Treball i estat de conservació', 'comparisons': 'Paral·lels',
+        'chronology': 'Cronologia', 'compiler': 'Autor de la fitxa', 'description': 'Descripció',
+        'bibliography': 'Bibliografia',
+        'biblio_item': '<b>Autor:</b> %s, Any: %s, Títol: %s, Pàg.: %s, Fig.: %s',
+        'file_sheet': 'Fitxa_material_lapidi.pdf',
+    },
+    'ro': {
+        'sheet_title': 'FIȘA PIESEI LAPIDARE', 'site': 'Context', 'sheet_no': 'Nr. fișă',
+        'place': 'Localizare', 'material': 'Material', 'object': 'Obiect', 'typology': 'Tipologie',
+        'bed_lower': 'D (pat de așezare)', 'bed_upper': 'D (pat de așteptare)', 'torus': 'Tor',
+        'thickness': 'Grosime', 'length': 'Lungime', 'width': 'Lățime', 'h': 'h',
+        'working': 'Prelucrare și stare de conservare', 'comparisons': 'Analogii',
+        'chronology': 'Cronologie', 'compiler': 'Autorul fișei', 'description': 'Descriere',
+        'bibliography': 'Bibliografie',
+        'biblio_item': '<b>Autor:</b> %s, An: %s, Titlu: %s, Pag.: %s, Fig.: %s',
+        'file_sheet': 'Fisa_piese_lapidare.pdf',
+    },
+    'pt': {
+        'sheet_title': 'FICHA DE MATERIAL PÉTREO', 'site': 'Contexto', 'sheet_no': 'N.º ficha',
+        'place': 'Localização', 'material': 'Material', 'object': 'Objeto', 'typology': 'Tipologia',
+        'bed_lower': 'D (leito de assentamento)', 'bed_upper': 'D (leito de espera)', 'torus': 'Toro',
+        'thickness': 'Espessura', 'length': 'Comprimento', 'width': 'Largura', 'h': 'h',
+        'working': 'Talhe e estado de conservação', 'comparisons': 'Paralelos',
+        'chronology': 'Cronologia', 'compiler': 'Autor da ficha', 'description': 'Descrição',
+        'bibliography': 'Bibliografia',
+        'biblio_item': '<b>Autor:</b> %s, Ano: %s, Título: %s, Pág.: %s, Fig.: %s',
+        'file_sheet': 'Ficha_material_petreo.pdf',
+    },
+    'el': {
+        'sheet_title': 'ΔΕΛΤΙΟ ΛΙΘΙΝΟΥ ΕΥΡΗΜΑΤΟΣ', 'site': 'Συνάφεια', 'sheet_no': 'Αρ. δελτίου',
+        'place': 'Τοποθεσία', 'material': 'Υλικό', 'object': 'Αντικείμενο', 'typology': 'Τυπολογία',
+        'bed_lower': 'D (επιφάνεια έδρασης)', 'bed_upper': 'D (επιφάνεια αναμονής)', 'torus': 'Τόρος',
+        'thickness': 'Πάχος', 'length': 'Μήκος', 'width': 'Πλάτος', 'h': 'h',
+        'working': 'Κατεργασία και κατάσταση διατήρησης', 'comparisons': 'Παράλληλα',
+        'chronology': 'Χρονολόγηση', 'compiler': 'Συντάκτης', 'description': 'Περιγραφή',
+        'bibliography': 'Βιβλιογραφία',
+        'biblio_item': '<b>Συγγραφέας:</b> %s, Έτος: %s, Τίτλος: %s, Σελ.: %s, Εικ.: %s',
+        'file_sheet': 'Deltio_lithinon_evrimaton.pdf',
+    },
 }
 from .pyarchinit_OS_utility import *
 
@@ -597,6 +665,24 @@ class single_Invlap_pdf_sheet:
     def create_sheet_ar(self):
         return self._create_sheet_lang('ar')
 
+    def create_sheet_fr(self):
+        return self._create_sheet_lang('fr')
+
+    def create_sheet_es(self):
+        return self._create_sheet_lang('es')
+
+    def create_sheet_ca(self):
+        return self._create_sheet_lang('ca')
+
+    def create_sheet_ro(self):
+        return self._create_sheet_lang('ro')
+
+    def create_sheet_pt(self):
+        return self._create_sheet_lang('pt')
+
+    def create_sheet_el(self):
+        return self._create_sheet_lang('el')
+
     def _create_sheet_lang(self, lang):
         lang = label_lang(lang)
         T = INVLAP_LABELS[lang]
@@ -849,6 +935,24 @@ class generate_reperti_pdf:
 
     def build_Invlap_sheets_ar(self, records):
         self._build_Invlap_sheets_lang(records, 'ar')
+
+    def build_Invlap_sheets_fr(self, records):
+        self._build_Invlap_sheets_lang(records, 'fr')
+
+    def build_Invlap_sheets_es(self, records):
+        self._build_Invlap_sheets_lang(records, 'es')
+
+    def build_Invlap_sheets_ca(self, records):
+        self._build_Invlap_sheets_lang(records, 'ca')
+
+    def build_Invlap_sheets_ro(self, records):
+        self._build_Invlap_sheets_lang(records, 'ro')
+
+    def build_Invlap_sheets_pt(self, records):
+        self._build_Invlap_sheets_lang(records, 'pt')
+
+    def build_Invlap_sheets_el(self, records):
+        self._build_Invlap_sheets_lang(records, 'el')
 
     def _build_Invlap_sheets_lang(self, records, lang):
         lang = label_lang(lang)

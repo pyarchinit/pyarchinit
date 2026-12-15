@@ -5,6 +5,30 @@
 
 ---
 
+## [feat] - 2026-12-15 — PDF in francese, spagnolo, catalano, rumeno, portoghese e greco — 5.25.4-alpha
+
+#### Added / Aggiunto
+- **Etichette proprie in fr, es, ca, ro, pt, el** in tutte le schede ed elenchi PDF: prima uscivano in inglese (o erano copie inglesi con nome di file tradotto). Tabelle di etichette per lingua che guidano un'unica impaginazione, come per polacco e arabo; font Cambria (Helvetica non ha ș ț né il greco); nomi di file ASCII nella lingua (`Fisa_US`, `Deltio_SM`, `Ficha_UE`…).
+  - **US/USM**: scheda, allegato rapporti, elenco US, elenchi foto (sigla dell'unità da `UNIT_TYPE_ABBREV`: prima es/ca stampavano «UEM» per un record «US»); rapporti con i nomi di `RELATIONSHIPS` (prima fr/es avevano nomi diversi dall'interfaccia e il catalano usava quelli inglesi). Individui, Periodizzazione.
+  - **Reperti** (scheda, elenco, casse, foto, inventario, scheda A5), **Campioni**, **Documentazione**, **Lapidei**, **Tombe** (ro/pt/el ricevevano la scheda inglese: `tabs/Tomba.py` ora sceglie il builder della lingua).
+  - **Struttura** (scheda, elenco, scheda AR), **Fauna** (`tabs/Fauna.py` ora usa `pdf_builder`), **Ceramica**, **UT** (scheda, elenco, report di analisi; `ut_labels` completo in 11 lingue), **TMA** (scheda ICCD, elenco, etichette).
+- **Scheda TMA** con etichette proprie anche in inglese, tedesco e polacco (prima italiana).
+- **Ceramica**: elenchi foto e indice in tutte le 11 lingue (prima solo inglese); l'indice non si poteva generare (14 larghezze per 3 colonne).
+
+#### Fixed / Corretto
+- **Ceramica in italiano** usciva in inglese (`Pottery.pdf`): ora `Scheda_Ceramica.pdf` con etichette italiane.
+- **Valori con «<» o «&»** sparivano o rompevano il PDF in Fauna, Ceramica, Struttura, TMA e nel report di analisi UT; «None» non viene più stampato.
+- **Report di analisi UT** in inglese e tedesco con parole italiane («Comune», «punti», «Potenziale», «Rischio», «Nota»); piè di pagina italiano «Modulo di analisi UT».
+- **Scheda muraria**: le etichette verticali di due parole sovrapponevano una lettera («LITHICS ELEMENTS»); ora vanno a capo fra le parole in tutte le lingue.
+
+#### Known / Da sapere
+- Il numero di pagina segue la lingua di QGIS (`pdf_page_label`), non quella della scheda.
+- Termini da far rivedere a un archeologo madrelingua: sigla greca ΣΜ nei PDF ma ΣΕ in alcuni campi delle schede Campioni/Reperti; «Area» greca Τομέας/Περιοχή; spagnolo «Le se apoya» e catalano «S'recolza en» in `RELATIONSHIPS` (valori salvati nei database, non toccati); le traduzioni rumene dei file `.ts` hanno errori automatici («Înţelept» per Saggio), non seguiti nei PDF.
+- La scheda Ceramica italiana resta in Helvetica; l'esportazione della scheda Ceramica dalla finestra è ancora commentata.
+
+#### Verified / Verificato
+Per ogni esportazione testo prima/dopo in it/en/de/pl/ar: identico, salvo le correzioni volute qui sopra. Pagine guardate come immagine in tutte e sei le lingue (US ro/el, scheda muraria el, elenchi pt/el, Reperti el/ro, Campioni ro/ca, Tombe fr, UT el, TMA ro/en/pl/de, Struttura pt, Fauna ca, Ceramica el/ar, report UT es/de). Test: `groupA` 121, `groupB`/`tomba`, nuovo `test_pdf_languages_groupC.py` 83; suite 3160 passati.
+
 ## [feat] - 2026-12-15 — Arabo vero in tutti i PDF, correzioni UT e TMA — 5.25.3-alpha
 
 #### Added / Aggiunto

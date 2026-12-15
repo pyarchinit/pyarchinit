@@ -123,7 +123,9 @@ def test_ar_sheet_labels():
     assert all(set(v) == keys for v in ar.AR_LABELS.values())
     assert ar._labels("pl")["title"] == "KARTA STRUKTURY"
     assert ar._labels("fr")["title"] == "FICHE STRUCTURE"
-    assert ar._labels("el") is ar.AR_LABELS["en"] and ar._labels("ar") is ar.AR_LABELS["en"]
+    # English for a language without labels (Greek has its own since 15 Dec
+    # 2026) and for ar (Cambria: the Arabic labels need pdf_arabic)
+    assert ar._labels("xx") is ar.AR_LABELS["en"] and ar._labels("ar") is ar.AR_LABELS["en"]
     # escaped, so «<grób>» stays in the sheet
     assert ar.single_Struttura_AR_pdf_sheet(AR37).safe_str("a & <b>") == "a &amp; &lt;b&gt;"
 
@@ -193,7 +195,8 @@ def test_su_sheet_label_tables():
     en, pl = m._SU_SHEET_LABELS['en'], m._SU_SHEET_LABELS['pl']
     assert set(en) == set(pl)
     assert all(en[k] == k for k in en if k != "ELEVATION (drawing)") and en["ELEVATION (drawing)"] == "ELEVATION"
-    assert m._su_sheet_labels('pl_PL') is pl and m._su_sheet_labels('ro') is en
+    assert m._su_sheet_labels('pl_PL') is pl and m._su_sheet_labels('xx') is en
+    assert m._su_sheet_labels('ro_RO') is m._SU_SHEET_LABELS['ro']     # own labels since 15 Dec 2026
     assert m._vertical("SEQUENCE STRATIGRAPHIC").startswith("S<br/>E<br/>Q") and "E<br/><br/>S" in \
         m._vertical("SEQUENCE STRATIGRAPHIC")
     assert m._rapporti_i18n('pl')['title'].startswith('ZAŁĄCZNIK') and len(m._rapporti_i18n('pl')['labels']) == 10
@@ -624,3 +627,189 @@ def test_arabic_disabled_falls_back_to_english(home, monkeypatch):
     assert "PERIODIZATION FORM" in texts[6] and "LIST PERIODIZATION" in texts[7]
     sheet = us.single_US_pdf_sheet(_us("US"))
     assert "RESPONSIBLE INSTITUTION" in "\n".join(_texts(sheet.create_sheet_ar()))
+
+
+# --- fr, es, ca, ro, pt, el (15 Dec 2026): their own labels -------------------
+# Before, every SU, individual and periodization PDF of these six languages
+# printed the English labels (ro/pt/el everything, fr/es/ca all but the
+# photo list without thumbnails and the fr/es annex); the Catalan annex was
+# English, and the es/ca photo list called an Italian 'US' record «UEM».
+# The English layouts now take the language's labels; relation names are
+# those of RELATIONSHIPS, unit codes those of UNIT_TYPE_ABBREV.
+
+SIX = ["fr", "es", "ca", "ro", "pt", "el"]
+#: per language: a label of the SU sheet, of the masonry sheet, of the
+#: individual sheet, of the periodization sheet, file stems of the 8 exports
+SIX_EXPECTED = {
+    "fr": ("ORGANISME RESPONSABLE", "TYPE DE MAÇONNERIE", "FICHE INDIVIDU", "FICHE DE PÉRIODISATION",
+           ["Fiche_US", "Liste_US", "Liste_photos_miniatures", "Liste_photos", "Fiche_individu.pdf",
+            "Liste_individus.pdf", "Fiche_periodisation.pdf", "Liste_periodisation.pdf"]),
+    "es": ("DESCRIPCIÓN", "TIPO DE FÁBRICA", "FICHA DE INDIVIDUO", "FICHA DE PERIODIZACIÓN",
+           ["Ficha_UE", "Lista_UE", "Lista_fotos_miniaturas", "Lista_fotos", "Ficha_individuo.pdf",
+            "Lista_individuos.pdf", "Ficha_periodizacion.pdf", "Lista_periodizacion.pdf"]),
+    "ca": ("DESCRIPCIÓ", "TIPUS DE FÀBRICA", "FITXA D’INDIVIDU", "FITXA DE PERIODITZACIÓ",
+           ["Fitxa_UE", "Llista_UE", "Llista_fotos_miniatures", "Llista_fotos", "Fitxa_individu.pdf",
+            "Llista_individus.pdf", "Fitxa_perioditzacio.pdf", "Llista_perioditzacio.pdf"]),
+    "ro": ("DESCRIERE", "TIP DE ZIDĂRIE", "FIȘA INDIVIDULUI", "FIȘA DE PERIODIZARE",
+           ["Fisa_US", "Lista_US", "Lista_fotografii_miniaturi", "Lista_fotografii", "Fisa_individ.pdf",
+            "Lista_indivizi.pdf", "Fisa_periodizare.pdf", "Lista_periodizare.pdf"]),
+    "pt": ("DESCRIÇÃO", "TIPO DE ALVENARIA", "FICHA DE INDIVÍDUO", "FICHA DE PERIODIZAÇÃO",
+           ["Ficha_UE", "Lista_UE", "Lista_fotografias_miniaturas", "Lista_fotografias", "Ficha_individuo.pdf",
+            "Lista_individuos.pdf", "Ficha_periodizacao.pdf", "Lista_periodizacao.pdf"]),
+    "el": ("ΠΕΡΙΓΡΑΦΗ", "ΤΥΠΟΣ ΤΟΙΧΟΠΟΙΙΑΣ", "ΔΕΛΤΙΟ ΑΤΟΜΟΥ", "ΔΕΛΤΙΟ ΠΕΡΙΟΔΟΛΟΓΗΣΗΣ",
+           ["Deltio_SM", "Katalogos_SM", "Katalogos_fotografion_mikrografies", "Katalogos_fotografion",
+            "Deltio_atomou.pdf", "Katalogos_atomon.pdf", "Deltio_periodologisis.pdf",
+            "Katalogos_periodologisis.pdf"]),
+}
+#: English labels that must not be left in the six languages' PDFs (words
+#: shared with a language, as «DESCRIPTION» in French, are not listed)
+SIX_ENGLISH = ("RESPONSIBLE INSTITUTION", "SUPERINTENDENCE", "COVERED BY", "STATE OF PRESERVATION",
+               "TYPE OF MASONRY", "DATING ELEMENTS", "SCIENTIFIC HEAD", "SEQUENCE", "see annex",
+               "LIST OF STRATIGRAPHIC", "SU Definition", "Covered by", "Cutted by", "INDIVIDUAL FORM",
+               "INDIVIDUAL LIST", "Age min", "Filler", "PERIODIZATION FORM", "LIST PERIODIZATION",
+               "Start chronology", "Letteral datation")
+
+
+def _caps(lang, text):
+    """A relation name in capitals as the sheets print it (Greek capitals
+    without accents)."""
+    import unicodedata
+    text = text.upper()
+    if lang == "el":
+        text = unicodedata.normalize("NFC", unicodedata.normalize("NFD", text).replace("́", ""))
+    return text
+
+
+def test_six_language_label_tables():
+    try:
+        from modules.utility import pyarchinit_exp_USsheet_pdf as us
+        from modules.utility import pyarchinit_exp_Individui_pdf as ind
+        from modules.utility import pyarchinit_exp_Periodizzazionesheet_pdf as per
+        from modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS, UNIT_TYPE_ABBREV
+    except Exception as e:                          # noqa: BLE001
+        pytest.skip(str(e))
+    en = us._SU_SHEET_LABELS["en"]
+    for lang in SIX:
+        T = us._SU_SHEET_LABELS[lang]
+        assert set(T) == set(en), lang
+        rel = RELATIONSHIPS[lang]
+        # sheet and annex: connected, same as, covers … supports, in capitals
+        expected = tuple(_caps(lang, rel[i]) for i in (1, 0, 2, 3, 4, 5, 6, 7, 8, 9))
+        assert us._RAPPORTI_I18N[lang]["labels"] == expected, lang
+        assert tuple(T[k] for k in us._RAPPORTI_SHEET_KEYS) == expected, lang
+        # list: covers, covered by, cuts, cut by, fills, filled by, abuts, supports, same as, connected
+        assert us.US_index_pdf_sheet._TABLE_LABELS[lang][3:] == tuple(rel[i] for i in (2, 3, 6, 7, 4, 5, 8, 9, 0, 1))
+        su, wsu = UNIT_TYPE_ABBREV[lang]
+        assert us.US_index_pdf_sheet._TABLE_LABELS[lang][1] == su and su in T["NUMBER/SU CODE"], lang
+        assert su in us._RAPPORTI_I18N[lang]["title"], lang
+        assert us._unit_code(lang, "USM") == wsu and us._unit_code(lang, "US") == su
+        assert us._unit_code(lang, "WSU") == wsu and us._unit_code(lang, "USVs") == su
+        for labels in (ind.single_Individui_pdf_sheet.SHEET_LABELS, ind.Individui_index_pdf_sheet.TABLE_LABELS,
+                       per.single_Periodizzazione_pdf_sheet.SHEET_LABELS):
+            assert set(labels[lang]) == set(labels["en"]), lang
+        assert ind.single_Individui_pdf_sheet.SHEET_LABELS[lang]["su"] == su
+    # Romanian comma-below letters, not the cedilla look-alikes ş ţ
+    for lang in ("ro",):
+        assert not any(c in v for v in us._SU_SHEET_LABELS[lang].values() for c in "şţŞŢ")
+
+
+@pytest.mark.parametrize("lang", SIX)
+def test_six_languages_reach_their_builders(lang):
+    """The forms call ``*_lang``; ``pdf_builder`` picks ``name_<lang>``:
+    both reach the language's own builder, not the English one."""
+    try:
+        from modules.utility import pyarchinit_exp_USsheet_pdf as us
+        from modules.utility import pyarchinit_exp_Individui_pdf as ind
+        from modules.utility import pyarchinit_exp_Periodizzazionesheet_pdf as per
+        from modules.utility.pdf_lang_builder import pdf_builder
+    except Exception as e:                          # noqa: BLE001
+        pytest.skip(str(e))
+    for obj, names in ((us.generate_US_pdf(), ("build_US_sheets", "build_index_US", "build_index_Foto")),
+                       (ind.generate_pdf(), ("build_Individui_sheets", "build_index_individui")),
+                       (per.generate_Periodizzazione_pdf(), ("build_Periodizzazione_sheets",
+                                                             "build_index_Periodizzazione"))):
+        for name in names:
+            assert pdf_builder(obj, name, lang).__name__ == "%s_%s" % (name, lang)
+    assert us.generate_US_pdf._SHEET_SUFFIX[lang] == us.generate_US_pdf._LIST_SUFFIX[lang] == "_" + lang
+    assert lang in us.generate_US_pdf._FOTO_2_LOCALIZED or lang in ("fr", "es", "ca")
+
+
+@pytest.mark.parametrize("lang", SIX)
+def test_six_languages_pdfs_are_translated(home, monkeypatch, lang):
+    us = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    ind = _module("pyarchinit_exp_Individui_pdf", monkeypatch)
+    per = _module("pyarchinit_exp_Periodizzazionesheet_pdf", monkeypatch)
+    from modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS, UNIT_TYPE_ABBREV
+    sheet_label, masonry_label, ind_title, per_title, stems = SIX_EXPECTED[lang]
+    rel, (su, wsu) = RELATIONSHIPS[lang], UNIT_TYPE_ABBREV[lang]
+    logo = str(home / "pyarchinit_DB_folder" / "logo.jpg")
+    photos = [[PLT, "1", "10", "US", AMP, "33", logo], [PLT, "1", "11", "USM", "None", "34", logo]]
+    big = _us("US", rapporti=str([["Copre", str(n), "1", "S"] for n in range(100)]))
+    jobs = [
+        (us.generate_US_pdf(), lambda g: g.build_US_sheets_lang([_us("US"), _us("USM"), big], lang)),
+        (us.generate_US_pdf(), lambda g: g.build_index_US_lang([_us("US"), _us("USM")], PLT, lang)),
+        (us.generate_US_pdf(), lambda g: g.build_index_Foto_lang(photos, PLT, lang)),
+        (us.generate_US_pdf(), lambda g: g.build_index_Foto_2_lang(photos, PLT, lang)),
+        (ind.generate_pdf(), lambda g: g.build_Individui_sheets_lang([IND23, IND23_EMPTY], lang)),
+        (ind.generate_pdf(), lambda g: g.build_index_individui_lang([IND23, IND23_EMPTY], PLT, lang)),
+        (per.generate_Periodizzazione_pdf(), lambda g: g.build_Periodizzazione_sheets_lang([PER7, PER7_EMPTY], lang)),
+        (per.generate_Periodizzazione_pdf(),
+         lambda g: g.build_index_Periodizzazione_lang([PER7, PER7_EMPTY], PLT, lang)),
+    ]
+    texts = []
+    for (gen, fn), stem in zip(jobs, stems):
+        paths = _build(home, gen, fn)
+        assert [_stem(p.name) for p in paths] == [stem] and paths[0].name.isascii(), paths
+        assert not getattr(gen, "skipped_records", None)
+        texts.append(_pdf_text(paths))
+    sheet, su_list, photo_thumb, photo_list, ind_sheet, ind_list, per_sheet, per_list = texts
+    assert sheet_label in sheet and masonry_label in sheet
+    assert _caps(lang, rel[2]) in sheet and _caps(lang, rel[3]) in sheet          # covers, covered by
+    assert us._RAPPORTI_I18N[lang]["title"].split(" {us}")[0] in sheet          # the annex
+    assert rel[2] in su_list and rel[3] in su_list and su in su_list
+    for text in (photo_thumb, photo_list):
+        assert us._PHOTO_LABELS[lang][0] in text and us._PHOTO_LABELS[lang][2] in text
+        assert su in text and wsu in text                                      # 'US'/'USM' records
+    assert ind_title in ind_sheet and ind.single_Individui_pdf_sheet.SHEET_LABELS[lang]["filler"] in ind_sheet
+    assert ind.Individui_index_pdf_sheet.TABLE_LABELS[lang]["individual"] in ind_list
+    assert per_title in per_sheet and per.single_Periodizzazione_pdf_sheet.SHEET_LABELS[lang]["extended"] in per_list
+    every = "\n".join(texts)
+    left = [w for w in SIX_ENGLISH if w in every]
+    assert not left, left
+    assert not re.search(r"\b(Covers|Cuts|Fills|Abuts|Same as|Connected to)\b", every)
+
+
+def test_six_languages_fonts_have_their_letters(home, monkeypatch):
+    """Romanian ș ț and Greek are drawn in Cambria (Helvetica has neither):
+    pdftotext gives them back, so no glyph is missing."""
+    us = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    text = _pdf_text(_build(home, us.generate_US_pdf(), lambda g: g.build_US_sheets_lang([_us("US")], "ro")))
+    assert "INSTITUȚIA RESPONSABILĂ" in text and "ÎNCĂPERE" in text
+    paths = _build(home, us.generate_US_pdf(), lambda g: g.build_US_sheets_lang([_us("USM")], "el"))
+    assert "ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΗ ΑΞΙΟΠΙΣΤΙΑ" in _pdf_text(paths) and "Cambria" in _pdf_fonts(paths[0])
+
+
+def test_six_languages_vertical_labels_split_between_words(home, monkeypatch):
+    """A two-word vertical label (masonry sheet) is one word per run of lines
+    with a blank line between words: ReportLab overprinted the last letter of
+    the first word with the first of the second (English too, since 5.25.4)."""
+    m = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    cells = [c.text for row in m.single_US_pdf_sheet(_us("USM")).create_sheet_el()._cellvalues
+             for c in row if hasattr(c, "text")]
+    assert "<b>ΛΙΘΙΝΑ<br/><br/>ΣΤΟΙΧΕΙΑ</b>" in cells and "<b>ΣΥΝΔΕΤΙΚΟ<br/><br/>ΥΛΙΚΟ</b>" in cells
+    cells = [c.text for row in m.single_US_pdf_sheet(_us("USM")).create_sheet_en()._cellvalues
+             for c in row if hasattr(c, "text")]
+    assert "<b>LITHICS<br/><br/>ELEMENTS</b>" in cells
+
+
+def test_period_sheet_narrow_cells_fit(home, monkeypatch):
+    """«Perioadă» and «Περίοδος» are wider than the 50 pt period column at
+    10 pt: those two labels are drawn at 9 pt, English and Polish unchanged."""
+    per = _module("pyarchinit_exp_Periodizzazionesheet_pdf", monkeypatch)
+
+    def period_cell(lang):
+        t = per.single_Periodizzazione_pdf_sheet(PER7).create_sheet_en(lang)
+        return t._cellvalues[1][8]
+    assert period_cell("ro").style.fontSize == 9 and period_cell("el").style.fontSize == 9
+    assert period_cell("en").style.fontSize == 10 and period_cell("pl").style.fontSize == 10
+    assert period_cell("fr").style.fontSize == 10

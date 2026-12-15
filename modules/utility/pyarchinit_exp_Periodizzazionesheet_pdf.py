@@ -127,6 +127,32 @@ class NumberedCanvas_Periodizzazionesheet(canvas.Canvas):
                              page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
+# Labels of the periodization sheet and list in French, Spanish, Catalan,
+# Romanian, Portuguese and Greek (15 Dec 2026; they printed the English
+# ones). Words of the form's messages (tabs/Periodizzazione.py: «fiches de
+# périodisation», «fișe de periodizare», «δελτία περιοδολόγησης»…).
+_SIX_SHEET_LABELS = {
+    'fr': {"title": "FICHE DE PÉRIODISATION", "site": "Site", "period": "Période", "phase": "Phase",
+           "chronology": "CHRONOLOGIE", "start": "Chronologie initiale", "final": "Chronologie finale",
+           "extended": "Datation détaillée", "description": "Description"},
+    'es': {"title": "FICHA DE PERIODIZACIÓN", "site": "Sitio", "period": "Periodo", "phase": "Fase",
+           "chronology": "CRONOLOGÍA", "start": "Cronología inicial", "final": "Cronología final",
+           "extended": "Datación extendida", "description": "Descripción"},
+    'ca': {"title": "FITXA DE PERIODITZACIÓ", "site": "Jaciment", "period": "Període", "phase": "Fase",
+           "chronology": "CRONOLOGIA", "start": "Cronologia inicial", "final": "Cronologia final",
+           "extended": "Datació estesa", "description": "Descripció"},
+    'ro': {"title": "FIȘA DE PERIODIZARE", "site": "Sit", "period": "Perioadă", "phase": "Fază",
+           "chronology": "CRONOLOGIE", "start": "Cronologie inițială", "final": "Cronologie finală",
+           "extended": "Datare extinsă", "description": "Descriere"},
+    'pt': {"title": "FICHA DE PERIODIZAÇÃO", "site": "Sítio", "period": "Período", "phase": "Fase",
+           "chronology": "CRONOLOGIA", "start": "Cronologia inicial", "final": "Cronologia final",
+           "extended": "Datação extensa", "description": "Descrição"},
+    'el': {"title": "ΔΕΛΤΙΟ ΠΕΡΙΟΔΟΛΟΓΗΣΗΣ", "site": "Θέση", "period": "Περίοδος", "phase": "Φάση",
+           "chronology": "ΧΡΟΝΟΛΟΓΙΑ", "start": "Αρχική χρονολογία", "final": "Τελική χρονολογία",
+           "extended": "Αναλυτική χρονολόγηση", "description": "Περιγραφή"},
+}
+
+
 class Periodizzazione_index_pdf_sheet(object):
     def __init__(self, data):
         self.periodo = data[1]  # 1 - periodo
@@ -261,6 +287,42 @@ class Periodizzazione_index_pdf_sheet(object):
                 cell("Chronologia początkowa", self.cron_iniziale),
                 cell("Chronologia końcowa", self.cron_finale),
                 cell("Datowanie rozszerzone", self.datazione_estesa)]
+
+    def _table_six(self, lang):
+        """Columns of the fr/es/ca/ro/pt/el list (15 Dec 2026; English
+        before): the English layout with the words of their sheet."""
+        L = _SIX_SHEET_LABELS[lang]
+        styNormal = getSampleStyleSheet()['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ș ț and no Greek
+        styNormal.spaceBefore = 20
+        styNormal.spaceAfter = 20
+        styNormal.alignment = 0  # LEFT
+        styNormal.fontSize = 7
+
+        def cell(key, value):
+            text = '' if value is None or str(value) == 'None' else _esc(value)
+            return Paragraph("<b>%s</b><br/>" % L[key] + text, styNormal)
+
+        return [cell("period", self.periodo), cell("phase", self.fase), cell("start", self.cron_iniziale),
+                cell("final", self.cron_finale), cell("extended", self.datazione_estesa)]
+
+    def getTable_fr(self):
+        return self._table_six('fr')
+
+    def getTable_es(self):
+        return self._table_six('es')
+
+    def getTable_ca(self):
+        return self._table_six('ca')
+
+    def getTable_ro(self):
+        return self._table_six('ro')
+
+    def getTable_pt(self):
+        return self._table_six('pt')
+
+    def getTable_el(self):
+        return self._table_six('el')
 
     #: Arabic list columns (labels of SHEET_LABELS['ar']), widths of the
     #: English list; the row is right to left
@@ -516,6 +578,26 @@ class single_Periodizzazione_pdf_sheet(object):
                "final": "التسلسل الزمني النهائي", "extended": "التأريخ الموسع",
                "description": "الوصف"},
     }
+    SHEET_LABELS.update(_SIX_SHEET_LABELS)
+
+    # fr, es, ca, ro, pt, el (15 Dec 2026; English before)
+    def create_sheet_fr(self):
+        return self.create_sheet_en('fr')
+
+    def create_sheet_es(self):
+        return self.create_sheet_en('es')
+
+    def create_sheet_ca(self):
+        return self.create_sheet_en('ca')
+
+    def create_sheet_ro(self):
+        return self.create_sheet_en('ro')
+
+    def create_sheet_pt(self):
+        return self.create_sheet_en('pt')
+
+    def create_sheet_el(self):
+        return self.create_sheet_en('el')
 
     def create_sheet_pl(self):
         return self.create_sheet_en('pl')
@@ -570,8 +652,16 @@ class single_Periodizzazione_pdf_sheet(object):
 
         # 1 row
         sito = Paragraph("<b>%s</b><br/>" % L["site"] + _esc(self.sito), styNormal)
-        periodo = Paragraph("<b>%s</b><br/>" % L["period"] + _esc(self.periodo), styNormal)
-        fase = Paragraph("<b>%s</b><br/>" % L["phase"] + _esc(self.fase), styNormal)
+        # period and phase are one 50 pt column each (38 pt of text): a label
+        # wider than that («Perioadă», «Περίοδος») is drawn 1 pt smaller
+        # instead of being broken inside the word (15 Dec 2026)
+        def narrow(label):
+            if max(pdfmetrics.stringWidth(w, styNormal.fontName, styNormal.fontSize) for w in label.split()) <= 38:
+                return styNormal
+            return ParagraphStyle('per_narrow', parent=styNormal, fontSize=styNormal.fontSize - 1,
+                                  leading=styNormal.leading - 1)
+        periodo = Paragraph("<b>%s</b><br/>" % L["period"] + _esc(self.periodo), narrow(L["period"]))
+        fase = Paragraph("<b>%s</b><br/>" % L["phase"] + _esc(self.fase), narrow(L["phase"]))
 
         # 2 row
         cronologia = Paragraph("<b>%s</b><br/>" % L["chronology"], styNormal)
@@ -711,7 +801,9 @@ class generate_Periodizzazione_pdf(object):
             elements.append(single_periodizzazione_sheet.create_sheet_en(lang))
             elements.append(PageBreak())
         name = {'en': 'form_Periodization.pdf', 'pl': 'Karta_periodyzacji.pdf',
-                'ar': 'Periodization_form_ar.pdf'}[lang]
+                'ar': 'Periodization_form_ar.pdf', 'fr': 'Fiche_periodisation.pdf',
+                'es': 'Ficha_periodizacion.pdf', 'ca': 'Fitxa_perioditzacio.pdf', 'ro': 'Fisa_periodizare.pdf',
+                'pt': 'Ficha_periodizacao.pdf', 'el': 'Deltio_periodologisis.pdf'}[lang]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -826,6 +918,19 @@ class generate_Periodizzazione_pdf(object):
                'Wykaz_periodyzacji.pdf'),
         'ar': ("<b>قائمة التحقيب الزمني</b><br/><b>الموقع: %s، التاريخ: %s</b>", 'getTable_ar',
                'Periodization_list_ar.pdf'),
+        # 15 Dec 2026 (English before)
+        'fr': ("<b>LISTE DE PÉRIODISATION</b><br/><b>Site: %s, Date: %s</b>", 'getTable_fr',
+               'Liste_periodisation.pdf'),
+        'es': ("<b>LISTA DE PERIODIZACIÓN</b><br/><b>Sitio: %s, Fecha: %s</b>", 'getTable_es',
+               'Lista_periodizacion.pdf'),
+        'ca': ("<b>LLISTA DE PERIODITZACIÓ</b><br/><b>Jaciment: %s, Data: %s</b>", 'getTable_ca',
+               'Llista_perioditzacio.pdf'),
+        'ro': ("<b>LISTA DE PERIODIZARE</b><br/><b>Sit: %s, Data: %s</b>", 'getTable_ro',
+               'Lista_periodizare.pdf'),
+        'pt': ("<b>LISTA DE PERIODIZAÇÃO</b><br/><b>Sítio: %s, Data: %s</b>", 'getTable_pt',
+               'Lista_periodizacao.pdf'),
+        'el': ("<b>ΚΑΤΑΛΟΓΟΣ ΠΕΡΙΟΔΟΛΟΓΗΣΗΣ</b><br/><b>Θέση: %s, Ημερομηνία: %s</b>", 'getTable_el',
+               'Katalogos_periodologisis.pdf'),
     }
 
     def build_index_Periodizzazione_pl(self, records, sito):
@@ -833,6 +938,43 @@ class generate_Periodizzazione_pdf(object):
 
     def build_index_Periodizzazione_ar(self, records, sito):
         return self.build_index_Periodizzazione_en(records, sito, 'ar')
+
+    # fr, es, ca, ro, pt, el (15 Dec 2026): the English layout with their labels
+    def build_Periodizzazione_sheets_fr(self, records):
+        return self.build_Periodizzazione_sheets_en(records, 'fr')
+
+    def build_Periodizzazione_sheets_es(self, records):
+        return self.build_Periodizzazione_sheets_en(records, 'es')
+
+    def build_Periodizzazione_sheets_ca(self, records):
+        return self.build_Periodizzazione_sheets_en(records, 'ca')
+
+    def build_Periodizzazione_sheets_ro(self, records):
+        return self.build_Periodizzazione_sheets_en(records, 'ro')
+
+    def build_Periodizzazione_sheets_pt(self, records):
+        return self.build_Periodizzazione_sheets_en(records, 'pt')
+
+    def build_Periodizzazione_sheets_el(self, records):
+        return self.build_Periodizzazione_sheets_en(records, 'el')
+
+    def build_index_Periodizzazione_fr(self, records, sito):
+        return self.build_index_Periodizzazione_en(records, sito, 'fr')
+
+    def build_index_Periodizzazione_es(self, records, sito):
+        return self.build_index_Periodizzazione_en(records, sito, 'es')
+
+    def build_index_Periodizzazione_ca(self, records, sito):
+        return self.build_index_Periodizzazione_en(records, sito, 'ca')
+
+    def build_index_Periodizzazione_ro(self, records, sito):
+        return self.build_index_Periodizzazione_en(records, sito, 'ro')
+
+    def build_index_Periodizzazione_pt(self, records, sito):
+        return self.build_index_Periodizzazione_en(records, sito, 'pt')
+
+    def build_index_Periodizzazione_el(self, records, sito):
+        return self.build_index_Periodizzazione_en(records, sito, 'el')
 
     def build_index_Periodizzazione_en(self, records, sito, lang='en'):
         lang = _label_lang(lang)
@@ -899,7 +1041,8 @@ class generate_Periodizzazione_pdf(object):
     # One entry point per export, for every UI language (14 Dec 2026):
     # it/de/en layouts, Polish labels on the English one; English for the
     # other languages.
-    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl', 'ar': '_ar'}
+    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl', 'ar': '_ar', 'fr': '_fr', 'es': '_es',
+                    'ca': '_ca', 'ro': '_ro', 'pt': '_pt', 'el': '_el'}
 
     def _suffix(self, lang):
         return self._LANG_SUFFIX.get(str(lang or 'en')[:2].lower(), '_en')

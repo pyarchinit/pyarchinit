@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-UT Analysis Labels - 8-language support for archaeological potential and risk analysis.
+UT Analysis Labels - 11-language support for archaeological potential and risk analysis.
 
 Supported languages:
 - IT: Italian
@@ -12,6 +12,7 @@ Supported languages:
 - AR: Arabic
 - CA: Catalan
 - PL: Polish (14 Dec 2026)
+- RO: Romanian, PT: Portuguese, EL: Greek (15 Dec 2026)
 
 Created for PyArchInit QGIS Plugin
 """
@@ -928,13 +929,13 @@ class UTAnalysisLabels:
         Get all labels for a specific language.
 
         Args:
-            lang: Language code (IT, EN, DE, ES, FR, AR, CA, PL)
+            lang: Language code (IT, EN, DE, ES, FR, AR, CA, PL, RO, PT, EL)
 
         Returns:
             Dictionary containing all label categories for the language
         """
         lang = lang.upper() if lang else 'IT'
-        if lang not in ['IT', 'EN', 'DE', 'ES', 'FR', 'AR', 'CA', 'PL']:
+        if lang not in ['IT', 'EN', 'DE', 'ES', 'FR', 'AR', 'CA', 'PL', 'RO', 'PT', 'EL']:
             lang = 'EN'  # Default to English for unknown languages
 
         return {
@@ -975,3 +976,311 @@ class UTAnalysisLabels:
             return levels['high']
         else:
             return levels['very_high']
+
+
+# =========================================================================
+# Romanian, Portuguese and Greek (15 Dec 2026): until then these three got
+# the English report. French, Spanish and Catalan get the words their report
+# printed in Italian or English («punti», «Comune», «Provincia», «Potenziale»,
+# «Rischio», «Nota», the map titles and the footer).
+# =========================================================================
+_LANGS_2026_12_15 = {
+    'HEADERS': {
+        'RO': {
+            'title': 'Analiza potențialului și riscului arheologic',
+            'potential_section': 'Potențial arheologic',
+            'risk_section': 'Risc arheologic',
+            'heatmap_section': 'Generarea hărților de densitate',
+            'methodology': 'Metodologie',
+            'results': 'Rezultate',
+            'recommendations': 'Recomandări',
+            'factors_breakdown': 'Detalierea factorilor',
+            'data_sources': 'Surse de date',
+            'export_options': 'Opțiuni de export',
+        },
+        'PT': {
+            'title': 'Análise do Potencial e Risco Arqueológico',
+            'potential_section': 'Potencial arqueológico',
+            'risk_section': 'Risco arqueológico',
+            'heatmap_section': 'Geração de mapas de calor',
+            'methodology': 'Metodologia',
+            'results': 'Resultados',
+            'recommendations': 'Recomendações',
+            'factors_breakdown': 'Detalhe dos fatores',
+            'data_sources': 'Fontes de dados',
+            'export_options': 'Opções de exportação',
+        },
+        'EL': {
+            'title': 'Ανάλυση αρχαιολογικού δυναμικού και κινδύνου',
+            'potential_section': 'Αρχαιολογικό δυναμικό',
+            'risk_section': 'Αρχαιολογικός κίνδυνος',
+            'heatmap_section': 'Δημιουργία θερμικών χαρτών',
+            'methodology': 'Μεθοδολογία',
+            'results': 'Αποτελέσματα',
+            'recommendations': 'Συστάσεις',
+            'factors_breakdown': 'Ανάλυση παραγόντων',
+            'data_sources': 'Πηγές δεδομένων',
+            'export_options': 'Επιλογές εξαγωγής',
+        },
+    },
+    'POTENTIAL_FACTORS': {
+        'RO': {
+            'site_proximity': 'Proximitatea siturilor cunoscute',
+            'site_proximity_desc': 'Distanța față de siturile arheologice cunoscute din zonă',
+            'find_density': 'Densitatea materialelor',
+            'find_density_desc': 'Numărul de materiale pe metru pătrat și concentrările',
+            'environmental': 'Factori de mediu',
+            'environmental_desc': 'Panta terenului, vizibilitatea, utilizarea terenului',
+            'chronology': 'Cronologie/Perioade',
+            'chronology_desc': 'Fiabilitatea datării și fazele cronologice',
+            'structure_presence': 'Prezența structurilor',
+            'structure_presence_desc': 'Amplasarea structurilor arheologice din apropiere',
+        },
+        'PT': {
+            'site_proximity': 'Proximidade de sítios conhecidos',
+            'site_proximity_desc': 'Distância aos sítios arqueológicos conhecidos na área',
+            'find_density': 'Densidade de achados',
+            'find_density_desc': 'Número de achados por metro quadrado e concentrações',
+            'environmental': 'Fatores ambientais',
+            'environmental_desc': 'Declive do terreno, visibilidade, uso do solo',
+            'chronology': 'Cronologia/Períodos',
+            'chronology_desc': 'Fiabilidade da datação e fases cronológicas',
+            'structure_presence': 'Presença de estruturas',
+            'structure_presence_desc': 'Localização de estruturas arqueológicas próximas',
+        },
+        'EL': {
+            'site_proximity': 'Εγγύτητα σε γνωστές θέσεις',
+            'site_proximity_desc': 'Απόσταση από γνωστές αρχαιολογικές θέσεις της περιοχής',
+            'find_density': 'Πυκνότητα ευρημάτων',
+            'find_density_desc': 'Αριθμός ευρημάτων ανά τετραγωνικό μέτρο και συγκεντρώσεις',
+            'environmental': 'Περιβαλλοντικοί παράγοντες',
+            'environmental_desc': 'Κλίση εδάφους, ορατότητα, χρήση γης',
+            'chronology': 'Χρονολόγηση/Περίοδοι',
+            'chronology_desc': 'Αξιοπιστία χρονολόγησης και χρονολογικές φάσεις',
+            'structure_presence': 'Παρουσία κατασκευών',
+            'structure_presence_desc': 'Θέση αρχαιολογικών κατασκευών σε κοντινή απόσταση',
+        },
+    },
+    'RISK_FACTORS': {
+        'RO': {
+            'urban_development': 'Dezvoltare urbană',
+            'urban_development_desc': 'Proximitatea zonelor urbanizate și a proiectelor de construcție',
+            'natural_erosion': 'Eroziune naturală',
+            'natural_erosion_desc': 'Risc de eroziune din pantă, drenaj, intemperii',
+            'agricultural_activity': 'Activitate agricolă',
+            'agricultural_activity_desc': 'Intensitatea lucrărilor agricole și a arăturilor adânci',
+            'conservation_state': 'Stare de conservare',
+            'conservation_state_desc': 'Starea actuală a depozitelor arheologice',
+            'discovery_probability': 'Probabilitatea descoperirii',
+            'discovery_probability_desc': 'Probabilitatea de a găsi alte vestigii arheologice',
+        },
+        'PT': {
+            'urban_development': 'Desenvolvimento urbano',
+            'urban_development_desc': 'Proximidade a áreas urbanizadas e projetos de construção',
+            'natural_erosion': 'Erosão natural',
+            'natural_erosion_desc': 'Risco de erosão por declive, drenagem, intempérie',
+            'agricultural_activity': 'Atividade agrícola',
+            'agricultural_activity_desc': 'Intensidade dos trabalhos agrícolas e das lavras profundas',
+            'conservation_state': 'Estado de conservação',
+            'conservation_state_desc': 'Condição atual dos depósitos arqueológicos',
+            'discovery_probability': 'Probabilidade de descoberta',
+            'discovery_probability_desc': 'Probabilidade de encontrar outros vestígios arqueológicos',
+        },
+        'EL': {
+            'urban_development': 'Αστική ανάπτυξη',
+            'urban_development_desc': 'Εγγύτητα σε αστικοποιημένες περιοχές και κατασκευαστικά έργα',
+            'natural_erosion': 'Φυσική διάβρωση',
+            'natural_erosion_desc': 'Κίνδυνος διάβρωσης από κλίση, αποστράγγιση, αποσάθρωση',
+            'agricultural_activity': 'Γεωργική δραστηριότητα',
+            'agricultural_activity_desc': 'Ένταση γεωργικών εργασιών και βαθιάς άροσης',
+            'conservation_state': 'Κατάσταση διατήρησης',
+            'conservation_state_desc': 'Τρέχουσα κατάσταση των αρχαιολογικών αποθέσεων',
+            'discovery_probability': 'Πιθανότητα εντοπισμού',
+            'discovery_probability_desc': 'Πιθανότητα εντοπισμού πρόσθετων αρχαιολογικών καταλοίπων',
+        },
+    },
+    'HEATMAP_METHODS': {
+        'RO': {
+            'kde': 'Estimarea densității kernel (KDE)',
+            'kde_desc': 'Creează o suprafață continuă netedă pe baza densității punctelor',
+            'idw': 'Ponderarea inversă a distanței (IDW)',
+            'idw_desc': 'Interpolează valorile folosind o medie ponderată cu distanța',
+            'grid': 'Agregare pe grilă',
+            'grid_desc': 'Împarte zona în celule și agregă valorile pe fiecare celulă',
+            'cell_size': 'Dimensiunea celulei (m)',
+            'bandwidth': 'Lățime de bandă',
+            'power': 'Putere',
+            'search_radius': 'Raza de căutare (m)',
+        },
+        'PT': {
+            'kde': 'Estimativa de densidade kernel (KDE)',
+            'kde_desc': 'Cria uma superfície contínua suave com base na densidade de pontos',
+            'idw': 'Ponderação pelo inverso da distância (IDW)',
+            'idw_desc': 'Interpola valores usando uma média ponderada pela distância',
+            'grid': 'Agregação em grelha',
+            'grid_desc': 'Divide a área em células e agrega os valores por célula',
+            'cell_size': 'Tamanho da célula (m)',
+            'bandwidth': 'Largura de banda',
+            'power': 'Potência',
+            'search_radius': 'Raio de pesquisa (m)',
+        },
+        'EL': {
+            'kde': 'Εκτίμηση πυκνότητας πυρήνα (KDE)',
+            'kde_desc': 'Δημιουργεί λεία συνεχή επιφάνεια με βάση την πυκνότητα των σημείων',
+            'idw': 'Στάθμιση αντίστροφης απόστασης (IDW)',
+            'idw_desc': 'Παρεμβάλλει τιμές με σταθμισμένο κατά απόσταση μέσο όρο',
+            'grid': 'Συνάθροιση σε κάνναβο',
+            'grid_desc': 'Διαιρεί την περιοχή σε κελιά και συναθροίζει τις τιμές ανά κελί',
+            'cell_size': 'Μέγεθος κελιού (m)',
+            'bandwidth': 'Εύρος ζώνης',
+            'power': 'Εκθέτης',
+            'search_radius': 'Ακτίνα αναζήτησης (m)',
+        },
+    },
+    'SCORE_LEVELS': {
+        'RO': {
+            'very_low': 'Foarte scăzut', 'low': 'Scăzut', 'medium': 'Mediu', 'high': 'Ridicat',
+            'very_high': 'Foarte ridicat', 'score': 'Scor', 'weight': 'Pondere', 'contribution': 'Contribuție',
+            'total': 'Total', 'factor': 'Factor', 'points': 'puncte',
+        },
+        'PT': {
+            'very_low': 'Muito baixo', 'low': 'Baixo', 'medium': 'Médio', 'high': 'Alto',
+            'very_high': 'Muito alto', 'score': 'Pontuação', 'weight': 'Peso', 'contribution': 'Contribuição',
+            'total': 'Total', 'factor': 'Fator', 'points': 'pontos',
+        },
+        'EL': {
+            'very_low': 'Πολύ χαμηλό', 'low': 'Χαμηλό', 'medium': 'Μέτριο', 'high': 'Υψηλό',
+            'very_high': 'Πολύ υψηλό', 'score': 'Βαθμολογία', 'weight': 'Βάρος', 'contribution': 'Συνεισφορά',
+            'total': 'Σύνολο', 'factor': 'Παράγοντας', 'points': 'μονάδες',
+        },
+        'IT': {'factor': 'Fattore', 'points': 'punti'},
+        'EN': {'factor': 'Factor', 'points': 'points'},
+        'DE': {'factor': 'Faktor', 'points': 'Punkte'},
+        'FR': {'factor': 'Facteur', 'points': 'points'},
+        'ES': {'factor': 'Factor', 'points': 'puntos'},
+        'CA': {'factor': 'Factor', 'points': 'punts'},
+    },
+    'UI_LABELS': {
+        'RO': {
+            'calculate_analysis': 'Calculează analiza', 'calculating': 'Se calculează...',
+            'generate_heatmap': 'Generează harta de densitate', 'generating': 'Se generează...',
+            'export_pdf': 'Exportă raportul PDF', 'export_raster': 'Exportă rasterul',
+            'preview': 'Previzualizare', 'select_method': 'Selectează metoda',
+            'analysis_date': 'Data analizei', 'analysis_method': 'Metoda de analiză',
+            'no_data': 'Nu există date disponibile', 'error': 'Eroare', 'success': 'Succes',
+            'warning': 'Avertisment', 'save_results': 'Salvează rezultatele',
+            'load_results': 'Încarcă rezultatele', 'reset': 'Resetează', 'close': 'Închide',
+            'apply': 'Aplică', 'cancel': 'Anulează',
+        },
+        'PT': {
+            'calculate_analysis': 'Calcular análise', 'calculating': 'A calcular...',
+            'generate_heatmap': 'Gerar mapa de calor', 'generating': 'A gerar...',
+            'export_pdf': 'Exportar relatório PDF', 'export_raster': 'Exportar raster',
+            'preview': 'Pré-visualização', 'select_method': 'Selecionar método',
+            'analysis_date': 'Data da análise', 'analysis_method': 'Método de análise',
+            'no_data': 'Sem dados disponíveis', 'error': 'Erro', 'success': 'Sucesso',
+            'warning': 'Aviso', 'save_results': 'Guardar resultados',
+            'load_results': 'Carregar resultados', 'reset': 'Repor', 'close': 'Fechar',
+            'apply': 'Aplicar', 'cancel': 'Cancelar',
+        },
+        'EL': {
+            'calculate_analysis': 'Υπολογισμός ανάλυσης', 'calculating': 'Υπολογισμός...',
+            'generate_heatmap': 'Δημιουργία θερμικού χάρτη', 'generating': 'Δημιουργία...',
+            'export_pdf': 'Εξαγωγή αναφοράς PDF', 'export_raster': 'Εξαγωγή raster',
+            'preview': 'Προεπισκόπηση', 'select_method': 'Επιλογή μεθόδου',
+            'analysis_date': 'Ημερομηνία ανάλυσης', 'analysis_method': 'Μέθοδος ανάλυσης',
+            'no_data': 'Δεν υπάρχουν διαθέσιμα δεδομένα', 'error': 'Σφάλμα', 'success': 'Επιτυχία',
+            'warning': 'Προειδοποίηση', 'save_results': 'Αποθήκευση αποτελεσμάτων',
+            'load_results': 'Φόρτωση αποτελεσμάτων', 'reset': 'Επαναφορά', 'close': 'Κλείσιμο',
+            'apply': 'Εφαρμογή', 'cancel': 'Ακύρωση',
+        },
+    },
+    'METHODOLOGY': {
+        'RO': {
+            'potential_intro': 'Potențialul arheologic este calculat cu un sistem de punctaj ponderat (0-100) bazat pe cinci factori-cheie:',
+            'risk_intro': 'Riscul arheologic este evaluat luând în considerare amenințările la adresa patrimoniului arheologic, cu un sistem de punctaj ponderat (0-100):',
+            'kde_methodology': 'Estimarea densității kernel (KDE) folosește o funcție gaussiană pentru a crea o suprafață continuă de densitate din punctele de eșantionare. Metoda este ideală pentru vizualizarea distribuției spațiale a descoperirilor.',
+            'idw_methodology': 'Ponderarea inversă a distanței (IDW) interpolează valorile pornind de la ipoteza că punctele mai apropiate au o influență mai mare asupra valorii estimate. Este utilă mai ales pentru interpolarea valorilor cunoscute.',
+            'grid_methodology': 'Agregarea pe grilă împarte zona de studiu în celule regulate și calculează statistici agregate (medie, sumă, număr) pentru fiecare celulă. Este metoda cea mai simplă și mai intuitivă.',
+            'data_quality_note': 'Calitatea rezultatelor depinde de completitudinea și acuratețea datelor de intrare. Se recomandă verificarea datelor înainte de analiză.',
+            'potential_label': 'Potențial',
+            'risk_label': 'Risc',
+            'note_label': 'Notă',
+        },
+        'PT': {
+            'potential_intro': 'O potencial arqueológico é calculado com um sistema de pontuação ponderada (0-100) baseado em cinco fatores-chave:',
+            'risk_intro': 'O risco arqueológico é avaliado considerando as ameaças ao património arqueológico com um sistema de pontuação ponderada (0-100):',
+            'kde_methodology': 'A estimativa de densidade kernel (KDE) usa uma função gaussiana para criar uma superfície contínua de densidade a partir dos pontos de amostragem. Este método é ideal para visualizar a distribuição espacial dos achados.',
+            'idw_methodology': 'A ponderação pelo inverso da distância (IDW) interpola valores partindo do princípio de que os pontos mais próximos têm maior influência no valor estimado. É particularmente útil para interpolar valores conhecidos.',
+            'grid_methodology': 'A agregação em grelha divide a área de estudo em células regulares e calcula estatísticas agregadas (média, soma, contagem) para cada célula. É o método mais simples e intuitivo.',
+            'data_quality_note': 'A qualidade dos resultados depende da completude e exatidão dos dados de entrada. Recomenda-se verificar os dados antes da análise.',
+            'potential_label': 'Potencial',
+            'risk_label': 'Risco',
+            'note_label': 'Nota',
+        },
+        'EL': {
+            'potential_intro': 'Το αρχαιολογικό δυναμικό υπολογίζεται με σύστημα σταθμισμένης βαθμολόγησης (0-100) με βάση πέντε βασικούς παράγοντες:',
+            'risk_intro': 'Ο αρχαιολογικός κίνδυνος αξιολογείται λαμβάνοντας υπόψη τις απειλές για την αρχαιολογική κληρονομιά με σύστημα σταθμισμένης βαθμολόγησης (0-100):',
+            'kde_methodology': 'Η εκτίμηση πυκνότητας πυρήνα (KDE) χρησιμοποιεί γκαουσιανή συνάρτηση για να δημιουργήσει συνεχή επιφάνεια πυκνότητας από τα σημεία δειγματοληψίας. Η μέθοδος είναι ιδανική για την απεικόνιση της χωρικής κατανομής των ευρημάτων.',
+            'idw_methodology': 'Η στάθμιση αντίστροφης απόστασης (IDW) παρεμβάλλει τιμές με την παραδοχή ότι τα πλησιέστερα σημεία επηρεάζουν περισσότερο την εκτιμώμενη τιμή. Είναι ιδιαίτερα χρήσιμη για την παρεμβολή γνωστών τιμών.',
+            'grid_methodology': 'Η συνάθροιση σε κάνναβο διαιρεί την περιοχή μελέτης σε κανονικά κελιά και υπολογίζει συγκεντρωτικά στατιστικά (μέσος όρος, άθροισμα, πλήθος) για κάθε κελί. Είναι η απλούστερη και πιο εύληπτη μέθοδος.',
+            'data_quality_note': 'Η ποιότητα των αποτελεσμάτων εξαρτάται από την πληρότητα και την ακρίβεια των δεδομένων εισόδου. Συνιστάται έλεγχος των δεδομένων πριν από την ανάλυση.',
+            'potential_label': 'Δυναμικό',
+            'risk_label': 'Κίνδυνος',
+            'note_label': 'Σημείωση',
+        },
+        'IT': {'potential_label': 'Potenziale', 'risk_label': 'Rischio', 'note_label': 'Nota'},
+        'EN': {'potential_label': 'Potential', 'risk_label': 'Risk', 'note_label': 'Note'},
+        'DE': {'potential_label': 'Potenzial', 'risk_label': 'Risiko', 'note_label': 'Hinweis'},
+        'FR': {'potential_label': 'Potentiel', 'risk_label': 'Risque', 'note_label': 'Note'},
+        'ES': {'potential_label': 'Potencial', 'risk_label': 'Riesgo', 'note_label': 'Nota'},
+        'CA': {'potential_label': 'Potencial', 'risk_label': 'Risc', 'note_label': 'Nota'},
+    },
+    'PDF_LABELS': {
+        'RO': {
+            'report_title': 'Raport de analiză arheologică', 'ut_identification': 'Identificare UT',
+            'project': 'Proiect', 'ut_number': 'Nr. UT', 'definition': 'Definiție', 'location': 'Localizare',
+            'generated_on': 'Generat la', 'page': 'Pagina', 'of': 'din', 'interpretation': 'Interpretare',
+            'notes': 'Note', 'legend': 'Legendă', 'scale': 'Scară', 'municipality': 'Comună',
+            'province': 'Județ', 'potential_map': 'Harta potențialului arheologic',
+            'risk_map': 'Harta riscului arheologic', 'footer': 'PyArchInit - modul de analiză UT',
+        },
+        'PT': {
+            'report_title': 'Relatório de análise arqueológica', 'ut_identification': 'Identificação UT',
+            'project': 'Projeto', 'ut_number': 'N.º UT', 'definition': 'Definição', 'location': 'Localização',
+            'generated_on': 'Gerado em', 'page': 'Página', 'of': 'de', 'interpretation': 'Interpretação',
+            'notes': 'Notas', 'legend': 'Legenda', 'scale': 'Escala', 'municipality': 'Concelho',
+            'province': 'Distrito', 'potential_map': 'Mapa do potencial arqueológico',
+            'risk_map': 'Mapa do risco arqueológico', 'footer': 'PyArchInit - módulo de análise UT',
+        },
+        'EL': {
+            'report_title': 'Αναφορά αρχαιολογικής ανάλυσης', 'ut_identification': 'Ταυτοποίηση ΤΜ',
+            'project': 'Έργο', 'ut_number': 'Αρ. ΤΜ', 'definition': 'Ορισμός', 'location': 'Εντοπισμός',
+            'generated_on': 'Δημιουργήθηκε', 'page': 'Σελίδα', 'of': 'από', 'interpretation': 'Ερμηνεία',
+            'notes': 'Σημειώσεις', 'legend': 'Υπόμνημα', 'scale': 'Κλίμακα', 'municipality': 'Δήμος',
+            'province': 'Νομός', 'potential_map': 'Χάρτης αρχαιολογικού δυναμικού',
+            'risk_map': 'Χάρτης αρχαιολογικού κινδύνου', 'footer': 'PyArchInit - ενότητα ανάλυσης ΤΜ',
+        },
+        'IT': {'municipality': 'Comune', 'province': 'Provincia',
+               'potential_map': 'Mappa del potenziale archeologico', 'risk_map': 'Mappa del rischio archeologico',
+               'footer': 'PyArchInit - Modulo di analisi UT'},
+        'EN': {'municipality': 'Municipality', 'province': 'Province',
+               'potential_map': 'Archaeological Potential Map', 'risk_map': 'Archaeological Risk Map',
+               'footer': 'PyArchInit - UT Analysis Module'},
+        'DE': {'municipality': 'Gemeinde', 'province': 'Provinz',
+               'potential_map': 'Karte des archäologischen Potenzials',
+               'risk_map': 'Karte des archäologischen Risikos', 'footer': 'PyArchInit - UT-Analysemodul'},
+        'FR': {'municipality': 'Commune', 'province': 'Département',
+               'potential_map': 'Carte du potentiel archéologique', 'risk_map': 'Carte du risque archéologique',
+               'footer': "PyArchInit - module d'analyse des UT"},
+        'ES': {'municipality': 'Municipio', 'province': 'Provincia',
+               'potential_map': 'Mapa del potencial arqueológico', 'risk_map': 'Mapa del riesgo arqueológico',
+               'footer': 'PyArchInit - módulo de análisis de UT'},
+        'CA': {'municipality': 'Municipi', 'province': 'Província',
+               'potential_map': 'Mapa del potencial arqueològic', 'risk_map': 'Mapa del risc arqueològic',
+               'footer': "PyArchInit - mòdul d'anàlisi d'UT"},
+    },
+}
+for _table, _langs in _LANGS_2026_12_15.items():
+    for _lang, _labels in _langs.items():
+        getattr(UTAnalysisLabels, _table).setdefault(_lang, {}).update(_labels)

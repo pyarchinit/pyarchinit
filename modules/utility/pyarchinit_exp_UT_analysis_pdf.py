@@ -12,6 +12,7 @@ Created for PyArchInit QGIS Plugin
 
 import os
 from datetime import datetime
+from xml.sax.saxutils import escape as _xml_escape
 
 try:
     from reportlab.lib import colors
@@ -584,6 +585,156 @@ Zaleca się jednak utrzymanie rutynowego monitoringu i okresową aktualizację o
 }
 
 
+# Romanian, Portuguese and Greek narratives (15 Dec 2026; English until then).
+NARRATIVE_TEMPLATES['RO'] = {
+    'potential_high': """Unitatea Topografică analizată prezintă un **potențial arheologic ridicat** (scor: {score:.1f}/100).
+
+Această valoare indică o probabilitate semnificativă de descoperiri arheologice în zonă. Factorii care contribuie cel mai mult la acest rezultat sunt:
+
+{factors}
+
+Se recomandă așadar efectuarea unor cercetări preliminare temeinice înainte de orice intervenție în teren.""",
+
+    'potential_medium': """Unitatea Topografică prezintă un **potențial arheologic mediu** (scor: {score:.1f}/100).
+
+Zona are caracteristici care sugerează o posibilitate moderată de existență a unor depozite arheologice. Principalii factori sunt:
+
+{factors}
+
+Se recomandă o atenție adecvată în timpul eventualelor lucrări și asigurarea supravegherii arheologice.""",
+
+    'potential_low': """Unitatea Topografică prezintă un **potențial arheologic scăzut** (scor: {score:.1f}/100).
+
+Pe baza datelor disponibile, probabilitatea unor descoperiri arheologice semnificative în zonă este redusă. Factorii analizați indică:
+
+{factors}
+
+Se recomandă totuși o verificare în faza de proiectare a eventualelor intervenții.""",
+
+    'risk_high': """Analiza **riscului arheologic** indică un nivel **ridicat** (scor: {score:.1f}/100).
+
+Patrimoniul arheologic existent sau potențial din zonă este expus unor amenințări semnificative. Principalii factori de risc sunt:
+
+{factors}
+
+Sunt necesare măsuri urgente de atenuare și protecție pentru salvgardarea patrimoniului cultural.""",
+
+    'risk_medium': """**Riscul arheologic** este de nivel **mediu** (scor: {score:.1f}/100).
+
+Zona prezintă unele probleme care ar putea compromite integritatea depozitelor arheologice. Factorii relevanți sunt:
+
+{factors}
+
+Se recomandă aplicarea unor măsuri preventive și monitorizarea periodică a stării de conservare.""",
+
+    'risk_low': """**Riscul arheologic** este **scăzut** (scor: {score:.1f}/100).
+
+Condițiile actuale ale zonei nu reprezintă amenințări semnificative pentru patrimoniul arheologic. Factorii analizați arată:
+
+{factors}
+
+Se recomandă totuși menținerea unei monitorizări obișnuite și reevaluarea periodică.""",
+}
+NARRATIVE_TEMPLATES['PT'] = {
+    'potential_high': """A Unidade Topográfica analisada apresenta um **potencial arqueológico elevado** (pontuação: {score:.1f}/100).
+
+Este valor indica uma probabilidade significativa de achados arqueológicos na área. Os fatores que mais contribuem para este resultado são:
+
+{factors}
+
+Recomenda-se, por isso, a realização de trabalhos preliminares aprofundados antes de qualquer intervenção no território.""",
+
+    'potential_medium': """A Unidade Topográfica apresenta um **potencial arqueológico médio** (pontuação: {score:.1f}/100).
+
+A área apresenta características que sugerem uma possibilidade moderada de existência de depósitos arqueológicos. Os principais fatores são:
+
+{factors}
+
+Aconselha-se uma atenção adequada durante eventuais obras e a previsão de acompanhamento arqueológico.""",
+
+    'potential_low': """A Unidade Topográfica apresenta um **potencial arqueológico baixo** (pontuação: {score:.1f}/100).
+
+Com base nos dados disponíveis, a probabilidade de achados arqueológicos significativos na área é reduzida. Os fatores analisados indicam:
+
+{factors}
+
+Recomenda-se, ainda assim, uma verificação na fase de projeto de eventuais intervenções.""",
+
+    'risk_high': """A análise do **risco arqueológico** indica um nível **elevado** (pontuação: {score:.1f}/100).
+
+O património arqueológico existente ou potencial na área está exposto a ameaças significativas. Os principais fatores de risco são:
+
+{factors}
+
+São necessárias medidas urgentes de minimização e proteção para salvaguardar o património cultural.""",
+
+    'risk_medium': """O **risco arqueológico** é de nível **médio** (pontuação: {score:.1f}/100).
+
+A área apresenta alguns problemas que podem comprometer a integridade dos depósitos arqueológicos. Os fatores relevantes são:
+
+{factors}
+
+Recomenda-se a aplicação de medidas preventivas e a monitorização periódica do estado de conservação.""",
+
+    'risk_low': """O **risco arqueológico** é **baixo** (pontuação: {score:.1f}/100).
+
+As condições atuais da área não representam ameaças significativas para o património arqueológico. Os fatores analisados mostram:
+
+{factors}
+
+Aconselha-se, ainda assim, manter uma monitorização regular e reavaliar periodicamente.""",
+}
+NARRATIVE_TEMPLATES['EL'] = {
+    'potential_high': """Η Τοπογραφική Μονάδα που αναλύθηκε παρουσιάζει **υψηλό αρχαιολογικό δυναμικό** (βαθμολογία: {score:.1f}/100).
+
+Η τιμή αυτή υποδηλώνει σημαντική πιθανότητα αρχαιολογικών ευρημάτων στην περιοχή. Οι παράγοντες που συμβάλλουν περισσότερο στο αποτέλεσμα είναι:
+
+{factors}
+
+Συνιστάται επομένως η διενέργεια ενδελεχών προκαταρκτικών ερευνών πριν από οποιαδήποτε επέμβαση στην περιοχή.""",
+
+    'potential_medium': """Η Τοπογραφική Μονάδα παρουσιάζει **μέτριο αρχαιολογικό δυναμικό** (βαθμολογία: {score:.1f}/100).
+
+Η περιοχή έχει χαρακτηριστικά που υποδηλώνουν μέτρια πιθανότητα ύπαρξης αρχαιολογικών αποθέσεων. Οι κύριοι παράγοντες είναι:
+
+{factors}
+
+Συνιστάται η δέουσα προσοχή κατά τη διάρκεια τυχόν εργασιών και η πρόβλεψη αρχαιολογικής επίβλεψης.""",
+
+    'potential_low': """Η Τοπογραφική Μονάδα παρουσιάζει **χαμηλό αρχαιολογικό δυναμικό** (βαθμολογία: {score:.1f}/100).
+
+Με βάση τα διαθέσιμα δεδομένα, η πιθανότητα σημαντικών αρχαιολογικών ευρημάτων στην περιοχή είναι περιορισμένη. Οι παράγοντες που αναλύθηκαν δείχνουν:
+
+{factors}
+
+Συνιστάται ωστόσο έλεγχος κατά το στάδιο του σχεδιασμού τυχόν επεμβάσεων.""",
+
+    'risk_high': """Η ανάλυση του **αρχαιολογικού κινδύνου** δείχνει **υψηλό** επίπεδο (βαθμολογία: {score:.1f}/100).
+
+Η υπάρχουσα ή πιθανή αρχαιολογική κληρονομιά της περιοχής εκτίθεται σε σημαντικές απειλές. Οι κύριοι παράγοντες κινδύνου είναι:
+
+{factors}
+
+Απαιτούνται επείγοντα μέτρα μετριασμού και προστασίας για τη διαφύλαξη της πολιτιστικής κληρονομιάς.""",
+
+    'risk_medium': """Ο **αρχαιολογικός κίνδυνος** είναι **μέτριος** (βαθμολογία: {score:.1f}/100).
+
+Η περιοχή παρουσιάζει ορισμένα προβλήματα που θα μπορούσαν να θέσουν σε κίνδυνο την ακεραιότητα των αρχαιολογικών αποθέσεων. Οι σχετικοί παράγοντες είναι:
+
+{factors}
+
+Συνιστάται η εφαρμογή προληπτικών μέτρων και η περιοδική παρακολούθηση της κατάστασης διατήρησης.""",
+
+    'risk_low': """Ο **αρχαιολογικός κίνδυνος** είναι **χαμηλός** (βαθμολογία: {score:.1f}/100).
+
+Οι τρέχουσες συνθήκες της περιοχής δεν συνιστούν σημαντική απειλή για την αρχαιολογική κληρονομιά. Οι παράγοντες που αναλύθηκαν δείχνουν:
+
+{factors}
+
+Συνιστάται ωστόσο τακτική παρακολούθηση και περιοδική επαναξιολόγηση.""",
+}
+
+
 def get_score_level(score, lang='IT'):
     """Get the score level (low/medium/high) based on score value."""
     if score >= 70:
@@ -606,8 +757,8 @@ def format_factor_list(contributions, factor_labels, lang='IT'):
     for factor_key, data in sorted_factors[:3]:  # Top 3 factors
         factor_name = factor_labels.get(factor_key, factor_key.replace('_', ' ').title())
         contribution = data.get('contribution', 0)
-        # 'points' exists for Polish only; the others keep «punti»
-        points = get_labels(lang).get('score_levels', {}).get('points', 'punti')
+        # 'points' exists in every language since 15 Dec 2026
+        points = get_labels(lang).get('score_levels', {}).get('points', 'points')
         lines.append(f"• {factor_name}: {contribution:.1f} {points}")
 
     return '\n'.join(lines)
@@ -804,10 +955,10 @@ def _create_identification_section(labels, record_data):
     data = [
         [pdf_labels.get('project', 'Project') + ':', str(record_data.get('progetto', 'N/A')),
          pdf_labels.get('ut_number', 'UT No.') + ':', str(record_data.get('nr_ut', 'N/A'))],
-        # 'municipality'/'province' exist for Polish only; the other
-        # languages keep the Italian words they always printed
-        [pdf_labels.get('municipality', 'Comune') + ':', str(record_data.get('comune', 'N/A')),
-         pdf_labels.get('province', 'Provincia') + ':', str(record_data.get('provincia', 'N/A'))],
+        # 'municipality'/'province' exist in every language since 15 Dec
+        # 2026 (English and German printed the Italian «Comune», «Provincia»)
+        [pdf_labels.get('municipality', 'Municipality') + ':', str(record_data.get('comune', 'N/A')),
+         pdf_labels.get('province', 'Province') + ':', str(record_data.get('provincia', 'N/A'))],
     ]
 
     # Add definition if available
@@ -906,9 +1057,10 @@ def _create_score_section_enhanced(title, result, color, labels, score_type,
         elements.append(_ar_para(narrative.replace('**', ''), narrative_style, width))
         elements.append(Spacer(1, 0.3 * cm))
     elif narrative:
-        # Convert markdown-style bold (**text**) to HTML <b>text</b>
+        # Convert markdown-style bold (**text**) to HTML <b>text</b>, after
+        # escaping the text (factor names, score)
         import re
-        narrative = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', narrative)
+        narrative = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', _xml_escape(narrative))
         elements.append(Paragraph(narrative, narrative_style))
         elements.append(Spacer(1, 0.3 * cm))
 
@@ -917,7 +1069,7 @@ def _create_score_section_enhanced(title, result, color, labels, score_type,
     factor_labels = labels.get(f'{score_type}_factors', {})
 
     factor_data = [[
-        score_labels.get('factor', 'Fattore' if lang == 'IT' else 'Factor'),
+        score_labels.get('factor', 'Factor'),
         score_labels.get('score', 'Score'),
         score_labels.get('weight', 'Weight'),
         score_labels.get('contribution', 'Contribution')
@@ -971,7 +1123,7 @@ def _create_score_section_enhanced(title, result, color, labels, score_type,
     elif interpretation:
         elements.append(Spacer(1, 0.3 * cm))
         interp_style = ParagraphStyle('Interpretation', fontName=_rf('regular'), fontSize=9, spaceAfter=6, leading=12)
-        elements.append(Paragraph(f"<i>{interpretation}</i>", interp_style))
+        elements.append(Paragraph(f"<i>{_xml_escape(str(interpretation))}</i>", interp_style))
 
     return KeepTogether(elements)
 
@@ -1089,7 +1241,7 @@ def _create_map_section(title, image_path, section_style, color):
         elements.append(img_table)
     except Exception as e:
         error_style = ParagraphStyle('Error', fontName=_rf('regular'), fontSize=9, textColor=colors.red)
-        elements.append(Paragraph(f"Error loading image: {str(e)}", error_style))
+        elements.append(Paragraph(f"Error loading image: {_xml_escape(str(e))}", error_style))
 
     return KeepTogether(elements)
 
@@ -1132,17 +1284,17 @@ def _create_methodology_section(labels, section_style, body_style):
 
     potential_intro = methodology.get('potential_intro', '')
     if potential_intro:
-        elements.append(Paragraph(f"<b>{methodology.get('potential_label', 'Potenziale')}:</b> {potential_intro}", body_style))
+        elements.append(Paragraph(f"<b>{methodology.get('potential_label', 'Potential')}:</b> {potential_intro}", body_style))
 
     risk_intro = methodology.get('risk_intro', '')
     if risk_intro:
-        elements.append(Paragraph(f"<b>{methodology.get('risk_label', 'Rischio')}:</b> {risk_intro}", body_style))
+        elements.append(Paragraph(f"<b>{methodology.get('risk_label', 'Risk')}:</b> {risk_intro}", body_style))
 
     data_note = methodology.get('data_quality_note', '')
     if data_note:
         elements.append(Spacer(1, 0.2 * cm))
         note_style = ParagraphStyle('Note', parent=body_style, fontSize=8, textColor=colors.grey)
-        elements.append(Paragraph(f"<i>{methodology.get('note_label', 'Nota')}: {data_note}</i>", note_style))
+        elements.append(Paragraph(f"<i>{methodology.get('note_label', 'Note')}: {data_note}</i>", note_style))
 
     return KeepTogether(elements)
 
@@ -1174,7 +1326,7 @@ def _create_recommendations_section(labels, recommendations, section_style):
             elements.append(_ar_para('\u2022 %s' % rec, rec_style, FRAME_WIDTH - 10))
         return KeepTogether(elements)
     for rec in recommendations:
-        elements.append(Paragraph(f"<bullet>&bull;</bullet> {rec}", rec_style))
+        elements.append(Paragraph(f"<bullet>&bull;</bullet> {_xml_escape(str(rec))}", rec_style))
 
     return KeepTogether(elements)
 

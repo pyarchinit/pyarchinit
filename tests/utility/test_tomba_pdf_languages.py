@@ -48,7 +48,7 @@ def tomba(tmp_path, monkeypatch):
     return m
 
 
-@pytest.mark.parametrize("suffix", ["", "_de", "_en", "_fr", "_es", "_ar", "_ca", "_pl"])
+@pytest.mark.parametrize("suffix", ["", "_de", "_en", "_fr", "_es", "_ar", "_ca", "_pl", "_ro", "_pt", "_el"])
 def test_the_sheet_builds_in_every_language(tomba, suffix):
     from reportlab.platypus import SimpleDocTemplate, PageBreak
     elements = []
@@ -172,3 +172,61 @@ def test_arabic_without_the_libraries_is_english(tomba, tmp_path, monkeypatch):
     text = _logical(tmp_path / "pyarchinit_PDF_folder" / "Bitaqa_Tafonomia.pdf")
     if text is not None:
         assert "TOMB FORM" in text
+
+
+
+# --------------------------------------------------------------------------- fr, es, ca, ro, pt, el (15 Dec 2026)
+# Romanian, Portuguese and Greek got the English sheet (the form sent every
+# language without its own branch to build_Tomba_sheets_en) and Greek the
+# English lists. Now each of the six has its own sheet and lists.
+SIX = {  # sheet file, sheet title, list title
+    "fr": ("Fiche_Taphonomie.pdf", "FICHE TOMBE", "LISTE DES TOMBES"),
+    "es": ("Ficha_Tafonomia.pdf", "FICHA TUMBA", "LISTA DE TUMBAS"),
+    "ca": ("Fitxa_Tafonomia.pdf", "FITXA TOMBA", "LLISTA DE TOMBES"),
+    "ro": ("Fisa_mormant.pdf", "FIȘA MORMÂNTULUI", "LISTA MORMINTELOR"),
+    "pt": ("Ficha_sepultura.pdf", "FICHA DE SEPULTURA", "LISTA DE SEPULTURAS"),
+    "el": ("Deltio_tafou.pdf", "ΔΕΛΤΙΟ ΤΑΦΟΥ", "ΚΑΤΑΛΟΓΟΣ ΤΑΦΩΝ"),
+}
+
+
+@pytest.mark.parametrize("lang", sorted(SIX))
+def test_six_languages_tomb_sheet_and_lists(tomba, tmp_path, lang):
+    from modules.utility.pdf_lang_builder import pdf_builder
+    out = tmp_path / "pyarchinit_PDF_folder"
+    g = tomba.generate_tomba_pdf()
+    g.PDF_path = str(out)
+    pdf_builder(g, "build_Tomba_sheets", lang)([RECORD, [None] * 28])      # as the export window calls it
+    g.build_index_Tomba([LIST_RECORD, [None] * 28], RECORD[0], lang)
+    sheet, sheet_title, list_title = SIX[lang]
+    labels = tomba._index_labels(lang)
+    names = sorted(f.name for f in out.glob("*.pdf"))
+    assert names == sorted([sheet, labels["file1"], labels["file2"]])
+    assert all(n.isascii() and " " not in n for n in names)
+    for name, word, english in ((sheet, sheet_title, "TOMB FORM"),
+                                (labels["file1"], list_title, "LIST OF TOMBS"),
+                                (labels["file2"], labels["title2"], "STRATIGRAPHIC")):
+        data = (out / name).read_bytes()
+        assert data.startswith(b"%PDF") and b"Cambria" in data, name
+        text = _logical(out / name)
+        if text is None:
+            continue
+        assert word in text and english not in text, (name, word)
+        assert "Łódź" in text and "&amp;" not in text, name
+
+
+def test_six_languages_label_tables(tomba):
+    labels = tomba.single_Tomba_pdf_sheet.LABELS
+    keys = tomba.single_Tomba_pdf_sheet._LABEL_KEYS
+    for lang in SIX:
+        assert lang in labels and lang in tomba.INDEX_LABELS
+        assert len(labels[lang]) == len(keys) and len(tomba.INDEX_LABELS[lang]) == len(tomba.INDEX_KEYS)
+        assert labels[lang] != labels["en"] and tomba.INDEX_LABELS[lang] != tomba.INDEX_LABELS["en"]
+    assert tomba._index_labels("el")["structure"] == "Κωδικός κατασκευής"
+    assert "ΣΜ" in tomba._index_labels("el")["str_item"]
+    assert labels["ro"][0] == "FIȘA MORMÂNTULUI" and labels["pt"][0] == "FICHA DE SEPULTURA"
+
+
+def test_the_tomb_form_reaches_every_sheet():
+    from pathlib import Path as _P
+    src = (_P(__file__).resolve().parents[2] / "tabs" / "Tomba.py").read_text(encoding="utf-8")
+    assert "getattr(US_pdf_sheet, 'build_Tomba_sheets_' + str(self.L)[:2]," in src

@@ -22,6 +22,7 @@
 import os
 import datetime
 from datetime import date
+from xml.sax.saxutils import escape as _xml_escape
 from qgis.PyQt.QtWidgets import QDialog, QMessageBox
 from .pdf_page_label import page_label
 from reportlab.lib import colors
@@ -86,6 +87,291 @@ TMA_SHEET_AR = {
     'Cronologia': 'التأريخ', 'Quantità': 'الكمية', 'Peso': 'الوزن',
 }
 
+# TMA sheet in fr/es/ca/ro/pt/el and en/de/pl (15 Dec 2026): until then these
+# languages got the Italian sheet. Same ICCD «Tabella Materiali» structure and sections,
+# every word translated (keys: the Italian words of the layout). The record
+# values are not translated, except the layout's own defaults (storage
+# «Magazzino», «scavo archeologico»), listed in _TMA_SHEET_DEFAULTS.
+TMA_SHEET_LABELS = {
+    'fr': {
+        'SCHEDA TMA': 'FICHE TMA (TABLEAU DU MOBILIER ARCHÉOLOGIQUE)',
+        '[Immagine non disponibile]': '[Image non disponible]',
+        '1. INFORMAZIONI DI BASE': '1. INFORMATIONS DE BASE',
+        'Località': 'Localité', 'Area': 'Zone', 'US': 'US',
+        'Numero Cassetta': 'Numéro de caisse', 'Inventariati': 'Inventoriés',
+        'Materiale componente': 'Matériau constitutif', 'Fascia cronologica': 'Fourchette chronologique',
+        '2. LOCALIZZAZIONE': '2. LOCALISATION',
+        'Tipologia': 'Type', 'Denominazione': 'Dénomination', 'Vecchia collocazione': 'Ancien emplacement',
+        'Magazzino': 'Dépôt', 'Magazzino 1': 'Dépôt 1',
+        "3. MODALITA' DI REPERIMENTO": '3. MODE DE DÉCOUVERTE',
+        'Tipo di reperimento': 'Type de découverte', 'scavo archeologico': 'fouille archéologique',
+        'Denominazione dello scavo': 'Nom de la fouille', 'Settore': 'Secteur', 'Saggio': 'Sondage',
+        'Vano/Locus': 'Pièce/Locus', 'Data': 'Date',
+        '4. DATI ANALITICI': '4. DONNÉES ANALYTIQUES',
+        'Indicazioni sugli oggetti': 'Indications sur les objets',
+        'Indicazione oggetti': 'Indications sur les objets',
+        '5. FONTI E DOCUMENTI': '5. SOURCES ET DOCUMENTS',
+        'Doc. fotografica_tipo': 'Doc. photographique : type',
+        'Doc. fotografica_codice': 'Doc. photographique : code',
+        'Doc. grafica_tipo': 'Doc. graphique : type',
+        'Doc. grafica_codice': 'Doc. graphique : code',
+        'Doc. grafica_autore': 'Doc. graphique : auteur',
+        '6. COMPILAZIONE': '6. RÉDACTION',
+        'Data compilazione': 'Date de rédaction', 'Nome compilatore': 'Nom du rédacteur',
+        '7. MATERIALE': '7. MOBILIER',
+        'Nessun materiale registrato': 'Aucun mobilier enregistré', 'Non specificato': 'Non spécifié',
+        'Definizione': 'Définition', 'Classe': 'Classe', 'Prec. tipologica': 'Précision typologique',
+        'Cronologia': 'Chronologie', 'Quantità': 'Quantité', 'Peso': 'Poids',
+    },
+    'es': {
+        'SCHEDA TMA': 'FICHA TMA (TABLA DE MATERIALES ARQUEOLÓGICOS)',
+        '[Immagine non disponibile]': '[Imagen no disponible]',
+        '1. INFORMAZIONI DI BASE': '1. INFORMACIÓN BÁSICA',
+        'Località': 'Localidad', 'Area': 'Área', 'US': 'UE',
+        'Numero Cassetta': 'Número de caja', 'Inventariati': 'Inventariados',
+        'Materiale componente': 'Material componente', 'Fascia cronologica': 'Franja cronológica',
+        '2. LOCALIZZAZIONE': '2. UBICACIÓN',
+        'Tipologia': 'Tipo', 'Denominazione': 'Denominación', 'Vecchia collocazione': 'Ubicación anterior',
+        'Magazzino': 'Almacén', 'Magazzino 1': 'Almacén 1',
+        "3. MODALITA' DI REPERIMENTO": '3. MODO DE HALLAZGO',
+        'Tipo di reperimento': 'Tipo de hallazgo', 'scavo archeologico': 'excavación arqueológica',
+        'Denominazione dello scavo': 'Nombre de la excavación', 'Settore': 'Sector', 'Saggio': 'Sondeo',
+        'Vano/Locus': 'Estancia/Locus', 'Data': 'Fecha',
+        '4. DATI ANALITICI': '4. DATOS ANALÍTICOS',
+        'Indicazioni sugli oggetti': 'Indicaciones sobre los objetos',
+        'Indicazione oggetti': 'Indicaciones sobre los objetos',
+        '5. FONTI E DOCUMENTI': '5. FUENTES Y DOCUMENTOS',
+        'Doc. fotografica_tipo': 'Doc. fotográfica: tipo',
+        'Doc. fotografica_codice': 'Doc. fotográfica: código',
+        'Doc. grafica_tipo': 'Doc. gráfica: tipo',
+        'Doc. grafica_codice': 'Doc. gráfica: código',
+        'Doc. grafica_autore': 'Doc. gráfica: autor',
+        '6. COMPILAZIONE': '6. CUMPLIMENTACIÓN',
+        'Data compilazione': 'Fecha de cumplimentación', 'Nome compilatore': 'Nombre del redactor',
+        '7. MATERIALE': '7. MATERIALES',
+        'Nessun materiale registrato': 'Ningún material registrado', 'Non specificato': 'No especificado',
+        'Definizione': 'Definición', 'Classe': 'Clase', 'Prec. tipologica': 'Precisión tipológica',
+        'Cronologia': 'Cronología', 'Quantità': 'Cantidad', 'Peso': 'Peso',
+    },
+    'ca': {
+        'SCHEDA TMA': 'FITXA TMA (TAULA DE MATERIALS ARQUEOLÒGICS)',
+        '[Immagine non disponibile]': '[Imatge no disponible]',
+        '1. INFORMAZIONI DI BASE': '1. INFORMACIÓ BÀSICA',
+        'Località': 'Localitat', 'Area': 'Àrea', 'US': 'UE',
+        'Numero Cassetta': 'Número de caixa', 'Inventariati': 'Inventariats',
+        'Materiale componente': 'Material component', 'Fascia cronologica': 'Franja cronològica',
+        '2. LOCALIZZAZIONE': '2. UBICACIÓ',
+        'Tipologia': 'Tipus', 'Denominazione': 'Denominació', 'Vecchia collocazione': 'Ubicació anterior',
+        'Magazzino': 'Magatzem', 'Magazzino 1': 'Magatzem 1',
+        "3. MODALITA' DI REPERIMENTO": '3. MODALITAT DE TROBALLA',
+        'Tipo di reperimento': 'Tipus de troballa', 'scavo archeologico': 'excavació arqueològica',
+        'Denominazione dello scavo': "Nom de l'excavació", 'Settore': 'Sector', 'Saggio': 'Sondatge',
+        'Vano/Locus': 'Estança/Locus', 'Data': 'Data',
+        '4. DATI ANALITICI': '4. DADES ANALÍTIQUES',
+        'Indicazioni sugli oggetti': 'Indicacions sobre els objectes',
+        'Indicazione oggetti': 'Indicacions sobre els objectes',
+        '5. FONTI E DOCUMENTI': '5. FONTS I DOCUMENTS',
+        'Doc. fotografica_tipo': 'Doc. fotogràfica: tipus',
+        'Doc. fotografica_codice': 'Doc. fotogràfica: codi',
+        'Doc. grafica_tipo': 'Doc. gràfica: tipus',
+        'Doc. grafica_codice': 'Doc. gràfica: codi',
+        'Doc. grafica_autore': 'Doc. gràfica: autor',
+        '6. COMPILAZIONE': '6. REDACCIÓ',
+        'Data compilazione': 'Data de redacció', 'Nome compilatore': 'Nom del redactor',
+        '7. MATERIALE': '7. MATERIALS',
+        'Nessun materiale registrato': 'Cap material registrat', 'Non specificato': 'No especificat',
+        'Definizione': 'Definició', 'Classe': 'Classe', 'Prec. tipologica': 'Precisió tipològica',
+        'Cronologia': 'Cronologia', 'Quantità': 'Quantitat', 'Peso': 'Pes',
+    },
+    'ro': {
+        'SCHEDA TMA': 'FIȘĂ TMA (TABEL DE MATERIALE ARHEOLOGICE)',
+        '[Immagine non disponibile]': '[Imagine indisponibilă]',
+        '1. INFORMAZIONI DI BASE': '1. INFORMAȚII DE BAZĂ',
+        'Località': 'Localitate', 'Area': 'Zonă', 'US': 'US',
+        'Numero Cassetta': 'Număr cutie', 'Inventariati': 'Inventariate',
+        'Materiale componente': 'Material component', 'Fascia cronologica': 'Interval cronologic',
+        '2. LOCALIZZAZIONE': '2. LOCALIZARE',
+        'Tipologia': 'Tip', 'Denominazione': 'Denumire', 'Vecchia collocazione': 'Amplasare anterioară',
+        'Magazzino': 'Depozit', 'Magazzino 1': 'Depozit 1',
+        "3. MODALITA' DI REPERIMENTO": '3. MODUL DE DESCOPERIRE',
+        'Tipo di reperimento': 'Tip de descoperire', 'scavo archeologico': 'săpătură arheologică',
+        'Denominazione dello scavo': 'Denumirea săpăturii', 'Settore': 'Sector', 'Saggio': 'Sondaj',
+        'Vano/Locus': 'Încăpere/Locus', 'Data': 'Data',
+        '4. DATI ANALITICI': '4. DATE ANALITICE',
+        'Indicazioni sugli oggetti': 'Indicații privind obiectele',
+        'Indicazione oggetti': 'Indicații privind obiectele',
+        '5. FONTI E DOCUMENTI': '5. SURSE ȘI DOCUMENTE',
+        'Doc. fotografica_tipo': 'Doc. fotografică: tip',
+        'Doc. fotografica_codice': 'Doc. fotografică: cod',
+        'Doc. grafica_tipo': 'Doc. grafică: tip',
+        'Doc. grafica_codice': 'Doc. grafică: cod',
+        'Doc. grafica_autore': 'Doc. grafică: autor',
+        '6. COMPILAZIONE': '6. COMPLETARE',
+        'Data compilazione': 'Data completării', 'Nome compilatore': 'Numele autorului fișei',
+        '7. MATERIALE': '7. MATERIAL',
+        'Nessun materiale registrato': 'Niciun material înregistrat', 'Non specificato': 'Nespecificat',
+        'Definizione': 'Definiție', 'Classe': 'Clasă', 'Prec. tipologica': 'Precizare tipologică',
+        'Cronologia': 'Cronologie', 'Quantità': 'Cantitate', 'Peso': 'Greutate',
+    },
+    'pt': {
+        'SCHEDA TMA': 'FICHA TMA (TABELA DE MATERIAIS ARQUEOLÓGICOS)',
+        '[Immagine non disponibile]': '[Imagem não disponível]',
+        '1. INFORMAZIONI DI BASE': '1. INFORMAÇÕES DE BASE',
+        'Località': 'Localidade', 'Area': 'Área', 'US': 'UE',
+        'Numero Cassetta': 'Número da caixa', 'Inventariati': 'Inventariados',
+        'Materiale componente': 'Material componente', 'Fascia cronologica': 'Intervalo cronológico',
+        '2. LOCALIZZAZIONE': '2. LOCALIZAÇÃO',
+        'Tipologia': 'Tipo', 'Denominazione': 'Denominação', 'Vecchia collocazione': 'Localização anterior',
+        'Magazzino': 'Depósito', 'Magazzino 1': 'Depósito 1',
+        "3. MODALITA' DI REPERIMENTO": '3. MODO DE ACHADO',
+        'Tipo di reperimento': 'Tipo de achado', 'scavo archeologico': 'escavação arqueológica',
+        'Denominazione dello scavo': 'Nome da escavação', 'Settore': 'Setor', 'Saggio': 'Sondagem',
+        'Vano/Locus': 'Compartimento/Locus', 'Data': 'Data',
+        '4. DATI ANALITICI': '4. DADOS ANALÍTICOS',
+        'Indicazioni sugli oggetti': 'Indicações sobre os objetos',
+        'Indicazione oggetti': 'Indicações sobre os objetos',
+        '5. FONTI E DOCUMENTI': '5. FONTES E DOCUMENTOS',
+        'Doc. fotografica_tipo': 'Doc. fotográfica: tipo',
+        'Doc. fotografica_codice': 'Doc. fotográfica: código',
+        'Doc. grafica_tipo': 'Doc. gráfica: tipo',
+        'Doc. grafica_codice': 'Doc. gráfica: código',
+        'Doc. grafica_autore': 'Doc. gráfica: autor',
+        '6. COMPILAZIONE': '6. PREENCHIMENTO',
+        'Data compilazione': 'Data de preenchimento', 'Nome compilatore': 'Nome do autor da ficha',
+        '7. MATERIALE': '7. MATERIAL',
+        'Nessun materiale registrato': 'Nenhum material registado', 'Non specificato': 'Não especificado',
+        'Definizione': 'Definição', 'Classe': 'Classe', 'Prec. tipologica': 'Precisão tipológica',
+        'Cronologia': 'Cronologia', 'Quantità': 'Quantidade', 'Peso': 'Peso',
+    },
+    'el': {
+        'SCHEDA TMA': 'ΔΕΛΤΙΟ TMA (ΠΙΝΑΚΑΣ ΑΡΧΑΙΟΛΟΓΙΚΟΥ ΥΛΙΚΟΥ)',
+        '[Immagine non disponibile]': '[Μη διαθέσιμη εικόνα]',
+        '1. INFORMAZIONI DI BASE': '1. ΒΑΣΙΚΕΣ ΠΛΗΡΟΦΟΡΙΕΣ',
+        'Località': 'Τοποθεσία', 'Area': 'Περιοχή', 'US': 'ΣΜ',
+        'Numero Cassetta': 'Αριθμός κιβωτίου', 'Inventariati': 'Καταγεγραμμένα',
+        'Materiale componente': 'Συστατικό υλικό', 'Fascia cronologica': 'Χρονολογικό εύρος',
+        '2. LOCALIZZAZIONE': '2. ΘΕΣΗ ΦΥΛΑΞΗΣ',
+        'Tipologia': 'Τύπος', 'Denominazione': 'Ονομασία', 'Vecchia collocazione': 'Προηγούμενη θέση',
+        'Magazzino': 'Αποθήκη', 'Magazzino 1': 'Αποθήκη 1',
+        "3. MODALITA' DI REPERIMENTO": '3. ΤΡΟΠΟΣ ΕΥΡΕΣΗΣ',
+        'Tipo di reperimento': 'Τύπος εύρεσης', 'scavo archeologico': 'αρχαιολογική ανασκαφή',
+        'Denominazione dello scavo': 'Ονομασία ανασκαφής', 'Settore': 'Τομέας', 'Saggio': 'Τομή',
+        'Vano/Locus': 'Χώρος/Locus', 'Data': 'Ημερομηνία',
+        '4. DATI ANALITICI': '4. ΑΝΑΛΥΤΙΚΑ ΣΤΟΙΧΕΙΑ',
+        'Indicazioni sugli oggetti': 'Στοιχεία για τα αντικείμενα',
+        'Indicazione oggetti': 'Στοιχεία για τα αντικείμενα',
+        '5. FONTI E DOCUMENTI': '5. ΠΗΓΕΣ ΚΑΙ ΕΓΓΡΑΦΑ',
+        'Doc. fotografica_tipo': 'Φωτογρ. τεκμηρίωση: τύπος',
+        'Doc. fotografica_codice': 'Φωτογρ. τεκμηρίωση: κωδικός',
+        'Doc. grafica_tipo': 'Σχεδ. τεκμηρίωση: τύπος',
+        'Doc. grafica_codice': 'Σχεδ. τεκμηρίωση: κωδικός',
+        'Doc. grafica_autore': 'Σχεδ. τεκμηρίωση: σχεδιαστής',
+        '6. COMPILAZIONE': '6. ΣΥΝΤΑΞΗ',
+        'Data compilazione': 'Ημερομηνία σύνταξης', 'Nome compilatore': 'Όνομα συντάκτη',
+        '7. MATERIALE': '7. ΥΛΙΚΟ',
+        'Nessun materiale registrato': 'Δεν έχει καταγραφεί υλικό', 'Non specificato': 'Μη καθορισμένο',
+        'Definizione': 'Ορισμός', 'Classe': 'Κλάση', 'Prec. tipologica': 'Τυπολογική εξειδίκευση',
+        'Cronologia': 'Χρονολόγηση', 'Quantità': 'Ποσότητα', 'Peso': 'Βάρος',
+    },
+    # en/de/pl (15 Dec 2026): until then these three got the Italian words
+    'en': {
+        'SCHEDA TMA': 'TMA SHEET (ARCHAEOLOGICAL MATERIAL TABLE)',
+        '[Immagine non disponibile]': '[Image not available]',
+        '1. INFORMAZIONI DI BASE': '1. BASIC INFORMATION',
+        'Località': 'Locality', 'Area': 'Area', 'US': 'SU',
+        'Numero Cassetta': 'Box number', 'Inventariati': 'Inventoried',
+        'Materiale componente': 'Component material', 'Fascia cronologica': 'Chronological range',
+        '2. LOCALIZZAZIONE': '2. LOCATION',
+        'Tipologia': 'Type', 'Denominazione': 'Name', 'Vecchia collocazione': 'Former location',
+        'Magazzino': 'Storeroom', 'Magazzino 1': 'Storeroom 1',
+        "3. MODALITA' DI REPERIMENTO": '3. MODE OF RECOVERY',
+        'Tipo di reperimento': 'Type of recovery', 'scavo archeologico': 'archaeological excavation',
+        'Denominazione dello scavo': 'Excavation name', 'Settore': 'Sector', 'Saggio': 'Trench',
+        'Vano/Locus': 'Room/Locus', 'Data': 'Date',
+        '4. DATI ANALITICI': '4. ANALYTICAL DATA',
+        'Indicazioni sugli oggetti': 'Notes on the objects',
+        'Indicazione oggetti': 'Notes on the objects',
+        '5. FONTI E DOCUMENTI': '5. SOURCES AND DOCUMENTS',
+        'Doc. fotografica_tipo': 'Photographic doc.: type',
+        'Doc. fotografica_codice': 'Photographic doc.: code',
+        'Doc. grafica_tipo': 'Graphic doc.: type',
+        'Doc. grafica_codice': 'Graphic doc.: code',
+        'Doc. grafica_autore': 'Graphic doc.: author',
+        '6. COMPILAZIONE': '6. RECORDING',
+        'Data compilazione': 'Recording date', 'Nome compilatore': 'Recorded by',
+        '7. MATERIALE': '7. MATERIAL',
+        'Nessun materiale registrato': 'No material recorded', 'Non specificato': 'Not specified',
+        'Definizione': 'Definition', 'Classe': 'Class', 'Prec. tipologica': 'Typological detail',
+        'Cronologia': 'Chronology', 'Quantità': 'Quantity', 'Peso': 'Weight',
+    },
+    'de': {
+        'SCHEDA TMA': 'TMA-FORMULAR (TABELLE ARCHÄOLOGISCHER MATERIALIEN)',
+        '[Immagine non disponibile]': '[Bild nicht verfügbar]',
+        '1. INFORMAZIONI DI BASE': '1. GRUNDDATEN',
+        'Località': 'Ort', 'Area': 'Areal', 'US': 'SE',
+        'Numero Cassetta': 'Kistennummer', 'Inventariati': 'Inventarisiert',
+        'Materiale componente': 'Materialbestandteil', 'Fascia cronologica': 'Zeitstellung',
+        '2. LOCALIZZAZIONE': '2. STANDORT',
+        'Tipologia': 'Typ', 'Denominazione': 'Bezeichnung', 'Vecchia collocazione': 'Früherer Standort',
+        'Magazzino': 'Magazin', 'Magazzino 1': 'Magazin 1',
+        "3. MODALITA' DI REPERIMENTO": '3. AUFFINDUNGSART',
+        'Tipo di reperimento': 'Art der Auffindung', 'scavo archeologico': 'archäologische Ausgrabung',
+        'Denominazione dello scavo': 'Name der Grabung', 'Settore': 'Sektor', 'Saggio': 'Schnitt',
+        'Vano/Locus': 'Raum/Locus', 'Data': 'Datum',
+        '4. DATI ANALITICI': '4. ANALYTISCHE DATEN',
+        'Indicazioni sugli oggetti': 'Angaben zu den Objekten',
+        'Indicazione oggetti': 'Angaben zu den Objekten',
+        '5. FONTI E DOCUMENTI': '5. QUELLEN UND DOKUMENTE',
+        'Doc. fotografica_tipo': 'Fotodokumentation: Typ',
+        'Doc. fotografica_codice': 'Fotodokumentation: Code',
+        'Doc. grafica_tipo': 'Zeichnerische Dok.: Typ',
+        'Doc. grafica_codice': 'Zeichnerische Dok.: Code',
+        'Doc. grafica_autore': 'Zeichnerische Dok.: Autor',
+        '6. COMPILAZIONE': '6. ERFASSUNG',
+        'Data compilazione': 'Erfassungsdatum', 'Nome compilatore': 'Erfasst von',
+        '7. MATERIALE': '7. MATERIAL',
+        'Nessun materiale registrato': 'Kein Material erfasst', 'Non specificato': 'Nicht angegeben',
+        'Definizione': 'Bestimmung', 'Classe': 'Klasse', 'Prec. tipologica': 'Typologische Präzisierung',
+        'Cronologia': 'Zeitstellung', 'Quantità': 'Anzahl', 'Peso': 'Gewicht',
+    },
+    'pl': {
+        'SCHEDA TMA': 'KARTA TMA (TABELA MATERIAŁÓW ARCHEOLOGICZNYCH)',
+        '[Immagine non disponibile]': '[Obraz niedostępny]',
+        '1. INFORMAZIONI DI BASE': '1. INFORMACJE PODSTAWOWE',
+        'Località': 'Miejscowość', 'Area': 'Obszar', 'US': 'JS',
+        'Numero Cassetta': 'Numer skrzynki', 'Inventariati': 'Zinwentaryzowane',
+        'Materiale componente': 'Materiał składowy', 'Fascia cronologica': 'Przedział chronologiczny',
+        '2. LOCALIZZAZIONE': '2. LOKALIZACJA',
+        'Tipologia': 'Typ', 'Denominazione': 'Nazwa', 'Vecchia collocazione': 'Poprzednie miejsce',
+        'Magazzino': 'Magazyn', 'Magazzino 1': 'Magazyn 1',
+        "3. MODALITA' DI REPERIMENTO": '3. SPOSÓB POZYSKANIA',
+        'Tipo di reperimento': 'Rodzaj pozyskania', 'scavo archeologico': 'wykopaliska archeologiczne',
+        'Denominazione dello scavo': 'Nazwa wykopalisk', 'Settore': 'Sektor', 'Saggio': 'Wykop',
+        'Vano/Locus': 'Pomieszczenie/Locus', 'Data': 'Data',
+        '4. DATI ANALITICI': '4. DANE ANALITYCZNE',
+        'Indicazioni sugli oggetti': 'Uwagi o zabytkach',
+        'Indicazione oggetti': 'Uwagi o zabytkach',
+        '5. FONTI E DOCUMENTI': '5. ŹRÓDŁA I DOKUMENTY',
+        'Doc. fotografica_tipo': 'Dok. fotograficzna: typ',
+        'Doc. fotografica_codice': 'Dok. fotograficzna: kod',
+        'Doc. grafica_tipo': 'Dok. rysunkowa: typ',
+        'Doc. grafica_codice': 'Dok. rysunkowa: kod',
+        'Doc. grafica_autore': 'Dok. rysunkowa: autor',
+        '6. COMPILAZIONE': '6. OPRACOWANIE',
+        'Data compilazione': 'Data opracowania', 'Nome compilatore': 'Opracował(a)',
+        '7. MATERIALE': '7. MATERIAŁ',
+        'Nessun materiale registrato': 'Nie zarejestrowano materiału', 'Non specificato': 'Nie określono',
+        'Definizione': 'Określenie', 'Classe': 'Klasa', 'Prec. tipologica': 'Uściślenie typologiczne',
+        'Cronologia': 'Chronologia', 'Quantità': 'Liczba', 'Peso': 'Waga',
+    },
+}
+# record-value defaults of the layout, translated with the labels
+_TMA_SHEET_DEFAULTS = ('Magazzino', 'Magazzino 1', 'scavo archeologico')
+# file name of the sheet: (prefix, word for «cassetta»), ASCII
+TMA_SHEET_FILES = {'fr': ('Fiche_TMA', 'caisse'), 'es': ('Ficha_TMA', 'caja'), 'ca': ('Fitxa_TMA', 'caixa'),
+                   'ro': ('Fisa_TMA', 'cutia'), 'pt': ('Ficha_TMA', 'caixa'), 'el': ('Deltio_TMA', 'kivotio'),
+                   'en': ('TMA_Sheet', 'box'), 'de': ('TMA_Formular', 'Kiste'), 'pl': ('Karta_TMA', 'skrzynka')}
+
 
 class NumberedCanvas_TMAsheet(canvas.Canvas):
     def __init__(self, *args, **kwargs):
@@ -145,6 +431,7 @@ class generate_tma_pdf:
             ('FONTSIZE', (0, 0), (-1, -1), 8),
         ])
         self._ar = False      # set by create_sheet_ar when Arabic can be drawn
+        self._labels = None   # TMA_SHEET_LABELS[lang], set by _set_lang (fr/es/ca/ro/pt/el)
 
     def datestrfdate(self):
         """Convert date for display"""
@@ -210,27 +497,30 @@ class generate_tma_pdf:
         return self.create_sheet()
 
     def create_sheet_de(self):
-        """German version of TMA sheet - uses Italian structure.
-        TODO: Add proper German translations for all labels.
-        """
+        """German TMA sheet: the Italian ICCD layout with German words."""
+        self._set_lang('de')
         return self.create_sheet()
 
     def create_sheet_en(self):
-        """English version of TMA sheet - uses Italian structure.
-        TODO: Add proper English translations for all labels.
-        """
+        """English TMA sheet: the Italian ICCD layout with English words."""
+        self._set_lang('en')
         return self.create_sheet()
 
+    def _set_lang(self, lang):
+        """Words and file name of the sheet in *lang* (one of TMA_SHEET_LABELS)."""
+        self._labels = TMA_SHEET_LABELS[lang]
+        prefix, box = TMA_SHEET_FILES[lang]
+        self.file_name = "%s_%s_%s_%s.pdf" % (prefix, self.record.sito, box, self.record.cassetta)
+        self.file_path = os.path.join(self.PDF_path, self.file_name)
+
     def create_sheet_fr(self):
-        """French version of TMA sheet - uses Italian structure.
-        TODO: Add proper French translations for all labels.
-        """
+        """French TMA sheet: the Italian ICCD layout with French words."""
+        self._set_lang('fr')
         return self.create_sheet()
 
     def create_sheet_es(self):
-        """Spanish version of TMA sheet - uses Italian structure.
-        TODO: Add proper Spanish translations for all labels.
-        """
+        """Spanish TMA sheet: the Italian ICCD layout with Spanish words."""
+        self._set_lang('es')
         return self.create_sheet()
 
     def create_sheet_ar(self):
@@ -240,18 +530,32 @@ class generate_tma_pdf:
         return self.create_sheet()
 
     def create_sheet_ca(self):
-        """Catalan version of TMA sheet - uses Italian structure.
-        TODO: Add proper Catalan translations for all labels.
-        """
+        """Catalan TMA sheet: the Italian ICCD layout with Catalan words."""
+        self._set_lang('ca')
+        return self.create_sheet()
+
+    def create_sheet_ro(self):
+        """Romanian TMA sheet: the Italian ICCD layout with Romanian words."""
+        self._set_lang('ro')
+        return self.create_sheet()
+
+    def create_sheet_pt(self):
+        """Portuguese TMA sheet: the Italian ICCD layout with Portuguese words."""
+        self._set_lang('pt')
+        return self.create_sheet()
+
+    def create_sheet_el(self):
+        """Greek TMA sheet: the Italian ICCD layout with Greek words."""
+        self._set_lang('el')
         return self.create_sheet()
 
     def create_sheet_pl(self):
-        """Polish version of TMA sheet - uses Italian structure.
-        TODO: Add proper Polish translations for all labels.
+        """Polish TMA sheet: the Italian ICCD layout with Polish words.
 
-        The record values are drawn in Cambria: the Helvetica of the
-        Italian layout has no glyphs for ą ć ę ł ń ś ź ż.
+        Drawn in Cambria: the Helvetica of the Italian layout has no glyphs
+        for ą ć ę ł ń ś ź ż.
         """
+        self._set_lang('pl')
         self._use_unicode_font()
         return self.create_sheet()
 
@@ -280,20 +584,26 @@ class generate_tma_pdf:
         self.styles.byName['Center'] = ar_style(self.styles['Center'], name='Center_ar', align_right=False)
 
     def _t(self, text):
-        """*text* of the Italian layout, in Arabic for the Arabic sheet."""
-        return TMA_SHEET_AR.get(text, text) if self._ar else text
+        """*text* of the Italian layout, in the sheet's language (Arabic, or
+        one of TMA_SHEET_LABELS); unchanged for the Italian layout."""
+        if self._ar:
+            return TMA_SHEET_AR.get(text, text)
+        if self._labels:
+            return self._labels.get(text, text)
+        return text
 
     def _p(self, text, style='Normal_small', width=85 * mm - 12):
-        """A value paragraph; Arabic values wrapped at *width* points."""
+        """A value paragraph (plain text, escaped here); Arabic values
+        wrapped at *width* points."""
         if self._ar:
             return Paragraph(ar_text(text, width, self.styles[style].fontSize), self.styles[style])
-        return Paragraph(text, self.styles[style])
+        return Paragraph(_xml_escape('' if text is None else str(text)), self.styles[style])
 
     def _head(self, text):
         """White title of a section on the navy band."""
         if self._ar:
             return Paragraph("<font color='white'><b>%s</b></font>" % ar_text(self._t(text)), self.styles['Normal'])
-        return Paragraph("<font color='white'><b>%s</b></font>" % text, self.styles['Normal'])
+        return Paragraph("<font color='white'><b>%s</b></font>" % self._t(text), self.styles['Normal'])
 
     def _details(self, rows):
         """Label/value table of a section; right to left for Arabic."""
@@ -304,6 +614,10 @@ class generate_tma_pdf:
                     value = self._p(self._t(value), 'Normal')
                 out.append([value, Paragraph(ar_text(self._t(label), 85 * mm - 12, 10), self.styles['Bold'])])
             rows = out
+        elif self._labels:
+            rows = [[self._t(label),
+                     self._t(value) if isinstance(value, str) and value in _TMA_SHEET_DEFAULTS else value]
+                    for label, value in rows]
         table = Table(rows, colWidths=[85*mm, 85*mm])
         table.setStyle(self.table_style)
         return table
@@ -316,7 +630,7 @@ class generate_tma_pdf:
         if self._ar:
             title_data = [[Paragraph(ar_markup("<b>%s</b>" % self._t("SCHEDA TMA")), self.styles['Bold_large'])]]
         else:
-            title_data = [[Paragraph("<b>SCHEDA TMA</b>", self.styles['Bold_large'])]]
+            title_data = [[Paragraph("<b>%s</b>" % self._t("SCHEDA TMA"), self.styles['Bold_large'])]]
         
         # Use thumbnail path if provided (following Inv_Materiali logic)
         if self.thumbnail and os.path.exists(self.thumbnail):
@@ -556,7 +870,8 @@ class generate_tma_pdf:
                                                                    170 * mm - 12, 10, font=AR_FONT_BOLD),
                                               self.styles['Normal'])]]
             else:
-                def_header_data = [[Paragraph(f"<b>Definizione: {definition}</b>", self.styles['Normal'])]]
+                def_header_data = [[Paragraph(f"<b>{self._t('Definizione')}: {_xml_escape(str(definition))}</b>",
+                                              self.styles['Normal'])]]
             def_header_table = Table(def_header_data, colWidths=[170*mm])
             def_header_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#E0E0E0")),
@@ -574,6 +889,9 @@ class generate_tma_pdf:
             if self._ar:
                 material_headers = [Paragraph("<b>%s</b>" % ar_text(h, w - 6, 8, font=AR_FONT_BOLD), self.styles['Bold'])
                                     for h, w in zip(material_headers, widths)]
+            elif self._labels:                             # wrapped, in Cambria
+                head_style = ParagraphStyle('TMA_mat_head', parent=self.styles['Bold'], fontSize=8, leading=9)
+                material_headers = [Paragraph(h, head_style) for h in material_headers]
 
             material_data = [material_headers]
 
@@ -725,6 +1043,37 @@ TMA_LIST_LABELS = {
            'headers': ['Miejscowość', 'Obszar', 'JS', 'Skrzynka', 'Chronologia', 'Materiał',
                        'Kategoria', 'Klasa', 'Określenie', 'Liczba', 'Waga'],
            'file': 'Wykaz_TMA'},
+    # fr/es/ca/ro/pt/el (15 Dec 2026): until then they printed the English list
+    'fr': {'title': 'LISTE DES TABLEAUX DU MOBILIER ARCHÉOLOGIQUE (TMA)', 'date': 'Date',
+           'filters': 'Filtres appliqués', 'material': 'Matériau', 'category': 'Catégorie',
+           'headers': ['Localité', 'Zone', 'US', 'Caisse', 'Chronologie', 'Matériau',
+                       'Catégorie', 'Classe', 'Définition', 'Quantité', 'Poids'],
+           'file': 'Liste_TMA'},
+    'es': {'title': 'LISTA DE TABLAS DE MATERIALES ARQUEOLÓGICOS (TMA)', 'date': 'Fecha',
+           'filters': 'Filtros aplicados', 'material': 'Material', 'category': 'Categoría',
+           'headers': ['Localidad', 'Área', 'UE', 'Caja', 'Cronología', 'Material',
+                       'Categoría', 'Clase', 'Definición', 'Cantidad', 'Peso'],
+           'file': 'Lista_TMA'},
+    'ca': {'title': 'LLISTA DE TAULES DE MATERIALS ARQUEOLÒGICS (TMA)', 'date': 'Data',
+           'filters': 'Filtres aplicats', 'material': 'Material', 'category': 'Categoria',
+           'headers': ['Localitat', 'Àrea', 'UE', 'Caixa', 'Cronologia', 'Material',
+                       'Categoria', 'Classe', 'Definició', 'Quantitat', 'Pes'],
+           'file': 'Llista_TMA'},
+    'ro': {'title': 'LISTA TABELELOR DE MATERIALE ARHEOLOGICE (TMA)', 'date': 'Data',
+           'filters': 'Filtre aplicate', 'material': 'Material', 'category': 'Categorie',
+           'headers': ['Localitate', 'Zonă', 'US', 'Cutie', 'Cronologie', 'Material',
+                       'Categorie', 'Clasă', 'Definiție', 'Cantitate', 'Greutate'],
+           'file': 'Lista_TMA'},
+    'pt': {'title': 'LISTA DE TABELAS DE MATERIAIS ARQUEOLÓGICOS (TMA)', 'date': 'Data',
+           'filters': 'Filtros aplicados', 'material': 'Material', 'category': 'Categoria',
+           'headers': ['Localidade', 'Área', 'UE', 'Caixa', 'Cronologia', 'Material',
+                       'Categoria', 'Classe', 'Definição', 'Quantidade', 'Peso'],
+           'file': 'Lista_TMA'},
+    'el': {'title': 'ΚΑΤΑΛΟΓΟΣ ΠΙΝΑΚΩΝ ΑΡΧΑΙΟΛΟΓΙΚΟΥ ΥΛΙΚΟΥ (TMA)', 'date': 'Ημερομηνία',
+           'filters': 'Εφαρμοσμένα φίλτρα', 'material': 'Υλικό', 'category': 'Κατηγορία',
+           'headers': ['Τοποθεσία', 'Περιοχή', 'ΣΜ', 'Κιβώτιο', 'Χρονολόγηση', 'Υλικό',
+                       'Κατηγορία', 'Κλάση', 'Ορισμός', 'Πλήθος', 'Βάρος'],
+           'file': 'Katalogos_TMA'},
 }
 # Arabic: only when pdf_arabic can draw it (otherwise the English list).
 TMA_LIST_LABELS_AR = {

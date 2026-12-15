@@ -129,7 +129,7 @@ def test_finds_sheets_lists_and_box_labels(home, monkeypatch, lang):
     pdf_builder(g, "build_index_Foto_2", lang)(INVENTORY, PLT)
     files = _pdfs(home / "pyarchinit_PDF_folder")
     assert len(files) == 6
-    if lang == "pl":
+    if lang in ("pl", "fr", "es", "ca", "ro", "pt", "el"):
         assert _uses_cambria(files)
 
 
@@ -155,7 +155,9 @@ def test_inventory_a5_card(home, monkeypatch, lang):
     files = _pdfs(home / "pyarchinit_PDF_folder")
     assert _uses_cambria(files)
     arabic = "القطعة:" if _arabic_ready() else "OBJECT:"         # English without the Arabic libraries
-    assert m._a5_labels(lang)["object"] == {"it": "OGGETTO:", "pl": "PRZEDMIOT:", "ar": arabic}.get(lang, "OBJECT:")
+    assert m._a5_labels(lang)["object"] == {
+        "it": "OGGETTO:", "pl": "PRZEDMIOT:", "ar": arabic, "fr": "OBJET :", "es": "OBJETO:", "ca": "OBJECTE:",
+        "ro": "OBIECT:", "pt": "OBJETO:", "el": "ΕΥΡΗΜΑ:"}.get(lang, "OBJECT:")
 
 
 # --------------------------------------------------------------------------- Campioni / Documentazione / Lapidei
@@ -338,7 +340,9 @@ def test_ut_analysis_labels_speak_polish():
                  "UI_LABELS", "METHODOLOGY", "PDF_LABELS"):
         table = getattr(L, name)
         assert set(table["EN"]) <= set(table["PL"]), name
-    assert L.get_labels("RO")["headers"] == L.HEADERS["EN"]       # still English without its own
+    # Romanian, Portuguese and Greek have their own tables since 5.25.4
+    for lang in ("RO", "PT", "EL"):
+        assert L.get_labels(lang)["headers"] != L.HEADERS["EN"], lang
 
 
 def test_ut_analysis_report_in_polish(home, monkeypatch):
@@ -399,8 +403,10 @@ def test_fauna_and_ut(home, monkeypatch, lang):
     g.build_UT_list(UT, lang=lang.upper())
     files = _pdfs(out)
     assert len(files) == 3
-    if lang in ("fr", "es", "ca", "ro", "pt", "el", "ar"):     # no UT labels of their own: English, not Italian
-        assert ut.get_label("title", lang.upper()) == ut.LABELS["EN"]["title"]
+    if lang in ("fr", "es", "ca", "ro", "pt", "el"):     # own UT labels since 5.25.4
+        assert ut.get_label("title", lang.upper()) != ut.LABELS["EN"]["title"]
+    if lang == "ar":                                    # Arabic via LABELS_AR; get_label stays English
+        assert ut.get_label("title", "AR") == ut.LABELS["EN"]["title"]
     if lang == "pl":
         assert _uses_cambria(files)
 
@@ -551,7 +557,8 @@ def test_finds_sheet_longer_than_a_page_is_continued(home, monkeypatch, builder)
         assert "parola0" in text and "parola1799" in text and "elemento89" in text
 
 
-@pytest.mark.parametrize("lang, label", [("it", "N."), ("de", "Nr."), ("en", "Nr."), ("pl", "Nr"), ("ca", "Nr.")])
+@pytest.mark.parametrize("lang, label", [("it", "N."), ("de", "Nr."), ("en", "Nr."), ("pl", "Nr"), ("ca", "Núm."),
+                                         ("pt", "N.º"), ("el", "Αρ.")])
 def test_box_list_number_column_is_wide_enough(home, monkeypatch, lang, label):
     from modules.utility.pdf_lang_builder import pdf_builder
     m = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
@@ -775,3 +782,155 @@ def test_arabic_falls_back_to_english_without_the_libraries(home, monkeypatch):
         if text is not None:
             assert english in " ".join(text.split()), name
             assert not _ARABIC.search(text), name
+
+
+
+# --------------------------------------------------------------------------- fr, es, ca, ro, pt, el (15 Dec 2026)
+# These six languages got the English PDFs (the finds sheet's fr/es/ca
+# methods were English copies): now every export of these modules has its own
+# labels, in Cambria (ș ț and Greek), with an ASCII file name in the language.
+SIX = ["fr", "es", "ca", "ro", "pt", "el"]
+
+
+def _six_exports(home, monkeypatch, lang):
+    """key -> (builder, args) of every export of these modules, as the forms call them."""
+    from modules.utility.pdf_lang_builder import pdf_builder
+    out = str(home / "pyarchinit_PDF_folder")
+    fi = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    a5 = _module("pyarchinit_exp_Inventario_A5_pdf", monkeypatch)
+    monkeypatch.setattr(a5.single_Inventario_pdf_sheet_a5, "get_first_image", lambda self: None)
+    ca = _module("pyarchinit_exp_Campsheet_pdf", monkeypatch)
+    do = _module("pyarchinit_exp_Documentazionesheet_pdf", monkeypatch)
+    il = _module("pyarchinit_exp_Invlapsheet_pdf", monkeypatch)
+
+    def gen(m, cls):
+        g = getattr(m, cls)()
+        g.PDF_path = out
+        return g
+
+    f, c, d = gen(fi, "generate_reperti_pdf"), gen(ca, "generate_campioni_pdf"), gen(do, "generate_documentazione_pdf")
+    return {
+        "finds_sheet": lambda: pdf_builder(f, "build_Finds_sheets", lang)(FINDS),
+        "finds_list": lambda: pdf_builder(f, "build_index_Finds", lang)(FINDS, PLT),
+        "finds_boxes": lambda: pdf_builder(f, "build_index_Casse", lang)(BOXES, PLT),
+        "finds_labels": lambda: f.build_box_labels_Finds(BOXES, PLT, lang),
+        "finds_foto": lambda: pdf_builder(f, "build_index_Foto", lang)(PHOTOS, PLT),
+        "finds_foto2": lambda: pdf_builder(f, "build_index_Foto_2", lang)(INVENTORY, PLT),
+        "a5": lambda: gen(a5, "generate_inventario_pdf_a5").build_Inventario_a5(A5, PLT, "L", "R", lang),
+        "camp_sheet": lambda: pdf_builder(c, "build_Champ_sheets", lang)(SAMPLES),
+        "camp_list": lambda: pdf_builder(c, "build_index_Campioni", lang)(SAMPLES, PLT),
+        "camp_boxes": lambda: pdf_builder(c, "build_index_Casse", lang)(BOXES, PLT),
+        "camp_labels": lambda: pdf_builder(c, "build_box_labels_Campioni", lang)(BOXES, PLT),
+        "doc_sheet": lambda: pdf_builder(d, "build_Documentazione_sheets", lang)(DOCS),
+        "doc_list": lambda: pdf_builder(d, "build_index_Documentazione", lang)(DOCS, PLT),
+        "stone_sheet": lambda: pdf_builder(gen(il, "generate_reperti_pdf"), "build_Invlap_sheets", lang)(STONES),
+    }
+
+
+# export -> a label of each language and the English one it replaced
+_SIX_WORDS = {
+    "finds_sheet": ({"fr": "FICHE MOBILIER", "es": "FICHA DE MATERIAL", "ca": "FITXA DE MATERIAL",
+                     "ro": "FIȘA ARTEFACTULUI", "pt": "FICHA DE ACHADO", "el": "ΔΕΛΤΙΟ ΕΥΡΗΜΑΤΟΣ"}, "Artefact Card"),
+    "finds_list": ({"fr": "LISTE DU MOBILIER", "es": "LISTA DE MATERIALES", "ca": "LLISTA DE MATERIALS",
+                    "ro": "LISTA MATERIALELOR", "pt": "LISTA DE MATERIAIS", "el": "ΚΑΤΑΛΟΓΟΣ ΕΥΡΗΜΑΤΩΝ"},
+                   "LIST MATERIAL"),
+    "finds_boxes": ({"fr": "LISTE DES CAISSES", "es": "LISTA DE CAJAS", "ca": "LLISTA DE CAIXES",
+                     "ro": "LISTA CUTIILOR", "pt": "LISTA DE CAIXAS", "el": "ΚΑΤΑΛΟΓΟΣ ΚΙΒΩΤΙΩΝ"}, "BOX LIST"),
+    "finds_labels": ({"fr": "Lieu de conservation", "es": "Lugar de conservación", "ca": "Lloc de conservació",
+                      "ro": "Loc de păstrare", "pt": "Local de conservação", "el": "ΚΙΒΩΤΙΟ"}, "Storage location"),
+    "finds_foto": ({"fr": "INVENTAIRE DU MOBILIER", "es": "INVENTARIO DE HALLAZGOS", "ca": "INVENTARI DE TROBALLES",
+                    "ro": "INVENTARUL ARTEFACTELOR", "pt": "INVENTÁRIO DOS ACHADOS",
+                    "el": "ΚΑΤΑΛΟΓΟΣ ΑΠΟΓΡΑΦΗΣ ΕΥΡΗΜΑΤΩΝ"}, "INVENTORY LIST ARTIFACTS"),
+    "finds_foto2": ({"fr": "LISTE D'INVENTAIRE", "es": "LISTA DE INVENTARIO", "ca": "LLISTA D'INVENTARI",
+                     "ro": "LISTA DE INVENTAR", "pt": "LISTA DE INVENTÁRIO", "el": "ΚΑΤΑΛΟΓΟΣ ΑΠΟΓΡΑΦΗΣ"},
+                    "INVENTORY LIST"),
+    "a5": ({"fr": "OBJET :", "es": "OBJETO:", "ca": "OBJECTE:", "ro": "OBIECT:", "pt": "OBJETO:",
+            "el": "ΕΥΡΗΜΑ:"}, "OBJECT:"),
+    "camp_sheet": ({"fr": "Fiche échantillon", "es": "Ficha de muestra", "ca": "Fitxa de mostra",
+                    "ro": "Fișa eșantionului", "pt": "Ficha de amostra", "el": "Δελτίο δείγματος"}, "Sample Form"),
+    "camp_list": ({"fr": "LISTE DES ÉCHANTILLONS", "es": "LISTA DE MUESTRAS", "ca": "LLISTA DE MOSTRES",
+                   "ro": "LISTA EȘANTIOANELOR", "pt": "LISTA DE AMOSTRAS", "el": "ΚΑΤΑΛΟΓΟΣ ΔΕΙΓΜΑΤΩΝ"},
+                  "SAMPLE LIST"),
+    "camp_boxes": ({"fr": "LISTE DES CAISSES D'ÉCHANTILLONS", "es": "LISTA DE CAJAS DE MUESTRAS",
+                    "ca": "LLISTA DE CAIXES DE MOSTRES", "ro": "LISTA CUTIILOR CU EȘANTIOANE",
+                    "pt": "LISTA DE CAIXAS DE AMOSTRAS", "el": "ΚΑΤΑΛΟΓΟΣ ΚΙΒΩΤΙΩΝ ΔΕΙΓΜΑΤΩΝ"}, "LIST BOX SAMPLES"),
+    "camp_labels": ({"fr": "Caisse n° 3", "es": "Caja n.º 3", "ca": "Caixa núm. 3", "ro": "Cutia nr. 3",
+                     "pt": "Caixa n.º 3", "el": "Κιβώτιο αρ. 3"}, "Box N."),
+    "doc_sheet": ({"fr": "FICHE DOCUMENTATION", "es": "FICHA DE DOCUMENTACIÓN", "ca": "FITXA DE DOCUMENTACIÓ",
+                   "ro": "FIȘA DOCUMENTAȚIEI", "pt": "FICHA DE DOCUMENTAÇÃO", "el": "ΔΕΛΤΙΟ ΤΕΚΜΗΡΙΩΣΗΣ"},
+                  "DOCUMENTATION FORM"),
+    "doc_list": ({"fr": "Dessinateur", "es": "Dibujante", "ca": "Dibuixant", "ro": "Desenator",
+                  "pt": "Desenhador", "el": "Σχεδιαστής"}, "Draughtsman"),
+    "stone_sheet": ({"fr": "FICHE LAPIDAIRE", "es": "FICHA DE MATERIAL LAPÍDEO", "ca": "FITXA DE MATERIAL LAPIDI",
+                     "ro": "FIȘA PIESEI LAPIDARE", "pt": "FICHA DE MATERIAL PÉTREO",
+                     "el": "ΔΕΛΤΙΟ ΛΙΘΙΝΟΥ ΕΥΡΗΜΑΤΟΣ"}, "STONE FORM"),
+}
+# words of the English (or Italian) labels that no export of these languages may show
+_SIX_NOT = ("Box", "Sample", "Washed", "Whashed", "Inventory", "Inventoried", "Draughtsman",
+            "Storage", "Thikness", "Lenght", "Filler", "Comparision", "Lavorazione", "Diagnostico",
+            "Immagine", "Description:", "Artefact", "Drawing", "Container", "Bibliography", "Elenco")
+
+
+@pytest.mark.parametrize("lang", SIX)
+def test_six_languages_have_their_own_labels(home, monkeypatch, lang):
+    out = home / "pyarchinit_PDF_folder"
+    names = {}
+    for key, build in _six_exports(home, monkeypatch, lang).items():
+        for f in out.glob("*.pdf"):
+            f.unlink()
+        build()
+        (pdf,) = _pdfs(out)
+        names[key] = pdf.name
+        assert pdf.name.isascii() and " " not in pdf.name, (key, pdf.name)
+        assert _uses_cambria([pdf]), key
+        text = _pdf_text(pdf)
+        if text is None:                               # no poppler here: names and fonts only
+            continue
+        flat = " ".join(text.split())
+        own, english = _SIX_WORDS[key]
+        assert own[lang] in flat, (key, own[lang])
+        assert english not in flat, (key, english)
+        for word in _SIX_NOT:
+            assert word not in flat, (key, word)
+        assert "ĄĆĘŁŃÓŚŹŻ" in flat, key                # the values too, in Cambria
+        assert "<b>" not in flat and "&amp;" not in flat, key
+    # one file name per export, none of them the English one
+    assert len(set(names.values())) == len(names)
+    assert not {"Finds_form.pdf", "List Material.pdf", "list_box.pdf", "Sample_form.pdf",
+                "documentation_list.pdf", "Stone_form.pdf", "list_box_material.pdf"} & set(names.values())
+
+
+def test_six_language_label_tables_match_english(monkeypatch):
+    ca = _module("pyarchinit_exp_Campsheet_pdf", monkeypatch)
+    do = _module("pyarchinit_exp_Documentazionesheet_pdf", monkeypatch)
+    il = _module("pyarchinit_exp_Invlapsheet_pdf", monkeypatch)
+    fi = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    a5 = _module("pyarchinit_exp_Inventario_A5_pdf", monkeypatch)
+    for table in (ca.CAMP_LABELS, do.DOC_LABELS, il.INVLAP_LABELS, fi.FINDS_LABELS, a5.A5_LABELS):
+        for lang in SIX:
+            assert set(table[lang]) == set(table["en"]), lang
+            assert all(v.count("%s") == table["en"][k].count("%s") for k, v in table[lang].items()), lang
+            names = [v for k, v in table[lang].items() if k.startswith("file_")]
+            assert all(n.isascii() and " " not in n for n in names), (lang, names)
+    assert all(n.isascii() for n in fi.FINDS_SHEET_FILES.values())
+    assert all(n.isascii() for n in fi.generate_reperti_pdf.BOX_LABEL_FILES.values())
+    # unit codes as in pyarchinit_i18n_stratigraphic
+    from modules.utility.pyarchinit_i18n_stratigraphic import UNIT_TYPE_ABBREV
+    for lang in SIX:
+        assert fi.FINDS_LABELS[lang]["su"] == UNIT_TYPE_ABBREV[lang][0] == ca.CAMP_LABELS[lang]["su"]
+        assert a5.A5_LABELS[lang]["su"] == UNIT_TYPE_ABBREV[lang][0]
+    # diacritics, not their look-alikes (ş ţ with cedilla)
+    assert "Ș" in fi.FINDS_LABELS["ro"]["sheet_title"] and "ţ" not in str(fi.FINDS_LABELS["ro"])
+    assert "Paral·lels" == il.INVLAP_LABELS["ca"]["comparisons"]
+
+
+def test_greek_capitals_have_no_accents(monkeypatch):
+    fi = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    assert fi._caps("Κιβώτιο", "el") == "ΚΙΒΩΤΙΟ"
+    assert fi._caps("Caisse", "fr") == "CAISSE"
+    import unicodedata
+    for table in (fi.FINDS_LABELS["el"],):
+        for k in ("sheet_title", "list_title", "boxes_title", "foto_title", "foto2_title"):
+            caps = table[k].split("</b>")[0]
+            assert "\u0301" not in unicodedata.normalize("NFD", caps), k
+

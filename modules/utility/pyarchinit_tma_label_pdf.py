@@ -44,8 +44,8 @@ except Exception:
 _REGULAR = 'Cambria' if 'Cambria' in pdfmetrics.getRegisteredFontNames() else 'Helvetica'
 _BOLD = 'cambriab' if 'cambriab' in pdfmetrics.getRegisteredFontNames() else 'Helvetica-Bold'
 
-# Words printed on the labels; a language without its own falls back to
-# English (Arabic too: Cambria has no Arabic glyphs). The QR text stays in
+# Words printed on the labels, in every UI language; one without its own
+# falls back to English (Arabic too when pdf_arabic cannot draw it). The QR text stays in
 # Italian: it is data read back by other tools.
 LABEL_TEXT = {
     'it': {'sito': 'Sito', 'area': 'Area', 'us': 'US', 'cassetta': 'Cassetta', 'materiale': 'Materiale',
@@ -60,6 +60,25 @@ LABEL_TEXT = {
     'pl': {'sito': 'Stanowisko', 'area': 'Obszar', 'us': 'JS', 'cassetta': 'Skrzynka', 'materiale': 'Materiał',
            'localita': 'Miejscowość', 'anno': 'Rok badań', 'settore': 'Sektor', 'saggio': 'Wykop',
            'vano': 'Pomieszczenie/Locus', 'qr_missing': ["Kod QR", "wymaga", "modułu", "'qrcode'"]},
+    # fr/es/ca/ro/pt/el (15 Dec 2026): until then they printed the English words
+    'fr': {'sito': 'Site', 'area': 'Zone', 'us': 'US', 'cassetta': 'Caisse', 'materiale': 'Matériau',
+           'localita': 'Localité', 'anno': 'Année de fouille', 'settore': 'Secteur', 'saggio': 'Sondage',
+           'vano': 'Pièce/Locus', 'qr_missing': ["Code QR", "nécessite le", "module", "'qrcode'"]},
+    'es': {'sito': 'Sitio', 'area': 'Área', 'us': 'UE', 'cassetta': 'Caja', 'materiale': 'Material',
+           'localita': 'Localidad', 'anno': 'Año de excavación', 'settore': 'Sector', 'saggio': 'Sondeo',
+           'vano': 'Estancia/Locus', 'qr_missing': ["Código QR", "requiere el", "módulo", "'qrcode'"]},
+    'ca': {'sito': 'Jaciment', 'area': 'Àrea', 'us': 'UE', 'cassetta': 'Caixa', 'materiale': 'Material',
+           'localita': 'Localitat', 'anno': "Any d'excavació", 'settore': 'Sector', 'saggio': 'Sondatge',
+           'vano': 'Estança/Locus', 'qr_missing': ["Codi QR", "requereix el", "mòdul", "'qrcode'"]},
+    'ro': {'sito': 'Sit', 'area': 'Zonă', 'us': 'US', 'cassetta': 'Cutie', 'materiale': 'Material',
+           'localita': 'Localitate', 'anno': 'Anul săpăturii', 'settore': 'Sector', 'saggio': 'Sondaj',
+           'vano': 'Încăpere/Locus', 'qr_missing': ["Cod QR", "necesită", "modulul", "'qrcode'"]},
+    'pt': {'sito': 'Sítio', 'area': 'Área', 'us': 'UE', 'cassetta': 'Caixa', 'materiale': 'Material',
+           'localita': 'Localidade', 'anno': 'Ano de escavação', 'settore': 'Setor', 'saggio': 'Sondagem',
+           'vano': 'Compartimento/Locus', 'qr_missing': ["Código QR", "requer o", "módulo", "'qrcode'"]},
+    'el': {'sito': 'Θέση', 'area': 'Περιοχή', 'us': 'ΣΜ', 'cassetta': 'Κιβώτιο', 'materiale': 'Υλικό',
+           'localita': 'Τοποθεσία', 'anno': 'Έτος ανασκαφής', 'settore': 'Τομέας', 'saggio': 'Τομή',
+           'vano': 'Χώρος/Locus', 'qr_missing': ["Κωδικός QR", "απαιτεί", "την ενότητα", "'qrcode'"]},
 }
 
 # Arabic labels (15 Dec 2026): used when pdf_arabic can draw Arabic, with the

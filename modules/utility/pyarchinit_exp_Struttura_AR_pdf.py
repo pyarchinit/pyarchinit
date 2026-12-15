@@ -252,6 +252,79 @@ AR_LABELS['ar'] = {
     'spatial_data': 'البيانات المكانية', 'chronology': 'التسلسل الزمني',
     'components': 'المكونات والمواد', 'archaeological': 'البيانات الأثرية',
 }
+# ro/pt/el added on 15 Dec 2026 (before, these three got the English sheet).
+AR_LABELS['ro'] = {
+    'title': 'FIȘĂ STRUCTURĂ',
+    'site': 'Sit', 'code': 'Cod/Nr.', 'category': 'Categorie',
+    'typology': 'Tipologie', 'definition': 'Definiție',
+    'description': 'Descriere', 'interpretation': 'Interpretare',
+    'period_start': 'Perioadă inițială', 'phase_start': 'Fază inițială',
+    'period_end': 'Perioadă finală', 'phase_end': 'Fază finală',
+    'extended_dating': 'Datare extinsă', 'materials': 'Materiale folosite',
+    'structural_elem': 'Elemente structurale', 'relations': 'Relațiile structurii',
+    'measurements': 'Măsurători', 'elevation': 'Cote',
+    'elev_min': 'Cotă min.', 'elev_max': 'Cotă max.',
+    'compiler': 'Autorul fișei', 'date': 'Data completării',
+    'conservation': 'Stare de conservare', 'topographic_rel': 'Relație topografică',
+    'entrance_facade': 'Fațada intrării', 'entrance_orient': 'Orient. intrare',
+    'articulation': 'Articulare', 'n_rooms': 'Nr. încăperi',
+    'room_orient': 'Orient. încăperi', 'planimetric_dev': 'Dezvoltare planimetrică',
+    'constituent_elem': 'Elemente constitutive', 'decorative_motif': 'Motiv decorativ',
+    'arch_potential': 'Potențial arheologic', 'artifacts': 'Artefacte',
+    'dating_elements': 'Elemente de datare', 'functional_phases': 'Faze funcționale',
+    'periodization': 'PERIODIZARE', 'initial': 'INIȚIALĂ', 'final': 'FINALĂ',
+    'identification': 'DATE DE IDENTIFICARE', 'classification': 'CLASIFICARE',
+    'spatial_data': 'DATE SPAȚIALE', 'chronology': 'CRONOLOGIE',
+    'components': 'COMPONENTE ȘI MATERIALE', 'archaeological': 'DATE ARHEOLOGICE',
+}
+AR_LABELS['pt'] = {
+    'title': 'FICHA DE ESTRUTURA',
+    'site': 'Sítio', 'code': 'Sigla/N.º', 'category': 'Categoria',
+    'typology': 'Tipologia', 'definition': 'Definição',
+    'description': 'Descrição', 'interpretation': 'Interpretação',
+    'period_start': 'Período inicial', 'phase_start': 'Fase inicial',
+    'period_end': 'Período final', 'phase_end': 'Fase final',
+    'extended_dating': 'Datação alargada', 'materials': 'Materiais utilizados',
+    'structural_elem': 'Elementos estruturais', 'relations': 'Relações da estrutura',
+    'measurements': 'Medições', 'elevation': 'Cotas',
+    'elev_min': 'Cota mín.', 'elev_max': 'Cota máx.',
+    'compiler': 'Autor da ficha', 'date': 'Data de preenchimento',
+    'conservation': 'Estado de conservação', 'topographic_rel': 'Relação topográfica',
+    'entrance_facade': 'Fachada de entrada', 'entrance_orient': 'Orient. entrada',
+    'articulation': 'Articulação', 'n_rooms': 'N.º de compartimentos',
+    'room_orient': 'Orient. compartimentos', 'planimetric_dev': 'Desenvolvimento planimétrico',
+    'constituent_elem': 'Elementos constituintes', 'decorative_motif': 'Motivo decorativo',
+    'arch_potential': 'Potencial arqueológico', 'artifacts': 'Artefactos',
+    'dating_elements': 'Elementos de datação', 'functional_phases': 'Fases funcionais',
+    'periodization': 'PERIODIZAÇÃO', 'initial': 'INICIAL', 'final': 'FINAL',
+    'identification': 'DADOS DE IDENTIFICAÇÃO', 'classification': 'CLASSIFICAÇÃO',
+    'spatial_data': 'DADOS ESPACIAIS', 'chronology': 'CRONOLOGIA',
+    'components': 'COMPONENTES E MATERIAIS', 'archaeological': 'DADOS ARQUEOLÓGICOS',
+}
+AR_LABELS['el'] = {
+    'title': 'ΔΕΛΤΙΟ ΔΟΜΗΣ',
+    'site': 'Θέση', 'code': 'Κωδ./Αρ.', 'category': 'Κατηγορία',
+    'typology': 'Τυπολογία', 'definition': 'Ορισμός',
+    'description': 'Περιγραφή', 'interpretation': 'Ερμηνεία',
+    'period_start': 'Αρχική περίοδος', 'phase_start': 'Αρχική φάση',
+    'period_end': 'Τελική περίοδος', 'phase_end': 'Τελική φάση',
+    'extended_dating': 'Εκτεταμένη χρονολόγηση', 'materials': 'Χρησιμοποιούμενα υλικά',
+    'structural_elem': 'Δομικά στοιχεία', 'relations': 'Σχέσεις δομής',
+    'measurements': 'Μετρήσεις', 'elevation': 'Υψόμετρα',
+    'elev_min': 'Ελάχ. υψόμ.', 'elev_max': 'Μέγ. υψόμ.',
+    'compiler': 'Συντάκτης', 'date': 'Ημερομηνία σύνταξης',
+    'conservation': 'Κατάσταση διατήρησης', 'topographic_rel': 'Τοπογραφική σχέση',
+    'entrance_facade': 'Πρόσοψη εισόδου', 'entrance_orient': 'Προσαν. εισόδου',
+    'articulation': 'Διάρθρωση', 'n_rooms': 'Αρ. χώρων',
+    'room_orient': 'Προσαν. χώρων', 'planimetric_dev': 'Ανάπτυξη κάτοψης',
+    'constituent_elem': 'Συστατικά στοιχεία', 'decorative_motif': 'Διακοσμητικό μοτίβο',
+    'arch_potential': 'Αρχαιολογικό δυναμικό', 'artifacts': 'Ευρήματα',
+    'dating_elements': 'Χρονολογικά τεκμήρια', 'functional_phases': 'Λειτουργικές φάσεις',
+    'periodization': 'ΠΕΡΙΟΔΟΛΟΓΗΣΗ', 'initial': 'ΑΡΧΙΚΗ', 'final': 'ΤΕΛΙΚΗ',
+    'identification': 'ΣΤΟΙΧΕΙΑ ΤΑΥΤΟΠΟΙΗΣΗΣ', 'classification': 'ΚΑΤΑΤΑΞΗ',
+    'spatial_data': 'ΧΩΡΙΚΑ ΔΕΔΟΜΕΝΑ', 'chronology': 'ΧΡΟΝΟΛΟΓΙΑ',
+    'components': 'ΣΥΣΤΑΤΙΚΑ ΚΑΙ ΥΛΙΚΑ', 'archaeological': 'ΑΡΧΑΙΟΛΟΓΙΚΑ ΔΕΔΟΜΕΝΑ',
+}
 _AR_EXTRA = {   # m_type, m_unit, m_value, elev, notes, footer, no_image, file name
     'it': ('Tipo misura', 'Unità', 'Valore', 'Quota', 'NOTE', 'Scheda generata da PyArchInit',
            'Immagine<br/>non<br/>disponibile', 'Scheda_Struttura_AR.pdf'),
@@ -267,6 +340,12 @@ _AR_EXTRA = {   # m_type, m_unit, m_value, elev, notes, footer, no_image, file n
            'Imatge<br/>no<br/>disponible', 'Fitxa_Estructura_AR.pdf'),
     'pl': ('Rodzaj pomiaru', 'Jednostka', 'Wartość', 'Wysokość', 'UWAGI', 'Karta wygenerowana przez PyArchInit',
            'Brak<br/>zdjęcia', 'Karta_Struktury_AR.pdf'),
+    'ro': ('Tip măsurătoare', 'Unitate', 'Valoare', 'Cotă', 'NOTE', 'Fișă generată de PyArchInit',
+           'Imagine<br/>indisponibilă', 'Fisa_Structura_AR.pdf'),
+    'pt': ('Tipo de medida', 'Unidade', 'Valor', 'Cota', 'NOTAS', 'Ficha gerada pelo PyArchInit',
+           'Imagem<br/>não<br/>disponível', 'Ficha_Estrutura_AR.pdf'),
+    'el': ('Τύπος μέτρησης', 'Μονάδα', 'Τιμή', 'Υψόμετρο', 'ΣΗΜΕΙΩΣΕΙΣ', 'Δελτίο από το PyArchInit',
+           'Μη<br/>διαθέσιμη<br/>εικόνα', 'Deltio_Domis_AR.pdf'),
     'ar': ('نوع القياس', 'الوحدة', 'القيمة', 'المنسوب', 'ملاحظات', 'بطاقة أنشأها PyArchInit',
            'الصورة<br/>غير<br/>متوفرة', 'Bitaqa_Buniya_AR.pdf'),
 }
@@ -276,9 +355,9 @@ for _lang, _extra in _AR_EXTRA.items():
 
 
 def _labels(lang):
-    """Labels of the AR sheet in *lang* drawn in Cambria; English for
-    ro/pt/el and for ar (the Arabic labels need pdf_arabic: see
-    ``_sheet_labels``)."""
+    """Labels of the AR sheet in *lang* drawn in Cambria; English for a
+    language without its own and for ar (the Arabic labels need pdf_arabic:
+    see ``_sheet_labels``)."""
     lang = str(lang or 'en')[:2].lower()
     return AR_LABELS['en'] if lang == 'ar' else AR_LABELS.get(lang, AR_LABELS['en'])
 
@@ -475,8 +554,8 @@ class single_Struttura_AR_pdf_sheet:
         return self._create_sheet_layout('de')
 
     def create_sheet_lang(self, lang):
-        """The sheet in *lang*: it/en/de/fr/es/ca/pl, ar when Arabic can be
-        drawn, English for the others."""
+        """The sheet in *lang*: it/en/de/fr/es/ca/ro/pt/el/pl, ar when Arabic
+        can be drawn, English for the others."""
         return self._create_sheet_layout(_sheet_lang(lang))
 
     def _create_sheet_layout(self, lang='it'):
@@ -856,7 +935,7 @@ class generate_struttura_AR_pdf:
         return date.today().strftime("%d-%m-%Y")
 
     def build_Struttura_AR_sheets_lang(self, records, lang):
-        """The AR structure sheets in *lang* (it/en/de/fr/es/ca/pl; English
+        """The AR structure sheets in *lang* (it/en/de/fr/es/ca/ro/pt/el/pl; English
         for the other languages)."""
         lang = _sheet_lang(lang)
         L = AR_LABELS[lang]

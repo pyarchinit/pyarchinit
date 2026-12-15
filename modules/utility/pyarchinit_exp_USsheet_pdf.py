@@ -108,21 +108,38 @@ _RAPPORTI_I18N = {
                    'VERFÜLLT', 'WIRD VERFÜLLT DURCH', 'SCHNEIDET',
                    'WIRD GESCHNITTEN', 'STÜTZT SICH AUF', 'WIRD GESTÜTZT VON'),
     },
+    # fr, es, ca, ro, pt, el (15 Dec 2026): the labels are the relation
+    # names of RELATIONSHIPS[lang], the same as on the sheet; they are
+    # filled in from _SU_SHEET_SIX below.
     'fr': {
         'more': '… (+{n}, voir annexe)',
         'title': 'ANNEXE – RELATIONS STRATIGRAPHIQUES US {us} (liste complète)',
         'cont': '(suite)',
-        'labels': ('SE LIE À', 'ÉGAL À', 'COUVRE', 'COUVERT PAR', 'REMPLIT',
-                   'REMPLI PAR', 'COUPE', 'COUPÉ PAR', "S'APPUIE SUR",
-                   'SUPPORTE'),
     },
     'es': {
         'more': '… (+{n}, ver anexo)',
         'title': 'ANEXO – RELACIONES ESTRATIGRÁFICAS UE {us} (lista completa)',
         'cont': '(sigue)',
-        'labels': ('SE UNE A', 'IGUAL A', 'CUBRE', 'CUBIERTO POR', 'RELLENA',
-                   'RELLENADO POR', 'CORTA', 'CORTADO POR', 'SE APOYA EN',
-                   'SOPORTA'),
+    },
+    'ca': {
+        'more': '… (+{n}, vegeu l’annex)',
+        'title': 'ANNEX – RELACIONS ESTRATIGRÀFIQUES UE {us} (llista completa)',
+        'cont': '(continua)',
+    },
+    'ro': {
+        'more': '… (+{n}, vezi anexa)',
+        'title': 'ANEXĂ – RELAȚII STRATIGRAFICE US {us} (listă completă)',
+        'cont': '(continuare)',
+    },
+    'pt': {
+        'more': '… (+{n}, ver anexo)',
+        'title': 'ANEXO – RELAÇÕES ESTRATIGRÁFICAS UE {us} (lista completa)',
+        'cont': '(continuação)',
+    },
+    'el': {
+        'more': '… (+{n}, βλ. παράρτημα)',
+        'title': 'ΠΑΡΑΡΤΗΜΑ – ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΕΣ ΣΧΕΣΕΙΣ ΣΜ {us} (πλήρης κατάλογος)',
+        'cont': '(συνέχεια)',
     },
     'pl': {
         'more': '… (+{n}, zob. załącznik)',
@@ -377,12 +394,209 @@ _SU_SHEET_AR = {
     "LATERIZI SAMPLE": "عينات الآجر",
     "LITHICHS SAMLE": "عينات الحجارة",
 }
+# French, Spanish, Catalan, Romanian, Portuguese and Greek labels (15 Dec
+# 2026; these six languages printed the English sheet). One row per English
+# key: (fr, es, ca, ro, pt, el). Unit codes are those of UNIT_TYPE_ABBREV
+# (US, UE, UE, US, UE, ΣΜ), relation names those of RELATIONSHIPS in
+# pyarchinit_i18n_stratigraphic, in capitals (Greek capitals without accents);
+# the other words follow the UI (.ts files, tab LANG dicts, tutorials).
+# Drawn in Cambria, which has ș ț ă â î ã õ ç and Greek.
+_SIX_LANGS = ('fr', 'es', 'ca', 'ro', 'pt', 'el')
+_SU_SHEET_SIX = {
+    # header
+    "RESPONSIBLE INSTITUTION": (
+        "ORGANISME RESPONSABLE", "ENTIDAD RESPONSABLE", "ENTITAT RESPONSABLE",
+        "INSTITUȚIA RESPONSABILĂ", "ENTIDADE RESPONSÁVEL", "ΥΠΕΥΘΥΝΟΣ ΦΟΡΕΑΣ"),
+    "SUPERINTENDENCE RESPONSIBLE FOR PROTECTION": (
+        "SERVICE COMPÉTENT POUR LA PROTECTION DU PATRIMOINE", "ORGANISMO COMPETENTE EN LA TUTELA DEL PATRIMONIO",
+        "ORGANISME COMPETENT EN LA PROTECCIÓ DEL PATRIMONI", "AUTORITATEA COMPETENTĂ PENTRU PROTECȚIA PATRIMONIULUI",
+        "ENTIDADE COMPETENTE PELA SALVAGUARDA DO PATRIMÓNIO", "ΑΡΜΟΔΙΑ ΕΦΟΡΕΙΑ ΑΡΧΑΙΟΤΗΤΩΝ"),
+    "NUMBER/SU CODE": (
+        "NUMÉRO/CODE US", "NÚMERO/CÓDIGO UE", "NÚMERO/CODI UE", "NUMĂR/COD US", "NÚMERO/CÓDIGO UE",
+        "ΑΡΙΘΜΟΣ/ΚΩΔΙΚΟΣ ΣΜ"),
+    "NUMBER/IDENTIFICATION CODE OF THE STRATIGRAPHIC ASSAY/BUILDING/STRUCTURE/FUNERARY DEPOSITION OF REFERENCE": (
+        "NUMÉRO/CODE D’IDENTIFICATION DU SONDAGE STRATIGRAPHIQUE/ÉDIFICE/STRUCTURE/DÉPÔT FUNÉRAIRE DE RÉFÉRENCE",
+        "NÚMERO/CÓDIGO DE IDENTIFICACIÓN DEL SONDEO ESTRATIGRÁFICO/EDIFICIO/ESTRUCTURA/DEPOSICIÓN FUNERARIA "
+        "DE REFERENCIA",
+        "NÚMERO/CODI D’IDENTIFICACIÓ DEL SONDEIG ESTRATIGRÀFIC/EDIFICI/ESTRUCTURA/DEPOSICIÓ FUNERÀRIA DE REFERÈNCIA",
+        "NUMĂR/COD DE IDENTIFICARE AL SONDAJULUI STRATIGRAFIC/CLĂDIRII/STRUCTURII/DEPUNERII FUNERARE DE REFERINȚĂ",
+        "NÚMERO/CÓDIGO DE IDENTIFICAÇÃO DA SONDAGEM ESTRATIGRÁFICA/EDIFÍCIO/ESTRUTURA/DEPOSIÇÃO FUNERÁRIA "
+        "DE REFERÊNCIA",
+        "ΑΡΙΘΜΟΣ/ΚΩΔΙΚΟΣ ΤΑΥΤΟΠΟΙΗΣΗΣ ΤΗΣ ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΗΣ ΤΟΜΗΣ/ΚΤΙΡΙΟΥ/ΚΑΤΑΣΚΕΥΗΣ/ΤΑΦΗΣ ΑΝΑΦΟΡΑΣ"),
+    "LOCATION": ("SITE", "SITIO", "JACIMENT", "SIT", "SÍTIO", "ΘΕΣΗ"),
+    "AREA/BUILDING/STRUCTURE": (
+        "ZONE/ÉDIFICE/STRUCTURE", "ÁREA/EDIFICIO/ESTRUCTURA", "ÀREA/EDIFICI/ESTRUCTURA", "ZONĂ/CLĂDIRE/STRUCTURĂ",
+        "ÁREA/EDIFÍCIO/ESTRUTURA", "ΠΕΡΙΟΧΗ/ΚΤΙΡΙΟ/ΚΑΤΑΣΚΕΥΗ"),
+    "TEST PIT": ("SONDAGE", "SONDEO", "SONDEIG", "SONDAJ", "SONDAGEM", "ΤΟΜΗ"),
+    "PLACE": ("PIÈCE", "ESTANCIA", "ESTANÇA", "ÎNCĂPERE", "COMPARTIMENTO", "ΧΩΡΟΣ"),
+    "PLACE POSITION": ("POSITION", "POSICIÓN", "POSICIÓ", "POZIȚIE", "POSIÇÃO", "ΤΟΠΟΘΕΤΗΣΗ"),
+    "SECTOR": ("SECTEUR", "SECTOR", "SECTOR", "SECTOR", "SETOR", "ΤΟΜΕΑΣ"),
+    "SQUARE": ("CARRÉ", "CUADRÍCULA", "QUADRAT", "CAROU", "QUADRÍCULA", "ΤΕΤΡΑΓΩΝΟ"),
+    "ELEVATION": ("ALTITUDES", "COTAS", "COTES", "COTE", "COTAS", "ΥΨΟΜΕΤΡΑ"),
+    "min: ": ("min : ", "mín.: ", "mín.: ", "min.: ", "mín.: ", "ελάχ.: "),
+    "max: ": ("max : ", "máx.: ", "màx.: ", "max.: ", "máx.: ", "μέγ.: "),
+    "NAT.": ("NAT.", "NAT.", "NAT.", "NAT.", "NAT.", "ΦΥΣ."),
+    "ART.": ("ART.", "ART.", "ART.", "ART.", "ART.", "ΤΕΧΝ."),
+    # documentation
+    "MAPS": ("PLANS", "PLANTAS", "PLANTES", "PLANURI", "PLANTAS", "ΚΑΤΟΨΗ"),  # «ΚΑΤΟΨΕΙΣ» is wider than the cell
+    "SECTION": ("COUPES", "SECCIONES", "SECCIONS", "SECȚIUNI", "CORTES", "ΤΟΜΕΣ"),
+    "ELEVATION (drawing)": ("ÉLÉVATIONS", "ALZADOS", "ALÇATS", "ELEVAȚII", "ALÇADOS", "ΟΨΕΙΣ"),
+    "PHOTO": ("PHOTOS", "FOTOS", "FOTOS", "FOTOGRAFII", "FOTOGRAFIAS", "ΦΩΤΟΓΡΑΦΙΕΣ"),
+    "Yes": ("Oui", "Sí", "Sí", "Da", "Sim", "Ναι"),
+    "ARTEFACT TABLE REFERENCES": (
+        "RÉFÉRENCES AUX TABLEAUX DU MOBILIER", "REFERENCIAS A LAS TABLAS DE MATERIALES",
+        "REFERÈNCIES A LES TAULES DE MATERIALS", "REFERINȚE LA TABELELE DE MATERIALE",
+        "REFERÊNCIAS ÀS TABELAS DE MATERIAIS", "ΠΑΡΑΠΟΜΠΕΣ ΣΤΟΥΣ ΠΙΝΑΚΕΣ ΕΥΡΗΜΑΤΩΝ"),
+    # definition
+    "DEFINITION AND POSITION": (
+        "DÉFINITION ET POSITION", "DEFINICIÓN Y POSICIÓN", "DEFINICIÓ I POSICIÓ", "DEFINIȚIE ȘI POZIȚIE",
+        "DEFINIÇÃO E POSIÇÃO", "ΟΡΙΣΜΟΣ ΚΑΙ ΘΕΣΗ"),
+    "Stratigraphic definition: ": (
+        "Définition stratigraphique : ", "Definición estratigráfica: ", "Definició estratigràfica: ",
+        "Definiție stratigrafică: ", "Definição estratigráfica: ", "Στρωματογραφικός ορισμός: "),
+    "Interpretative definition: ": (
+        "Définition interprétative : ", "Definición interpretativa: ", "Definició interpretativa: ",
+        "Definiție interpretativă: ", "Definição interpretativa: ", "Ερμηνευτικός ορισμός: "),
+    "DISTINCTION CRITERIA": (
+        "CRITÈRES DE DISTINCTION", "CRITERIOS DE DISTINCIÓN", "CRITERIS DE DISTINCIÓ", "CRITERII DE DISTINCȚIE",
+        "CRITÉRIOS DE DISTINÇÃO", "ΚΡΙΤΗΡΙΑ ΔΙΑΚΡΙΣΗΣ"),
+    "FORMING MODE": (
+        "MODE DE FORMATION", "MODO DE FORMACIÓN", "MODE DE FORMACIÓ", "MOD DE FORMARE", "MODO DE FORMAÇÃO",
+        "ΤΡΟΠΟΣ ΣΧΗΜΑΤΙΣΜΟΥ"),
+    "COMPONENTS": ("COMPOSANTS", "COMPONENTES", "COMPONENTS", "COMPONENTE", "COMPONENTES", "ΣΥΣΤΑΤΙΚΑ"),
+    "ORGANIC": ("ORGANIQUES", "ORGÁNICOS", "ORGÀNICS", "ORGANICE", "ORGÂNICOS", "ΟΡΓΑΝΙΚΑ"),
+    "INORGANICS": ("INORGANIQUES", "INORGÁNICOS", "INORGÀNICS", "ANORGANICE", "INORGÂNICOS", "ΑΝΟΡΓΑΝΑ"),
+    "CONSISTENCY": ("CONSISTANCE", "CONSISTENCIA", "CONSISTÈNCIA", "CONSISTENȚĂ", "CONSISTÊNCIA", "ΣΥΝΟΧΗ"),
+    "COLOR": ("COULEUR", "COLOR", "COLOR", "CULOARE", "COR", "ΧΡΩΜΑ"),
+    "MEASURES": ("DIMENSIONS", "MEDIDAS", "MESURES", "DIMENSIUNI", "DIMENSÕES", "ΔΙΑΣΤΑΣΕΙΣ"),
+    "Len. ": ("Long. ", "Long. ", "Long. ", "Lung. ", "Comp. ", "Μήκ. "),
+    "Width ": ("Larg. ", "Anch. ", "Ampl. ", "Lăț. ", "Larg. ", "Πλάτ. "),
+    "Thick. ": ("Épais. ", "Esp. ", "Gruix ", "Gros. ", "Esp. ", "Πάχ. "),
+    "Elev. ": ("Haut. ", "Alt. ", "Alç. ", "Înălț. ", "Alt. ", "Ύψ. "),
+    "STATE OF PRESERVATION": (
+        "ÉTAT DE CONSERVATION", "ESTADO DE CONSERVACIÓN", "ESTAT DE CONSERVACIÓ", "STARE DE CONSERVARE",
+        "ESTADO DE CONSERVAÇÃO", "ΚΑΤΑΣΤΑΣΗ ΔΙΑΤΗΡΗΣΗΣ"),
+    "PRESERVATION STATE": (
+        "ÉTAT DE CONSERVATION", "ESTADO DE CONSERVACIÓN", "ESTAT DE CONSERVACIÓ", "STARE DE CONSERVARE",
+        "ESTADO DE CONSERVAÇÃO", "ΚΑΤΑΣΤΑΣΗ ΔΙΑΤΗΡΗΣΗΣ"),
+    "DESCRIPTION": ("DESCRIPTION", "DESCRIPCIÓN", "DESCRIPCIÓ", "DESCRIERE", "DESCRIÇÃO", "ΠΕΡΙΓΡΑΦΗ"),
+    # stratigraphic relations (RELATIONSHIPS[lang] 1, 0, 2…9 in capitals)
+    "CONNECTED TO": ("SE LIE À", "SE LIGA A", "ES LLIGA A", "SE LEAGĂ DE", "LIGA-SE A", "ΣΥΝΔΕΕΤΑΙ ΜΕ"),
+    "SAME AS": ("ÉGAL À", "IGUAL A", "IGUAL A", "EGAL CU", "IGUAL A", "ΙΣΟ ΜΕ"),
+    "COVERS": ("COUVRE", "CUBRE", "COBREIX", "ACOPERĂ", "COBRE", "ΚΑΛΥΠΤΕΙ"),
+    "COVERED BY": ("COUVERT PAR", "CUBIERTO POR", "COBERT PER", "ACOPERIT DE", "COBERTO POR", "ΚΑΛΥΠΤΕΤΑΙ ΑΠΟ"),
+    "FILLS": ("REMPLIT", "RELLENA", "OMPLE", "UMPLE", "PREENCHE", "ΓΕΜΙΖΕΙ"),
+    "FILLED BY": ("REMPLI PAR", "RELLENADO POR", "OMPLERT PER", "UMPLUT DE", "PREENCHIDO POR", "ΓΕΜΙΖΕΤΑΙ ΑΠΟ"),
+    "CUTS": ("COUPE", "CORTA", "TALLA", "TAIE", "CORTA", "ΤΕΜΝΕΙ"),
+    "CUTTED BY": ("COUPÉ PAR", "CORTADO POR", "TALLAT PER", "TĂIAT DE", "CORTADO POR", "ΤΕΜΝΕΤΑΙ ΑΠΟ"),
+    "ABUTS": ("S’APPUIE SUR", "SE APOYA EN", "S’RECOLZA EN", "SE SPRIJINĂ PE", "APOIA-SE EM", "ΕΦΑΠΤΕΤΑΙ"),
+    "SUPPORT": ("LUI S’APPUIE", "LE SE APOYA", "LI ES RECOLZA", "I SE SPRIJINĂ", "APOIADO POR", "ΥΠΟΣΤΗΡΙΖΕΙ"),
+    "SEQUENCE STRATIGRAPHIC": (
+        "SÉQUENCE STRATIGRAPHIQUE", "SECUENCIA ESTRATIGRÁFICA", "SEQÜÈNCIA ESTRATIGRÀFICA", "SECVENȚA STRATIGRAFICĂ",
+        "SEQUÊNCIA ESTRATIGRÁFICA", "ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΗ ΑΚΟΛΟΥΘΙΑ"),
+    "BACK TO": ("POSTÉRIEURE À", "POSTERIOR A", "POSTERIOR A", "POSTERIOARĂ FAȚĂ DE", "POSTERIOR A",
+                "ΜΕΤΑΓΕΝΕΣΤΕΡΗ ΑΠΟ"),
+    "EARLIER TO": ("ANTÉRIEURE À", "ANTERIOR A", "ANTERIOR A", "ANTERIOARĂ FAȚĂ DE", "ANTERIOR A",
+                   "ΠΡΟΓΕΝΕΣΤΕΡΗ ΑΠΟ"),
+    # interpretation, dating
+    "NOTE": ("OBSERVATIONS", "OBSERVACIONES", "OBSERVACIONS", "OBSERVAȚII", "OBSERVAÇÕES", "ΠΑΡΑΤΗΡΗΣΕΙΣ"),
+    "INTERPRETATION": ("INTERPRÉTATION", "INTERPRETACIÓN", "INTERPRETACIÓ", "INTERPRETARE", "INTERPRETAÇÃO",
+                       "ΕΡΜΗΝΕΙΑ"),
+    "DATING ELEMENTS": (
+        "ÉLÉMENTS DE DATATION", "ELEMENTOS DE DATACIÓN", "ELEMENTS DE DATACIÓ", "ELEMENTE DE DATARE",
+        "ELEMENTOS DE DATAÇÃO", "ΣΤΟΙΧΕΙΑ ΧΡΟΝΟΛΟΓΗΣΗΣ"),
+    "DATING": ("DATATION", "DATACIÓN", "DATACIÓ", "DATARE", "DATAÇÃO", "ΧΡΟΝΟΛΟΓΗΣΗ"),
+    "PERIOD OR PHASE": ("PÉRIODE OU PHASE", "PERIODO O FASE", "PERÍODE O FASE", "PERIOADĂ SAU FAZĂ",
+                        "PERÍODO OU FASE", "ΠΕΡΙΟΔΟΣ Ή ΦΑΣΗ"),
+    "Starting period: ": ("Période initiale : ", "Periodo inicial: ", "Període inicial: ", "Perioada inițială: ",
+                          "Período inicial: ", "Αρχική περίοδος: "),
+    "Starting phase: ": ("Phase initiale : ", "Fase inicial: ", "Fase inicial: ", "Faza inițială: ",
+                         "Fase inicial: ", "Αρχική φάση: "),
+    "Final Period: ": ("Période finale : ", "Periodo final: ", "Període final: ", "Perioada finală: ",
+                       "Período final: ", "Τελική περίοδος: "),
+    "Final phase: ": ("Phase finale : ", "Fase final: ", "Fase final: ", "Faza finală: ", "Fase final: ",
+                      "Τελική φάση: "),
+    "ACTIVITIES": ("ACTIVITÉ", "ACTIVIDAD", "ACTIVITAT", "ACTIVITATE", "ATIVIDADE", "ΔΡΑΣΤΗΡΙΟΤΗΤΑ"),
+    "ARTEFACT QUANTITY": ("QUANTITÉ DE MOBILIER", "CANTIDAD DE MATERIALES", "QUANTITAT DE MATERIALS",
+                          "CANTITATE DE MATERIALE", "QUANTIDADE DE MATERIAIS", "ΠΟΣΟΤΗΤΑ ΕΥΡΗΜΑΤΩΝ"),
+    "SAMPLE": ("ÉCHANTILLONS", "MUESTRAS", "MOSTRES", "PROBE", "AMOSTRAS", "ΔΕΙΓΜΑΤΑ"),
+    "FLOTTATION": ("FLOTTATION", "FLOTACIÓN", "FLOTACIÓ", "FLOTAȚIE", "FLUTUAÇÃO", "ΕΠΙΠΛΕΥΣΗ"),
+    "SIEVING": ("TAMISAGE", "TAMIZADO", "TAMISATGE", "CERNERE", "CRIVAGEM", "ΚΟΣΚΙΝΙΣΜΑ"),
+    # responsibility
+    "STRATIGRAPHIC RELIABILITY": (
+        "FIABILITÉ STRATIGRAPHIQUE", "FIABILIDAD ESTRATIGRÁFICA", "FIABILITAT ESTRATIGRÀFICA",
+        "FIABILITATE STRATIGRAFICĂ", "FIABILIDADE ESTRATIGRÁFICA", "ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΗ ΑΞΙΟΠΙΣΤΙΑ"),
+    "SCIENTIFIC HEAD OF INVESTIGATIONS": (
+        "RESPONSABLE SCIENTIFIQUE DES RECHERCHES", "DIRECTOR CIENTÍFICO DE LA INVESTIGACIÓN",
+        "DIRECTOR CIENTÍFIC DE LA RECERCA", "RESPONSABIL ȘTIINȚIFIC AL CERCETĂRILOR",
+        "RESPONSÁVEL CIENTÍFICO DOS TRABALHOS", "ΕΠΙΣΤΗΜΟΝΙΚΟΣ ΥΠΕΥΘΥΝΟΣ ΕΡΕΥΝΑΣ"),
+    "FIELD DIRECTOR": (
+        "RESPONSABLE DE L’ENREGISTREMENT SUR LE TERRAIN", "RESPONSABLE DEL REGISTRO DE CAMPO",
+        "RESPONSABLE DEL REGISTRE DE CAMP", "RESPONSABIL DE ÎNREGISTRAREA PE TEREN",
+        "RESPONSÁVEL PELO REGISTO DE CAMPO", "ΥΠΕΥΘΥΝΟΣ ΚΑΤΑΓΡΑΦΗΣ ΣΤΟ ΠΕΔΙΟ"),
+    "RESPONSIBLE FOR REVISION": (
+        "RESPONSABLE DE LA RÉVISION", "RESPONSABLE DE LA REELABORACIÓN", "RESPONSABLE DE LA REELABORACIÓ",
+        "RESPONSABIL DE REVIZUIRE", "RESPONSÁVEL PELA REVISÃO", "ΥΠΕΥΘΥΝΟΣ ΑΝΑΘΕΩΡΗΣΗΣ"),
+    "DATE FIELDWORK": ("DATE DU RELEVÉ", "FECHA DEL REGISTRO", "DATA DEL REGISTRE", "DATA ÎNREGISTRĂRII",
+                       "DATA DO REGISTO", "ΗΜΕΡΟΜΗΝΙΑ ΚΑΤΑΓΡΑΦΗΣ"),
+    "PROCESSING DATE": ("DATE DE RÉÉLABORATION", "FECHA DE REELABORACIÓN", "DATA DE REELABORACIÓ",
+                        "DATA REVIZUIRII", "DATA DE REVISÃO", "ΗΜΕΡΟΜΗΝΙΑ ΑΝΑΘΕΩΡΗΣΗΣ"),
+    # masonry (USM, UEM, USZ, ΤΣΜ)
+    "TYPE OF MASONRY": ("TYPE DE MAÇONNERIE", "TIPO DE FÁBRICA", "TIPUS DE FÀBRICA", "TIP DE ZIDĂRIE",
+                        "TIPO DE ALVENARIA", "ΤΥΠΟΣ ΤΟΙΧΟΠΟΙΙΑΣ"),
+    "CONSTRUCTION TECHNIQUE": ("TECHNIQUE DE CONSTRUCTION", "TÉCNICA CONSTRUCTIVA", "TÈCNICA CONSTRUCTIVA",
+                               "TEHNICĂ DE CONSTRUCȚIE", "TÉCNICA CONSTRUTIVA", "ΚΑΤΑΣΚΕΥΑΣΤΙΚΗ ΤΕΧΝΙΚΗ"),
+    "CROSS-SECTION": ("SECTION DU MUR", "SECCIÓN MURARIA", "SECCIÓ MURÀRIA", "SECȚIUNEA ZIDULUI", "SECÇÃO DO MURO",
+                      "ΤΟΜΗ ΤΟΙΧΟΥ"),
+    "MODULE": ("MODULE", "MÓDULO", "MÒDUL", "MODUL", "MÓDULO", "ΔΟΜΙΚΟ ΜΕΤΡΟ"),
+    "ANALYSED SURFACE": ("SURFACE ANALYSÉE", "SUPERFICIE ANALIZADA", "SUPERFÍCIE ANALITZADA", "SUPRAFAȚĂ ANALIZATĂ",
+                         "SUPERFÍCIE ANALISADA", "ΕΞΕΤΑΖΟΜΕΝΗ ΕΠΙΦΑΝΕΙΑ"),
+    "ARTEFACT SOURCE": ("PROVENANCE DES MATÉRIAUX", "PROCEDENCIA DE LOS MATERIALES", "PROCEDÈNCIA DELS MATERIALS",
+                        "PROVENIENȚA MATERIALELOR", "PROVENIÊNCIA DOS MATERIAIS", "ΠΡΟΕΛΕΥΣΗ ΥΛΙΚΩΝ"),
+    "PRIMARY USE": ("USAGE PRIMAIRE", "USO PRIMARIO", "ÚS PRIMARI", "UTILIZARE PRIMARĂ", "USO PRIMÁRIO",
+                    "ΑΡΧΙΚΗ ΧΡΗΣΗ"),
+    "REUSE": ("REMPLOI", "REUTILIZACIÓN", "REUTILITZACIÓ", "REUTILIZARE", "REUTILIZAÇÃO", "ΕΠΑΝΑΧΡΗΣΗ"),
+    "ORIENTATION": ("ORIENTATION", "ORIENTACIÓN", "ORIENTACIÓ", "ORIENTARE", "ORIENTAÇÃO", "ΠΡΟΣΑΝΑΤΟΛΙΣΜΟΣ"),
+    "LATERIZI": ("TERRES CUITES", "LADRILLOS", "MAONS", "CĂRĂMIZI", "TIJOLOS", "ΠΛΙΝΘΟΙ"),
+    "MATERIALS": ("MATÉRIAUX", "MATERIALES", "MATERIALS", "MATERIALE", "MATERIAIS", "ΥΛΙΚΑ"),
+    "PROCESSING": ("FAÇONNAGE", "ELABORACIÓN", "ELABORACIÓ", "PRELUCRARE", "FABRICO", "ΚΑΤΕΡΓΑΣΙΑ"),
+    "SHAPE": ("FORME", "FORMA", "FORMA", "FORMĂ", "FORMA", "ΣΧΗΜΑ"),
+    "MIXTURE": ("PÂTE", "PASTA", "PASTA", "PASTĂ", "PASTA", "ΠΗΛΟΣ"),
+    "INSTALLATION": ("MISE EN ŒUVRE", "PUESTA EN OBRA", "POSADA EN OBRA", "PUNERE ÎN OPERĂ", "ASSENTAMENTO",
+                     "ΤΡΟΠΟΣ ΤΟΠΟΘΕΤΗΣΗΣ"),
+    "LITHICS ELEMENTS": ("ÉLÉMENTS LITHIQUES", "ELEMENTOS LÍTICOS", "ELEMENTS LÍTICS", "ELEMENTE LITICE",
+                         "ELEMENTOS LÍTICOS", "ΛΙΘΙΝΑ ΣΤΟΙΧΕΙΑ"),
+    "CUT": ("TAILLE", "TALLA", "TALLA", "CIOPLIRE", "TALHE", "ΛΑΞΕΥΣΗ"),
+    "TYPE": ("TYPE", "TIPO", "TIPUS", "TIP", "TIPO", "ΤΥΠΟΣ"),
+    "INERTI": ("AGRÉGATS", "ÁRIDOS", "ÀRIDS", "AGREGATE", "AGREGADOS", "ΑΔΡΑΝΗ"),
+    "THICKNESS": ("ÉPAISSEUR", "ESPESOR", "GRUIX", "GROSIME", "ESPESSURA", "ΠΑΧΟΣ"),
+    "REFINEMENT": ("FINITION", "ACABADO", "ACABAT", "FINISAJ", "ACABAMENTO", "ΤΕΛΙΚΗ ΕΠΕΞΕΡΓΑΣΙΑ"),
+    "LEGANTE": ("LIANT", "AGLUTINANTE", "AGLUTINANT", "LIANT", "LIGANTE", "ΣΥΝΔΕΤΙΚΟ ΥΛΙΚΟ"),
+    "LEGANTE NOTE": ("NOTES SUR LE LIANT", "NOTAS SOBRE EL AGLUTINANTE", "NOTES SOBRE L’AGLUTINANT",
+                     "NOTE DESPRE LIANT", "NOTAS SOBRE O LIGANTE", "ΣΗΜΕΙΩΣΕΙΣ ΓΙΑ ΤΟ ΣΥΝΔΕΤΙΚΟ ΥΛΙΚΟ"),
+    "MATERIALS NOTE": ("NOTES SUR LES MATÉRIAUX", "NOTAS SOBRE LOS MATERIALES", "NOTES SOBRE ELS MATERIALS",
+                       "NOTE DESPRE MATERIALE", "NOTAS SOBRE OS MATERIAIS", "ΣΗΜΕΙΩΣΕΙΣ ΓΙΑ ΤΑ ΥΛΙΚΑ"),
+    "MALTA SAMPLE": ("ÉCHANTILLONS DE MORTIER", "MUESTRAS DE MORTERO", "MOSTRES DE MORTER", "PROBE DE MORTAR",
+                     "AMOSTRAS DE ARGAMASSA", "ΔΕΙΓΜΑΤΑ ΚΟΝΙΑΜΑΤΟΣ"),
+    "LATERIZI SAMPLE": ("ÉCHANTILLONS DE TERRE CUITE", "MUESTRAS DE LADRILLO", "MOSTRES DE MAÓ",
+                        "PROBE DE CĂRĂMIDĂ", "AMOSTRAS DE TIJOLO", "ΔΕΙΓΜΑΤΑ ΠΛΙΝΘΩΝ"),
+    "LITHICHS SAMLE": ("ÉCHANTILLONS DE PIERRE", "MUESTRAS DE PIEDRA", "MOSTRES DE PEDRA", "PROBE DE PIATRĂ",
+                       "AMOSTRAS DE PEDRA", "ΔΕΙΓΜΑΤΑ ΛΙΘΩΝ"),
+}
 #: 'en' prints the keys themselves (two keys differ from what they print).
 _SU_SHEET_LABELS = {
     'en': dict({k: k for k in _SU_SHEET_PL}, **{"ELEVATION (drawing)": "ELEVATION"}),
     'pl': _SU_SHEET_PL,
     'ar': _SU_SHEET_AR,
 }
+_SU_SHEET_LABELS.update({lang: {key: row[i] for key, row in _SU_SHEET_SIX.items()}
+                         for i, lang in enumerate(_SIX_LANGS)})
+#: the sheet's relation keys in the order of _RAPPORTI_ATTRS
+_RAPPORTI_SHEET_KEYS = ('CONNECTED TO', 'SAME AS', 'COVERS', 'COVERED BY', 'FILLS', 'FILLED BY',
+                        'CUTS', 'CUTTED BY', 'ABUTS', 'SUPPORT')
+for _lang in _SIX_LANGS:
+    _RAPPORTI_I18N[_lang]['labels'] = tuple(_SU_SHEET_LABELS[_lang][k] for k in _RAPPORTI_SHEET_KEYS)
+del _lang
 
 
 def _is_ar(lang):
@@ -2019,7 +2233,8 @@ class single_US_pdf_sheet(object):
 
     def _create_sheet_iccd_en(self, lang):
         """The English ICCD-style SU sheet; *lang* picks its labels
-        (``_SU_SHEET_LABELS``: en, pl, ar). Same layout for every language.
+        (``_SU_SHEET_LABELS``: en, pl, ar, fr, es, ca, ro, pt, el). Same
+        layout for every language.
 
         Arabic (when ``arabic_ready()``): every cell in visual order, in
         DejaVu Sans, right-aligned; long free texts wrapped before they are
@@ -2036,7 +2251,15 @@ class single_US_pdf_sheet(object):
             return P("<b>" + label + "</b><br/>" + self.escape_html(value), styDescrizione)
 
         def VERTICAL(label, markup, style):
-            return _RotatedLabel(label) if arabic else P(markup, style)
+            if arabic:
+                return _RotatedLabel(label)
+            if '<br/>' not in markup:
+                # each word on its own lines, a blank line between words:
+                # left to ReportLab, a two-word label in the 15 pt column
+                # overprints the last letter of a word with the first of the
+                # next («LITHICS ELEMENTS», «ΛΙΘΙΝΑ ΣΤΟΙΧΕΙΑ»)
+                markup = "<b>" + "<br/><br/>".join(label.split()) + "</b>"
+            return P(markup, style)
         self.unzip_rapporti_stratigrafici_en()
         self.cap_rapporti_for_sheet(lang)
         self.unzip_documentazione_en(yes=T['Yes'])
@@ -3809,17 +4032,14 @@ class single_US_pdf_sheet(object):
 
             return t
 
+    # French, Spanish, Catalan, Romanian, Portuguese and Greek sheets (15 Dec
+    # 2026; they printed the English labels): the English layout with the
+    # labels of _SU_SHEET_SIX, in Cambria.
     def create_sheet_fr(self):
-        """French version of US sheet - uses English structure for now.
-        TODO: Add proper French translations for all labels.
-        """
-        return self.create_sheet_en()
+        return self._create_sheet_iccd_en('fr')
 
     def create_sheet_es(self):
-        """Spanish version of US sheet - uses English structure for now.
-        TODO: Add proper Spanish translations for all labels.
-        """
-        return self.create_sheet_en()
+        return self._create_sheet_iccd_en('es')
 
     def create_sheet_ar(self):
         """Arabic SU sheet: the English layout with Arabic labels
@@ -3829,10 +4049,16 @@ class single_US_pdf_sheet(object):
         return self._create_sheet_iccd_en('ar')
 
     def create_sheet_ca(self):
-        """Catalan version of US sheet - uses English structure for now.
-        TODO: Add proper Catalan translations for all labels.
-        """
-        return self.create_sheet_en()
+        return self._create_sheet_iccd_en('ca')
+
+    def create_sheet_ro(self):
+        return self._create_sheet_iccd_en('ro')
+
+    def create_sheet_pt(self):
+        return self._create_sheet_iccd_en('pt')
+
+    def create_sheet_el(self):
+        return self._create_sheet_iccd_en('el')
 
     def create_sheet_pl(self):
         """Polish SU sheet: the English layout with Polish labels
@@ -3973,12 +4199,27 @@ class US_index_pdf_sheet(object):
                "Jest oparty przez", "Równy", "Wiąże się z"),
         'ar': ("المنطقة", "الوحدة الطبقية", "التعريف الطبقي", "يغطي", "مغطى من", "يقطع",
                "مقطوع من", "يملأ", "ممتلئ من", "يستند إلى", "يستند عليه", "مساوي ل", "يرتبط ب"),
+        # 15 Dec 2026 (English before): relation names of RELATIONSHIPS[lang]
+        'fr': ("Zone", "US", "Définition US", "Couvre", "Couvert par", "Coupe", "Coupé par",
+               "Remplit", "Rempli par", "S’appuie sur", "Lui s’appuie", "Égal à", "Se lie à"),
+        'es': ("Área", "UE", "Definición UE", "Cubre", "Cubierto por", "Corta", "Cortado por",
+               "Rellena", "Rellenado por", "Se apoya en", "Le se apoya", "Igual a", "Se liga a"),
+        'ca': ("Àrea", "UE", "Definició UE", "Cobreix", "Cobert per", "Talla", "Tallat per",
+               "Omple", "Omplert per", "S’recolza en", "Li es recolza", "Igual a", "Es lliga a"),
+        'ro': ("Zonă", "US", "Definiție US", "Acoperă", "Acoperit de", "Taie", "Tăiat de",
+               "Umple", "Umplut de", "Se sprijină pe", "I se sprijină", "Egal cu", "Se leagă de"),
+        'pt': ("Área", "UE", "Definição UE", "Cobre", "Coberto por", "Corta", "Cortado por",
+               "Preenche", "Preenchido por", "Apoia-se em", "Apoiado por", "Igual a", "Liga-se a"),
+        'el': ("Περιοχή", "ΣΜ", "Ορισμός ΣΜ", "Καλύπτει", "Καλύπτεται από", "Τέμνει", "Τέμνεται από",
+               "Γεμίζει", "Γεμίζεται από", "Εφάπτεται", "Υποστηρίζει", "Ίσο με", "Συνδέεται με"),
     }
     #: column widths of the list (Arabic: wider area/SU columns for the
-    #: Arabic labels, the definition column pays for them)
+    #: Arabic labels, the definition column pays for them; the same for
+    #: «Περιοχή», and for the Greek relation names a little wider columns)
     COL_WIDTHS = {'en': [28, 28, 120, 45, 58, 45, 58, 55, 64, 64, 52, 52, 52],
                   'pl': [33, 28, 115, 45, 58, 45, 58, 55, 64, 64, 52, 52, 52],
-                  'ar': [42, 40, 100, 45, 58, 45, 58, 55, 64, 64, 52, 52, 52]}
+                  'ar': [42, 40, 100, 45, 58, 45, 58, 55, 64, 64, 52, 52, 52],
+                  'el': [40, 28, 100, 50, 62, 45, 62, 50, 62, 54, 56, 48, 64]}
 
     def getTable_pl(self):
         return self.getTable_en('pl')
@@ -3987,6 +4228,25 @@ class US_index_pdf_sheet(object):
         """Arabic columns (15 Dec 2026), right to left: the first column
         (area) is the last cell. English when Arabic cannot be drawn."""
         return self.getTable_en('ar')
+
+    # fr, es, ca, ro, pt, el (15 Dec 2026; English before)
+    def getTable_fr(self):
+        return self.getTable_en('fr')
+
+    def getTable_es(self):
+        return self.getTable_en('es')
+
+    def getTable_ca(self):
+        return self.getTable_en('ca')
+
+    def getTable_ro(self):
+        return self.getTable_en('ro')
+
+    def getTable_pt(self):
+        return self.getTable_en('pt')
+
+    def getTable_el(self):
+        return self.getTable_en('el')
 
     def getTable_en(self, lang='en'):
         lang = _label_lang(lang)
@@ -4130,6 +4390,50 @@ class US_index_pdf_sheet(object):
                              ])  # finale
 
         return styles
+
+#: column labels of the photo lists (photo ID, area, description) in the
+#: six languages that share the English layout (15 Dec 2026; ro/pt/el
+#: printed English, the fr/es/ca list without thumbnails took the unit code
+#: from a comparison with 'US'/'UE' only, so an Italian 'US' record was
+#: «UEM» in Spanish and Catalan).
+_PHOTO_LABELS = {
+    'fr': ("ID Photo", "Zone", "Description"),
+    'es': ("ID Foto", "Área", "Descripción"),
+    'ca': ("ID Foto", "Àrea", "Descripció"),
+    'ro': ("ID fotografie", "Zonă", "Descriere"),
+    'pt': ("ID fotografia", "Área", "Descrição"),
+    'el': ("Αρ. φωτογραφίας", "Περιοχή", "Περιγραφή"),
+}
+
+
+def _unit_code(lang, unit_type):
+    """The language's SU or masonry SU code (UNIT_TYPE_ABBREV) for a record
+    of any language's unit type: 'USM', 'WSU', 'JSM'… → UEM in Spanish."""
+    from .pyarchinit_i18n_stratigraphic import UNIT_TYPE_ABBREV
+    us, usm = UNIT_TYPE_ABBREV.get(lang, UNIT_TYPE_ABBREV['en'])
+    return usm if _is_masonry(unit_type) else us
+
+
+def _photo_cells(photo, lang, thumbnail):
+    """[ID, (thumbnail,) unit, area, description] of one photo-list row in
+    *lang* (a key of _PHOTO_LABELS), Cambria 7 pt."""
+    sty = getSampleStyleSheet()['Normal']
+    sty.spaceBefore = 20
+    sty.spaceAfter = 20
+    sty.alignment = 0  # LEFT
+    sty.fontSize = 7
+    sty.fontName = 'Cambria'  # Helvetica has no ș ț and no Greek
+    l_id, l_area, l_desc = _PHOTO_LABELS[lang]
+
+    def cell(label, value):
+        text = '' if value is None or str(value) == 'None' else _esc(value)
+        return Paragraph("<b>%s</b><br/>" % label + text, sty)
+    row = [cell(l_id, photo.foto)]
+    if thumbnail:
+        row.append(photo._thumbnail(sty))
+    return row + [cell(_unit_code(lang, photo.unita_tipo), photo.us), cell(l_area, photo.area),
+                  cell(l_desc, photo.d_stratigrafica)]
+
 
 class FOTO_index_pdf_sheet(object):
     
@@ -4295,6 +4599,28 @@ class FOTO_index_pdf_sheet(object):
         widths = self.COL_WIDTHS_AR
         return [cell("الوصف", desc, widths[0]), cell("المنطقة", self.area, widths[1]),
                 cell(code, self.us, widths[2]), self._thumbnail(style), cell("رقم الصورة", self.foto, widths[4])]
+
+    #: column widths with thumbnails; Greek: «Περιοχή» needs a wider area
+    COL_WIDTHS = {'el': [100, 105, 30, 40, 190]}
+
+    # fr, es, ca, ro, pt, el (15 Dec 2026; English before)
+    def getTable_fr(self):
+        return _photo_cells(self, 'fr', True)
+
+    def getTable_es(self):
+        return _photo_cells(self, 'es', True)
+
+    def getTable_ca(self):
+        return _photo_cells(self, 'ca', True)
+
+    def getTable_ro(self):
+        return _photo_cells(self, 'ro', True)
+
+    def getTable_pt(self):
+        return _photo_cells(self, 'pt', True)
+
+    def getTable_el(self):
+        return _photo_cells(self, 'el', True)
     
     def makeStyles(self):
         styles = TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')
@@ -4431,53 +4757,13 @@ class FOTO_index_pdf_sheet_2(object):
 
         return data
 
+    # fr, es, ca (their own columns since 14 Dec 2026), ro, pt, el (15 Dec
+    # 2026): one table of labels, the unit code from the unit type.
     def getTable_fr(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
-
-        conn = Connection()
-        thumb_path = conn.thumb_path()
-        thumb_path_str = thumb_path['thumb_path']
-        area = Paragraph("<b>Zone</b><br/>" + _esc(self.area), styNormal)
-        if self.unita_tipo == 'US':
-            us = Paragraph("<b>US</b><br/>" + _esc(self.us), styNormal)
-        else:
-            us = Paragraph("<b>USM</b><br/>" + _esc(self.us), styNormal)
-        foto = Paragraph("<b>ID Photo</b><br/>" + _esc(self.foto), styNormal)
-        d_stratigrafica = Paragraph("<b>Description</b><br/>" + _esc(self.d_stratigrafica), styNormal)
-        us_presenti = Paragraph("<b>US-USM présentes</b><br/>", styNormal)
-
-        data = [foto, us, area, d_stratigrafica]
-        return data
+        return _photo_cells(self, 'fr', False)
 
     def getTable_es(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
-
-        conn = Connection()
-        thumb_path = conn.thumb_path()
-        thumb_path_str = thumb_path['thumb_path']
-        area = Paragraph("<b>Área</b><br/>" + _esc(self.area), styNormal)
-        if self.unita_tipo == 'UE':
-            us = Paragraph("<b>UE</b><br/>" + _esc(self.us), styNormal)
-        else:
-            us = Paragraph("<b>UEM</b><br/>" + _esc(self.us), styNormal)
-        foto = Paragraph("<b>ID Foto</b><br/>" + _esc(self.foto), styNormal)
-        d_stratigrafica = Paragraph("<b>Descripción</b><br/>" + _esc(self.d_stratigrafica), styNormal)
-        us_presenti = Paragraph("<b>UE-UEM presentes</b><br/>", styNormal)
-
-        data = [foto, us, area, d_stratigrafica]
-        return data
+        return _photo_cells(self, 'es', False)
 
     #: Arabic list, right to left: description, area, SU, photo ID
     COL_WIDTHS_AR = [200, 50, 50, 100]
@@ -4500,28 +4786,16 @@ class FOTO_index_pdf_sheet_2(object):
                 cell(code, self.us, widths[2]), cell("رقم الصورة", self.foto, widths[3])]
 
     def getTable_ca(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
+        return _photo_cells(self, 'ca', False)
 
-        conn = Connection()
-        thumb_path = conn.thumb_path()
-        thumb_path_str = thumb_path['thumb_path']
-        area = Paragraph("<b>Àrea</b><br/>" + _esc(self.area), styNormal)
-        if self.unita_tipo == 'UE':
-            us = Paragraph("<b>UE</b><br/>" + _esc(self.us), styNormal)
-        else:
-            us = Paragraph("<b>UEM</b><br/>" + _esc(self.us), styNormal)
-        foto = Paragraph("<b>ID Foto</b><br/>" + _esc(self.foto), styNormal)
-        d_stratigrafica = Paragraph("<b>Descripció</b><br/>" + _esc(self.d_stratigrafica), styNormal)
-        us_presenti = Paragraph("<b>UE-UEM presents</b><br/>", styNormal)
+    def getTable_ro(self):
+        return _photo_cells(self, 'ro', False)
 
-        data = [foto, us, area, d_stratigrafica]
-        return data
+    def getTable_pt(self):
+        return _photo_cells(self, 'pt', False)
+
+    def getTable_el(self):
+        return _photo_cells(self, 'el', False)
 
     def getTable_pl(self):
         styleSheet = getSampleStyleSheet()
@@ -4772,17 +5046,18 @@ class generate_US_pdf(object):
 
         f.close()
 
-    def build_US_sheets_fr(self, records):
-        home = os.environ['PYARCHINIT_HOME']
+    #: file names of the SU sheets in the six languages that share the
+    #: English layout (ASCII, as 'Karta_JS' for Polish)
+    _SHEET_FILE = {'fr': 'Fiche_US', 'es': 'Ficha_UE', 'ca': 'Fitxa_UE', 'ro': 'Fisa_US',
+                   'pt': 'Ficha_UE', 'el': 'Deltio_SM'}
 
-        conn = Connection()
-        lo_path = conn.logo_path()
-        lo_path_str = lo_path['logo']
+    def _build_US_sheets_iccd(self, records, lang):
+        """SU sheets in fr/es/ca/ro/pt/el (15 Dec 2026): the English layout
+        with the language's labels, its relations annex and file name."""
+        home = os.environ['PYARCHINIT_HOME']
+        lo_path_str = Connection().logo_path()['logo']
         home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-        if not bool(lo_path_str):
-            logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
-        else:
-            logo_path = lo_path_str
+        logo_path = lo_path_str if lo_path_str else '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
         logo = Image(logo_path)
         logo.drawHeight = 2.5 * inch * logo.drawHeight / logo.drawWidth
         logo.drawWidth = 2.5 * inch
@@ -4790,67 +5065,31 @@ class generate_US_pdf(object):
 
         elements_us_iccd = []
         self.skipped_records = []
-        for i in range(len(records)):
+        for record in records:
             try:
-                single_us_sheet = single_US_pdf_sheet(records[i])
-                page = [logo, Spacer(4, 6), single_us_sheet.create_sheet_fr()]
-                page.extend(single_us_sheet.create_rapporti_annex('fr'))
+                single_us_sheet = single_US_pdf_sheet(record)
+                page = [logo, Spacer(4, 6), getattr(single_us_sheet, 'create_sheet_' + lang)()]
+                page.extend(single_us_sheet.create_rapporti_annex(lang))
             except Exception as e:  # noqa: BLE001 — reported by the form, see _skip_record
-                self._skip_record(records[i], e)
+                self._skip_record(record, e)
                 continue
             elements_us_iccd.extend(page)
             elements_us_iccd.append(PageBreak())
 
         dt = datetime.datetime.now()
         filename = ('%s%s%s_%s_%s_%s_%s_%s_%s%s') % (
-            self.PDF_path, os.sep, 'Fiche_US', dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second, ".pdf")
-        f = open(filename, "wb")
+            self.PDF_path, os.sep, self._SHEET_FILE[lang], dt.day, dt.month, dt.year, dt.hour, dt.minute,
+            dt.second, ".pdf")
+        with open(filename, "wb") as f:
+            doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm), topMargin=10, bottomMargin=20,
+                                    leftMargin=10, rightMargin=10)
+            doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
 
-        doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm), topMargin=10, bottomMargin=20,
-                                leftMargin=10, rightMargin=10)
-        doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
-
-        f.close()
+    def build_US_sheets_fr(self, records):
+        return self._build_US_sheets_iccd(records, 'fr')
 
     def build_US_sheets_es(self, records):
-        home = os.environ['PYARCHINIT_HOME']
-
-        conn = Connection()
-        lo_path = conn.logo_path()
-        lo_path_str = lo_path['logo']
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-        if not bool(lo_path_str):
-            logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
-        else:
-            logo_path = lo_path_str
-        logo = Image(logo_path)
-        logo.drawHeight = 2.5 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 2.5 * inch
-        logo.hAlign = "CENTER"
-
-        elements_us_iccd = []
-        self.skipped_records = []
-        for i in range(len(records)):
-            try:
-                single_us_sheet = single_US_pdf_sheet(records[i])
-                page = [logo, Spacer(4, 6), single_us_sheet.create_sheet_es()]
-                page.extend(single_us_sheet.create_rapporti_annex('es'))
-            except Exception as e:  # noqa: BLE001 — reported by the form, see _skip_record
-                self._skip_record(records[i], e)
-                continue
-            elements_us_iccd.extend(page)
-            elements_us_iccd.append(PageBreak())
-
-        dt = datetime.datetime.now()
-        filename = ('%s%s%s_%s_%s_%s_%s_%s_%s%s') % (
-            self.PDF_path, os.sep, 'Ficha_UE', dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second, ".pdf")
-        f = open(filename, "wb")
-
-        doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm), topMargin=10, bottomMargin=20,
-                                leftMargin=10, rightMargin=10)
-        doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
-
-        f.close()
+        return self._build_US_sheets_iccd(records, 'es')
 
     def build_US_sheets_ar(self, records):
         home = os.environ['PYARCHINIT_HOME']
@@ -4893,44 +5132,16 @@ class generate_US_pdf(object):
         f.close()
 
     def build_US_sheets_ca(self, records):
-        home = os.environ['PYARCHINIT_HOME']
+        return self._build_US_sheets_iccd(records, 'ca')
 
-        conn = Connection()
-        lo_path = conn.logo_path()
-        lo_path_str = lo_path['logo']
-        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
-        if not bool(lo_path_str):
-            logo_path = '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
-        else:
-            logo_path = lo_path_str
-        logo = Image(logo_path)
-        logo.drawHeight = 2.5 * inch * logo.drawHeight / logo.drawWidth
-        logo.drawWidth = 2.5 * inch
-        logo.hAlign = "CENTER"
+    def build_US_sheets_ro(self, records):
+        return self._build_US_sheets_iccd(records, 'ro')
 
-        elements_us_iccd = []
-        self.skipped_records = []
-        for i in range(len(records)):
-            try:
-                single_us_sheet = single_US_pdf_sheet(records[i])
-                page = [logo, Spacer(4, 6), single_us_sheet.create_sheet_ca()]
-                page.extend(single_us_sheet.create_rapporti_annex('en'))
-            except Exception as e:  # noqa: BLE001 — reported by the form, see _skip_record
-                self._skip_record(records[i], e)
-                continue
-            elements_us_iccd.extend(page)
-            elements_us_iccd.append(PageBreak())
+    def build_US_sheets_pt(self, records):
+        return self._build_US_sheets_iccd(records, 'pt')
 
-        dt = datetime.datetime.now()
-        filename = ('%s%s%s_%s_%s_%s_%s_%s_%s%s') % (
-            self.PDF_path, os.sep, 'Fitxa_UE', dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second, ".pdf")
-        f = open(filename, "wb")
-
-        doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29 * cm), topMargin=10, bottomMargin=20,
-                                leftMargin=10, rightMargin=10)
-        doc.build(elements_us_iccd, canvasmaker=NumberedCanvas_USsheet)
-
-        f.close()
+    def build_US_sheets_el(self, records):
+        return self._build_US_sheets_iccd(records, 'el')
 
     def build_US_sheets_pl(self, records):
         home = os.environ['PYARCHINIT_HOME']
@@ -5300,6 +5511,13 @@ class generate_US_pdf(object):
         'en': ("<b>LIST OF STRATIGRAPHIC UNITS</b><br/><b>Site: %s,  Date: %s</b>", 'List SU'),
         'pl': ("<b>WYKAZ JEDNOSTEK STRATYGRAFICZNYCH</b><br/><b>Stanowisko: %s, Data: %s</b>", 'Wykaz_JS'),
         'ar': ("<b>قائمة الوحدات الطبقية</b><br/><b>الموقع: %s، التاريخ: %s</b>", 'List_SU_ar'),
+        # 15 Dec 2026 (English before)
+        'fr': ("<b>LISTE DES UNITÉS STRATIGRAPHIQUES</b><br/><b>Site: %s, Date: %s</b>", 'Liste_US'),
+        'es': ("<b>LISTA DE UNIDADES ESTRATIGRÁFICAS</b><br/><b>Sitio: %s, Fecha: %s</b>", 'Lista_UE'),
+        'ca': ("<b>LLISTA D’UNITATS ESTRATIGRÀFIQUES</b><br/><b>Jaciment: %s, Data: %s</b>", 'Llista_UE'),
+        'ro': ("<b>LISTA UNITĂȚILOR STRATIGRAFICE</b><br/><b>Sit: %s, Data: %s</b>", 'Lista_US'),
+        'pt': ("<b>LISTA DE UNIDADES ESTRATIGRÁFICAS</b><br/><b>Sítio: %s, Data: %s</b>", 'Lista_UE'),
+        'el': ("<b>ΚΑΤΑΛΟΓΟΣ ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΩΝ ΜΟΝΑΔΩΝ</b><br/><b>Θέση: %s, Ημερομηνία: %s</b>", 'Katalogos_SM'),
     }
     _INDEX_FOTO_TEXT = {
         'en': ("<b>LIST OF STRATIGRAPHIC PHOTOS</b><br/><b> Site: %s,  Date: %s</b>", 'List Photo'),
@@ -5307,6 +5525,17 @@ class generate_US_pdf(object):
                'Wykaz_zdjec_z_miniaturami'),
         'ar': ("<b>قائمة الصور الطبقية</b><br/><b>الموقع: %s، التاريخ: %s</b>",
                'List_photos_with_thumbnails_ar'),
+        'fr': ("<b>LISTE DES PHOTOS STRATIGRAPHIQUES</b><br/><b>Site: %s, Date: %s</b>",
+               'Liste_photos_miniatures'),
+        'es': ("<b>LISTA DE FOTOS ESTRATIGRÁFICAS</b><br/><b>Sitio: %s, Fecha: %s</b>", 'Lista_fotos_miniaturas'),
+        'ca': ("<b>LLISTA DE FOTOS ESTRATIGRÀFIQUES</b><br/><b>Jaciment: %s, Data: %s</b>",
+               'Llista_fotos_miniatures'),
+        'ro': ("<b>LISTA FOTOGRAFIILOR STRATIGRAFICE</b><br/><b>Sit: %s, Data: %s</b>",
+               'Lista_fotografii_miniaturi'),
+        'pt': ("<b>LISTA DE FOTOGRAFIAS ESTRATIGRÁFICAS</b><br/><b>Sítio: %s, Data: %s</b>",
+               'Lista_fotografias_miniaturas'),
+        'el': ("<b>ΚΑΤΑΛΟΓΟΣ ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΩΝ ΦΩΤΟΓΡΑΦΙΩΝ</b><br/><b>Θέση: %s, Ημερομηνία: %s</b>",
+               'Katalogos_fotografion_mikrografies'),
     }
 
     def build_index_US_pl(self, records, sito):
@@ -5314,6 +5543,43 @@ class generate_US_pdf(object):
 
     def build_index_Foto_pl(self, records, sito):
         return self.build_index_Foto_en(records, sito, 'pl')
+
+    # fr, es, ca, ro, pt, el (15 Dec 2026): the English layout with their labels
+    def build_index_US_fr(self, records, sito):
+        return self.build_index_US_en(records, sito, 'fr')
+
+    def build_index_US_es(self, records, sito):
+        return self.build_index_US_en(records, sito, 'es')
+
+    def build_index_US_ca(self, records, sito):
+        return self.build_index_US_en(records, sito, 'ca')
+
+    def build_index_US_ro(self, records, sito):
+        return self.build_index_US_en(records, sito, 'ro')
+
+    def build_index_US_pt(self, records, sito):
+        return self.build_index_US_en(records, sito, 'pt')
+
+    def build_index_US_el(self, records, sito):
+        return self.build_index_US_en(records, sito, 'el')
+
+    def build_index_Foto_fr(self, records, sito):
+        return self.build_index_Foto_en(records, sito, 'fr')
+
+    def build_index_Foto_es(self, records, sito):
+        return self.build_index_Foto_en(records, sito, 'es')
+
+    def build_index_Foto_ca(self, records, sito):
+        return self.build_index_Foto_en(records, sito, 'ca')
+
+    def build_index_Foto_ro(self, records, sito):
+        return self.build_index_Foto_en(records, sito, 'ro')
+
+    def build_index_Foto_pt(self, records, sito):
+        return self.build_index_Foto_en(records, sito, 'pt')
+
+    def build_index_Foto_el(self, records, sito):
+        return self.build_index_Foto_en(records, sito, 'el')
 
     def build_index_US_ar(self, records, sito):
         """Arabic SU list, right to left (English without Arabic support)."""
@@ -5426,7 +5692,8 @@ class generate_US_pdf(object):
             table_data.append(getattr(exp_index, 'getTable_' + lang)())
 
         styles = exp_index.makeStyles()
-        colWidths = FOTO_index_pdf_sheet.COL_WIDTHS_AR if arabic else [100, 105, 30, 30, 200]
+        colWidths = FOTO_index_pdf_sheet.COL_WIDTHS_AR if arabic else \
+            FOTO_index_pdf_sheet.COL_WIDTHS.get(lang, [100, 105, 30, 30, 200])
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
         table_data_formatted.hAlign = "RIGHT" if arabic else "LEFT"
@@ -5504,8 +5771,9 @@ class generate_US_pdf(object):
     # written. Languages without their own layout get the English one.
     # ------------------------------------------------------------------
     _SHEET_SUFFIX = {'it': '', 'en': '_en', 'de': '_de', 'fr': '_fr', 'es': '_es',
-                     'ar': '_ar', 'ca': '_ca', 'pl': '_pl'}
-    _LIST_SUFFIX = {'it': '', 'en': '_en', 'de': '_de', 'pl': '_pl', 'ar': '_ar'}
+                     'ar': '_ar', 'ca': '_ca', 'pl': '_pl', 'ro': '_ro', 'pt': '_pt', 'el': '_el'}
+    _LIST_SUFFIX = {'it': '', 'en': '_en', 'de': '_de', 'pl': '_pl', 'ar': '_ar', 'fr': '_fr', 'es': '_es',
+                    'ca': '_ca', 'ro': '_ro', 'pt': '_pt', 'el': '_el'}
 
     @staticmethod
     def _lang(lang):
@@ -5517,12 +5785,12 @@ class generate_US_pdf(object):
         return getattr(self, 'build_US_sheets' + suffix)(records)
 
     def build_index_US_lang(self, records, sito, lang):
-        """The SU list in *lang* (it/en/de/pl/ar; English for the others)."""
+        """The SU list in *lang* (English for a language without labels)."""
         suffix = self._LIST_SUFFIX.get(self._lang(lang), '_en')
         return getattr(self, 'build_index_US' + suffix)(records, sito)
 
     def build_index_Foto_lang(self, records, sito, lang):
-        """The photo list with thumbnails in *lang* (it/en/de/pl/ar; else English)."""
+        """The photo list with thumbnails in *lang* (English for a language without labels)."""
         suffix = self._LIST_SUFFIX.get(self._lang(lang), '_en')
         return getattr(self, 'build_index_Foto' + suffix)(records, sito)
 
@@ -5533,11 +5801,14 @@ class generate_US_pdf(object):
         'es': ("LISTA DE FOTOS ESTRATIGRÁFICAS", "Sitio", "Fecha", "Lista_fotos"),
         'ca': ("LLISTA DE FOTOS ESTRATIGRÀFIQUES", "Jaciment", "Data", "Llista_fotos"),
         'pl': ("WYKAZ ZDJĘĆ STRATYGRAFICZNYCH", "Stanowisko", "Data", "Wykaz_zdjec"),
+        'ro': ("LISTA FOTOGRAFIILOR STRATIGRAFICE", "Sit", "Data", "Lista_fotografii"),
+        'pt': ("LISTA DE FOTOGRAFIAS ESTRATIGRÁFICAS", "Sítio", "Data", "Lista_fotografias"),
+        'el': ("ΚΑΤΑΛΟΓΟΣ ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΩΝ ΦΩΤΟΓΡΑΦΙΩΝ", "Θέση", "Ημερομηνία", "Katalogos_fotografion"),
     }
 
     def build_index_Foto_2_lang(self, records, sito, lang):
         """The photo list without thumbnails in *lang*: it/en/de as before,
-        fr/es/ca/pl with their own columns, Arabic right to left when it can
+        fr/es/ca/ro/pt/el/pl with their own columns, Arabic right to left when it can
         be drawn (``build_index_Foto_2_ar``), English for the others."""
         lang = self._lang(lang)
         if lang == 'ar':

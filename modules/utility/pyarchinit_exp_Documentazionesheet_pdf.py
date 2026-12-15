@@ -80,6 +80,50 @@ DOC_LABELS = {
         'index_title': '<b>قائمة التوثيق</b><br/><b>الموقع: %s، التاريخ: %s</b>',
         'file_sheet': 'Bitaqat_al_Tawthiq.pdf', 'file_index': 'Qaimat_al_Tawthiq.pdf',
     },
+    # French, Spanish, Catalan, Romanian, Portuguese, Greek (15 Dec 2026):
+    # before, the English sheet and list.
+    'fr': {
+        'sheet_title': 'FICHE DOCUMENTATION', 'site': 'Site', 'name': 'Nom de la documentation',
+        'date': 'Date', 'type_long': 'Type de documentation', 'type': 'Type', 'source': 'Source',
+        'scale': 'Échelle', 'drawer': 'Dessinateur', 'note': 'Notes',
+        'index_title': '<b>LISTE DE LA DOCUMENTATION</b><br/><b>Site : %s,  Date : %s</b>',
+        'file_sheet': 'Fiche_documentation.pdf', 'file_index': 'Liste_documentation.pdf',
+    },
+    'es': {
+        'sheet_title': 'FICHA DE DOCUMENTACIÓN', 'site': 'Sitio', 'name': 'Nombre de la documentación',
+        'date': 'Fecha', 'type_long': 'Tipo de documentación', 'type': 'Tipo', 'source': 'Fuente',
+        'scale': 'Escala', 'drawer': 'Dibujante', 'note': 'Notas',
+        'index_title': '<b>LISTA DE DOCUMENTACIÓN</b><br/><b>Sitio: %s,  Fecha: %s</b>',
+        'file_sheet': 'Ficha_documentacion.pdf', 'file_index': 'Lista_documentacion.pdf',
+    },
+    'ca': {
+        'sheet_title': 'FITXA DE DOCUMENTACIÓ', 'site': 'Jaciment', 'name': 'Nom de la documentació',
+        'date': 'Data', 'type_long': 'Tipus de documentació', 'type': 'Tipus', 'source': 'Font',
+        'scale': 'Escala', 'drawer': 'Dibuixant', 'note': 'Notes',
+        'index_title': '<b>LLISTA DE DOCUMENTACIÓ</b><br/><b>Jaciment: %s,  Data: %s</b>',
+        'file_sheet': 'Fitxa_documentacio.pdf', 'file_index': 'Llista_documentacio.pdf',
+    },
+    'ro': {
+        'sheet_title': 'FIȘA DOCUMENTAȚIEI', 'site': 'Sit', 'name': 'Denumirea documentației',
+        'date': 'Data', 'type_long': 'Tipul documentației', 'type': 'Tip', 'source': 'Sursă',
+        'scale': 'Scară', 'drawer': 'Desenator', 'note': 'Note',
+        'index_title': '<b>LISTA DOCUMENTAȚIEI</b><br/><b>Sit: %s,  Data: %s</b>',
+        'file_sheet': 'Fisa_documentatie.pdf', 'file_index': 'Lista_documentatie.pdf',
+    },
+    'pt': {
+        'sheet_title': 'FICHA DE DOCUMENTAÇÃO', 'site': 'Sítio', 'name': 'Nome da documentação',
+        'date': 'Data', 'type_long': 'Tipo de documentação', 'type': 'Tipo', 'source': 'Fonte',
+        'scale': 'Escala', 'drawer': 'Desenhador', 'note': 'Notas',
+        'index_title': '<b>LISTA DE DOCUMENTAÇÃO</b><br/><b>Sítio: %s,  Data: %s</b>',
+        'file_sheet': 'Ficha_documentacao.pdf', 'file_index': 'Lista_documentacao.pdf',
+    },
+    'el': {
+        'sheet_title': 'ΔΕΛΤΙΟ ΤΕΚΜΗΡΙΩΣΗΣ', 'site': 'Θέση', 'name': 'Όνομα τεκμηρίωσης',
+        'date': 'Ημερομηνία', 'type_long': 'Τύπος τεκμηρίωσης', 'type': 'Τύπος', 'source': 'Πηγή',
+        'scale': 'Κλίμακα', 'drawer': 'Σχεδιαστής', 'note': 'Σημειώσεις',
+        'index_title': '<b>ΚΑΤΑΛΟΓΟΣ ΤΕΚΜΗΡΙΩΣΗΣ</b><br/><b>Θέση: %s,  Ημερομηνία: %s</b>',
+        'file_sheet': 'Deltio_tekmiriosis.pdf', 'file_index': 'Katalogos_tekmiriosis.pdf',
+    },
 }
 from .pyarchinit_OS_utility import *
 from xml.sax.saxutils import escape as _xml_escape
@@ -302,6 +346,24 @@ class single_Documentazione_pdf_sheet:
 
     def create_sheet_ar(self):
         return self._create_sheet_lang('ar')
+
+    def create_sheet_fr(self):
+        return self._create_sheet_lang('fr')
+
+    def create_sheet_es(self):
+        return self._create_sheet_lang('es')
+
+    def create_sheet_ca(self):
+        return self._create_sheet_lang('ca')
+
+    def create_sheet_ro(self):
+        return self._create_sheet_lang('ro')
+
+    def create_sheet_pt(self):
+        return self._create_sheet_lang('pt')
+
+    def create_sheet_el(self):
+        return self._create_sheet_lang('el')
 
     def _create_sheet_lang(self, lang):
         lang = label_lang(lang)
@@ -653,6 +715,24 @@ class Documentazione_index_pdf_sheet:
     def getTable_ar(self):
         return self._getTable_lang('ar')
 
+    def getTable_fr(self):
+        return self._getTable_lang('fr')
+
+    def getTable_es(self):
+        return self._getTable_lang('es')
+
+    def getTable_ca(self):
+        return self._getTable_lang('ca')
+
+    def getTable_ro(self):
+        return self._getTable_lang('ro')
+
+    def getTable_pt(self):
+        return self._getTable_lang('pt')
+
+    def getTable_el(self):
+        return self._getTable_lang('el')
+
     def _getTable_lang(self, lang):
         lang = label_lang(lang)
         T = DOC_LABELS[lang]
@@ -754,6 +834,24 @@ class generate_documentazione_pdf:
     def build_Documentazione_sheets_ar(self, records):
         self._build_Documentazione_sheets_lang(records, 'ar', lambda sheet: sheet.create_sheet_ar())
 
+    def build_Documentazione_sheets_fr(self, records):
+        self._build_Documentazione_sheets_lang(records, 'fr', lambda sheet: sheet.create_sheet_fr())
+
+    def build_Documentazione_sheets_es(self, records):
+        self._build_Documentazione_sheets_lang(records, 'es', lambda sheet: sheet.create_sheet_es())
+
+    def build_Documentazione_sheets_ca(self, records):
+        self._build_Documentazione_sheets_lang(records, 'ca', lambda sheet: sheet.create_sheet_ca())
+
+    def build_Documentazione_sheets_ro(self, records):
+        self._build_Documentazione_sheets_lang(records, 'ro', lambda sheet: sheet.create_sheet_ro())
+
+    def build_Documentazione_sheets_pt(self, records):
+        self._build_Documentazione_sheets_lang(records, 'pt', lambda sheet: sheet.create_sheet_pt())
+
+    def build_Documentazione_sheets_el(self, records):
+        self._build_Documentazione_sheets_lang(records, 'el', lambda sheet: sheet.create_sheet_el())
+
     def _build_Documentazione_sheets_lang(self, records, lang, make_sheet):
         lang = label_lang(lang)
         T = DOC_LABELS[lang]
@@ -827,6 +925,24 @@ class generate_documentazione_pdf:
 
     def build_index_Documentazione_ar(self, records, sito):
         self._build_index_Documentazione_lang(records, sito, 'ar', lambda row: row.getTable_ar())
+
+    def build_index_Documentazione_fr(self, records, sito):
+        self._build_index_Documentazione_lang(records, sito, 'fr', lambda row: row.getTable_fr())
+
+    def build_index_Documentazione_es(self, records, sito):
+        self._build_index_Documentazione_lang(records, sito, 'es', lambda row: row.getTable_es())
+
+    def build_index_Documentazione_ca(self, records, sito):
+        self._build_index_Documentazione_lang(records, sito, 'ca', lambda row: row.getTable_ca())
+
+    def build_index_Documentazione_ro(self, records, sito):
+        self._build_index_Documentazione_lang(records, sito, 'ro', lambda row: row.getTable_ro())
+
+    def build_index_Documentazione_pt(self, records, sito):
+        self._build_index_Documentazione_lang(records, sito, 'pt', lambda row: row.getTable_pt())
+
+    def build_index_Documentazione_el(self, records, sito):
+        self._build_index_Documentazione_lang(records, sito, 'el', lambda row: row.getTable_el())
 
     def _build_index_Documentazione_lang(self, records, sito, lang, make_row):
         lang = label_lang(lang)

@@ -2866,6 +2866,9 @@ class pyarchinit_Fauna(QDialog):
                 'ar': 'fauna_bitaqa.pdf',
                 'ca': 'fitxa_Fauna.pdf',
                 'pl': 'karta_Fauna.pdf',
+                'ro': 'fisa_Fauna.pdf',
+                'pt': 'ficha_Fauna.pdf',
+                'el': 'deltio_Panidas.pdf',
                 'en': 'Fauna_record.pdf'
             }
             pdf_filename = pdf_filenames.get(self.L, pdf_filenames['en'])
@@ -2898,22 +2901,9 @@ class pyarchinit_Fauna(QDialog):
             print(f"Generating PDF with {len(data_list)} records...")
             print(f"Target path: {pdf_path}")
 
-            if self.L == 'it':
-                Fauna_pdf_sheet.build_Fauna_sheets(data_list)
-            elif self.L == 'de':
-                Fauna_pdf_sheet.build_Fauna_sheets_de(data_list)
-            elif self.L == 'fr':
-                Fauna_pdf_sheet.build_Fauna_sheets_fr(data_list)
-            elif self.L == 'es':
-                Fauna_pdf_sheet.build_Fauna_sheets_es(data_list)
-            elif self.L == 'ar':
-                Fauna_pdf_sheet.build_Fauna_sheets_ar(data_list)
-            elif self.L == 'ca':
-                Fauna_pdf_sheet.build_Fauna_sheets_ca(data_list)
-            elif self.L == 'pl':
-                Fauna_pdf_sheet.build_Fauna_sheets_pl(data_list)
-            else:
-                Fauna_pdf_sheet.build_Fauna_sheets_en(data_list)
+            # the builder of the language, English when it has none
+            from ..modules.utility.pdf_lang_builder import pdf_builder
+            pdf_builder(Fauna_pdf_sheet, 'build_Fauna_sheets', self.L)(data_list)
 
             # Verify file was created
             if os.path.exists(pdf_path):

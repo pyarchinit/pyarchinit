@@ -76,6 +76,56 @@ A5_LABELS = {
         'material': 'المادة:', 'photo': 'صورة', 'drawn': 'رسم', 'stored': 'الحفظ',
         'box': 'صندوق', 'no_image': 'لا توجد<br/>صورة',
     },
+    # French, Spanish, Catalan, Romanian, Portuguese, Greek (15 Dec 2026);
+    # before, English.
+    'fr': {
+        'date': 'DATE', 'layer': 'Couche', 'su': 'US', 'find_spot': 'ou point de déc.',
+        'room': 'Pièce ou zone', 'elevation': 'Altitude :', 'interface': 'interface entre US',
+        'object': 'OBJET :', 'measures': 'Mesures :', 'description': 'Description :',
+        'chronology': 'Chronologie', 'ware': 'Production', 'decoration': 'DÉCOR :',
+        'material': 'Matériau :', 'photo': 'Photo', 'drawn': 'Dess.', 'stored': 'Empl.',
+        'box': 'caisse', 'no_image': 'Image<br/>non<br/>disponible',
+    },
+    'es': {
+        'date': 'FECHA', 'layer': 'Estrato', 'su': 'UE', 'find_spot': 'o punto de hallazgo',
+        'room': 'Estancia o área', 'elevation': 'Cota:', 'interface': 'interfaz entre UE',
+        'object': 'OBJETO:', 'measures': 'Medidas:', 'description': 'Descripción:',
+        'chronology': 'Cronología', 'ware': 'Fábrica', 'decoration': 'DECORACIÓN:',
+        'material': 'Material:', 'photo': 'Foto', 'drawn': 'Dib.', 'stored': 'Ubic.',
+        'box': 'caja', 'no_image': 'Imagen<br/>no<br/>disponible',
+    },
+    'ca': {
+        'date': 'DATA', 'layer': 'Estrat', 'su': 'UE', 'find_spot': 'o punt de troballa',
+        'room': 'Estança o àrea', 'elevation': 'Cota:', 'interface': 'interfície entre UE',
+        'object': 'OBJECTE:', 'measures': 'Mides:', 'description': 'Descripció:',
+        'chronology': 'Cronologia', 'ware': 'Fàbrica', 'decoration': 'DECORACIÓ:',
+        'material': 'Material:', 'photo': 'Foto', 'drawn': 'Dib.', 'stored': 'Ubic.',
+        'box': 'caixa', 'no_image': 'Imatge<br/>no<br/>disponible',
+    },
+    'ro': {
+        'date': 'DATA', 'layer': 'Strat', 'su': 'US', 'find_spot': 'sau punct de desc.',
+        'room': 'Încăpere sau zonă', 'elevation': 'Cotă:', 'interface': 'interfață între US',
+        'object': 'OBIECT:', 'measures': 'Dim.:', 'description': 'Descriere:',
+        'chronology': 'Cronologie', 'ware': 'Categorie', 'decoration': 'DECOR:',
+        'material': 'Material:', 'photo': 'Foto', 'drawn': 'Des.', 'stored': 'Depoz.',
+        'box': 'cutie', 'no_image': 'Imagine<br/>indisponibilă',
+    },
+    'pt': {
+        'date': 'DATA', 'layer': 'Camada', 'su': 'UE', 'find_spot': 'ou ponto de achado',
+        'room': 'Compartimento ou área', 'elevation': 'Cota:', 'interface': 'interface entre UE',
+        'object': 'OBJETO:', 'measures': 'Medidas:', 'description': 'Descrição:',
+        'chronology': 'Cronologia', 'ware': 'Fabrico', 'decoration': 'DECORAÇÃO:',
+        'material': 'Material:', 'photo': 'Foto', 'drawn': 'Des.', 'stored': 'Arm.',
+        'box': 'caixa', 'no_image': 'Imagem<br/>não<br/>disponível',
+    },
+    'el': {
+        'date': 'ΗΜΕΡΟΜΗΝΙΑ', 'layer': 'Στρώμα', 'su': 'ΣΜ', 'find_spot': 'ή σημείο εύρεσης',
+        'room': 'Χώρος ή τομέας', 'elevation': 'Υψόμετρο:', 'interface': 'διεπιφάνεια μεταξύ ΣΜ',
+        'object': 'ΕΥΡΗΜΑ:', 'measures': 'Διαστ.:', 'description': 'Περιγραφή:',
+        'chronology': 'Χρονολόγηση', 'ware': 'Κατηγορία', 'decoration': 'ΔΙΑΚΟΣΜΗΣΗ:',
+        'material': 'Υλικό:', 'photo': 'Φωτ.', 'drawn': 'Σχέδ.', 'stored': 'Φύλ.',
+        'box': 'κιβ.', 'no_image': 'Εικόνα<br/>μη<br/>διαθέσιμη',
+    },
 }
 
 

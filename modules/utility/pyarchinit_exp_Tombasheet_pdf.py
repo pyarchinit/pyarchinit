@@ -169,13 +169,19 @@ INDEX_LABELS = {
            "رقم الفرد: %s - مرجع القطعة: %s - المادة: %s", "المرفقات",
            "مراجع الوحدات الطبقية للهياكل", "المنطقة: %s - الوحدة الطبقية: %s", "المنسوب الأدنى - الأعلى",
            "Qaimat_al_Qubur.pdf", "Qaimat_al_Marajii_al_Tabaqiyya_lil_Qubur.pdf"),
+    # Greek (15 Dec 2026): before, English.
+    'el': ("ΚΑΤΑΛΟΓΟΣ ΤΑΦΩΝ", "ΚΑΤΑΛΟΓΟΣ ΣΤΡΩΜΑΤΟΓΡΑΦΙΚΩΝ ΑΝΑΦΟΡΩΝ ΤΩΝ ΤΑΦΩΝ", "Θέση", "Ημερομηνία",
+           "Αρ. δελτίου", "Κωδικός κατασκευής", "Αρ. ατόμου", "Τελετουργία", "Τύπος ταφής",
+           "Τύπος απόθεσης", "Χρονολόγηση", "Άτομο και κτερίσματα",
+           "Αρ. ατόμου: %s - Αναφ. ευρήματος: %s - Υλικό: %s", "Κτερίσματα",
+           "Αναφορές ΣΜ των κατασκευών", "Τομέας: %s - ΣΜ: %s", "Υψόμετρο ελάχ.-μέγ.",
+           "Katalogos_tafon.pdf", "Katalogos_stromatografikon_anaforon_tafon.pdf"),
 }
 
 
 def _index_labels(lang):
-    # Greek: no Greek list was ever written — English. Arabic (15 Dec 2026)
-    # is drawn right to left in DejaVu Sans; English when Arabic cannot be
-    # drawn (label_lang).
+    # Arabic (15 Dec 2026) is drawn right to left in DejaVu Sans; English
+    # when Arabic cannot be drawn (label_lang).
     return dict(zip(INDEX_KEYS, INDEX_LABELS.get(label_lang(lang), INDEX_LABELS['en'])))
 
 
@@ -426,6 +432,34 @@ class single_Tomba_pdf_sheet(object):
                "الوجود", "الوصف", "عناصر المرفقات",
                "رقم القطعة %s، رقم الفرد %s، المادة: %s، موضع المرفقات: %s، الموضع داخل المرفقات: %s",
                "مناسيب الهيكل", "أدنى منسوب للهيكل", "أعلى منسوب للهيكل"),
+        # Romanian, Portuguese, Greek (15 Dec 2026): before, English.
+        'ro': ("FIȘA MORMÂNTULUI", "Sit", "Cod structură", "Nr. individ", "Nr. fișă",
+               "PERIODIZAREA RITULUI FUNERAR", "Perioadă inițială", "Fază inițială",
+               "Perioadă finală", "Fază finală", "Datare", "ELEMENTE STRUCTURALE",
+               "Tip mormânt", "Tip acoperire", "Marcaje funerare", "Canal pentru libații",
+               "DATE DEPOZIȚIONALE", "Tip rit", "Tip depunere", "Tip înmormântare",
+               "Stare de conservare", "Descriere", "Interpretare", "INVENTAR FUNERAR",
+               "Prezență", "Descriere", "Elemente ale inventarului",
+               "Obiect nr. %s, individ nr. %s, material: %s, poziția inventarului: %s, poziția în inventar: %s",
+               "COTELE STRUCTURII", "Cotă min. structură", "Cotă max. structură"),
+        'pt': ("FICHA DE SEPULTURA", "Sítio", "Sigla estrutura", "N.º indivíduo", "N.º ficha",
+               "PERIODIZAÇÃO DO RITUAL FUNERÁRIO", "Período inicial", "Fase inicial",
+               "Período final", "Fase final", "Datação", "ELEMENTOS ESTRUTURAIS",
+               "Tipo de túmulo", "Tipo de cobertura", "Sinalizadores", "Canal de libação",
+               "DADOS DEPOSICIONAIS", "Tipo de ritual", "Tipo de deposição", "Tipo de sepultura",
+               "Estado de conservação", "Descrição", "Interpretação", "ESPÓLIO",
+               "Presença", "Descrição", "Elementos do espólio",
+               "Achado n.º %s, indivíduo n.º %s, material: %s, posição do espólio: %s, posição no espólio: %s",
+               "COTAS DA ESTRUTURA", "Cota mín. estrutura", "Cota máx. estrutura"),
+        'el': ("ΔΕΛΤΙΟ ΤΑΦΟΥ", "Θέση", "Κωδικός κατασκευής", "Αρ. ατόμου", "Αρ. δελτίου",
+               "ΠΕΡΙΟΔΟΛΟΓΗΣΗ ΤΟΥ ΤΑΦΙΚΟΥ ΕΘΙΜΟΥ", "Αρχική περίοδος", "Αρχική φάση",
+               "Τελική περίοδος", "Τελική φάση", "Χρονολόγηση", "ΚΑΤΑΣΚΕΥΑΣΤΙΚΑ ΣΤΟΙΧΕΙΑ",
+               "Τύπος τάφου", "Τύπος κάλυψης", "Σήματα τάφου", "Αγωγός σπονδών",
+               "ΣΤΟΙΧΕΙΑ ΑΠΟΘΕΣΗΣ", "Τύπος τελετουργίας", "Τύπος απόθεσης", "Τύπος ταφής",
+               "Κατάσταση διατήρησης", "Περιγραφή", "Ερμηνεία", "ΚΤΕΡΙΣΜΑΤΑ",
+               "Παρουσία", "Περιγραφή", "Στοιχεία κτερισμάτων",
+               "Εύρημα αρ. %s, άτομο αρ. %s, υλικό: %s, θέση κτερισμάτων: %s, θέση μέσα στα κτερίσματα: %s",
+               "ΥΨΟΜΕΤΡΑ ΚΑΤΑΣΚΕΥΗΣ", "Ελάχ. υψόμετρο κατασκευής", "Μέγ. υψόμετρο κατασκευής"),
     }
     _LABEL_KEYS = ("title", "site", "structure", "individual", "sheet_no",
                    "periodization", "start_period", "start_phase", "end_period",
@@ -607,6 +641,15 @@ class single_Tomba_pdf_sheet(object):
     def create_sheet_pl(self):
         return self.create_sheet('pl')
 
+    def create_sheet_ro(self):
+        return self.create_sheet('ro')
+
+    def create_sheet_pt(self):
+        return self.create_sheet('pt')
+
+    def create_sheet_el(self):
+        return self.create_sheet('el')
+
 
 class generate_tomba_pdf(object):
     L=QgsSettings().value("locale/userLocale", "it", type=str)[:2]
@@ -717,6 +760,27 @@ class generate_tomba_pdf(object):
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
         f.close()
+
+    # Romanian, Portuguese, Greek (15 Dec 2026): their own labels; before,
+    # the form gave them the English sheet.
+    TOMBA_SHEET_FILES = {'ro': 'Fisa_mormant.pdf', 'pt': 'Ficha_sepultura.pdf', 'el': 'Deltio_tafou.pdf'}
+
+    def build_Tomba_sheets_ro(self, records):
+        self._build_Tomba_sheets_lang(records, 'ro')
+
+    def build_Tomba_sheets_pt(self, records):
+        self._build_Tomba_sheets_lang(records, 'pt')
+
+    def build_Tomba_sheets_el(self, records):
+        self._build_Tomba_sheets_lang(records, 'el')
+
+    def _build_Tomba_sheets_lang(self, records, lang):
+        elements = []
+        for record in records:
+            elements += [single_Tomba_pdf_sheet(record).create_sheet(lang), PageBreak()]
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, self.TOMBA_SHEET_FILES[lang])
+        with open(filename, "wb") as f:
+            SimpleDocTemplate(f).build(elements, canvasmaker=NumberedCanvas_TOMBAsheet)
 
     def build_index_Tomba(self, records, sito, lang=None):
         """The two tomb lists (tombs; their stratigraphic references) in

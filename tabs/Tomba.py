@@ -4362,7 +4362,9 @@ class pyarchinit_Tomba(QDialog, MAIN_DIALOG_CLASS):
             if self.checkBox_s_us.isChecked():
                 US_pdf_sheet = generate_tomba_pdf()
                 data_list = self.generate_list_pdf()
-                US_pdf_sheet.build_Tomba_sheets_en(data_list)
+                # ro, pt, el have their own sheet; English otherwise
+                getattr(US_pdf_sheet, 'build_Tomba_sheets_' + str(self.L)[:2],
+                        US_pdf_sheet.build_Tomba_sheets_en)(data_list)
                 QMessageBox.warning(self, 'Ok', "Export finished Taphonomy Form", QMessageBox.StandardButton.Ok)
             else:
                 pass

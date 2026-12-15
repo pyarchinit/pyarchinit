@@ -23,6 +23,7 @@
 
 import datetime
 from datetime import date
+from xml.sax.saxutils import escape as _xml_escape
 import os
 
 from .pdf_page_label import page_label
@@ -254,7 +255,7 @@ class single_Fauna_pdf_sheet(object):
         """A value paragraph (table cells of species and measures)."""
         if self._ar:
             return Paragraph(ar_text(text, width, style.fontSize), style)
-        return Paragraph(text, style)
+        return Paragraph(_xml_escape('' if text is None else str(text)), style)
 
     def _table_styles(self, align):
         """Header and value styles of the species / measures tables."""
@@ -293,13 +294,13 @@ class single_Fauna_pdf_sheet(object):
         """Create a field paragraph with label and value (*width*: of the
         cell, used by the Arabic sheet to wrap the value line by line)"""
         style = styles['longtext'] if long else styles['value']
-        val_str = str(value) if value else '-'
+        val_str = str(value) if value and str(value) != 'None' else '-'
         if self._ar:
             width -= 10                       # cell padding: 4 left, 6 right
             return Paragraph("<b>%s</b><br/>%s" % (
                 ar_text(label, width, style.fontSize, font=AR_FONT_BOLD),
                 ar_text(val_str, width, style.fontSize)), style)
-        return Paragraph(f"<b>{label}:</b> {val_str}", style)
+        return Paragraph(f"<b>{label}:</b> {_xml_escape(val_str)}", style)
 
     def _parse_specie_psi(self, specie_psi_str):
         """Parse specie_psi JSON into list of [species, skeletal_part] rows"""
@@ -457,10 +458,10 @@ class single_Fauna_pdf_sheet(object):
             table_data.append([
                 self._cell(row[0], value_style, USABLE_WIDTH * 0.25 - 8),
                 self._cell(row[1], value_style, USABLE_WIDTH * 0.25 - 8),
-                Paragraph(row[2], value_style),
-                Paragraph(row[3], value_style),
-                Paragraph(row[4], value_style),
-                Paragraph(row[5], value_style)
+                self._cell(row[2], value_style, USABLE_WIDTH * 0.125 - 8),
+                self._cell(row[3], value_style, USABLE_WIDTH * 0.125 - 8),
+                self._cell(row[4], value_style, USABLE_WIDTH * 0.125 - 8),
+                self._cell(row[5], value_style, USABLE_WIDTH * 0.125 - 8)
             ])
 
         # Column widths: Elemento and Specie wider, measurements narrower
@@ -644,7 +645,7 @@ class single_Fauna_pdf_sheet(object):
                 fallback_data = [[Paragraph(ar_text(f"{labels['species']}: {specie_formatted} | {labels['skeletal_parts']}: {parti_formatted}",
                                                     full_width - 10, styles['value'].fontSize), styles['value'])]]
             else:
-                fallback_data = [[Paragraph(f"<b>{labels['species']}:</b> {specie_formatted} | <b>{labels['skeletal_parts']}:</b> {parti_formatted}", styles['value'])]]
+                fallback_data = [[Paragraph(f"<b>{labels['species']}:</b> {_xml_escape(str(specie_formatted))} | <b>{labels['skeletal_parts']}:</b> {_xml_escape(str(parti_formatted))}", styles['value'])]]
             fallback_table = Table(fallback_data, colWidths=[full_width])
             fallback_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, -1), LABEL_BG),
@@ -1207,6 +1208,170 @@ class single_Fauna_pdf_sheet(object):
         return self._create_professional_sheet(labels)
 
 
+    def create_sheet_ro(self):
+        """Romanian version of the sheet"""
+        return self._create_professional_sheet(FAUNA_LABELS['ro'])
+
+    def create_sheet_pt(self):
+        """Portuguese version of the sheet"""
+        return self._create_professional_sheet(FAUNA_LABELS['pt'])
+
+    def create_sheet_el(self):
+        """Greek version of the sheet"""
+        return self._create_professional_sheet(FAUNA_LABELS['el'])
+
+# Sheet labels in Romanian, Portuguese and Greek (15 Dec 2026): until then
+# these three languages got the English sheet.
+FAUNA_LABELS = {
+    'ro': {
+        'title': 'FIȘĂ FAUNĂ ARHEOLOGICĂ',
+        'section_record': 'DATE DE IDENTIFICARE',
+        'section_context': 'CONTEXT ȘI METODOLOGIE',
+        'section_deposit': 'CARACTERISTICILE DEPOZITULUI',
+        'section_taxonomy': 'DATE TAXONOMICE',
+        'section_taphonomy': 'TAFONOMIE ȘI STARE DE CONSERVARE',
+        'section_notes': 'OBSERVAȚII ȘI INTERPRETARE',
+        'id': 'ID fișă',
+        'site': 'Sit',
+        'area': 'Zonă',
+        'trench': 'Sondaj',
+        'su': 'US',
+        'su_dating': 'Datare US',
+        'recorder': 'Autorul fișei',
+        'date': 'Data completării',
+        'recovery_method': 'Metodă de recuperare',
+        'context': 'Context',
+        'context_desc': 'Descrierea contextului',
+        'photo_doc': 'Doc. fotografică',
+        'anatomical_conn': 'Conexiune anatomică',
+        'accumulation_type': 'Tip de acumulare',
+        'deposition': 'Depunere',
+        'estimated_number': 'Număr estimat',
+        'mni': 'NMI',
+        'reliability': 'Fiabilitate strat.',
+        'species': 'Specie',
+        'skeletal_parts': 'Părți scheletice',
+        'species_psi': 'Specie PSI',
+        'element': 'Element',
+        'bone_measurements': 'Măsurători osoase',
+        'fragmentation': 'Fragmentare',
+        'preservation': 'Stare de conservare',
+        'alterations': 'Alterări morfol.',
+        'burning_traces': 'Urme de ardere',
+        'burning_type': 'Tip de ardere',
+        'other_burned': 'Alte mat. arse',
+        'taphonomic_signs': 'Urme tafonomice',
+        'taphonomic_char': 'Caracteristici tafonomice',
+        'position_notes': 'Note privind poziția',
+        'sampling': 'Prelevare probe',
+        'associated_finds': 'Materiale asociate',
+        'observations': 'Observații',
+        'interpretation': 'Interpretare',
+        'generated': 'Generat',
+        'yes': 'Da',
+        'no': 'Nu',
+    },
+    'pt': {
+        'title': 'FICHA DE FAUNA ARQUEOLÓGICA',
+        'section_record': 'DADOS DE IDENTIFICAÇÃO',
+        'section_context': 'CONTEXTO E METODOLOGIA',
+        'section_deposit': 'CARACTERÍSTICAS DO DEPÓSITO',
+        'section_taxonomy': 'DADOS TAXONÓMICOS',
+        'section_taphonomy': 'TAFONOMIA E ESTADO DE CONSERVAÇÃO',
+        'section_notes': 'OBSERVAÇÕES E INTERPRETAÇÃO',
+        'id': 'ID ficha',
+        'site': 'Sítio',
+        'area': 'Área',
+        'trench': 'Sondagem',
+        'su': 'UE',
+        'su_dating': 'Datação UE',
+        'recorder': 'Autor da ficha',
+        'date': 'Data de preenchimento',
+        'recovery_method': 'Método de recolha',
+        'context': 'Contexto',
+        'context_desc': 'Descrição do contexto',
+        'photo_doc': 'Doc. fotográfica',
+        'anatomical_conn': 'Conexão anatómica',
+        'accumulation_type': 'Tipo de acumulação',
+        'deposition': 'Deposição',
+        'estimated_number': 'Número estimado',
+        'mni': 'NMI',
+        'reliability': 'Fiabilidade estrat.',
+        'species': 'Espécie',
+        'skeletal_parts': 'Partes esqueléticas',
+        'species_psi': 'Espécie PSI',
+        'element': 'Elemento',
+        'bone_measurements': 'Medições ósseas',
+        'fragmentation': 'Fragmentação',
+        'preservation': 'Estado de conservação',
+        'alterations': 'Alterações morfol.',
+        'burning_traces': 'Vestígios de combustão',
+        'burning_type': 'Tipo de combustão',
+        'other_burned': 'Outros mat. queimados',
+        'taphonomic_signs': 'Marcas tafonómicas',
+        'taphonomic_char': 'Características tafonómicas',
+        'position_notes': 'Notas sobre a posição',
+        'sampling': 'Amostragem',
+        'associated_finds': 'Materiais associados',
+        'observations': 'Observações',
+        'interpretation': 'Interpretação',
+        'generated': 'Gerado',
+        'yes': 'Sim',
+        'no': 'Não',
+    },
+    'el': {
+        'title': 'ΔΕΛΤΙΟ ΑΡΧΑΙΟΛΟΓΙΚΗΣ ΠΑΝΙΔΑΣ',
+        'section_record': 'ΣΤΟΙΧΕΙΑ ΤΑΥΤΟΠΟΙΗΣΗΣ',
+        'section_context': 'ΣΥΝΑΦΕΙΑ ΚΑΙ ΜΕΘΟΔΟΛΟΓΙΑ',
+        'section_deposit': 'ΧΑΡΑΚΤΗΡΙΣΤΙΚΑ ΑΠΟΘΕΣΗΣ',
+        'section_taxonomy': 'ΤΑΞΙΝΟΜΙΚΑ ΔΕΔΟΜΕΝΑ',
+        'section_taphonomy': 'ΤΑΦΟΝΟΜΙΑ ΚΑΙ ΚΑΤΑΣΤΑΣΗ ΔΙΑΤΗΡΗΣΗΣ',
+        'section_notes': 'ΠΑΡΑΤΗΡΗΣΕΙΣ ΚΑΙ ΕΡΜΗΝΕΙΑ',
+        'id': 'Κωδ. δελτίου',
+        'site': 'Θέση',
+        'area': 'Περιοχή',
+        'trench': 'Τομή',
+        'su': 'ΣΜ',
+        'su_dating': 'Χρονολόγηση ΣΜ',
+        'recorder': 'Συντάκτης',
+        'date': 'Ημερομηνία σύνταξης',
+        'recovery_method': 'Μέθοδος περισυλλογής',
+        'context': 'Συνάφεια',
+        'context_desc': 'Περιγραφή συνάφειας',
+        'photo_doc': 'Φωτογρ. τεκμηρίωση',
+        'anatomical_conn': 'Ανατομική σύνδεση',
+        'accumulation_type': 'Τύπος συσσώρευσης',
+        'deposition': 'Απόθεση',
+        'estimated_number': 'Εκτιμώμενος αριθμός',
+        'mni': 'ΕΑΑ',
+        'reliability': 'Στρωμ. αξιοπιστία',
+        'species': 'Είδος',
+        'skeletal_parts': 'Σκελετικά μέρη',
+        'species_psi': 'Είδος PSI',
+        'element': 'Στοιχείο',
+        'bone_measurements': 'Μετρήσεις οστών',
+        'fragmentation': 'Θρυμματισμός',
+        'preservation': 'Κατάσταση διατήρησης',
+        'alterations': 'Μορφολ. αλλοιώσεις',
+        'burning_traces': 'Ίχνη καύσης',
+        'burning_type': 'Τύπος καύσης',
+        'other_burned': 'Άλλα καμένα υλικά',
+        'taphonomic_signs': 'Ταφονομικά ίχνη',
+        'taphonomic_char': 'Ταφονομικά χαρακτηριστικά',
+        'position_notes': 'Σημειώσεις θέσης',
+        'sampling': 'Δειγματοληψία',
+        'associated_finds': 'Συνευρήματα',
+        'observations': 'Παρατηρήσεις',
+        'interpretation': 'Ερμηνεία',
+        'generated': 'Δημιουργήθηκε',
+        'yes': 'Ναι',
+        'no': 'Όχι',
+    },
+}
+# file name of the sheet per language (ASCII)
+FAUNA_PDF_FILES = {'ro': 'fisa_Fauna.pdf', 'pt': 'ficha_Fauna.pdf', 'el': 'deltio_Panidas.pdf'}
+
+
 class generate_fauna_pdf(object):
     """
     Main PDF generator class for Fauna records.
@@ -1379,3 +1544,29 @@ class generate_fauna_pdf(object):
 
         doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
         f.close()
+
+    def _build_Fauna_sheets_labels(self, records, lang):
+        """Sheets in *lang* (a FAUNA_LABELS language); returns the file path."""
+        filename = os.path.join(self.HOME, 'pyarchinit_PDF_folder', FAUNA_PDF_FILES[lang])
+        with open(filename, "wb") as f:
+            doc = SimpleDocTemplate(f, pagesize=A4,
+                                    leftMargin=MARGIN_LEFT, rightMargin=MARGIN_RIGHT,
+                                    topMargin=MARGIN_TOP, bottomMargin=MARGIN_BOTTOM)
+            story = []
+            for record in records:
+                story.append(getattr(single_Fauna_pdf_sheet(record), 'create_sheet_' + lang)())
+                story.append(PageBreak())
+            doc.build(story, canvasmaker=NumberedCanvas_Faunasheet)
+        return filename
+
+    def build_Fauna_sheets_ro(self, records):
+        """Build PDF sheets in Romanian"""
+        return self._build_Fauna_sheets_labels(records, 'ro')
+
+    def build_Fauna_sheets_pt(self, records):
+        """Build PDF sheets in Portuguese"""
+        return self._build_Fauna_sheets_labels(records, 'pt')
+
+    def build_Fauna_sheets_el(self, records):
+        """Build PDF sheets in Greek"""
+        return self._build_Fauna_sheets_labels(records, 'el')

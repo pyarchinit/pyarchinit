@@ -21,7 +21,10 @@
  ***************************************************************************/
 """
 
+import ast
+import functools
 from datetime import date
+from xml.sax.saxutils import escape as _xml_escape
 
 from .pdf_page_label import page_label
 from reportlab.lib import colors
@@ -99,6 +102,114 @@ def _ar_list(data, label):
     return '\n'.join(lines)
 
 
+# Sheet and list in Romanian, Portuguese and Greek (15 Dec 2026): until then
+# these three languages got the English sheet and list. One label table per
+# language drives the shared layout (the Polish one): create_sheet_labels,
+# getTable_labels, _build_sheets_labels, _build_index_labels.
+STRUCT_LABELS = {
+    'ro': {
+        'title': 'FIȘĂ STRUCTURĂ', 'list_title': 'LISTA STRUCTURILOR',
+        'site': 'Sit', 'code_nr': 'Cod/Nr.', 'code': 'Cod', 'nr': 'Nr. structură',
+        'category': 'Categorie', 'typology': 'Tipologie', 'definition': 'Definiție',
+        'description': 'Descriere', 'interpretation': 'Interpretare',
+        'periodization': 'PERIODIZARE', 'initial': 'INIȚIAL', 'final': 'FINAL',
+        'period': 'Perioadă', 'phase': 'Fază',
+        'period_start': 'Perioadă inițială', 'phase_start': 'Fază inițială',
+        'period_end': 'Perioadă finală', 'phase_end': 'Fază finală',
+        'extended_dating': 'Datare extinsă', 'extended_dating_head': 'DATARE EXTINSĂ',
+        'materials': 'Materiale folosite',
+        'elements': 'Elemente structurale', 'element_line': 'Tip element: %s, cantitate: %s',
+        'relations': 'Relațiile structurii',
+        'relation_line': 'Tip relație: %s, sit: %s, cod: %s, nr.: %s',
+        'measurements': 'Dimensiuni', 'measure_line': 'Tip măsurătoare: %s = %s %s',
+        'elevations': 'COTE', 'elev_min': 'Cotă min.', 'elev_max': 'Cotă max.',
+        'site_date': 'Sit: %s, Data: %s',
+        'sheet_file': 'Fisa_Structura.pdf', 'list_file': 'lista_structuri.pdf',
+    },
+    'pt': {
+        'title': 'FICHA DE ESTRUTURA', 'list_title': 'LISTA DE ESTRUTURAS',
+        'site': 'Sítio', 'code_nr': 'Sigla/N.º', 'code': 'Sigla', 'nr': 'N.º estrutura',
+        'category': 'Categoria', 'typology': 'Tipologia', 'definition': 'Definição',
+        'description': 'Descrição', 'interpretation': 'Interpretação',
+        'periodization': 'PERIODIZAÇÃO', 'initial': 'INICIAL', 'final': 'FINAL',
+        'period': 'Período', 'phase': 'Fase',
+        'period_start': 'Período inicial', 'phase_start': 'Fase inicial',
+        'period_end': 'Período final', 'phase_end': 'Fase final',
+        'extended_dating': 'Datação alargada', 'extended_dating_head': 'DATAÇÃO ALARGADA',
+        'materials': 'Materiais utilizados',
+        'elements': 'Elementos estruturais', 'element_line': 'Tipo de elemento: %s, quantidade: %s',
+        'relations': 'Relações da estrutura',
+        'relation_line': 'Tipo de relação: %s, sítio: %s, sigla: %s, n.º: %s',
+        'measurements': 'Medidas', 'measure_line': 'Tipo de medida: %s = %s %s',
+        'elevations': 'COTAS', 'elev_min': 'Cota mín.', 'elev_max': 'Cota máx.',
+        'site_date': 'Sítio: %s, Data: %s',
+        'sheet_file': 'Ficha_Estrutura.pdf', 'list_file': 'lista_estruturas.pdf',
+    },
+    'el': {
+        'title': 'ΔΕΛΤΙΟ ΔΟΜΗΣ', 'list_title': 'ΚΑΤΑΛΟΓΟΣ ΔΟΜΩΝ',
+        'site': 'Θέση', 'code_nr': 'Κωδ./Αρ.', 'code': 'Κωδικός', 'nr': 'Αρ. δομής',
+        'category': 'Κατηγορία', 'typology': 'Τυπολογία', 'definition': 'Ορισμός',
+        'description': 'Περιγραφή', 'interpretation': 'Ερμηνεία',
+        'periodization': 'ΠΕΡΙΟΔΟΛΟΓΗΣΗ', 'initial': 'ΑΡΧΙΚΗ', 'final': 'ΤΕΛΙΚΗ',
+        'period': 'Περίοδος', 'phase': 'Φάση',
+        'period_start': 'Αρχική περίοδος', 'phase_start': 'Αρχική φάση',
+        'period_end': 'Τελική περίοδος', 'phase_end': 'Τελική φάση',
+        'extended_dating': 'Εκτεταμένη χρονολόγηση', 'extended_dating_head': 'ΕΚΤΕΤΑΜΕΝΗ ΧΡΟΝΟΛΟΓΗΣΗ',
+        'materials': 'Χρησιμοποιούμενα υλικά',
+        'elements': 'Δομικά στοιχεία', 'element_line': 'Τύπος στοιχείου: %s, ποσότητα: %s',
+        'relations': 'Σχέσεις δομής',
+        'relation_line': 'Τύπος σχέσης: %s, θέση: %s, κωδ.: %s, αρ.: %s',
+        'measurements': 'Διαστάσεις', 'measure_line': 'Τύπος μέτρησης: %s = %s %s',
+        'elevations': 'ΥΨΟΜΕΤΡΑ', 'elev_min': 'Ελάχ. υψόμετρο', 'elev_max': 'Μέγ. υψόμετρο',
+        'site_date': 'Θέση: %s, Ημερομηνία: %s',
+        'sheet_file': 'Deltio_Domis.pdf', 'list_file': 'Katalogos_Domon.pdf',
+    },
+}
+
+
+def _esc(value):
+    """Record value as Paragraph text: '' when missing (None / 'None'),
+    markup characters escaped."""
+    return '' if value is None or str(value) == 'None' else _xml_escape(str(value))
+
+
+def _escaped_values(method):
+    """Run a sheet/list method of the older layouts with the record values
+    ready for Paragraph markup: escaped, None / 'None' -> ''. The literal
+    lists (materials, elements, relations, measures) stay valid literals:
+    escape() leaves the quotes alone. (15 Dec 2026: values with & < > broke
+    or vanished from these sheets.)"""
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        saved = dict(self.__dict__)
+        for key, value in saved.items():
+            if value is None or (isinstance(value, str) and value == 'None'):
+                self.__dict__[key] = ''
+            elif isinstance(value, str):
+                self.__dict__[key] = _xml_escape(value)
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self.__dict__.clear()
+            self.__dict__.update(saved)
+    return wrapper
+
+
+def _lines(data, fmt, pick):
+    """<br/>-joined lines of a [[...], ...] field, *pick* choosing the row items."""
+    try:
+        rows = ast.literal_eval(data) if data and str(data) != 'None' else []
+    except (ValueError, SyntaxError):
+        return ''
+    out = []
+    for row in rows or []:
+        try:
+            out.append(fmt % tuple(_esc(row[i]) for i in pick))
+        except (IndexError, TypeError):
+            pass
+    return '<br/>'.join(out)
+
+
 class NumberedCanvas_STRUTTURAindex(canvas.Canvas):
     def __init__(self, *args, **kwargs):
         canvas.Canvas.__init__(self, *args, **kwargs)
@@ -166,6 +277,7 @@ class Struttura_index_pdf_sheet(object):
         self.fase_finale = data[11]
         self.datazione_estesa = data[12]
 
+    @_escaped_values
     def getTable(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -212,6 +324,7 @@ class Struttura_index_pdf_sheet(object):
 
         return data
     
+    @_escaped_values
     def getTable_de(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -256,6 +369,7 @@ class Struttura_index_pdf_sheet(object):
                 ]
 
         return data
+    @_escaped_values
     def getTable_en(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -301,6 +415,7 @@ class Struttura_index_pdf_sheet(object):
 
         return data
 
+    @_escaped_values
     def getTable_fr(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -325,6 +440,7 @@ class Struttura_index_pdf_sheet(object):
                 periodo_iniziale, fase_iniziale, periodo_finale, fase_finale, datazione_estesa]
         return data
 
+    @_escaped_values
     def getTable_es(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -366,6 +482,7 @@ class Struttura_index_pdf_sheet(object):
         row = [_ar_cell(L[key], value, sty, w - 12) for (key, value), w in zip(cells, widths)]
         return row[::-1]
 
+    @_escaped_values
     def _getTable_ar_english(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -390,6 +507,7 @@ class Struttura_index_pdf_sheet(object):
                 periodo_iniziale, fase_iniziale, periodo_finale, fase_finale, datazione_estesa]
         return data
 
+    @_escaped_values
     def getTable_ca(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -414,6 +532,7 @@ class Struttura_index_pdf_sheet(object):
                 periodo_iniziale, fase_iniziale, periodo_finale, fase_finale, datazione_estesa]
         return data
 
+    @_escaped_values
     def getTable_pl(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -437,6 +556,31 @@ class Struttura_index_pdf_sheet(object):
         data = [sigla, nr_struttura, categoria_struttura, tipologia_struttura, definizione_struttura,
                 periodo_iniziale, fase_iniziale, periodo_finale, fase_finale, datazione_estesa]
         return data
+
+    def getTable_labels(self, L):
+        """Row of the structure list with the labels of *L* (STRUCT_LABELS)."""
+        styNormal = ParagraphStyle('struct_list_labels', parent=getSampleStyleSheet()['Normal'],
+                                   spaceBefore=20, spaceAfter=20, alignment=0, fontSize=7,
+                                   fontName='Cambria')
+
+        def cell(key, value):
+            return Paragraph("<b>%s</b><br/>%s" % (L[key], _esc(value)), styNormal)
+
+        return [cell('code', self.sigla_struttura), cell('nr', self.numero_struttura),
+                cell('category', self.categoria_struttura), cell('typology', self.tipologia_struttura),
+                cell('definition', self.definizione_struttura),
+                cell('period_start', self.periodo_iniziale), cell('phase_start', self.fase_iniziale),
+                cell('period_end', self.periodo_finale), cell('phase_end', self.fase_finale),
+                cell('extended_dating', self.datazione_estesa)]
+
+    def getTable_ro(self):
+        return self.getTable_labels(STRUCT_LABELS['ro'])
+
+    def getTable_pt(self):
+        return self.getTable_labels(STRUCT_LABELS['pt'])
+
+    def getTable_el(self):
+        return self.getTable_labels(STRUCT_LABELS['el'])
 
     def makeStyles(self):
         styles = TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')
@@ -479,6 +623,7 @@ class single_Struttura_pdf_sheet(object):
         today = now.strftime("%d-%m-%Y")
         return today
 
+    @_escaped_values
     def create_sheet(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -724,6 +869,7 @@ class single_Struttura_pdf_sheet(object):
 
         return t
 
+    @_escaped_values
     def create_sheet_de(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -967,6 +1113,7 @@ class single_Struttura_pdf_sheet(object):
         t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
 
         return t
+    @_escaped_values
     def create_sheet_en(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -1211,6 +1358,7 @@ class single_Struttura_pdf_sheet(object):
 
         return t
 
+    @_escaped_values
     def create_sheet_fr(self):
         """French version of Struttura sheet"""
         styleSheet = getSampleStyleSheet()
@@ -1400,6 +1548,7 @@ class single_Struttura_pdf_sheet(object):
         t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
         return t
 
+    @_escaped_values
     def create_sheet_es(self):
         """Spanish version of Struttura sheet"""
         styleSheet = getSampleStyleSheet()
@@ -1679,6 +1828,7 @@ class single_Struttura_pdf_sheet(object):
         ]
         return Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
 
+    @_escaped_values
     def _create_sheet_ar_english(self):
         """Arabic UI without Arabic support: the sheet with English labels."""
         styleSheet = getSampleStyleSheet()
@@ -1868,6 +2018,7 @@ class single_Struttura_pdf_sheet(object):
         t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
         return t
 
+    @_escaped_values
     def create_sheet_ca(self):
         """Catalan version of Struttura sheet"""
         styleSheet = getSampleStyleSheet()
@@ -2057,6 +2208,7 @@ class single_Struttura_pdf_sheet(object):
         t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
         return t
 
+    @_escaped_values
     def create_sheet_pl(self):
         """Polish version of Struttura sheet"""
         styleSheet = getSampleStyleSheet()
@@ -2247,6 +2399,95 @@ class single_Struttura_pdf_sheet(object):
         return t
 
 
+    def create_sheet_labels(self, L):
+        """The structure sheet (Polish layout) with the labels of *L*
+        (STRUCT_LABELS); record values escaped."""
+        base = getSampleStyleSheet()['Normal']
+        styNormal = ParagraphStyle('struct_sheet_labels', parent=base, spaceBefore=20, spaceAfter=20,
+                                   alignment=0, fontSize=7, fontName='Cambria')
+        styDescrizione = ParagraphStyle('struct_sheet_labels_desc', parent=styNormal, alignment=4)
+
+        def cell(label, value='', style=styNormal):
+            return Paragraph("<b>%s</b><br/>%s" % (label, value), style)
+
+        # 0 row
+        intestazione = Paragraph("<b>%s<br/>%s</b>" % (L['title'], self.datestrfdate()), styNormal)
+        home = os.environ['PYARCHINIT_HOME']
+        lo_path_str = Connection().logo_path()['logo']
+        if not bool(lo_path_str):
+            logo_path = '{}{}{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder', os.sep, 'logo.jpg')
+        else:
+            logo_path = lo_path_str
+        logo = Image(logo_path)
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+
+        sito = cell(L['site'], _esc(self.sito))
+        sigla_struttura = cell(L['code_nr'], " %s%s" % (_esc(self.sigla_struttura), _esc(self.numero_struttura)))
+        categoria = cell(L['category'], _esc(self.categoria_struttura))
+        tipologia = cell(L['typology'], _esc(self.tipologia_struttura))
+        definizione = cell(L['definition'], _esc(self.definizione_struttura))
+        descrizione = cell(L['description'], _esc(self.descrizione), styDescrizione)
+        interpretazione = cell(L['interpretation'], _esc(self.interpretazione), styDescrizione)
+
+        periodizzazione = cell(L['periodization'])
+        iniziale = Paragraph("<b>%s</b>" % L['initial'], styNormal)
+        periodo_iniziale = cell(L['period'], _esc(self.periodo_iniziale))
+        fase_iniziale = cell(L['phase'], _esc(self.fase_iniziale))
+        finale = Paragraph("<b>%s</b>" % L['final'], styNormal)
+        periodo_finale = cell(L['period'], _esc(self.periodo_finale))
+        fase_finale = cell(L['phase'], _esc(self.fase_finale))
+        datazione_estesa = cell(L['extended_dating_head'], _esc(self.datazione_estesa))
+
+        materiali_impiegati = cell(L['materials'], _lines(self.materiali_impiegati, '%s', (0,)).replace('<br/>', ', '))
+        elementi_strutturali = cell(L['elements'], _lines(self.elementi_strutturali, L['element_line'], (0, 1)))
+        rapporti_struttura = cell(L['relations'], _lines(self.rapporti_struttura, L['relation_line'], (0, 1, 2, 3)))
+        misure_struttura = cell(L['measurements'], _lines(self.misure_struttura, L['measure_line'], (0, 2, 1)))
+
+        quote_struttura = cell(L['elevations'])
+        quota_min = cell(L['elev_min'], _esc(self.quota_min))
+        quota_max = cell(L['elev_max'], _esc(self.quota_max))
+
+        cell_schema = [
+            [intestazione, '01', '02', '03', '04', '05', '06', logo, '08', '09'],
+            [sito, '01', '02', '03', '04', '05', '06', '07', sigla_struttura, '09'],
+            [categoria, '01', '02', '03', tipologia, '05', '06', '07', definizione, '09'],
+            [descrizione, '01', '02', '03', '04', interpretazione, '06', '07', '08', '09'],
+            [periodizzazione, '02', '03', '04', '05', '06', '06', '07', '08', '09'],
+            [iniziale, '01', periodo_iniziale, '03', fase_iniziale, finale, '06', periodo_finale, '08', fase_finale],
+            [datazione_estesa, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [rapporti_struttura, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [materiali_impiegati, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [elementi_strutturali, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [misure_struttura, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [quote_struttura, '01', '02', '03', '04', '07', '06', '07', '08', '09'],
+            [quota_min, '01', '02', '03', quota_max, '06', '07', '08', '09']
+        ]
+        table_style = [
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+            ('SPAN', (0, 0), (6, 0)), ('SPAN', (7, 0), (9, 0)),
+            ('SPAN', (0, 1), (7, 1)), ('SPAN', (8, 1), (9, 1)),
+            ('SPAN', (0, 2), (3, 2)), ('SPAN', (4, 2), (7, 2)), ('SPAN', (8, 2), (9, 2)),
+            ('SPAN', (0, 3), (4, 3)), ('SPAN', (5, 3), (9, 3)),
+            ('SPAN', (0, 4), (9, 4)),
+            ('SPAN', (0, 5), (1, 5)), ('SPAN', (2, 5), (3, 5)), ('SPAN', (5, 5), (6, 5)), ('SPAN', (7, 5), (8, 5)),
+            ('VALIGN', (0, 5), (0, 5), 'TOP'), ('VALIGN', (5, 5), (5, 5), 'TOP'),
+            ('SPAN', (0, 6), (9, 6)), ('SPAN', (0, 7), (9, 7)), ('SPAN', (0, 8), (9, 8)),
+            ('SPAN', (0, 9), (9, 9)), ('SPAN', (0, 10), (9, 10)), ('SPAN', (0, 11), (9, 11)),
+            ('SPAN', (0, 12), (3, 12)), ('SPAN', (4, 12), (9, 12)),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP')
+        ]
+        return Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
+
+    def create_sheet_ro(self):
+        return self.create_sheet_labels(STRUCT_LABELS['ro'])
+
+    def create_sheet_pt(self):
+        return self.create_sheet_labels(STRUCT_LABELS['pt'])
+
+    def create_sheet_el(self):
+        return self.create_sheet_labels(STRUCT_LABELS['el'])
+
 class generate_struttura_pdf(object):
     HOME = os.environ['PYARCHINIT_HOME']
 
@@ -2296,7 +2537,7 @@ class generate_struttura_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>ELENCO STRUTTURE</b><br/><b>Scavo: %s</b>" % (sito), styH1))
+        lst.append(Paragraph("<b>ELENCO STRUTTURE</b><br/><b>Scavo: %s</b>" % (_esc(sito)), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2359,7 +2600,7 @@ class generate_struttura_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>LISTE STRUKTUR</b><br/><b>Ausgrabungsstätte: %s,  Datum: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>LISTE STRUKTUR</b><br/><b>Ausgrabungsstätte: %s,  Datum: %s</b>" % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2487,7 +2728,7 @@ class generate_struttura_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>STRUCTURE LIST</b><br/><b>Site: %s,  Date: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>STRUCTURE LIST</b><br/><b>Site: %s,  Date: %s</b>" % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2537,7 +2778,7 @@ class generate_struttura_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>LISTE DES STRUCTURES</b><br/><b>Site: %s, Date: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>LISTE DES STRUCTURES</b><br/><b>Site: %s, Date: %s</b>" % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2586,7 +2827,7 @@ class generate_struttura_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>LISTA DE ESTRUCTURAS</b><br/><b>Sitio: %s, Fecha: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>LISTA DE ESTRUCTURAS</b><br/><b>Sitio: %s, Fecha: %s</b>" % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2671,7 +2912,7 @@ class generate_struttura_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>STRUCTURE LIST</b><br/><b>Site: %s, Date: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>STRUCTURE LIST</b><br/><b>Site: %s, Date: %s</b>" % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2720,7 +2961,7 @@ class generate_struttura_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>LLISTA D'ESTRUCTURES</b><br/><b>Jaciment: %s, Data: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>LLISTA D'ESTRUCTURES</b><br/><b>Jaciment: %s, Data: %s</b>" % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2769,7 +3010,7 @@ class generate_struttura_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>WYKAZ STRUKTUR</b><br/><b>Stanowisko: %s, Data: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>WYKAZ STRUKTUR</b><br/><b>Stanowisko: %s, Data: %s</b>" % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2792,18 +3033,82 @@ class generate_struttura_pdf(object):
 
         f.close()
 
+    def _build_sheets_labels(self, records, lang):
+        """Structure sheets in *lang* (a STRUCT_LABELS language)."""
+        L = STRUCT_LABELS[lang]
+        elements = []
+        for record in records:
+            elements.append(single_Struttura_pdf_sheet(record).create_sheet_labels(L))
+            elements.append(PageBreak())
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, L['sheet_file'])
+        with open(filename, "wb") as f:
+            SimpleDocTemplate(f).build(elements, canvasmaker=NumberedCanvas_STRUTTURAsheet)
+        return filename
+
+    def _build_index_labels(self, records, sito, lang):
+        """Structure list in *lang* (a STRUCT_LABELS language)."""
+        L = STRUCT_LABELS[lang]
+        home = os.environ['PYARCHINIT_HOME']
+        lo_path_str = Connection().logo_path()['logo']
+        if not bool(lo_path_str):
+            logo_path = '{}{}{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder', os.sep, 'logo.jpg')
+        else:
+            logo_path = lo_path_str
+        logo = Image(logo_path)
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+        logo.hAlign = "LEFT"
+
+        styH1 = ParagraphStyle('struct_list_title', parent=getSampleStyleSheet()['Heading3'], fontName='Cambria')
+        title = "<b>%s</b><br/><b>%s</b>" % (L['list_title'], L['site_date'] % (_esc(sito), self.datestrfdate()))
+        lst = [logo, Paragraph(title, styH1)]
+
+        table_data = []
+        exp_index = None
+        for record in records:
+            exp_index = Struttura_index_pdf_sheet(record)
+            table_data.append(exp_index.getTable_labels(L))
+        colWidths = [60, 60, 80, 80, 80, 50, 50, 50, 50, 100]
+        table = Table(table_data, colWidths, style=exp_index.makeStyles() if exp_index else None)
+        table.hAlign = "LEFT"
+        lst.append(table)
+
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, L['list_file'])
+        with open(filename, "wb") as f:
+            doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
+            doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+        return filename
+
+    def build_Struttura_sheets_ro(self, records):
+        return self._build_sheets_labels(records, 'ro')
+
+    def build_Struttura_sheets_pt(self, records):
+        return self._build_sheets_labels(records, 'pt')
+
+    def build_Struttura_sheets_el(self, records):
+        return self._build_sheets_labels(records, 'el')
+
+    def build_index_Struttura_ro(self, records, sito):
+        return self._build_index_labels(records, sito, 'ro')
+
+    def build_index_Struttura_pt(self, records, sito):
+        return self._build_index_labels(records, sito, 'pt')
+
+    def build_index_Struttura_el(self, records, sito):
+        return self._build_index_labels(records, sito, 'el')
+
     # One entry point per export, for every UI language (14 Dec 2026):
     # the form used to export the structure list for it/en/pl only.
     _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'fr': '_fr', 'es': '_es',
-                    'ar': '_ar', 'ca': '_ca', 'pl': '_pl'}
+                    'ar': '_ar', 'ca': '_ca', 'pl': '_pl', 'ro': '_ro', 'pt': '_pt', 'el': '_el'}
 
     def _suffix(self, lang):
         return self._LANG_SUFFIX.get(str(lang or 'en')[:2].lower(), '_en')
 
     def build_Struttura_sheets_lang(self, records, lang):
-        """The structure sheets in *lang* (English for ro/pt/el)."""
+        """The structure sheets in *lang* (English for a language without its own)."""
         return getattr(self, 'build_Struttura_sheets' + self._suffix(lang))(records)
 
     def build_index_Struttura_lang(self, records, sito, lang):
-        """The structure list in *lang* (English for ro/pt/el)."""
+        """The structure list in *lang* (English for a language without its own)."""
         return getattr(self, 'build_index_Struttura' + self._suffix(lang))(records, sito)

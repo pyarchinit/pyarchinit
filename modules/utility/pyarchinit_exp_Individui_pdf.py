@@ -126,6 +126,37 @@ class NumberedCanvas_Individuiindex(canvas.Canvas):
                              page_label(self._pageNumber, page_count))  # scheda us verticale 200mm x 20 mm
 
 
+# Labels of the individual sheet and list in French, Spanish, Catalan,
+# Romanian, Portuguese and Greek (15 Dec 2026; they printed the English
+# ones). SU codes of UNIT_TYPE_ABBREV (pyarchinit_i18n_stratigraphic), the
+# words of the forms' messages (tabs/Schedaind.py); Cambria has ș ț and Greek.
+_SIX_SHEET_LABELS = {
+    'fr': {"title": "FICHE INDIVIDU", "site": "Site", "area": "Zone", "su": "US",
+           "individual": "N° individu", "sex": "Sexe", "age_min": "Âge min.", "age_max": "Âge max.",
+           "age_class": "Classe d’âge", "notes": "Observations", "date": "Date", "filler": "Rédacteur"},
+    'es': {"title": "FICHA DE INDIVIDUO", "site": "Sitio", "area": "Área", "su": "UE",
+           "individual": "N.º individuo", "sex": "Sexo", "age_min": "Edad mín.", "age_max": "Edad máx.",
+           "age_class": "Grupo de edad", "notes": "Observaciones", "date": "Fecha",
+           "filler": "Autor de la ficha"},
+    'ca': {"title": "FITXA D’INDIVIDU", "site": "Jaciment", "area": "Àrea", "su": "UE",
+           "individual": "Núm. individu", "sex": "Sexe", "age_min": "Edat mín.", "age_max": "Edat màx.",
+           "age_class": "Grup d’edat", "notes": "Observacions", "date": "Data", "filler": "Autor de la fitxa"},
+    'ro': {"title": "FIȘA INDIVIDULUI", "site": "Sit", "area": "Zonă", "su": "US",
+           "individual": "Nr. individ", "sex": "Sex", "age_min": "Vârsta min.", "age_max": "Vârsta max.",
+           "age_class": "Clasa de vârstă", "notes": "Observații", "date": "Data", "filler": "Autorul fișei"},
+    'pt': {"title": "FICHA DE INDIVÍDUO", "site": "Sítio", "area": "Área", "su": "UE",
+           "individual": "N.º indivíduo", "sex": "Sexo", "age_min": "Idade mín.", "age_max": "Idade máx.",
+           "age_class": "Classe etária", "notes": "Observações", "date": "Data", "filler": "Autor da ficha"},
+    'el': {"title": "ΔΕΛΤΙΟ ΑΤΟΜΟΥ", "site": "Θέση", "area": "Περιοχή", "su": "ΣΜ",
+           "individual": "Αρ. ατόμου", "sex": "Φύλο", "age_min": "Ελάχ. ηλικία", "age_max": "Μέγ. ηλικία",
+           "age_class": "Ηλικιακή ομάδα", "notes": "Παρατηρήσεις", "date": "Ημερομηνία",
+           "filler": "Συντάκτης δελτίου"},
+}
+
+#: the columns of the individual list
+_LIST_KEYS = ("individual", "area", "su", "age_min", "age_max", "age_class")
+
+
 class Individui_index_pdf_sheet(object):
     def __init__(self, data):
         self.area = data[1]
@@ -240,6 +271,9 @@ class Individui_index_pdf_sheet(object):
         'ar': {"individual": "رقم الفرد", "area": "المنطقة", "su": "الوحدة الطبقية", "age_min": "العمر الأدنى",
                "age_max": "العمر الأقصى", "age_class": "الفئة العمرية"},
     }
+    # fr, es, ca, ro, pt, el (15 Dec 2026; English before): the words of
+    # their sheet (SHEET_LABELS below)
+    TABLE_LABELS.update({lang: {k: labels[k] for k in _LIST_KEYS} for lang, labels in _SIX_SHEET_LABELS.items()})
     #: column widths of the English/Polish list; Arabic uses them reversed
     COL_WIDTHS = [60, 60, 60, 60, 60, 250]
 
@@ -250,6 +284,25 @@ class Individui_index_pdf_sheet(object):
         """Arabic columns (15 Dec 2026), right to left: the first column
         (individual) is the last cell. English without Arabic support."""
         return self.getTable_en('ar')
+
+    # fr, es, ca, ro, pt, el (15 Dec 2026; English before)
+    def getTable_fr(self):
+        return self.getTable_en('fr')
+
+    def getTable_es(self):
+        return self.getTable_en('es')
+
+    def getTable_ca(self):
+        return self.getTable_en('ca')
+
+    def getTable_ro(self):
+        return self.getTable_en('ro')
+
+    def getTable_pt(self):
+        return self.getTable_en('pt')
+
+    def getTable_el(self):
+        return self.getTable_en('el')
 
     def getTable_en(self, lang='en'):
         lang = _label_lang(lang)
@@ -684,6 +737,26 @@ class single_Individui_pdf_sheet(object):
                "age_max": "العمر الأقصى", "age_class": "الفئة العمرية", "notes": "ملاحظات",
                "date": "التاريخ", "filler": "معد البطاقة"},
     }
+    SHEET_LABELS.update(_SIX_SHEET_LABELS)
+
+    # fr, es, ca, ro, pt, el (15 Dec 2026; English before)
+    def create_sheet_fr(self):
+        return self.create_sheet_en('fr')
+
+    def create_sheet_es(self):
+        return self.create_sheet_en('es')
+
+    def create_sheet_ca(self):
+        return self.create_sheet_en('ca')
+
+    def create_sheet_ro(self):
+        return self.create_sheet_en('ro')
+
+    def create_sheet_pt(self):
+        return self.create_sheet_en('pt')
+
+    def create_sheet_el(self):
+        return self.create_sheet_en('el')
 
     def create_sheet_pl(self):
         return self.create_sheet_en('pl')
@@ -919,7 +992,9 @@ class generate_pdf(object):
             single_individui_sheet = single_Individui_pdf_sheet(records[i])
             elements.append(single_individui_sheet.create_sheet_en(lang))
             elements.append(PageBreak())
-        name = {'en': 'Individual_form.pdf', 'pl': 'Karta_osobnika.pdf', 'ar': 'Individual_form_ar.pdf'}[lang]
+        name = {'en': 'Individual_form.pdf', 'pl': 'Karta_osobnika.pdf', 'ar': 'Individual_form_ar.pdf',
+                'fr': 'Fiche_individu.pdf', 'es': 'Ficha_individuo.pdf', 'ca': 'Fitxa_individu.pdf',
+                'ro': 'Fisa_individ.pdf', 'pt': 'Ficha_individuo.pdf', 'el': 'Deltio_atomou.pdf'}[lang]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -1032,6 +1107,13 @@ class generate_pdf(object):
         'en': ("<b>INDIVIDUAL LIST</b><br/><b>Site: %s, Date: %s</b>", 'individual_list.pdf'),
         'pl': ("<b>WYKAZ OSOBNIKÓW</b><br/><b>Stanowisko: %s, Data: %s</b>", 'Wykaz_osobnikow.pdf'),
         'ar': ("<b>قائمة الأفراد</b><br/><b>الموقع: %s، التاريخ: %s</b>", 'Individual_list_ar.pdf'),
+        # 15 Dec 2026 (English before)
+        'fr': ("<b>LISTE DES INDIVIDUS</b><br/><b>Site: %s, Date: %s</b>", 'Liste_individus.pdf'),
+        'es': ("<b>LISTA DE INDIVIDUOS</b><br/><b>Sitio: %s, Fecha: %s</b>", 'Lista_individuos.pdf'),
+        'ca': ("<b>LLISTA D’INDIVIDUS</b><br/><b>Jaciment: %s, Data: %s</b>", 'Llista_individus.pdf'),
+        'ro': ("<b>LISTA INDIVIZILOR</b><br/><b>Sit: %s, Data: %s</b>", 'Lista_indivizi.pdf'),
+        'pt': ("<b>LISTA DE INDIVÍDUOS</b><br/><b>Sítio: %s, Data: %s</b>", 'Lista_individuos.pdf'),
+        'el': ("<b>ΚΑΤΑΛΟΓΟΣ ΑΤΟΜΩΝ</b><br/><b>Θέση: %s, Ημερομηνία: %s</b>", 'Katalogos_atomon.pdf'),
     }
 
     def build_index_individui_pl(self, records, sito):
@@ -1039,6 +1121,43 @@ class generate_pdf(object):
 
     def build_index_individui_ar(self, records, sito):
         return self.build_index_individui_en(records, sito, 'ar')
+
+    # fr, es, ca, ro, pt, el (15 Dec 2026): the English layout with their labels
+    def build_Individui_sheets_fr(self, records):
+        return self.build_Individui_sheets_en(records, 'fr')
+
+    def build_Individui_sheets_es(self, records):
+        return self.build_Individui_sheets_en(records, 'es')
+
+    def build_Individui_sheets_ca(self, records):
+        return self.build_Individui_sheets_en(records, 'ca')
+
+    def build_Individui_sheets_ro(self, records):
+        return self.build_Individui_sheets_en(records, 'ro')
+
+    def build_Individui_sheets_pt(self, records):
+        return self.build_Individui_sheets_en(records, 'pt')
+
+    def build_Individui_sheets_el(self, records):
+        return self.build_Individui_sheets_en(records, 'el')
+
+    def build_index_individui_fr(self, records, sito):
+        return self.build_index_individui_en(records, sito, 'fr')
+
+    def build_index_individui_es(self, records, sito):
+        return self.build_index_individui_en(records, sito, 'es')
+
+    def build_index_individui_ca(self, records, sito):
+        return self.build_index_individui_en(records, sito, 'ca')
+
+    def build_index_individui_ro(self, records, sito):
+        return self.build_index_individui_en(records, sito, 'ro')
+
+    def build_index_individui_pt(self, records, sito):
+        return self.build_index_individui_en(records, sito, 'pt')
+
+    def build_index_individui_el(self, records, sito):
+        return self.build_index_individui_en(records, sito, 'el')
 
     def build_index_individui_en(self, records, sito, lang='en'):
         lang = _label_lang(lang)
@@ -1106,7 +1225,8 @@ class generate_pdf(object):
     # before, only Italian worked (en/de called the SU export with the
     # wrong records, the others did nothing). it/de/en layouts, Polish
     # labels on the English one; English for the other languages.
-    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl', 'ar': '_ar'}
+    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl', 'ar': '_ar', 'fr': '_fr', 'es': '_es',
+                    'ca': '_ca', 'ro': '_ro', 'pt': '_pt', 'el': '_el'}
 
     def _suffix(self, lang):
         return self._LANG_SUFFIX.get(str(lang or 'en')[:2].lower(), '_en')
