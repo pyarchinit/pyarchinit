@@ -133,61 +133,18 @@ def room_now(connection_url: str, site: str, *, node: str, room: str, token: str
 
 # ── moving the base by what was sent ─────────────────────────────────────────
 
-def _just_after(ts: str) -> Optional[str]:
-    try:
-        moment = datetime.datetime.fromisoformat(ts.strip().replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    if moment.tzinfo is None:
-        moment = moment.replace(tzinfo=datetime.timezone.utc)
-    moment = moment.astimezone(datetime.timezone.utc) + datetime.timedelta(milliseconds=1)
-    return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
-
-
-def _clocked_for_base(doc: Dict[str, Any], graph_id: Optional[str],
-                      ops: List[Dict[str, Any]], author: str) -> List[Dict[str, Any]]:
-    """The sent ``update_field`` ops with the clock they take IN THE BASE.
-
-    pyArchInit sends them unstamped: the node stamps them on arrival, and they
-    win there. Applied unstamped to the base, an edit of a field that already
-    has a clock in the room would be refused as stale, and would come back as
-    «to send» at the next compare. So each takes, for the base only, the
-    field's own clock plus one millisecond: newer than what the base holds,
-    older than anything the node stamped since — when the feed replays the
-    real operation (with the node's stamp) and any colleague's later one, they
-    land on top in the order the room took them.
-
-    A ``remove_edge`` likewise: unstamped, the library marks the relation
-    removed with an EMPTY mark, which ``live_document`` does not read as
-    removed — the relation would stay in the base. It takes the edge's own
-    stamp plus one millisecond (the epoch when the edge has none)."""
-    from s3dgraphy.crdt import field_clock
-    section = _section(doc, graph_id) or {}
-    nodes = {n.get("id"): n for n in section.get("nodes") or []}
-    edges = {e.get("id"): e for e in section.get("edges") or []}
-    out = []
-    for op in ops:
-        ts = None
-        if op.get("ts"):
-            pass
-        elif op.get("op") == "update_field" and op.get("node_id") in nodes:
-            clock = field_clock(nodes[op["node_id"]], str(op.get("field") or ""))
-            ts = _just_after(clock.ts) if clock.ts else None
-        elif op.get("op") == "remove_edge" and op.get("id") in edges:
-            attrs = edges[op["id"]].get("attributes") or {}
-            own = attrs.get("modified_at") or attrs.get("created_at")
-            ts = (_just_after(str(own)) if own else None) or "1970-01-01T00:00:00.001Z"
-        out.append({**op, "ts": ts, "author": author} if ts else op)
-    return out
-
-
 def advance(doc: Dict[str, Any], graph_id: Optional[str], ops: List[Dict[str, Any]],
             *, author: str = "pyarchinit") -> Dict[str, Any]:
     """The base plus what was just sent (``add_node``, ``add_edge``,
     ``update_field``, ``remove_edge``), applied as the room applies them
     (``s3dgraphy.room_base.advance``). The cursor does not move: the room's
-    log replays the same operations on top, idempotently."""
-    return RB.advance(doc, _clocked_for_base(doc, graph_id, ops, author), graph_id=graph_id)
+    log replays the same operations on top, idempotently.
+
+    pyArchInit sends field edits and removals unstamped (the node stamps them
+    on arrival); since 1.6.0.dev197 the library stamps them for the base, the
+    field's or relation's own clock + 1 ms (s3Dgraphy#47/#48). Until dev196
+    pyArchInit did it here (``_clocked_for_base``)."""
+    return RB.advance(doc, ops, graph_id=graph_id, author=author)
 
 
 # ── what a pull overwrote, and putting it back ───────────────────────────────

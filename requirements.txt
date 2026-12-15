@@ -161,7 +161,10 @@ Pillow>=9.1.0
 # the date the declaration was signed, not the date of the act.
 # 1.6.0.dev196 (15 Dec 2026): s3dgraphy.room_base (ExtendedMatrix/s3Dgraphy#46,
 # pyArchInit's room_state made generic): base, cursor, live document, feed.
-s3dgraphy==1.6.0.dev196
+# 1.6.0.dev197 (15 Dec 2026): room_base.advance(author=) stamps the sent
+# unstamped ops for the base, apply_op refuses an unstamped remove_edge
+# (ExtendedMatrix/s3Dgraphy#47/#48); MICRO-DM1 samples (datamodel 1.6.72).
+s3dgraphy==1.6.0.dev197
 dtcstamp>=0.1.5
 
 # Remote Storage Backends (optional - install only if using remote storage)

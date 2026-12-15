@@ -5,6 +5,16 @@
 
 ---
 
+## [refactor] - 2026-12-15 — s3dgraphy dev197: il timbro delle operazioni inviate lo mette la libreria — 5.27.5-alpha
+
+#### Changed / Modificato
+- s3dgraphy 1.6.0.dev197 (requirements.txt). Contiene la nostra PR s3Dgraphy#48 (issue #47): `room_base.advance(…, author=)` dà alle modifiche e alle rimozioni inviate senza timbro, per la sola base, l'orologio del campo o della relazione + 1 ms; `apply_op` rifiuta una `remove_edge` senza timbro invece di dirla applicata. Emanuel ha portato la stessa regola in EMStudio v1.6.0-dev.197.
+- `room_state.advance` passa `author=` alla libreria: tolta la copia locale `_clocked_for_base` (dalla 5.27.1).
+- La dev197 porta anche il datamodel 1.6.72 (campioni, reperti singoli e sacchetti, MICRO-DM1): pyArchInit non scrive ancora questi nodi, e al ritorno salta il `SampleNode` come la libreria (`_NON_STRAT_TYPES`): senza, un campione arrivato dalla stanza sarebbe diventato una riga «US» (lo ha segnalato `test_library_drift`).
+
+#### Verified / Verificato
+- Dev-stack, due PC (stanza `roombase-dev197-194335`): invio del sito, B vuoto riceve, B modifica e invia, A riceve; poi B toglie una relazione e la invia. Alla fine né A né B hanno qualcosa da inviare, come con la dev196.
+
 ## [fix] - 2026-12-15 — I periodi tengono il loro UUID passando dalla stanza (s3Dgraphy#49) — 5.27.4-alpha
 
 #### Fixed / Corretto

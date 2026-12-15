@@ -1859,4 +1859,8 @@ _NON_STRAT_TYPES: frozenset[str] = frozenset({
     "HeritageValuationNode",
     "HeritageDeclarationEventNode",
     "CommunityNode",
+    # s3dgraphy dev197 (MICRO-DM1, E.D. 15 dic 2026): il campione (crmsci:S13)
+    # legato alla sua unità con sampled_from è un oggetto, non un'unità: in
+    # us_table diventerebbe una riga «US» col nome del campione.
+    "SampleNode",
 })
