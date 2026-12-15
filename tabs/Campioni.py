@@ -1449,6 +1449,13 @@ class pyarchinit_Campioni(QDialog, MAIN_DIALOG_CLASS):
                     else:
                         us_res_list += "Areal:" + str(res_us_list[i].area) + ",SE:" + str(
                             res_us_list[i].us) + structure_string  # .append("Area:"+str(i.area) + ",US:"+str(i.us))
+                elif self.L=='pl':
+                    if i != len(res_us_list) - 1:
+                        us_res_list += "Obszar:" + str(res_us_list[i].area) + ",JS:" + str(
+                            res_us_list[i].us) + structure_string + ", "
+                    else:
+                        us_res_list += "Obszar:" + str(res_us_list[i].area) + ",JS:" + str(
+                            res_us_list[i].us) + structure_string
                 else:
                     if i != len(res_us_list) - 1:
                         us_res_list += "Area:" + str(res_us_list[i].area) + ",SU:" + str(

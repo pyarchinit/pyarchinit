@@ -15,6 +15,7 @@ forms; languages without their own layout get the English one.
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -167,3 +168,280 @@ def test_null_relations_are_an_empty_list():
     assert m._parse_rapporti("[['Copre', '2']]") == [["Copre", "2"]]
     assert m._parse_rapporti("not a list") == []
     assert m._is_masonry("JSM") and m._is_masonry("ΤΣΜ") and not m._is_masonry("USVs")
+
+
+# --- Polish labels (14 Dec 2026): pl used the English labels -----------------
+
+def _texts(flowable):
+    """Plain text of every Paragraph of a Table (or of a list of cells)."""
+    from reportlab.platypus.paragraph import Paragraph
+    cells = flowable if isinstance(flowable, list) else [c for row in flowable._cellvalues for c in row]
+    return [c.getPlainText() for c in cells if isinstance(c, Paragraph)]
+
+
+def test_su_sheet_label_tables():
+    try:
+        from modules.utility import pyarchinit_exp_USsheet_pdf as m
+    except Exception as e:                          # noqa: BLE001
+        pytest.skip(str(e))
+    en, pl = m._SU_SHEET_LABELS['en'], m._SU_SHEET_LABELS['pl']
+    assert set(en) == set(pl)
+    assert all(en[k] == k for k in en if k != "ELEVATION (drawing)") and en["ELEVATION (drawing)"] == "ELEVATION"
+    assert m._su_sheet_labels('pl_PL') is pl and m._su_sheet_labels('ro') is en
+    assert m._vertical("SEQUENCE STRATIGRAPHIC").startswith("S<br/>E<br/>Q") and "E<br/><br/>S" in \
+        m._vertical("SEQUENCE STRATIGRAPHIC")
+    assert m._rapporti_i18n('pl')['title'].startswith('ZAŁĄCZNIK') and len(m._rapporti_i18n('pl')['labels']) == 10
+
+
+@pytest.mark.parametrize("unit_type", ["JS", "JSM", "US", "USM"])
+def test_su_sheet_polish_has_no_english_label(home, monkeypatch, unit_type):
+    m = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    text = "\n".join(_texts(m.single_US_pdf_sheet(_us(unit_type)).create_sheet_pl()))
+    assert "STANOWISKO" in text and "PRZYKRYWA" in text and "WYMIARY" in text and "INSTYTUCJA ODPOWIEDZIALNA" in text
+    if m._is_masonry(unit_type):
+        assert "SPOIWO" in text and "TYP MURU" in text
+    else:
+        assert "SKŁADNIKI" in text and "KRYTERIA WYRÓŻNIENIA" in text and "PRÓBKI" in text
+        assert "SEKWENCJASTRATYGRAFICZNA" in text   # the vertical label, one letter per line
+    pl = m._SU_SHEET_LABELS['pl']
+    # an English label left in the text («ORGANIC» is part of «NIEORGANICZNE»: skipped)
+    left = [k for k in pl if pl[k] != k and k.strip() in text and not any(k.strip() in v for v in pl.values())]
+    assert not left, left
+    english = "\n".join(_texts(m.single_US_pdf_sheet(_us(unit_type)).create_sheet_en()))
+    assert "RESPONSIBLE INSTITUTION" in english and "STANOWISKO" not in english
+
+
+def test_su_sheet_polish_documentation_and_annex(home, monkeypatch):
+    m = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    rec = _us("JS", rapporti=str([['Przykrywa', str(n), '1', 'S'] for n in range(100)]))
+    rec[28] = "[['Maps', 'P1'], ['Photo', '']]"
+    sheet = m.single_US_pdf_sheet(rec)
+    text = "\n".join(_texts(sheet.create_sheet_pl()))
+    assert "P1" in text and "Tak" in text and "Yes" not in text
+    assert "zob. załącznik" in text
+    annex = "\n".join(p.getPlainText() for p in sheet.create_rapporti_annex('pl') if hasattr(p, 'getPlainText'))
+    assert "RELACJE STRATYGRAFICZNE JS 10" in annex
+
+
+def test_su_lists_polish_columns(home, monkeypatch):
+    m = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    row = " ".join(_texts(m.US_index_pdf_sheet(_us("JS")).getTable_pl()))
+    assert "Obszar" in row and "Definicja JS" in row and "Przykrywa" in row and "Przecina" in row
+    assert "Covers" not in row and "Area" not in row
+    for unit_type, code in (("JSM", "JSM"), ("USM", "JSM"), ("JS", "JS"), ("US", "JS")):
+        photo = [PLT, "1", "10", unit_type, AMP, "33", str(home / "missing.jpg")]
+        for cls in (m.FOTO_index_pdf_sheet, m.FOTO_index_pdf_sheet_2):
+            cells = _texts(cls(photo).getTable_pl())
+            assert code + "10" in cells, cells            # «JSM<br/>10»: unit code from the type
+            assert any("<grób>" in c for c in cells) and any("ID zdjęcia" in c for c in cells)
+
+
+def test_individual_and_periodization_polish_labels(home, monkeypatch):
+    ind = _module("pyarchinit_exp_Individui_pdf", monkeypatch)
+    per = _module("pyarchinit_exp_Periodizzazionesheet_pdf", monkeypatch)
+    for labels in (ind.single_Individui_pdf_sheet.SHEET_LABELS, ind.Individui_index_pdf_sheet.TABLE_LABELS,
+                   per.single_Periodizzazione_pdf_sheet.SHEET_LABELS):
+        assert set(labels['en']) == set(labels['pl'])
+    text = "\n".join(_texts(ind.single_Individui_pdf_sheet(IND23).create_sheet_pl()))
+    assert "KARTA OSOBNIKA" in text and "Płeć" in text and "Autor karty" in text and "Sex" not in text
+    assert "Nr osobnika" in " ".join(_texts(ind.Individui_index_pdf_sheet(IND23).getTable_pl()))
+    text = "\n".join(_texts(per.single_Periodizzazione_pdf_sheet(PER7).create_sheet_pl()))
+    assert "KARTA PERIODYZACJI" in text and "Chronologia początkowa" in text and "Period" not in text
+    cells = _texts(per.Periodizzazione_index_pdf_sheet(PER7).getTable_pl())
+    assert cells[2].endswith("-500") and cells[3].endswith("-300") and "Datowanie rozszerzone" in cells[4]
+
+
+def test_polish_file_names(home, monkeypatch):
+    us = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    ind = _module("pyarchinit_exp_Individui_pdf", monkeypatch)
+    per = _module("pyarchinit_exp_Periodizzazionesheet_pdf", monkeypatch)
+    logo = str(home / "pyarchinit_DB_folder" / "logo.jpg")
+    photos = [[PLT, "1", "10", "JS", AMP, "33", logo]]
+    names = []
+    for gen, fn in ((us.generate_US_pdf(), lambda g: g.build_US_sheets_lang([_us("JS")], "pl")),
+                    (us.generate_US_pdf(), lambda g: g.build_index_US_lang([_us("JS")], PLT, "pl")),
+                    (us.generate_US_pdf(), lambda g: g.build_index_Foto_lang(photos, PLT, "pl")),
+                    (us.generate_US_pdf(), lambda g: g.build_index_Foto_2_lang(photos, PLT, "pl")),
+                    (ind.generate_pdf(), lambda g: g.build_Individui_sheets_lang([IND23], "pl")),
+                    (ind.generate_pdf(), lambda g: g.build_index_individui_lang([IND23], PLT, "pl")),
+                    (per.generate_Periodizzazione_pdf(), lambda g: g.build_Periodizzazione_sheets_lang([PER7], "pl")),
+                    (per.generate_Periodizzazione_pdf(),
+                     lambda g: g.build_index_Periodizzazione_lang([PER7], PLT, "pl"))):
+        names += [p.name for p in _build(home, gen, fn)]
+    stems = [n.rsplit("_", 6)[0] if n[-5].isdigit() else n for n in names]
+    assert stems == ["Karta_JS", "Wykaz_JS", "Wykaz_zdjec_z_miniaturami", "Wykaz_zdjec", "Karta_osobnika.pdf",
+                     "Wykaz_osobnikow.pdf", "Karta_periodyzacji.pdf", "Wykaz_periodyzacji.pdf"], names
+    assert all(n.isascii() for n in names)
+
+
+# --- record values are text, not markup (15 Dec 2026) -------------------------
+# ReportLab reads Paragraph text as markup: «strato <limo> & sabbia» lost
+# «<limo>» and an unbalanced «a<b» made the whole PDF fail («unclosed tags»)
+# in most en/de/pl/fr… builders and in the Italian lists.
+
+POISON = "strato <limo> & sabbia"
+LT = "a<b"
+TXT = POISON + " " + LT
+
+
+def _poison_us(unit_type):
+    rec = _us(unit_type, rapporti=str([[rel, LT, "1", "S"] for rel in
+                                       ("Copre", "Covers", "Liegt über", "Przykrywa")]))
+    for i in (3, 4, 5, 6, 30, 34, 75, 76, 81):     # definitions, description, interpretation, notes…
+        rec[i] = TXT
+    rec[15] = str([[TXT, "2"]])
+    rec[16] = str([[TXT]])
+    return rec
+
+
+def _pdf_text(paths):
+    import shutil
+    import subprocess
+    if not shutil.which("pdftotext"):
+        pytest.skip("pdftotext not installed")
+    return "\n".join(subprocess.run(["pdftotext", str(p), "-"], capture_output=True, text=True).stdout
+                     for p in paths)
+
+
+@pytest.mark.parametrize("lang", ["it", "en", "de", "pl", "fr"])
+@pytest.mark.parametrize("unit_type", ["US", "USM"])
+def test_su_sheet_prints_markup_like_text(home, monkeypatch, lang, unit_type):
+    m = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    gen = m.generate_US_pdf()
+    text = _pdf_text(_build(home, gen, lambda g: g.build_US_sheets_lang([_poison_us(unit_type)], lang)))
+    assert not gen.skipped_records
+    assert POISON in text and LT in text and "&amp;" not in text and "&lt;" not in text
+
+
+@pytest.mark.parametrize("lang", ["it", "en", "de", "pl"])
+def test_su_lists_print_markup_like_text(home, monkeypatch, lang):
+    m = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    rec = _poison_us("US")
+    text = _pdf_text(_build(home, m.generate_US_pdf(), lambda g: g.build_index_US_lang([rec], "S<1>", lang)))
+    assert POISON in text and LT in text and "S<1>" in text
+    photos = [[PLT, "1", "10", "US", TXT, "3<4", str(home / "missing.jpg")]]
+    for fn in (lambda g: g.build_index_Foto_lang(photos, PLT, lang), lambda g: g.build_index_Foto_2_lang(photos, PLT, lang)):
+        text = _pdf_text(_build(home, m.generate_US_pdf(), fn))
+        assert POISON in text and "3<4" in text and "&amp;" not in text
+
+
+def test_su_paragraph_cells_keep_record_text(home, monkeypatch):
+    """Every free-text column reaches the sheet/list cells literally (no lost
+    «<q>» tag, no double «&amp;»), in every layout. The sheets draw the logo,
+    so the test needs its own PYARCHINIT_HOME (else it reads another test's)."""
+    m = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    for unit_type in ("US", "USM"):
+        rec = ["v%d<q%d>&" % (i, i) for i in range(115)]
+        rec[17], rec[29] = str([["Copre", "v17<q17>&"], ["Covers", "v17<q17>&"]]), unit_type
+        for method in ("create_sheet_archeo3_usm_fields_2", "create_sheet_en", "create_sheet_de",
+                       "create_sheet_pl", "create_sheet_fr"):
+            text = "\n".join(_texts(getattr(m.single_US_pdf_sheet(list(rec)), method)()))
+            # printed (v<i>) but not literally (markup lost or double-escaped)
+            lost = [i for i in range(115) if re.search(r"v%d(?!\d)" % i, text) and "v%d<q%d>&" % (i, i) not in text]
+            assert not lost, (unit_type, method, lost)
+    for method in ("getTable", "getTable_en", "getTable_de", "getTable_pl"):
+        cells = " ".join(_texts(getattr(m.US_index_pdf_sheet(rec), method)()))
+        assert "v3<q3>&" in cells and "v17<q17>&" in cells and "v1<q1>&" in cells, method
+
+
+@pytest.mark.parametrize("lang", ["it", "en", "de", "pl"])
+def test_individual_and_periodization_print_markup_like_text(home, monkeypatch, lang):
+    ind = _module("pyarchinit_exp_Individui_pdf", monkeypatch)
+    per = _module("pyarchinit_exp_Periodizzazionesheet_pdf", monkeypatch)
+    rec = list(IND23)
+    rec[10], rec[9], rec[2] = TXT, "20<x<30", "10<b>"
+    text = _pdf_text(_build(home, ind.generate_pdf(), lambda g: g.build_Individui_sheets_lang([rec], lang)))
+    assert POISON in text and LT in text and "20<x<30" in text and "&amp;" not in text
+    text = _pdf_text(_build(home, ind.generate_pdf(), lambda g: g.build_index_individui_lang([rec], "S<1>", lang)))
+    assert "10<b>" in text and "20<x<30" in text and "S<1>" in text
+    rec = [PLT, "1<2>", "2", "-500", "-300", TXT, TXT]
+    text = _pdf_text(_build(home, per.generate_Periodizzazione_pdf(),
+                            lambda g: g.build_Periodizzazione_sheets_lang([rec], lang)))
+    assert POISON in text and LT in text and "1<2>" in text and "&amp;" not in text
+    text = _pdf_text(_build(home, per.generate_Periodizzazione_pdf(),
+                            lambda g: g.build_index_Periodizzazione_lang([rec], "S<1>", lang)))
+    assert POISON in text and "1<2>" in text and "S<1>" in text
+
+
+def test_escape_helpers():
+    for name in ("pyarchinit_exp_USsheet_pdf", "pyarchinit_exp_Individui_pdf",
+                 "pyarchinit_exp_Periodizzazionesheet_pdf"):
+        try:
+            import importlib
+            m = importlib.import_module("modules.utility." + name)
+        except Exception as e:                      # noqa: BLE001
+            pytest.skip(str(e))
+        assert m._esc(None) == "" and m._esc(3) == "3"
+        assert m._esc(POISON) == "strato &lt;limo&gt; &amp; sabbia"
+
+
+# --- SU sheets: a broken record no longer hides the others (15 Dec 2026) ----
+# Before, a TypeError opened a box with the whole record, the records after
+# it were dropped and the form still said «export finished».
+
+@pytest.mark.parametrize("lang", ["it", "en", "de", "pl", "fr"])
+def test_su_sheets_skip_only_the_broken_record(home, monkeypatch, lang):
+    m = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    monkeypatch.setattr(m, "QMessageBox", None)     # any message box would now raise
+    broken = _us("US")[:20]                         # too short: the sheet cannot be drawn
+    broken[2] = "11"
+    gen = m.generate_US_pdf()
+    text = _pdf_text(_build(home, gen, lambda g: g.build_US_sheets_lang([_us("US"), broken, _poison_us("US")], lang)))
+    assert [(r["us"], r["area"]) for r in gen.skipped_records] == [("11", "1")]
+    assert "IndexError" in gen.skipped_records[0]["error"]
+    assert POISON in text                           # the record after the broken one is there
+
+
+def _load_pdf_report():
+    """Source-extract the pure message helper of the SU form (tabs/US_USM.py
+    needs QGIS and a whole form to import)."""
+    import ast
+    path = _ROOT / "tabs" / "US_USM.py"
+    source = path.read_text(encoding="utf-8")
+    parts = []
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "_PDF_EXPORT_PROBLEMS"
+                                                for t in node.targets):
+            parts.append(ast.get_source_segment(source, node))
+        if isinstance(node, ast.FunctionDef) and node.name == "_pdf_export_report":
+            parts.append(ast.get_source_segment(source, node))
+    ns = {}
+    exec("\n\n".join(parts), ns)                    # noqa: S102 — our own source
+    return ns["_PDF_EXPORT_PROBLEMS"], ns["_pdf_export_report"]
+
+
+def test_su_pdf_export_message_is_honest():
+    problems, report = _load_pdf_report()
+    assert set(problems) == set(LANGS)
+    for lang, (names, failed, partial) in problems.items():
+        assert len(names) == 4 and all(names), lang
+        assert "{part}" in failed and "{error}" in failed, lang
+        assert all(k in partial for k in ("{part}", "{n}", "{total}", "{records}")), lang
+    # all fine -> the existing «export finished» text
+    assert report("en", 0, "Export finished: SU forms", skipped=[], total=3) == (True, "Export finished: SU forms")
+    # some records left out -> incomplete, names the part and the records
+    skipped = [{"unit": "US", "us": "11", "area": "1", "error": "TypeError: boom"}]
+    ok, text = report("en", 0, "Export finished: SU forms", skipped=skipped, total=3)
+    assert not ok and "SU forms" in text and "1 of 3" in text and "US 11 (1): TypeError: boom" in text
+    assert "finished" not in text
+    # every record left out, or the part raised -> failed
+    ok, text = report("it", 1, "Esportazione terminata Elenco US", skipped=skipped, total=1)
+    assert not ok and text.startswith("Esportazione NON riuscita: Elenco US")
+    ok, text = report("pl", 2, "Eksport zakończony: wykaz zdjęć", error=ValueError("x<y"))
+    assert not ok and "Wykaz zdjęć" in text and "ValueError: x<y" in text
+    ok, text = report("pt_PT", 3, "done", skipped=skipped * 12, total=20)
+    assert not ok and "12 de 20 registos" in text and "… (+2)" in text
+    assert report("xx", 0, "done", error=OSError("disk"))[1].startswith("Export FAILED: SU forms")
+
+
+@pytest.mark.parametrize("method", ["getTable", "getTable_de", "getTable_en", "getTable_pl"])
+def test_period_list_prints_the_chronology(monkeypatch, method):
+    """German and English printed the chronology only when it was empty
+    (inverted test), and the English start label had a broken <b tag."""
+    per = _module("pyarchinit_exp_Periodizzazionesheet_pdf", monkeypatch)
+    row = per.Periodizzazione_index_pdf_sheet(["Sito", "1", "2", "-800", "-500", "Età del ferro"])
+    texts = " ".join(getattr(c, "text", str(c)) for c in getattr(row, method)())
+    assert "-800" in texts and "-500" in texts
+    empty = per.Periodizzazione_index_pdf_sheet(["Sito", "1", "2", None, None, ""])
+    texts = " ".join(getattr(c, "text", str(c)) for c in getattr(empty, method)())
+    assert "None" not in texts

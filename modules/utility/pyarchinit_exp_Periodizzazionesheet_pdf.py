@@ -22,6 +22,7 @@
 """
 
 from datetime import date
+from html import escape
 
 from .pdf_page_label import page_label
 from reportlab.lib import colors
@@ -43,6 +44,15 @@ pdfmetrics.registerFont(TTFont('VeraBI', 'VeraBI.ttf'))
 registerFontFamily('Cambria',normal='Cambria')
 from ..db.pyarchinit_conn_strings import Connection
 from .pyarchinit_OS_utility import *
+
+
+def _esc(value):
+    """A record value as Paragraph text: ``None`` → '', ``< > &`` escaped.
+
+    ReportLab reads Paragraph text as markup, so «strato <limo> & sabbia»
+    lost its «<limo>» and an unbalanced «a<b» made the whole PDF fail
+    (15 Dec 2026). Our own ``<b>…</b><br/>`` labels stay outside."""
+    return '' if value is None else escape(str(value), quote=False)
 
 
 class NumberedCanvas_Periodizzazioneindex(canvas.Canvas):
@@ -119,21 +129,21 @@ class Periodizzazione_index_pdf_sheet(object):
 
         # self.unzip_rapporti_stratigrafici()
 
-        periodo = Paragraph("<b>Periodo</b><br/>" + str(self.periodo), styNormal)
+        periodo = Paragraph("<b>Periodo</b><br/>" + _esc(self.periodo), styNormal)
 
-        fase = Paragraph("<b>Fase</b><br/>" + str(self.fase), styNormal)
+        fase = Paragraph("<b>Fase</b><br/>" + _esc(self.fase), styNormal)
 
         if str(self.cron_iniziale) == 'None':
             cron_iniziale = Paragraph("<b>Cronologia iniziale</b><br/>" , styNormal)
         else:
-            cron_iniziale = Paragraph("<b>Cronologia iniziale</b><br/>" +str(self.cron_iniziale), styNormal)
+            cron_iniziale = Paragraph("<b>Cronologia iniziale</b><br/>" +_esc(self.cron_iniziale), styNormal)
 
         if str(self.cron_finale) == 'None':
             cron_finale = Paragraph("<b>Cronologia finale</b><br/>" , styNormal)
         else:
-            cron_finale = Paragraph("<b>Cronologia finale</b><br/>" + str(self.cron_finale), styNormal)
+            cron_finale = Paragraph("<b>Cronologia finale</b><br/>" + _esc(self.cron_finale), styNormal)
 
-        datazione_estesa = Paragraph("<b>Datazione estesa</b><br/>" + str(self.datazione_estesa), styNormal)
+        datazione_estesa = Paragraph("<b>Datazione estesa</b><br/>" + _esc(self.datazione_estesa), styNormal)
 
         data = [periodo,
                 fase,
@@ -154,21 +164,21 @@ class Periodizzazione_index_pdf_sheet(object):
 
         # self.unzip_rapporti_stratigrafici()
 
-        periodo = Paragraph("<b>Period</b><br/>" + str(self.periodo), styNormal)
+        periodo = Paragraph("<b>Period</b><br/>" + _esc(self.periodo), styNormal)
 
-        fase = Paragraph("<b>Phase</b><br/>" + str(self.fase), styNormal)
+        fase = Paragraph("<b>Phase</b><br/>" + _esc(self.fase), styNormal)
 
         if str(self.cron_iniziale) == "None":
-            cron_iniziale = Paragraph("<b>Anfangschronologie</b><br/>" + str(self.cron_iniziale), styNormal)
-        else:
             cron_iniziale = Paragraph("<b>Anfangschronologie</b><br/>", styNormal)
+        else:
+            cron_iniziale = Paragraph("<b>Anfangschronologie</b><br/>" + _esc(self.cron_iniziale), styNormal)
 
         if str(self.cron_finale) == "None":
-            cron_finale = Paragraph("<b>Letzte Chronologie</b><br/>" + str(self.cron_finale), styNormal)
-        else:
             cron_finale = Paragraph("<b>Letzte Chronologie</b><br/>", styNormal)
+        else:
+            cron_finale = Paragraph("<b>Letzte Chronologie</b><br/>" + _esc(self.cron_finale), styNormal)
 
-        datazione_estesa = Paragraph("<b>Erweiterte Datierung</b><br/>" + str(self.datazione_estesa), styNormal)
+        datazione_estesa = Paragraph("<b>Erweiterte Datierung</b><br/>" + _esc(self.datazione_estesa), styNormal)
 
         data = [periodo,
                 fase,
@@ -189,21 +199,21 @@ class Periodizzazione_index_pdf_sheet(object):
 
         # self.unzip_rapporti_stratigrafici()
 
-        periodo = Paragraph("<b>Period</b><br/>" + str(self.periodo), styNormal)
+        periodo = Paragraph("<b>Period</b><br/>" + _esc(self.periodo), styNormal)
 
-        fase = Paragraph("<b>Phase</b><br/>" + str(self.fase), styNormal)
+        fase = Paragraph("<b>Phase</b><br/>" + _esc(self.fase), styNormal)
 
         if str(self.cron_iniziale) == "None":
-            cron_iniziale = Paragraph("<bStart chronology</b><br/>" + str(self.cron_iniziale), styNormal)
-        else:
             cron_iniziale = Paragraph("<b>Start chronology</b><br/>", styNormal)
+        else:
+            cron_iniziale = Paragraph("<b>Start chronology</b><br/>" + _esc(self.cron_iniziale), styNormal)
 
         if str(self.cron_finale) == "None":
-            cron_finale = Paragraph("<b>Final chronology</b><br/>" + str(self.cron_finale), styNormal)
-        else:
             cron_finale = Paragraph("<b>Final chronology</b><br/>", styNormal)
+        else:
+            cron_finale = Paragraph("<b>Final chronology</b><br/>" + _esc(self.cron_finale), styNormal)
 
-        datazione_estesa = Paragraph("<b>Letteral datation</b><br/>" + str(self.datazione_estesa), styNormal)
+        datazione_estesa = Paragraph("<b>Letteral datation</b><br/>" + _esc(self.datazione_estesa), styNormal)
 
         data = [periodo,
                 fase,
@@ -213,6 +223,26 @@ class Periodizzazione_index_pdf_sheet(object):
                 ]
 
         return data 
+
+    def getTable_pl(self):
+        """Columns of the Polish list (14 Dec 2026): the English layout with
+        Polish labels; the chronology is printed when there is one."""
+        styNormal = getSampleStyleSheet()['Normal']
+        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
+        styNormal.spaceBefore = 20
+        styNormal.spaceAfter = 20
+        styNormal.alignment = 0  # LEFT
+        styNormal.fontSize = 7
+
+        def cell(label, value):
+            text = '' if value is None or str(value) == 'None' else escape(str(value), quote=False)
+            return Paragraph("<b>%s</b><br/>" % label + text, styNormal)
+
+        return [cell("Okres", self.periodo),
+                cell("Faza", self.fase),
+                cell("Chronologia początkowa", self.cron_iniziale),
+                cell("Chronologia końcowa", self.cron_finale),
+                cell("Datowanie rozszerzone", self.datazione_estesa)]
     def makeStyles(self):
         styles = TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')
                              ])  # finale
@@ -276,22 +306,22 @@ class single_Periodizzazione_pdf_sheet(object):
         # intestazione2 = Paragraph("<b>pyArchInit</b><br/>www.pyarchinit.blogspot.com", styNormal)
 
         # 1 row
-        sito = Paragraph("<b>Sito</b><br/>" + str(self.sito), styNormal)
-        periodo = Paragraph("<b>Periodo</b><br/>" + str(self.periodo), styNormal)
-        fase = Paragraph("<b>Fase</b><br/>" + str(self.fase), styNormal)
+        sito = Paragraph("<b>Sito</b><br/>" + _esc(self.sito), styNormal)
+        periodo = Paragraph("<b>Periodo</b><br/>" + _esc(self.periodo), styNormal)
+        fase = Paragraph("<b>Fase</b><br/>" + _esc(self.fase), styNormal)
 
         # 2 row
         cronologia = Paragraph("<b>CRONOLOGIA</b><br/>", styNormal)
 
         # 3 row
-        cronologia_iniziale = Paragraph("<b>Cronologia iniziale</b><br/>" + str(self.cron_iniziale), styNormal)
-        cronologia_finale = Paragraph("<b>Cronologia finale</b><br/>" + str(self.cron_finale), styNormal)
-        datazione_ext = Paragraph("<b>Cronologia testuale</b><br/>" + str(self.datazione_estesa), styNormal)
+        cronologia_iniziale = Paragraph("<b>Cronologia iniziale</b><br/>" + _esc(self.cron_iniziale), styNormal)
+        cronologia_finale = Paragraph("<b>Cronologia finale</b><br/>" + _esc(self.cron_finale), styNormal)
+        datazione_ext = Paragraph("<b>Cronologia testuale</b><br/>" + _esc(self.datazione_estesa), styNormal)
 
         # 4 row
         descrizione = ''
         try:
-            descrizione = Paragraph("<b>Descrizione</b><br/>" + str(self.descrizione), styDescrizione)
+            descrizione = Paragraph("<b>Descrizione</b><br/>" + _esc(self.descrizione), styDescrizione)
         except:
             pass
 
@@ -377,22 +407,22 @@ class single_Periodizzazione_pdf_sheet(object):
         # intestazione2 = Paragraph("<b>pyArchInit</b><br/>www.pyarchinit.blogspot.com", styNormal)
 
         # 1 row
-        sito = Paragraph("<b>Ausgrabungsstätte</b><br/>" + str(self.sito), styNormal)
-        periodo = Paragraph("<b>Period</b><br/>" + str(self.periodo), styNormal)
-        fase = Paragraph("<b>Phase</b><br/>" + str(self.fase), styNormal)
+        sito = Paragraph("<b>Ausgrabungsstätte</b><br/>" + _esc(self.sito), styNormal)
+        periodo = Paragraph("<b>Period</b><br/>" + _esc(self.periodo), styNormal)
+        fase = Paragraph("<b>Phase</b><br/>" + _esc(self.fase), styNormal)
 
         # 2 row
         cronologia = Paragraph("<b>CHRONOLOGIE</b><br/>", styNormal)
 
         # 3 row
-        cronologia_iniziale = Paragraph("<b>Anfangschronologie</b><br/>" + str(self.cron_iniziale), styNormal)
-        cronologia_finale = Paragraph("<b>Letzte Chronologie</b><br/>" + str(self.cron_finale), styNormal)
-        datazione_ext = Paragraph("<b>Erweiterte Datierung</b><br/>" + str(self.datazione_estesa), styNormal)
+        cronologia_iniziale = Paragraph("<b>Anfangschronologie</b><br/>" + _esc(self.cron_iniziale), styNormal)
+        cronologia_finale = Paragraph("<b>Letzte Chronologie</b><br/>" + _esc(self.cron_finale), styNormal)
+        datazione_ext = Paragraph("<b>Erweiterte Datierung</b><br/>" + _esc(self.datazione_estesa), styNormal)
 
         # 4 row
         descrizione = ''
         try:
-            descrizione = Paragraph("<b>Beschreibung</b><br/>" + str(self.descrizione), styDescrizione)
+            descrizione = Paragraph("<b>Beschreibung</b><br/>" + _esc(self.descrizione), styDescrizione)
         except:
             pass
 
@@ -437,7 +467,23 @@ class single_Periodizzazione_pdf_sheet(object):
         t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
 
         return t
-    def create_sheet_en(self):
+    #: labels of the English sheet and of the Polish one (same layout,
+    #: 14 Dec 2026; Polish printed English before)
+    SHEET_LABELS = {
+        'en': {"title": "PERIODIZATION FORM", "site": "Site", "period": "Period", "phase": "Phase",
+               "chronology": "CHRONOLOGY", "start": "Start chronology", "final": "Final chronology",
+               "extended": "Letteral datation", "description": "Description"},
+        'pl': {"title": "KARTA PERIODYZACJI", "site": "Stanowisko", "period": "Okres", "phase": "Faza",
+               "chronology": "CHRONOLOGIA", "start": "Chronologia początkowa",
+               "final": "Chronologia końcowa", "extended": "Datowanie rozszerzone",
+               "description": "Opis"},
+    }
+
+    def create_sheet_pl(self):
+        return self.create_sheet_en('pl')
+
+    def create_sheet_en(self, lang='en'):
+        L = self.SHEET_LABELS[lang]
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
@@ -455,7 +501,7 @@ class single_Periodizzazione_pdf_sheet(object):
         # format labels
 
         # 0 row
-        intestazione = Paragraph("<b>PERIODIZATION FORM<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
+        intestazione = Paragraph("<b>" + L["title"] + "<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
 
         home = os.environ['PYARCHINIT_HOME']
 
@@ -477,22 +523,22 @@ class single_Periodizzazione_pdf_sheet(object):
         # intestazione2 = Paragraph("<b>pyArchInit</b><br/>www.pyarchinit.blogspot.com", styNormal)
 
         # 1 row
-        sito = Paragraph("<b>Site</b><br/>" + str(self.sito), styNormal)
-        periodo = Paragraph("<b>Period</b><br/>" + str(self.periodo), styNormal)
-        fase = Paragraph("<b>Phase</b><br/>" + str(self.fase), styNormal)
+        sito = Paragraph("<b>%s</b><br/>" % L["site"] + _esc(self.sito), styNormal)
+        periodo = Paragraph("<b>%s</b><br/>" % L["period"] + _esc(self.periodo), styNormal)
+        fase = Paragraph("<b>%s</b><br/>" % L["phase"] + _esc(self.fase), styNormal)
 
         # 2 row
-        cronologia = Paragraph("<b>CHRONOLOGY</b><br/>", styNormal)
+        cronologia = Paragraph("<b>%s</b><br/>" % L["chronology"], styNormal)
 
         # 3 row
-        cronologia_iniziale = Paragraph("<b>Start chronology</b><br/>" + str(self.cron_iniziale), styNormal)
-        cronologia_finale = Paragraph("<b>Final chronology</b><br/>" + str(self.cron_finale), styNormal)
-        datazione_ext = Paragraph("<b>Letteral datation</b><br/>" + str(self.datazione_estesa), styNormal)
+        cronologia_iniziale = Paragraph("<b>%s</b><br/>" % L["start"] + _esc(self.cron_iniziale), styNormal)
+        cronologia_finale = Paragraph("<b>%s</b><br/>" % L["final"] + _esc(self.cron_finale), styNormal)
+        datazione_ext = Paragraph("<b>%s</b><br/>" % L["extended"] + _esc(self.datazione_estesa), styNormal)
 
         # 4 row
         descrizione = ''
         try:
-            descrizione = Paragraph("<b>Description</b><br/>" + str(self.descrizione), styDescrizione)
+            descrizione = Paragraph("<b>%s</b><br/>" % L["description"] + _esc(self.descrizione), styDescrizione)
         except:
             pass
 
@@ -569,17 +615,22 @@ class generate_Periodizzazione_pdf(object):
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_Periodizzazionesheet)
         f.close()
-    def build_Periodizzazione_sheets_en(self, records):
+    def build_Periodizzazione_sheets_pl(self, records):
+        return self.build_Periodizzazione_sheets_en(records, 'pl')
+
+    def build_Periodizzazione_sheets_en(self, records, lang='en'):
         elements = []
         for i in range(len(records)):
             single_periodizzazione_sheet = single_Periodizzazione_pdf_sheet(records[i])
-            elements.append(single_periodizzazione_sheet.create_sheet_en())
+            elements.append(single_periodizzazione_sheet.create_sheet_en(lang))
             elements.append(PageBreak())
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'form_Periodization.pdf')
+        name = {'en': 'form_Periodization.pdf', 'pl': 'Karta_periodyzacji.pdf'}[lang]
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_Periodizzazionesheet)
-        f.close()   
+        f.close()
+
     def build_index_Periodizzazione(self, records, sito):
         home = os.environ['PYARCHINIT_HOME']
 
@@ -607,7 +658,7 @@ class generate_Periodizzazione_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>ELENCO PERIODIZZAZIONI</b><br/><b>Scavo: %s</b>" % (sito), styH1))
+        lst.append(Paragraph("<b>ELENCO PERIODIZZAZIONI</b><br/><b>Scavo: %s</b>" % (_esc(sito)), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -658,7 +709,7 @@ class generate_Periodizzazione_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>LISTE PERIOD</b><br/><b>Ausgrabungsstätte: %s,  Datum: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>LISTE PERIOD</b><br/><b>Ausgrabungsstätte: %s,  Datum: %s</b>" % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -681,7 +732,18 @@ class generate_Periodizzazione_pdf(object):
         doc.build(lst, canvasmaker=NumberedCanvas_Periodizzazioneindex)
 
         f.close()
-    def build_index_Periodizzazione_en(self, records, sito):
+    #: heading, table getter and file name of the English list and of the Polish one
+    _INDEX_TEXT = {
+        'en': ("<b>LIST PERIODIZATION</b><br/><b>Site: %s,  Date: %s</b>", 'getTable_en', 'list_periodization.pdf'),
+        'pl': ("<b>WYKAZ PERIODYZACJI</b><br/><b>Stanowisko: %s, Data: %s</b>", 'getTable_pl',
+               'Wykaz_periodyzacji.pdf'),
+    }
+
+    def build_index_Periodizzazione_pl(self, records, sito):
+        return self.build_index_Periodizzazione_en(records, sito, 'pl')
+
+    def build_index_Periodizzazione_en(self, records, sito, lang='en'):
+        heading, getter, file_name = self._INDEX_TEXT[lang]
         home = os.environ['PYARCHINIT_HOME']
 
         conn = Connection()
@@ -709,12 +771,12 @@ class generate_Periodizzazione_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>LIST PERIODIZATION</b><br/><b>Site: %s,  Date: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph(heading % (escape(str(sito), quote=False), data), styH1))
 
         table_data = []
         for i in range(len(records)):
             exp_index = Periodizzazione_index_pdf_sheet(records[i])
-            table_data.append(exp_index.getTable_en())
+            table_data.append(getattr(exp_index, getter)())
 
         styles = exp_index.makeStyles()
         colWidths = [60, 60, 150, 150, 300]
@@ -725,7 +787,7 @@ class generate_Periodizzazione_pdf(object):
         lst.append(table_data_formatted)
         # lst.append(Spacer(0,2))
 
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'list_periodization.pdf')
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, file_name)
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
@@ -734,8 +796,9 @@ class generate_Periodizzazione_pdf(object):
         f.close()
 
     # One entry point per export, for every UI language (14 Dec 2026):
-    # it/de/en layouts; English for the other languages.
-    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en'}
+    # it/de/en layouts, Polish labels on the English one; English for the
+    # other languages.
+    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl'}
 
     def _suffix(self, lang):
         return self._LANG_SUFFIX.get(str(lang or 'en')[:2].lower(), '_en')

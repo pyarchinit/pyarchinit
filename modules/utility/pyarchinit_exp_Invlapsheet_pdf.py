@@ -60,6 +60,37 @@ pdfmetrics.registerFont(TTFont('VeraBI', 'VeraBI.ttf'))
 # Registered fontfamily
 registerFontFamily('Cambria',normal='Cambria')
 from ..db.pyarchinit_conn_strings import Connection
+
+
+# Labels of the English layout, shared by Polish (14 Dec 2026). Before,
+# Polish fell back to the English sheet. The English text is kept word for
+# word (its swapped "Weight"/"Lenght" for length/width included) so English
+# exports do not change; Polish has the right ones.
+INVLAP_LABELS = {
+    'en': {
+        'sheet_title': 'STONE FORM', 'site': 'Context', 'sheet_no': 'N° Form', 'place': 'Place',
+        'material': 'Material', 'object': 'Object', 'typology': 'Typology',
+        'bed_lower': 'D (bed pose)', 'bed_upper': 'D (waiting bed)', 'torus': 'Toro',
+        'thickness': 'Thikness', 'length': 'Weight', 'width': 'Lenght', 'h': 'h',
+        'working': 'Lavorazione e stato di conservazione', 'comparisons': 'Comparision',
+        'chronology': 'Chronology', 'compiler': 'Filler', 'description': 'Description',
+        'bibliography': 'Bibliography',
+        'biblio_item': '<b>Autor:</b> %s, Year: %s, Title: %s, Pag.: %s, Fig.: %s',
+        'file_sheet': 'Stone_form.pdf',
+    },
+    'pl': {
+        'sheet_title': 'KARTA ZABYTKÓW KAMIENNYCH', 'site': 'Kontekst/pochodzenie',
+        'sheet_no': 'Karta nr', 'place': 'Umiejscowienie', 'material': 'Materiał',
+        'object': 'Obiekt', 'typology': 'Typologia', 'bed_lower': 'D (łoże dolne)',
+        'bed_upper': 'D (łoże górne)', 'torus': 'Wałek (torus)', 'thickness': 'Grubość',
+        'length': 'Długość', 'width': 'Szerokość', 'h': 'h',
+        'working': 'Obróbka i stan zachowania', 'comparisons': 'Analogie',
+        'chronology': 'Chronologia', 'compiler': 'Autor karty', 'description': 'Opis',
+        'bibliography': 'Bibliografia',
+        'biblio_item': '<b>Autor:</b> %s, Rok: %s, Tytuł: %s, Str.: %s, Ryc.: %s',
+        'file_sheet': 'Karta_zabytkow_kamiennych.pdf',
+    },
+}
 from .pyarchinit_OS_utility import *
 
 
@@ -531,6 +562,13 @@ class single_Invlap_pdf_sheet:
 
         return t
     def create_sheet_en(self):
+        return self._create_sheet_lang('en')
+
+    def create_sheet_pl(self):
+        return self._create_sheet_lang('pl')
+
+    def _create_sheet_lang(self, lang):
+        T = INVLAP_LABELS[lang]
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -548,7 +586,7 @@ class single_Invlap_pdf_sheet:
         # format labels
 
         # 0 row
-        intestazione = Paragraph("<b>STONE FORM<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
+        intestazione = Paragraph("<b>" + T['sheet_title'] + "<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
         # intestazione2 = Paragraph("<b>pyArchInit</b>", styNormal)
 
         home = os.environ['PYARCHINIT_HOME']
@@ -567,59 +605,59 @@ class single_Invlap_pdf_sheet:
         alma.drawWidth = 1.5 * inch
 
         # 1 row
-        sito = Paragraph("<b>Context</b><br/>" + str(self.sito), styNormal)
-        scheda_numero = Paragraph("<b>N° Form</b><br/>" + str(self.scheda_numero), styNormal)
+        sito = Paragraph("<b>" + T['site'] + "</b><br/>" + str(self.sito), styNormal)
+        scheda_numero = Paragraph("<b>" + T['sheet_no'] + "</b><br/>" + str(self.scheda_numero), styNormal)
 
         # 2 row
-        collocazione = Paragraph("<b>Place</b><br/>" + str(self.collocazione), styNormal)
+        collocazione = Paragraph("<b>" + T['place'] + "</b><br/>" + str(self.collocazione), styNormal)
 
         # 3 row
-        materiale = Paragraph("<b>Material</b><br/>" + self.materiale, styNormal)
+        materiale = Paragraph("<b>" + T['material'] + "</b><br/>" + self.materiale, styNormal)
 
         # 4 row
-        oggetto = Paragraph("<b>Object</b><br/>" + str(self.oggetto), styNormal)
+        oggetto = Paragraph("<b>" + T['object'] + "</b><br/>" + str(self.oggetto), styNormal)
 
         # 5 row
-        tipologia = Paragraph("<b>Typology</b><br/>" + self.tipologia, styNormal)
+        tipologia = Paragraph("<b>" + T['typology'] + "</b><br/>" + self.tipologia, styNormal)
 
         # 6 row
-        d_letto_posa = Paragraph("<b>D (bed pose)</b><br/>" + self.d_letto_posa, styNormal)
+        d_letto_posa = Paragraph("<b>" + T['bed_lower'] + "</b><br/>" + self.d_letto_posa, styNormal)
 
         # 7 row
-        d_letto_attesa = Paragraph("<b>D (waiting bed)</b><br/>" + self.d_letto_attesa, styNormal)
+        d_letto_attesa = Paragraph("<b>" + T['bed_upper'] + "</b><br/>" + self.d_letto_attesa, styNormal)
 
         # 8 row
-        toro = Paragraph("<b>Toro</b><br/>" + self.toro, styNormal)
+        toro = Paragraph("<b>" + T['torus'] + "</b><br/>" + self.toro, styNormal)
 
         # 9 row
-        spessore = Paragraph("<b>Thikness</b><br/>" + self.spessore, styNormal)
+        spessore = Paragraph("<b>" + T['thickness'] + "</b><br/>" + self.spessore, styNormal)
 
         # 10 row
-        lunghezza = Paragraph("<b>Weight</b><br/>" + self.lunghezza, styNormal)
+        lunghezza = Paragraph("<b>" + T['length'] + "</b><br/>" + self.lunghezza, styNormal)
 
         # 11 row
-        larghezza = Paragraph("<b>Lenght</b><br/>" + self.larghezza, styNormal)
+        larghezza = Paragraph("<b>" + T['width'] + "</b><br/>" + self.larghezza, styNormal)
 
         # 12 row
-        h = Paragraph("<b>h</b><br/>" + self.h, styNormal)
+        h = Paragraph("<b>" + T['h'] + "</b><br/>" + self.h, styNormal)
 
         # 13row
         lavorazione_e_stato_di_conservazione = Paragraph(
-            "<b>Lavorazione e stato di conservazione</b><br/>" + self.lavorazione_e_stato_di_conservazione, styNormal)
+            "<b>" + T['working'] + "</b><br/>" + self.lavorazione_e_stato_di_conservazione, styNormal)
 
         # 14 row
-        confronti = Paragraph("<b>Comparision</b><br/>" + self.confronti, styNormal)
+        confronti = Paragraph("<b>" + T['comparisons'] + "</b><br/>" + self.confronti, styNormal)
 
         # 15 row
-        cronologia = Paragraph("<b>Chronology</b><br/>" + self.cronologia, styNormal)
+        cronologia = Paragraph("<b>" + T['chronology'] + "</b><br/>" + self.cronologia, styNormal)
 
         # 16 row
-        compilatore = Paragraph("<b>Filler</b><br/>" + self.compilatore, styNormal)
+        compilatore = Paragraph("<b>" + T['compiler'] + "</b><br/>" + self.compilatore, styNormal)
 
         # 17 row
         descrizione = ''
         try:
-            descrizione = Paragraph("<b>Description</b><br/>" + self.descrizione, styDescrizione)
+            descrizione = Paragraph("<b>" + T['description'] + "</b><br/>" + self.descrizione, styDescrizione)
         except:
             pass
 
@@ -629,18 +667,18 @@ class single_Invlap_pdf_sheet:
             for i in (eval(self.bibliografia) if self.bibliografia else []):  # gigi
                 if bibliografia == '':
                     try:
-                        bibliografia += ("<b>Autor:</b> %s, Year: %s, Title: %s, Pag.: %s, Fig.: %s") % (
+                        bibliografia += (T['biblio_item']) % (
                         str(i[0]), str(i[1]), str(i[2]), str(i[3]), str(i[4]))
                     except:
                         pass
                 else:
                     try:
-                        bibliografia += ("<br/><b>Autor:</b> %s, Year: %s, Title: %s, Pag.: %s, Fig.: %s") % (
+                        bibliografia += ('<br/>' + T['biblio_item']) % (
                         str(i[0]), str(i[1]), str(i[2]), str(i[3]), str(i[4]))
                     except:
                         pass
 
-        bibliografia = Paragraph("<b>Bibliography</b><br/>" + bibliografia, styNormal)
+        bibliografia = Paragraph("<b>" + T['bibliography'] + "</b><br/>" + bibliografia, styNormal)
 
         # schema
         cell_schema = [  # 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 rows
@@ -770,12 +808,19 @@ class generate_reperti_pdf:
         doc.build(elements, canvasmaker=NumberedCanvas_Invlapsheet)
         f.close()
     def build_Invlap_sheets_en(self, records):
+        self._build_Invlap_sheets_lang(records, 'en')
+
+    def build_Invlap_sheets_pl(self, records):
+        self._build_Invlap_sheets_lang(records, 'pl')
+
+    def _build_Invlap_sheets_lang(self, records, lang):
+        T = INVLAP_LABELS[lang]
         elements = []
         for i in range(len(records)):
             single_invlap_sheet = single_Invlap_pdf_sheet(records[i])
-            elements.append(single_invlap_sheet.create_sheet_en())
+            elements.append(single_invlap_sheet._create_sheet_lang(lang))
             elements.append(PageBreak())
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Stone_form.pdf')
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, T['file_sheet'])
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_Invlapsheet)

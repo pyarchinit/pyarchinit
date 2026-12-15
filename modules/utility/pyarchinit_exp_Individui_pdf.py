@@ -21,6 +21,7 @@
 """
 
 from datetime import date
+from html import escape
 
 from .pdf_page_label import page_label
 from reportlab.lib import colors
@@ -42,6 +43,15 @@ pdfmetrics.registerFont(TTFont('VeraBI', 'VeraBI.ttf'))
 registerFontFamily('Cambria',normal='Cambria')
 from ..db.pyarchinit_conn_strings import Connection
 from .pyarchinit_OS_utility import *
+
+
+def _esc(value):
+    """A record value as Paragraph text: ``None`` → '', ``< > &`` escaped.
+
+    ReportLab reads Paragraph text as markup, so «strato <limo> & sabbia»
+    lost its «<limo>» and an unbalanced «a<b» made the whole PDF fail
+    (15 Dec 2026). Our own ``<b>…</b><br/>`` labels stay outside."""
+    return '' if value is None else escape(str(value), quote=False)
 
 
 class NumberedCanvas_Individuisheet(canvas.Canvas):
@@ -121,33 +131,33 @@ class Individui_index_pdf_sheet(object):
         styNormal.fontName='Cambria'
         # self.unzip_rapporti_stratigrafici()
 
-        individuo = Paragraph("<b>N° individuo</b><br/>" + str(self.nr_individuo), styNormal)
-        sigla = Paragraph("<b>Struttura</b><br/>" + str(self.sigla_struttura) +'-'+ str(self.nr_struttura), styNormal)
+        individuo = Paragraph("<b>N° individuo</b><br/>" + _esc(self.nr_individuo), styNormal)
+        sigla = Paragraph("<b>Struttura</b><br/>" + _esc(self.sigla_struttura) +'-'+ _esc(self.nr_struttura), styNormal)
         
         if self.area == None:
             area = Paragraph("<b>Area</b><br/>", styNormal)
         else:
-            area = Paragraph("<b>Area</b><br/>" + str(self.area), styNormal)
+            area = Paragraph("<b>Area</b><br/>" + _esc(self.area), styNormal)
 
         if str(self.us) == "None":
             us = Paragraph("<b>US</b><br/>", styNormal)
         else:
-            us = Paragraph("<b>US</b><br/>" + str(self.us), styNormal)
+            us = Paragraph("<b>US</b><br/>" + _esc(self.us), styNormal)
 
         if self.eta_min == "None":
             eta_min = Paragraph("<b>Età min.</b><br/>", styNormal)
         else:
-            eta_min = Paragraph("<b>Età min.</b><br/>" + str(self.eta_min), styNormal)
+            eta_min = Paragraph("<b>Età min.</b><br/>" + _esc(self.eta_min), styNormal)
 
         if self.eta_max == "None":
             eta_max = Paragraph("<b>Età max.</b><br/>", styNormal)
         else:
-            eta_max = Paragraph("<b>Età max.</b><br/>" + str(self.eta_max), styNormal)
+            eta_max = Paragraph("<b>Età max.</b><br/>" + _esc(self.eta_max), styNormal)
 
         if self.classi_eta == None:
             classi_eta = Paragraph("<b>Classi età</b><br/>", styNormal)
         else:
-            classi_eta = Paragraph("<b>Classi età</b><br/>" + str(self.classi_eta), styNormal)
+            classi_eta = Paragraph("<b>Classi età</b><br/>" + _esc(self.classi_eta), styNormal)
 
         data = [individuo,
                 sigla,
@@ -168,32 +178,32 @@ class Individui_index_pdf_sheet(object):
         styNormal.fontName='Cambria'
         # self.unzip_rapporti_stratigrafici()
 
-        individuo = Paragraph("<b>Nr Individuel</b><br/>" + str(self.nr_individuo), styNormal)
+        individuo = Paragraph("<b>Nr Individuel</b><br/>" + _esc(self.nr_individuo), styNormal)
 
         if self.area == None:
             area = Paragraph("<b>Areal</b><br/>", styNormal)
         else:
-            area = Paragraph("<b>Areal</b><br/>" + str(self.area), styNormal)
+            area = Paragraph("<b>Areal</b><br/>" + _esc(self.area), styNormal)
 
         if str(self.us) == "None":
             us = Paragraph("<b>SE</b><br/>", styNormal)
         else:
-            us = Paragraph("<b>SE</b><br/>" + str(self.us), styNormal)
+            us = Paragraph("<b>SE</b><br/>" + _esc(self.us), styNormal)
 
         if self.eta_min == "None":
             eta_min = Paragraph("<b>Schätzung des Todesalters  min</b><br/>", styNormal)
         else:
-            eta_min = Paragraph("<b>Schätzung des Todesalters  min</b><br/>" + str(self.eta_min), styNormal)
+            eta_min = Paragraph("<b>Schätzung des Todesalters  min</b><br/>" + _esc(self.eta_min), styNormal)
 
         if self.eta_max == "None":
             eta_max = Paragraph("<b>Schätzung des Todesalters  max</b><br/>", styNormal)
         else:
-            eta_max = Paragraph("<b>Schätzung des Todesalters  max</b><br/>" + str(self.eta_max), styNormal)
+            eta_max = Paragraph("<b>Schätzung des Todesalters  max</b><br/>" + _esc(self.eta_max), styNormal)
 
         if self.classi_eta == None:
             classi_eta = Paragraph("<b>Altersklassen</b><br/>", styNormal)
         else:
-            classi_eta = Paragraph("<b>Altersklassen</b><br/>" + str(self.classi_eta), styNormal)
+            classi_eta = Paragraph("<b>Altersklassen</b><br/>" + _esc(self.classi_eta), styNormal)
 
         data = [individuo,
                 area,
@@ -203,7 +213,19 @@ class Individui_index_pdf_sheet(object):
                 classi_eta]
 
         return data
-    def getTable_en(self):
+    #: column labels of the English list and of the Polish one (same layout)
+    TABLE_LABELS = {
+        'en': {"individual": "Individal Nr.", "area": "Area", "su": "SU", "age_min": "Age min.",
+               "age_max": "Age max.", "age_class": "Class Age"},
+        'pl': {"individual": "Nr osobnika", "area": "Obszar", "su": "JS", "age_min": "Wiek min.",
+               "age_max": "Wiek maks.", "age_class": "Klasa wieku"},
+    }
+
+    def getTable_pl(self):
+        return self.getTable_en('pl')
+
+    def getTable_en(self, lang='en'):
+        L = self.TABLE_LABELS[lang]
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -213,32 +235,32 @@ class Individui_index_pdf_sheet(object):
         styNormal.fontName='Cambria'
         # self.unzip_rapporti_stratigrafici()
 
-        individuo = Paragraph("<b>Individal Nr.</b><br/>" + str(self.nr_individuo), styNormal)
+        individuo = Paragraph("<b>%s</b><br/>" % L["individual"] + _esc(self.nr_individuo), styNormal)
 
         if self.area == None:
-            area = Paragraph("<b>Area</b><br/>", styNormal)
+            area = Paragraph("<b>%s</b><br/>" % L["area"], styNormal)
         else:
-            area = Paragraph("<b>Area</b><br/>" + str(self.area), styNormal)
+            area = Paragraph("<b>%s</b><br/>" % L["area"] + _esc(self.area), styNormal)
 
         if str(self.us) == "None":
-            us = Paragraph("<b>SU</b><br/>", styNormal)
+            us = Paragraph("<b>%s</b><br/>" % L["su"], styNormal)
         else:
-            us = Paragraph("<b>SU</b><br/>" + str(self.us), styNormal)
+            us = Paragraph("<b>%s</b><br/>" % L["su"] + _esc(self.us), styNormal)
 
         if self.eta_min == "None":
-            eta_min = Paragraph("<b>Age min.</b><br/>", styNormal)
+            eta_min = Paragraph("<b>%s</b><br/>" % L["age_min"], styNormal)
         else:
-            eta_min = Paragraph("<b>Age min.</b><br/>" + str(self.eta_min), styNormal)
+            eta_min = Paragraph("<b>%s</b><br/>" % L["age_min"] + _esc(self.eta_min), styNormal)
 
         if self.eta_max == "None":
-            eta_max = Paragraph("<b>Age max.</b><br/>", styNormal)
+            eta_max = Paragraph("<b>%s</b><br/>" % L["age_max"], styNormal)
         else:
-            eta_max = Paragraph("<b>Age max.</b><br/>" + str(self.eta_max), styNormal)
+            eta_max = Paragraph("<b>%s</b><br/>" % L["age_max"] + _esc(self.eta_max), styNormal)
 
         if self.classi_eta == None:
-            classi_eta = Paragraph("<b>Class Age</b><br/>", styNormal)
+            classi_eta = Paragraph("<b>%s</b><br/>" % L["age_class"], styNormal)
         else:
-            classi_eta = Paragraph("<b>Class Age</b><br/>" + str(self.classi_eta), styNormal)
+            classi_eta = Paragraph("<b>%s</b><br/>" % L["age_class"] + _esc(self.classi_eta), styNormal)
 
         data = [individuo,
                 area,
@@ -339,60 +361,60 @@ class single_Individui_pdf_sheet(object):
         logo.drawWidth = 1.5 * inch
 
         # 1 row
-        sito = Paragraph("<b>Sito</b><br/>" + str(self.sito), styNormal)
-        area = Paragraph("<b>Area</b><br/>" + str(self.area), styNormal)
-        us = Paragraph("<b>US</b><br/>" + str(self.us), styNormal)
-        nr_inventario = Paragraph("<b>N° Individuo</b><br/>" + str(self.nr_individuo), styNormal)
+        sito = Paragraph("<b>Sito</b><br/>" + _esc(self.sito), styNormal)
+        area = Paragraph("<b>Area</b><br/>" + _esc(self.area), styNormal)
+        us = Paragraph("<b>US</b><br/>" + _esc(self.us), styNormal)
+        nr_inventario = Paragraph("<b>N° Individuo</b><br/>" + _esc(self.nr_individuo), styNormal)
 
         # 2 row
-        sesso = Paragraph("<b>Sesso</b><br/>" + self.sesso, styNormal)
+        sesso = Paragraph("<b>Sesso</b><br/>" + _esc(self.sesso), styNormal)
 
         if str(self.eta_min) == "None":
             eta_min = Paragraph("<b>Eta' minima</b><br/>", styNormal)
         else:
-            eta_min = Paragraph("<b>Eta' minima</b><br/>" + str(self.eta_min), styNormal)
+            eta_min = Paragraph("<b>Eta' minima</b><br/>" + _esc(self.eta_min), styNormal)
 
         if str(self.eta_max) == "None":
             eta_max = Paragraph("<b>Eta' massima</b><br/>", styNormal)
         else:
-            eta_max = Paragraph("<b>Eta' massima</b><br/>" + str(self.eta_max), styNormal)
+            eta_max = Paragraph("<b>Eta' massima</b><br/>" + _esc(self.eta_max), styNormal)
         if str(self.orientamento_azimut) == "None" or None:
             orientamento_azimut = Paragraph("<b>Orientamento azimut</b><br/>", styNormal)
         else:
-            orientamento_azimut = Paragraph("<b>Orientamento azimut</b><br/>" + str(self.orientamento_azimut), styNormal)
+            orientamento_azimut = Paragraph("<b>Orientamento azimut</b><br/>" + _esc(self.orientamento_azimut), styNormal)
         if str(self.lunghezza_scheletro) == "None" or None:
             lunghezza_scheletro = Paragraph("<b>Lunghezza scheletro</b><br/>", styNormal)
         else:
-            lunghezza_scheletro = Paragraph("<b>Lunghezza scheletro</b><br/>" + str(self.lunghezza_scheletro), styNormal)
+            lunghezza_scheletro = Paragraph("<b>Lunghezza scheletro</b><br/>" + _esc(self.lunghezza_scheletro), styNormal)
         
         
         
-        classi_eta_string = str(self.classi_eta).replace("<", "&lt;")
+        classi_eta_string = _esc(self.classi_eta)
         # classi_eta = Paragraph(classi_eta_string, styNormal)
         classi_eta = Paragraph("<b>Classi di eta'</b><br/>" + classi_eta_string, styNormal)
 
         # 4 row
         osservazioni = ''
         try:
-            osservazioni = Paragraph("<b>Osservazioni</b><br/>" + str(self.osservazioni), styDescrizione)
+            osservazioni = Paragraph("<b>Osservazioni</b><br/>" + _esc(self.osservazioni), styDescrizione)
         except:
             pass
 
             # 12 row
-        data_schedatura = Paragraph("<b>Data schedatura</b><br/>" + self.data_schedatura, styNormal)
-        schedatore = Paragraph("<b>Schedatore</b><br/>" + self.schedatore, styNormal)
-        sigla_struttura = Paragraph("<b>Sigla struttura</b><br/>" + self.sigla_struttura, styNormal)
-        nr_struttura = Paragraph("<b>N° Struttura</b><br/>" + self.nr_struttura, styNormal)
-        completo = Paragraph("<b>Completo</b><br/>" + self.completo, styNormal)
-        disturbato = Paragraph("<b>Disturbato</b><br/>" + self.disturbato, styNormal)
-        connessione = Paragraph("<b>In connessione</b><br/>" + self.connessione, styNormal)
-        lunghezza_scheletro = Paragraph("<b>Lunghezza scheletro</b><br/>" + self.lunghezza_scheletro, styNormal)
-        posizione_scheletro = Paragraph("<b>Posizione scheletro</b><br/>" + self.posizione_scheletro, styNormal)
-        posizione_cranio = Paragraph("<b>Posizione cranio</b><br/>" + self.posizione_cranio, styNormal)
-        posizione_arti_sup = Paragraph("<b>Posizione arti superiori</b><br/>" + self.posizione_arti_sup, styNormal)
-        posizione_arti_inf = Paragraph("<b>Posizione arti inferiori</b><br/>" + self.posizione_arti_inf, styNormal)
-        orientamento_asse = Paragraph("<b>Orientamento asse</b><br/>" + self.orientamento_asse, styNormal)
-        orientamento_azimut = Paragraph("<b>Orientamento azimut</b><br/>" + self.orientamento_azimut, styNormal)
+        data_schedatura = Paragraph("<b>Data schedatura</b><br/>" + _esc(self.data_schedatura), styNormal)
+        schedatore = Paragraph("<b>Schedatore</b><br/>" + _esc(self.schedatore), styNormal)
+        sigla_struttura = Paragraph("<b>Sigla struttura</b><br/>" + _esc(self.sigla_struttura), styNormal)
+        nr_struttura = Paragraph("<b>N° Struttura</b><br/>" + _esc(self.nr_struttura), styNormal)
+        completo = Paragraph("<b>Completo</b><br/>" + _esc(self.completo), styNormal)
+        disturbato = Paragraph("<b>Disturbato</b><br/>" + _esc(self.disturbato), styNormal)
+        connessione = Paragraph("<b>In connessione</b><br/>" + _esc(self.connessione), styNormal)
+        lunghezza_scheletro = Paragraph("<b>Lunghezza scheletro</b><br/>" + _esc(self.lunghezza_scheletro), styNormal)
+        posizione_scheletro = Paragraph("<b>Posizione scheletro</b><br/>" + _esc(self.posizione_scheletro), styNormal)
+        posizione_cranio = Paragraph("<b>Posizione cranio</b><br/>" + _esc(self.posizione_cranio), styNormal)
+        posizione_arti_sup = Paragraph("<b>Posizione arti superiori</b><br/>" + _esc(self.posizione_arti_sup), styNormal)
+        posizione_arti_inf = Paragraph("<b>Posizione arti inferiori</b><br/>" + _esc(self.posizione_arti_inf), styNormal)
+        orientamento_asse = Paragraph("<b>Orientamento asse</b><br/>" + _esc(self.orientamento_asse), styNormal)
+        orientamento_azimut = Paragraph("<b>Orientamento azimut</b><br/>" + _esc(self.orientamento_azimut), styNormal)
         
         
         
@@ -527,39 +549,39 @@ class single_Individui_pdf_sheet(object):
         logo.drawWidth = 1.5 * inch
 
         # 1 row
-        sito = Paragraph("<b>Ausgrabungsstätte</b><br/>" + str(self.sito), styNormal)
-        area = Paragraph("<b>Areal</b><br/>" + str(self.area), styNormal)
-        us = Paragraph("<b>SE</b><br/>" + str(self.us), styNormal)
-        nr_inventario = Paragraph("<b>N° Individuel</b><br/>" + str(self.nr_individuo), styNormal)
+        sito = Paragraph("<b>Ausgrabungsstätte</b><br/>" + _esc(self.sito), styNormal)
+        area = Paragraph("<b>Areal</b><br/>" + _esc(self.area), styNormal)
+        us = Paragraph("<b>SE</b><br/>" + _esc(self.us), styNormal)
+        nr_inventario = Paragraph("<b>N° Individuel</b><br/>" + _esc(self.nr_individuo), styNormal)
 
         # 2 row
-        sesso = Paragraph("<b>Sesso</b><br/>" + self.sesso, styNormal)
+        sesso = Paragraph("<b>Sesso</b><br/>" + _esc(self.sesso), styNormal)
 
         if str(self.eta_min) == "None":
             eta_min = Paragraph("<b>Schätzung des Todesalters  min</b><br/>", styNormal)
         else:
-            eta_min = Paragraph("<b>Schätzung des Todesalters  min</b><br/>" + str(self.eta_min), styNormal)
+            eta_min = Paragraph("<b>Schätzung des Todesalters  min</b><br/>" + _esc(self.eta_min), styNormal)
 
         if str(self.eta_max) == "None":
             eta_max = Paragraph("<b>Schätzung des Todesalters  max</b><br/>", styNormal)
         else:
-            eta_max = Paragraph("<b>Schätzung des Todesalters max</b><br/>" + str(self.eta_max), styNormal)
+            eta_max = Paragraph("<b>Schätzung des Todesalters max</b><br/>" + _esc(self.eta_max), styNormal)
 
             # 3 row
-        classi_eta_string = str(self.classi_eta).replace("<", "&lt;")
+        classi_eta_string = _esc(self.classi_eta)
         # classi_eta = Paragraph(classi_eta_string, styNormal)
         classi_eta = Paragraph("<b>Altersklassen</b><br/>" + classi_eta_string, styNormal)
 
         # 4 row
         osservazioni = ''
         try:
-            osservazioni = Paragraph("<b>Beobachtungen</b><br/>" + str(self.osservazioni), styDescrizione)
+            osservazioni = Paragraph("<b>Beobachtungen</b><br/>" + _esc(self.osservazioni), styDescrizione)
         except:
             pass
 
             # 12 row
-        data_schedatura = Paragraph("<b>Datum</b><br/>" + self.data_schedatura, styNormal)
-        schedatore = Paragraph("<b>Physikalische Daten</b><br/>" + self.schedatore, styNormal)
+        data_schedatura = Paragraph("<b>Datum</b><br/>" + _esc(self.data_schedatura), styNormal)
+        schedatore = Paragraph("<b>Physikalische Daten</b><br/>" + _esc(self.schedatore), styNormal)
 
         # schema
         cell_schema = [  # 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 rows
@@ -611,7 +633,24 @@ class single_Individui_pdf_sheet(object):
         t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
 
         return t
-    def create_sheet_en(self):
+    #: labels of the English individual sheet and of the Polish one, which
+    #: uses the same layout (14 Dec 2026; Polish printed English before)
+    SHEET_LABELS = {
+        'en': {"title": "INDIVIDUAL FORM", "site": "Site", "area": "Area", "su": "SU",
+               "individual": "Individual Nr.", "sex": "Sex", "age_min": "Age min",
+               "age_max": "Age max", "age_class": "Age class", "notes": "Notes",
+               "date": "Date", "filler": "Filler"},
+        'pl': {"title": "KARTA OSOBNIKA", "site": "Stanowisko", "area": "Obszar", "su": "JS",
+               "individual": "Nr osobnika", "sex": "Płeć", "age_min": "Wiek min.",
+               "age_max": "Wiek maks.", "age_class": "Klasa wieku", "notes": "Uwagi",
+               "date": "Data", "filler": "Autor karty"},
+    }
+
+    def create_sheet_pl(self):
+        return self.create_sheet_en('pl')
+
+    def create_sheet_en(self, lang='en'):
+        L = self.SHEET_LABELS[lang]
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
@@ -642,7 +681,7 @@ class single_Individui_pdf_sheet(object):
         self.osservazioni = data[11]
         """
         # 0 row
-        intestazione = Paragraph("<b>INDIVIDUAL FORM<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
+        intestazione = Paragraph("<b>" + L["title"] + "<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
         # intestazione2 = Paragraph("<b>pyArchInit</b>", styNormal)
 
         home = os.environ['PYARCHINIT_HOME']
@@ -663,39 +702,39 @@ class single_Individui_pdf_sheet(object):
         logo.drawWidth = 1.5 * inch
 
         # 1 row
-        sito = Paragraph("<b>Site</b><br/>" + str(self.sito), styNormal)
-        area = Paragraph("<b>Area</b><br/>" + str(self.area), styNormal)
-        us = Paragraph("<b>SU</b><br/>" + str(self.us), styNormal)
-        nr_inventario = Paragraph("<b>Individual Nr.</b><br/>" + str(self.nr_individuo), styNormal)
+        sito = Paragraph("<b>%s</b><br/>" % L["site"] + _esc(self.sito), styNormal)
+        area = Paragraph("<b>%s</b><br/>" % L["area"] + _esc(self.area), styNormal)
+        us = Paragraph("<b>%s</b><br/>" % L["su"] + _esc(self.us), styNormal)
+        nr_inventario = Paragraph("<b>%s</b><br/>" % L["individual"] + _esc(self.nr_individuo), styNormal)
 
         # 2 row
-        sesso = Paragraph("<b>Sex</b><br/>" + self.sesso, styNormal)
+        sesso = Paragraph("<b>%s</b><br/>" % L["sex"] + _esc(self.sesso), styNormal)
 
         if str(self.eta_min) == "None":
-            eta_min = Paragraph("<b>Age min</b><br/>", styNormal)
+            eta_min = Paragraph("<b>%s</b><br/>" % L["age_min"], styNormal)
         else:
-            eta_min = Paragraph("<b>Age min</b><br/>" + str(self.eta_min), styNormal)
+            eta_min = Paragraph("<b>%s</b><br/>" % L["age_min"] + _esc(self.eta_min), styNormal)
 
         if str(self.eta_max) == "None":
-            eta_max = Paragraph("<b>Age max</b><br/>", styNormal)
+            eta_max = Paragraph("<b>%s</b><br/>" % L["age_max"], styNormal)
         else:
-            eta_max = Paragraph("<b>Age max</b><br/>" + str(self.eta_max), styNormal)
+            eta_max = Paragraph("<b>%s</b><br/>" % L["age_max"] + _esc(self.eta_max), styNormal)
 
             # 3 row
-        classi_eta_string = str(self.classi_eta).replace("<", "&lt;")
+        classi_eta_string = _esc(self.classi_eta)
         # classi_eta = Paragraph(classi_eta_string, styNormal)
-        classi_eta = Paragraph("<b>Age class</b><br/>" + classi_eta_string, styNormal)
+        classi_eta = Paragraph("<b>%s</b><br/>" % L["age_class"] + classi_eta_string, styNormal)
 
         # 4 row
         osservazioni = ''
         try:
-            osservazioni = Paragraph("<b>Notes</b><br/>" + str(self.osservazioni), styDescrizione)
+            osservazioni = Paragraph("<b>%s</b><br/>" % L["notes"] + _esc(self.osservazioni), styDescrizione)
         except:
             pass
 
             # 12 row
-        data_schedatura = Paragraph("<b>Date</b><br/>" + self.data_schedatura, styNormal)
-        schedatore = Paragraph("<b>Filler</b><br/>" + self.schedatore, styNormal)
+        data_schedatura = Paragraph("<b>%s</b><br/>" % L["date"] + _esc(self.data_schedatura), styNormal)
+        schedatore = Paragraph("<b>%s</b><br/>" % L["filler"] + _esc(self.schedatore), styNormal)
 
         # schema
         cell_schema = [  # 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 rows
@@ -779,17 +818,22 @@ class generate_pdf(object):
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_Individuisheet)
         f.close()
-    def build_Individui_sheets_en(self, records):
+    def build_Individui_sheets_pl(self, records):
+        return self.build_Individui_sheets_en(records, 'pl')
+
+    def build_Individui_sheets_en(self, records, lang='en'):
         elements = []
         for i in range(len(records)):
             single_individui_sheet = single_Individui_pdf_sheet(records[i])
-            elements.append(single_individui_sheet.create_sheet_en())
+            elements.append(single_individui_sheet.create_sheet_en(lang))
             elements.append(PageBreak())
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'Individual_form.pdf')
+        name = {'en': 'Individual_form.pdf', 'pl': 'Karta_osobnika.pdf'}[lang]
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
         doc.build(elements, canvasmaker=NumberedCanvas_Individuisheet)
-        f.close()   
+        f.close()
+
     def build_index_individui(self, records, sito):
         home = os.environ['PYARCHINIT_HOME']
 
@@ -817,7 +861,7 @@ class generate_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>ELENCO INDIVIDUI</b><br/><b>Scavo: %s</b>" % (sito), styH1))
+        lst.append(Paragraph("<b>ELENCO INDIVIDUI</b><br/><b>Scavo: %s</b>" % (_esc(sito)), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -868,7 +912,7 @@ class generate_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>LISTE INDIVIDUEL</b><br/><b>Ausgrabungsstätte: %s, Datum: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph("<b>LISTE INDIVIDUEL</b><br/><b>Ausgrabungsstätte: %s, Datum: %s</b>" % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -891,7 +935,17 @@ class generate_pdf(object):
         doc.build(lst, canvasmaker=NumberedCanvas_Individuiindex)
 
         f.close()
-    def build_index_individui_en(self, records, sito):
+    #: heading and file name of the English list and of the Polish one
+    _INDEX_TEXT = {
+        'en': ("<b>INDIVIDUAL LIST</b><br/><b>Site: %s, Date: %s</b>", 'individual_list.pdf'),
+        'pl': ("<b>WYKAZ OSOBNIKÓW</b><br/><b>Stanowisko: %s, Data: %s</b>", 'Wykaz_osobnikow.pdf'),
+    }
+
+    def build_index_individui_pl(self, records, sito):
+        return self.build_index_individui_en(records, sito, 'pl')
+
+    def build_index_individui_en(self, records, sito, lang='en'):
+        heading, file_name = self._INDEX_TEXT[lang]
         home = os.environ['PYARCHINIT_HOME']
 
         conn = Connection()
@@ -919,12 +973,12 @@ class generate_pdf(object):
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph("<b>INDIVIDUAL LIST</b><br/><b>Site: %s, Date: %s</b>" % (sito, data), styH1))
+        lst.append(Paragraph(heading % (escape(str(sito), quote=False), data), styH1))
 
         table_data = []
         for i in range(len(records)):
             exp_index = Individui_index_pdf_sheet(records[i])
-            table_data.append(exp_index.getTable_en())
+            table_data.append(exp_index.getTable_en(lang))
 
         styles = exp_index.makeStyles()
         colWidths = [60, 60, 60, 60, 60, 250]
@@ -935,7 +989,7 @@ class generate_pdf(object):
         lst.append(table_data_formatted)
         # lst.append(Spacer(0,2))
 
-        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'individual_list.pdf')
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, file_name)
         f = open(filename, "wb")
 
         doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
@@ -945,9 +999,9 @@ class generate_pdf(object):
 
     # One entry point per export, for every UI language (14 Dec 2026):
     # before, only Italian worked (en/de called the SU export with the
-    # wrong records, the others did nothing). it/de/en layouts; English
-    # for the other languages.
-    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en'}
+    # wrong records, the others did nothing). it/de/en layouts, Polish
+    # labels on the English one; English for the other languages.
+    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl'}
 
     def _suffix(self, lang):
         return self._LANG_SUFFIX.get(str(lang or 'en')[:2].lower(), '_en')

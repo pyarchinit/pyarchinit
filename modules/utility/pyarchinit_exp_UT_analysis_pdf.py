@@ -584,7 +584,9 @@ def format_factor_list(contributions, factor_labels, lang='IT'):
     for factor_key, data in sorted_factors[:3]:  # Top 3 factors
         factor_name = factor_labels.get(factor_key, factor_key.replace('_', ' ').title())
         contribution = data.get('contribution', 0)
-        lines.append(f"• {factor_name}: {contribution:.1f} punti")
+        # 'points' exists for Polish only; the others keep «punti»
+        points = get_labels(lang).get('score_levels', {}).get('points', 'punti')
+        lines.append(f"• {factor_name}: {contribution:.1f} {points}")
 
     return '\n'.join(lines)
 
@@ -771,8 +773,10 @@ def _create_identification_section(labels, record_data):
     data = [
         [pdf_labels.get('project', 'Project') + ':', str(record_data.get('progetto', 'N/A')),
          pdf_labels.get('ut_number', 'UT No.') + ':', str(record_data.get('nr_ut', 'N/A'))],
-        ['Comune:', str(record_data.get('comune', 'N/A')),
-         'Provincia:', str(record_data.get('provincia', 'N/A'))],
+        # 'municipality'/'province' exist for Polish only; the other
+        # languages keep the Italian words they always printed
+        [pdf_labels.get('municipality', 'Comune') + ':', str(record_data.get('comune', 'N/A')),
+         pdf_labels.get('province', 'Provincia') + ':', str(record_data.get('provincia', 'N/A'))],
     ]
 
     # Add definition if available
@@ -842,7 +846,7 @@ def _create_score_section_enhanced(title, result, color, labels, score_type,
     factor_labels = labels.get(f'{score_type}_factors', {})
 
     factor_data = [[
-        'Fattore' if lang == 'IT' else 'Factor',
+        score_labels.get('factor', 'Fattore' if lang == 'IT' else 'Factor'),
         score_labels.get('score', 'Score'),
         score_labels.get('weight', 'Weight'),
         score_labels.get('contribution', 'Contribution')
@@ -1011,17 +1015,17 @@ def _create_methodology_section(labels, section_style, body_style):
 
     potential_intro = methodology.get('potential_intro', '')
     if potential_intro:
-        elements.append(Paragraph(f"<b>Potenziale:</b> {potential_intro}", body_style))
+        elements.append(Paragraph(f"<b>{methodology.get('potential_label', 'Potenziale')}:</b> {potential_intro}", body_style))
 
     risk_intro = methodology.get('risk_intro', '')
     if risk_intro:
-        elements.append(Paragraph(f"<b>Rischio:</b> {risk_intro}", body_style))
+        elements.append(Paragraph(f"<b>{methodology.get('risk_label', 'Rischio')}:</b> {risk_intro}", body_style))
 
     data_note = methodology.get('data_quality_note', '')
     if data_note:
         elements.append(Spacer(1, 0.2 * cm))
         note_style = ParagraphStyle('Note', parent=body_style, fontSize=8, textColor=colors.grey)
-        elements.append(Paragraph(f"<i>Nota: {data_note}</i>", note_style))
+        elements.append(Paragraph(f"<i>{methodology.get('note_label', 'Nota')}: {data_note}</i>", note_style))
 
     return KeepTogether(elements)
 
@@ -1056,7 +1060,7 @@ def _create_footer(labels):
     pdf_labels = labels.get('pdf', {})
     generated_text = f"{pdf_labels.get('generated_on', 'Generated on')}: {datetime.now().strftime('%Y-%m-%d %H:%M')}"
 
-    footer_data = [[generated_text, 'PyArchInit - UT Analysis Module']]
+    footer_data = [[generated_text, pdf_labels.get('footer', 'PyArchInit - UT Analysis Module')]]
 
     footer_table = Table(footer_data, colWidths=[USABLE_WIDTH * 0.5, USABLE_WIDTH * 0.5])
     footer_table.setStyle(TableStyle([

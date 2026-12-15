@@ -5,6 +5,29 @@
 
 ---
 
+## [feat] - 2026-12-15 — Etichette polacche in tutti i PDF e correzioni d'impaginazione — 5.25.2-alpha
+
+#### Added / Aggiunto
+- **Etichette polacche** nelle schede e negli elenchi che in polacco usavano ancora l'inglese: scheda US (stratigrafica e muraria, ~100 voci, rapporti in polacco, JS/JSM, allegato rapporti), elenco US, elenchi foto con e senza miniature, Individui (scheda, elenco), Periodizzazione (scheda, elenco), Campioni (scheda, elenco, elenco casse, etichette casse), Documentazione (scheda, elenco), Inventario lapidei (scheda, bibliografia «Autor/Rok/Tytuł/Str./Ryc.»), Reperti (scheda, che prima era inglese, elenco reperti, elenco casse, elenchi foto), report di analisi UT (`ut_labels.py` PL e testi fissi).
+- Un solo impaginato per inglese e polacco, con le etichette da tabelle per lingua (`_SU_SHEET_PL`, `CAMP_LABELS`, `DOC_LABELS`, `INVLAP_LABELS`, `FINDS_LABELS`, …): i PDF inglesi restano identici nel testo (verificato con pdftotext prima/dopo). Nomi file polacchi in ASCII (`Karta_JS_…`, `Wykaz_JS_…`, `Karta_probki.pdf`, `Wykaz_zabytkow.pdf`…).
+
+#### Fixed / Corretto
+- Elenco foto senza miniature: una unità `JSM` usciva come «JS». Reperti: una miniatura indicizzata ma mancante sul disco mandava in errore la scheda.
+- **Testi con «<» o «&»** (es. «strato <limo> & sabbia») in schede ed elenchi US, foto, Individui, Periodizzazione, Campioni, Documentazione e Reperti, in tutte le lingue: sparivano o, con un «<» non chiuso, bloccavano la stampa («paraparser: unclosed tags»). Ora i valori del DB sono protetti (`_esc`), il grassetto del numero di cassa resta.
+- **Esportazione US parziale**: una scheda con dati problematici apriva una finestra, fermava l'esportazione a metà e la scheda diceva comunque «Esportazione completata». Ora si salta solo il record difettoso, gli altri escono, e `tabs/US_USM.py` dice in 11 lingue quale parte non è riuscita e quali US mancano (`_pdf_export_report`).
+- **Scheda reperti**: righe ad altezza fissa, il testo lungo usciva dalle caselle e si sovrapponeva; con descrizioni molto lunghe l'esportazione falliva (`LayoutError`). Ora le righe crescono col contenuto e le celle più alte di una pagina continuano nelle righe sotto. Una scheda normale in inglese torna su una pagina (prima due). Tedesco: la bibliografia apriva `<b>` senza chiuderlo e la scheda andava in errore; inglese: riferimenti bibliografici su righe separate.
+- **Elenchi casse** (Reperti e Campioni): la prima colonna da 15–20 pt spezzava «N.» e il numero lettera per lettera; ora 45–60 pt. In polacco l'elenco casse dei campioni scrive «Obszar/JS» invece di «Area/SU».
+- **Documentazione in inglese e tedesco**: usava la scheda e l'elenco con le etichette italiane; ora etichette proprie (`DOC_LABELS['de']`, «Draughtsman»); nome file tedesco «Dodumentation_formular.pdf» → «Dokumentation_formular.pdf», elenco «liste_dokumentation.pdf».
+- **Elenco periodizzazione in inglese e tedesco**: la cronologia iniziale/finale compariva solo quando era vuota (condizione invertita); etichetta inglese «Start chronology» con tag rotto.
+
+#### Known / Noto
+- L'arabo resta con etichette inglesi: servirebbero un font arabo e le librerie `arabic_reshaper`/`python-bidi` (non presenti in QGIS) per la scrittura da destra a sinistra.
+
+#### Verified / Verificato
+- Ogni PDF polacco: nessuna etichetta inglese rimasta, «Zażółć gęślą jaźń ĄĆĘŁŃÓŚŹŻ» presente, Cambria incorporato; schede guardate come immagine (etichette dentro le caselle). Correzioni guardate come immagine (scheda reperti normale e con 1800 parole/90 elementi in it/de/en/pl, elenchi casse, Documentazione); testo dei PDF inglesi e italiani di record normali identico prima/dopo (salvo le correzioni sopra). Test: `test_pdf_languages_groupA.py` 100, `groupB` 106; suite 2996 passati.
+
+---
+
 ## [fix] - 2026-12-14 — PDF ed elenchi in tutte le lingue — 5.25.1-alpha
 
 #### Fixed / Corretto

@@ -196,6 +196,83 @@ def _save_other_locations_logic(widget, current_attivita):
     return json.dumps(selected, ensure_ascii=False)
 
 
+# ---------------------------------------------------------------------------
+# SU PDF export: an honest message per part (15 Dec 2026). Before, a sheet
+# that raised part-way left the records after it out of the PDF and the form
+# still said «export finished». Self-contained (no imports) so the tests can
+# source-extract it like the yE-F helpers above.
+# ---------------------------------------------------------------------------
+#: per language: names of the 4 parts (sheets, list, photo list, photo list
+#: without thumbnails), message when a part failed, when records were left out.
+_PDF_EXPORT_PROBLEMS = {
+    'it': (("Schede US", "Elenco US", "Elenco foto", "Elenco foto senza thumbnail"),
+           "Esportazione NON riuscita: {part}.\n{error}",
+           "Esportazione incompleta: {part}. {n} record su {total} non esportati:\n{records}"),
+    'en': (("SU forms", "SU list", "Photo list", "Photo list without thumbnails"),
+           "Export FAILED: {part}.\n{error}",
+           "Export incomplete: {part}. {n} of {total} records were not exported:\n{records}"),
+    'de': (("SE-Formulare", "SE-Liste", "Fotoliste", "Fotoliste ohne Miniaturansichten"),
+           "Export FEHLGESCHLAGEN: {part}.\n{error}",
+           "Export unvollständig: {part}. {n} von {total} Datensätzen wurden nicht exportiert:\n{records}"),
+    'fr': (("Fiches US", "Liste US", "Liste des photos", "Liste des photos sans vignettes"),
+           "ÉCHEC de l'exportation : {part}.\n{error}",
+           "Exportation incomplète : {part}. {n} enregistrement(s) sur {total} non exporté(s) :\n{records}"),
+    'es': (("Fichas UE", "Lista UE", "Lista de fotos", "Lista de fotos sin miniaturas"),
+           "La exportación ha FALLADO: {part}.\n{error}",
+           "Exportación incompleta: {part}. {n} de {total} registros no se han exportado:\n{records}"),
+    'ca': (("Fitxes UE", "Llista UE", "Llista de fotos", "Llista de fotos sense miniatures"),
+           "L'exportació ha FALLAT: {part}.\n{error}",
+           "Exportació incompleta: {part}. {n} de {total} registres no s'han exportat:\n{records}"),
+    'ro': (("Fișe US", "Listă US", "Listă fotografii", "Listă fotografii fără miniaturi"),
+           "Exportul a EȘUAT: {part}.\n{error}",
+           "Export incomplet: {part}. {n} din {total} înregistrări nu au fost exportate:\n{records}"),
+    'pt': (("Fichas UE", "Lista UE", "Lista de fotografias", "Lista de fotografias sem miniaturas"),
+           "A exportação FALHOU: {part}.\n{error}",
+           "Exportação incompleta: {part}. {n} de {total} registos não foram exportados:\n{records}"),
+    'el': (("Δελτία ΣΜ", "Κατάλογος ΣΜ", "Κατάλογος φωτογραφιών", "Κατάλογος φωτογραφιών χωρίς μικρογραφίες"),
+           "Η εξαγωγή ΑΠΕΤΥΧΕ: {part}.\n{error}",
+           "Η εξαγωγή δεν ολοκληρώθηκε πλήρως: {part}. {n} από {total} εγγραφές δεν εξήχθησαν:\n{records}"),
+    'ar': (("بطاقات الوحدات الطبقية", "قائمة الوحدات الطبقية", "قائمة الصور", "قائمة الصور بدون صور مصغرة"),
+           "فشل التصدير: {part}.\n{error}",
+           "التصدير غير مكتمل: {part}. لم يتم تصدير {n} من أصل {total} سجلات:\n{records}"),
+    'pl': (("Karty JS", "Wykaz JS", "Wykaz zdjęć", "Wykaz zdjęć bez miniatur"),
+           "Eksport NIE powiódł się: {part}.\n{error}",
+           "Eksport niekompletny: {part}. Nie wyeksportowano {n} z {total} rekordów:\n{records}"),
+}
+
+
+def _pdf_export_report(lang, part, done, error=None, skipped=(), total=0, shown=10):
+    """``(ok, text)`` for one part (0-3) of the SU PDF export.
+
+    *done* (the existing «export finished» text) only when nothing went
+    wrong; the failure text when *error* was raised or every record was
+    left out; the «incomplete» text, with the records left out (dicts
+    unit/us/area/error from ``generate_US_pdf.skipped_records``), when some were.
+    """
+    names, failed, partial = _PDF_EXPORT_PROBLEMS.get(str(lang or 'en')[:2].lower(),
+                                                      _PDF_EXPORT_PROBLEMS['en'])
+    name = names[part]
+    skipped = list(skipped or ())
+
+    def line(rec):
+        unit = ' '.join(str(rec.get(k) or '') for k in ('unit', 'us')).strip()
+        if rec.get('area'):
+            unit += ' (%s)' % rec['area']
+        return ('%s: %s' % (unit, rec.get('error', '')) if unit else str(rec.get('error', ''))).strip()
+
+    if error is not None:
+        return False, failed.format(part=name, error='%s: %s' % (type(error).__name__, error))
+    if skipped:
+        lines = [line(r) for r in skipped[:shown]]
+        if len(skipped) > shown:
+            lines.append('… (+%d)' % (len(skipped) - shown))
+        if total and len(skipped) >= total:
+            return False, failed.format(part=name, error='\n'.join(lines))
+        return False, partial.format(part=name, n=len(skipped), total=total or len(skipped),
+                                     records='\n'.join(lines))
+    return True, done
+
+
 MAIN_DIALOG_CLASS, _ = loadUiType(
     os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'US_USM.ui'))
 
@@ -20536,24 +20613,35 @@ DATABASE SCHEMA KNOWLEDGE:
             self._PDF_MESSAGES.get(lang, self._PDF_MESSAGES['en'])
         pdf = generate_US_pdf()
 
-        def export(build, data_list, done, missing):
+        def export(part, build, records, done, missing):
+            # «done» only when the whole part worked: a part that raised, or
+            # whose sheets left records out (pdf.skipped_records), says so
+            # and names the part and the records (15 Dec 2026).
             try:
-                if data_list:
-                    build(data_list)
-                    QMessageBox.information(self, 'Ok', done, QMessageBox.StandardButton.Ok)
-                else:
+                data_list = records()
+                if not data_list:
                     QMessageBox.warning(self, warn, missing, QMessageBox.StandardButton.Ok)
+                    return
+                pdf.skipped_records = []
+                build(data_list)
+                ok, text = _pdf_export_report(lang, part, done, skipped=pdf.skipped_records,
+                                              total=len(data_list))
             except Exception as e:  # noqa: BLE001 — shown to the user, never silent
-                QMessageBox.warning(self, warn, str(e), QMessageBox.StandardButton.Ok)
+                ok, text = _pdf_export_report(lang, part, done, error=e)
+            if ok:
+                QMessageBox.information(self, 'Ok', text, QMessageBox.StandardButton.Ok)
+            else:
+                QMessageBox.warning(self, warn, text, QMessageBox.StandardButton.Ok)
 
         if self.checkBox_s_us.isChecked():
-            export(lambda d: pdf.build_US_sheets_lang(d, lang), self.generate_list_pdf(), done_sheets, empty)
+            export(0, lambda d: pdf.build_US_sheets_lang(d, lang), self.generate_list_pdf, done_sheets, empty)
         if self.checkBox_e_us.isChecked():
-            export(lambda d: pdf.build_index_US_lang(d, d[0][0], lang), self.generate_list_pdf(), done_list, empty)
+            export(1, lambda d: pdf.build_index_US_lang(d, d[0][0], lang), self.generate_list_pdf, done_list, empty)
         if self.checkBox_e_foto_t.isChecked():
-            export(lambda d: pdf.build_index_Foto_lang(d, d[0][0], lang), self.generate_list_foto(), done_foto, no_foto)
+            export(2, lambda d: pdf.build_index_Foto_lang(d, d[0][0], lang), self.generate_list_foto, done_foto, no_foto)
         if self.checkBox_e_foto.isChecked():
-            export(lambda d: pdf.build_index_Foto_2_lang(d, d[0][0], lang), self.generate_list_foto(), done_foto2, no_foto)
+            export(3, lambda d: pdf.build_index_Foto_2_lang(d, d[0][0], lang), self.generate_list_foto, done_foto2,
+                   no_foto)
 
     def setPathpdf(self):
         s = QgsSettings()

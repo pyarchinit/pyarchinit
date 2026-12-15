@@ -188,6 +188,176 @@ def test_samples_documentation_and_stone_finds(home, monkeypatch, lang):
         assert _uses_cambria(files)
 
 
+# --------------------------------------------------------------------------- Polish labels (14 Dec 2026)
+# Samples, documentation, stone finds and the finds lists used to fall back to
+# the English PDFs in Polish; now the English layout reads its labels from a
+# dict with an 'en' and a 'pl' entry, so both share one layout.
+def _pdf_text(path):
+    import shutil
+    import subprocess
+    if not shutil.which("pdftotext"):
+        return None
+    return subprocess.run(["pdftotext", "-q", str(path), "-"], capture_output=True,
+                          text=True, check=False).stdout
+
+
+def _polish_exports(home, monkeypatch):
+    out = str(home / "pyarchinit_PDF_folder")
+    ca = _module("pyarchinit_exp_Campsheet_pdf", monkeypatch)
+    do = _module("pyarchinit_exp_Documentazionesheet_pdf", monkeypatch)
+    il = _module("pyarchinit_exp_Invlapsheet_pdf", monkeypatch)
+    fi = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    g = ca.generate_campioni_pdf()
+    g.PDF_path = out
+    calls = [(g.build_Champ_sheets_pl, (SAMPLES,), "Karta_probki.pdf"),
+             (g.build_index_Campioni_pl, (SAMPLES, PLT), "Wykaz_probek.pdf"),
+             (g.build_index_Casse_pl, (BOXES, PLT), "Wykaz_skrzynek_probek.pdf"),
+             (g.build_box_labels_Campioni_pl, (BOXES, PLT), "Etykiety_skrzynek_probek.pdf")]
+    g = do.generate_documentazione_pdf()
+    g.PDF_path = out
+    calls += [(g.build_Documentazione_sheets_pl, (DOCS,), "Karta_dokumentacji.pdf"),
+              (g.build_index_Documentazione_pl, (DOCS, PLT), "Wykaz_dokumentacji.pdf")]
+    g = il.generate_reperti_pdf()
+    g.PDF_path = out
+    calls += [(g.build_Invlap_sheets_pl, (STONES,), "Karta_zabytkow_kamiennych.pdf")]
+    g = fi.generate_reperti_pdf()
+    g.PDF_path = out
+    calls += [(g.build_Finds_sheets_pl, (FINDS,), "Karta_Zabytkow.pdf"),
+              (g.build_index_Finds_pl, (FINDS, PLT), "Wykaz_zabytkow.pdf"),
+              (g.build_index_Casse_pl, (BOXES, PLT), "Wykaz_skrzynek.pdf"),
+              (g.build_index_Foto_pl, (PHOTOS, PLT), "Wykaz_zabytkow_miniatury_"),
+              (g.build_index_Foto_2_pl, (INVENTORY, PLT), "Wykaz_inwentarzowy_")]
+    return calls
+
+
+# a few labels of each Polish export, and English ones that must be gone
+_PL_WORDS = {
+    "Karta_probki.pdf": ("Karta próbki", "Rodzaj próbki", "Nr inwentarza zabytku", "Miejsce przechowywania"),
+    "Wykaz_probek.pdf": ("WYKAZ PRÓBEK", "Nr próbki", "Nr skrzynki"),
+    "Wykaz_skrzynek_probek.pdf": ("WYKAZ SKRZYNEK Z PRÓBKAMI", "Nr inw./Rodzaj próbki", "JS(struktura)"),
+    "Etykiety_skrzynek_probek.pdf": ("Skrzynka nr", "Wykaz JS/(struktura)", "Wykaz nr inw./rodzaj próbki"),
+    "Karta_dokumentacji.pdf": ("KARTA DOKUMENTACJI", "Nazwa dokumentacji", "Rysownik", "Skala"),
+    "Wykaz_dokumentacji.pdf": ("WYKAZ DOKUMENTACJI", "Źródło", "Rysownik", "Uwagi"),
+    "Karta_zabytkow_kamiennych.pdf": ("KAMIENNYCH", "Umiejscowienie", "D (łoże dolne)", "Szerokość",
+                                      "Obróbka i stan zachowania", "Autor karty",
+                                      "Autor: %s, Rok: 1999, Tytuł: Tytuł, Str.: 3, Ryc.: 1" % PLT),
+    "Karta_Zabytkow.pdf": ("KARTA ZABYTKU", "Nr zabytku", "Klasa materiału", "Elementy zabytku",
+                           "Odniesienia bibliograficzne", "Pomiary", "Umyty"),
+    "Wykaz_zabytkow.pdf": ("WYKAZ ZABYTKÓW", "Rodzaj zabytku", "ID rysunku"),
+    "Wykaz_skrzynek.pdf": ("WYKAZ SKRZYNEK", "Nr inw. / rodzaj materiału"),
+    "Wykaz_zabytkow_miniatury_": ("WYKAZ INWENTARZOWY ZABYTKÓW", "Rodzaj pojemnika", "Brak w bazie danych"),
+    "Wykaz_inwentarzowy_": ("WYKAZ INWENTARZOWY", "Miejsce", "Zinwent."),
+}
+_EN_WORDS = ("Site", "Sample", "Box", "Place of conservation", "Documentation", "Draftman", "Description",
+             "Year", "Title", "Bibliography", "Material", "Container", "Washed", "Whashed", "Inventor",
+             "Photo ID", "Drawing ID", "Artefact", "Filing", "Thikness", "Lenght", "Filler", "Comparision",
+             "Lavorazione", "Diagnostico", "Immagine")
+
+
+def test_polish_exports_have_polish_labels(home, monkeypatch):
+    for build, args, name in _polish_exports(home, monkeypatch):
+        build(*args)
+        found = [f for f in Path(home / "pyarchinit_PDF_folder").glob("*.pdf") if f.name.startswith(name)]
+        assert len(found) == 1, name
+        assert _uses_cambria(found), name
+        text = _pdf_text(found[0])
+        if text is None:                               # no poppler here: names and fonts only
+            continue
+        flat = " ".join(text.split())
+        assert PLT in flat, name
+        for word in _PL_WORDS[name]:
+            assert word in flat, (name, word)
+        for word in _EN_WORDS:
+            assert word not in flat, (name, word)
+
+
+def test_polish_and_english_label_tables_match(monkeypatch):
+    ca = _module("pyarchinit_exp_Campsheet_pdf", monkeypatch)
+    do = _module("pyarchinit_exp_Documentazionesheet_pdf", monkeypatch)
+    il = _module("pyarchinit_exp_Invlapsheet_pdf", monkeypatch)
+    fi = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    for table in (ca.CAMP_LABELS, do.DOC_LABELS, il.INVLAP_LABELS, fi.FINDS_LABELS):
+        assert set(table["pl"]) == set(table["en"])
+        names = [v for k, v in table["pl"].items() if k.startswith("file_")]
+        assert names and all(n.isascii() and " " not in n for n in names)
+        # every %s of a formatted English string is in the Polish one too
+        assert all(v.count("%s") == table["en"][k].count("%s") for k, v in table["pl"].items())
+    # English text unchanged (typos included): English exports must not move
+    assert ca.CAMP_LABELS["en"]["inv_no"] == "Invatary N."
+    assert il.INVLAP_LABELS["en"]["length"] == "Weight" and il.INVLAP_LABELS["pl"]["length"] == "Długość"
+    assert fi.FINDS_LABELS["en"]["washed"] == "Whashed"
+
+
+@pytest.mark.parametrize("lang, sheet, index, words", [
+    ("en", "Documentation_form.pdf", "documentation_list.pdf", ["DOCUMENTATION LIST", "Draughtsman"]),
+    ("de", "Dokumentation_formular.pdf", "liste_dokumentation.pdf", ["LISTE DER DOKUMENTATION", "Zeichner"]),
+])
+def test_documentation_exports_speak_their_language(home, monkeypatch, lang, sheet, index, words):
+    """Until 5.25.2 English and German drew the Italian sheet and list."""
+    do = _module("pyarchinit_exp_Documentazionesheet_pdf", monkeypatch)
+    g = do.generate_documentazione_pdf()
+    g.PDF_path = str(home / "pyarchinit_PDF_folder")
+    getattr(g, "build_Documentazione_sheets_" + lang)(DOCS)
+    getattr(g, "build_index_Documentazione_" + lang)(DOCS, PLT)
+    names = sorted(f.name for f in _pdfs(home / "pyarchinit_PDF_folder"))
+    assert names == sorted([sheet, index])
+    for name in (sheet, index):
+        text = _pdf_text(home / "pyarchinit_PDF_folder" / name)
+        if text is None:
+            continue
+        assert "Disegnatore" not in text and AMP in text
+        if name == index:
+            assert all(w in text for w in words)
+
+
+@pytest.mark.parametrize("lang", ["it", "de", "en", "pl"])
+def test_sample_box_list_keeps_number_and_markup(home, monkeypatch, lang):
+    from modules.utility.pdf_lang_builder import pdf_builder
+    ca = _module("pyarchinit_exp_Campsheet_pdf", monkeypatch)
+    g = ca.generate_campioni_pdf()
+    g.PDF_path = str(home / "pyarchinit_PDF_folder")
+    pdf_builder(g, "build_index_Casse", lang)([["<b>1234</b>", " N.inv:1/" + AMP, "Area:1", AMP]], PLT)
+    (f,) = _pdfs(home / "pyarchinit_PDF_folder")
+    text = _pdf_text(f)
+    if text is not None:
+        assert "1234" in text and AMP in text and "<b>" not in text
+
+
+def test_ut_analysis_labels_speak_polish():
+    from modules.analysis.ut_labels import UTAnalysisLabels as L
+    pl = L.get_labels("pl")
+    assert pl["headers"]["potential_section"] == "Potencjał archeologiczny"
+    assert pl["pdf"]["report_title"] == "Raport z analizy archeologicznej"
+    assert L.get_score_level(85, "PL") == "Bardzo wysoki"
+    for name in ("HEADERS", "POTENTIAL_FACTORS", "RISK_FACTORS", "HEATMAP_METHODS", "SCORE_LEVELS",
+                 "UI_LABELS", "METHODOLOGY", "PDF_LABELS"):
+        table = getattr(L, name)
+        assert set(table["EN"]) <= set(table["PL"]), name
+    assert L.get_labels("RO")["headers"] == L.HEADERS["EN"]       # still English without its own
+
+
+def test_ut_analysis_report_in_polish(home, monkeypatch):
+    ua = _module("pyarchinit_exp_UT_analysis_pdf", monkeypatch)
+    if not ua.REPORTLAB_AVAILABLE:
+        pytest.skip("reportlab missing")
+    pot = {"total_score": 75.0, "interpretation": "Interpretacja " + PLT,
+           "factor_contributions": {"site_proximity": {"score": 80, "weight": 0.3, "contribution": 24}}}
+    risk = {"total_score": 45.0, "recommendations": ["Zalecenie"],
+            "factor_contributions": {"urban_development": {"score": 50, "weight": 0.5, "contribution": 25}}}
+    out = home / "pyarchinit_PDF_folder" / "analysis.pdf"
+    ua.generate_analysis_pdf(str(out), {"progetto": PLT, "nr_ut": "3", "comune": PLT, "provincia": "X"},
+                             pot, risk, lang="PL")
+    text = _pdf_text(out)
+    if text is None:
+        pytest.skip("pdftotext missing")
+    flat = " ".join(text.split())
+    for word in ("Raport z analizy archeologicznej", "Gmina:", "Prowincja:", "Czynnik", "Wynik", "Waga",
+                 "Bliskość znanych stanowisk", "24.0 pkt", "Metodyka", "Potencjał:", "Uwaga:"):
+        assert word in flat, word
+    for word in ("Comune", "Provincia", "Factor", "punti", "Potenziale", "Rischio", "Nota:", "UT Analysis Module"):
+        assert word not in flat, word
+
+
 # --------------------------------------------------------------------------- Pottery / Fauna / UT
 def test_pottery_photo_lists(home, monkeypatch):
     po = _module("pyarchinit_exp_POTTERYsheet_pdf", monkeypatch)
@@ -299,3 +469,97 @@ def test_export_window_finds_list_has_the_sheet_columns():
     src = (_ROOT / "tabs/Pdf_export.py").read_text(encoding="utf-8")
     body = src[src.index("def generate_list_reperti_pdf"):src.index("def generate_list_individui_pdf")]
     assert "# 27 - thumbnail" in body and "# 29 - drawing_id" in body
+
+
+# --------------------------------------------------------------------------- finds sheet / box list layout (15 Dec 2026)
+# The finds sheet had fixed row heights: a long description, many elements or
+# references ran over the rows below. The box list's first column was 20 pt:
+# «Nr.» and the box number wrapped letter by letter. Values went into the
+# Paragraphs raw: '<b>&x' crashed the export.
+XS = "<b>&x"
+SHEET_BUILDERS = ("create_sheet", "create_sheet_de", "create_sheet_en", "create_sheet_pl")
+
+
+def _long_find(desc_words=230, n_elements=15, n_refs=10):
+    desc = "Frammento " + XS + " " + " ".join("parola%d" % k for k in range(desc_words))
+    elements = [["elemento%d" % k, "n", str(k)] for k in range(n_elements)]
+    refs = [["Autore%d" % k, "1999", "Un titolo molto lungo di una pubblicazione sui materiali %d" % k,
+             "p. %d" % k, "fig. %d" % k] for k in range(n_refs)]
+    rec = _finds_rec("Sito " + XS)
+    rec[6], rec[14], rec[16] = desc, repr(elements), repr(refs)
+    rec[15] = repr([["Misura%d" % k, "cm", str(k)] for k in range(8)])
+    rec[17] = repr([["tecnologia%d" % k, "esterna", "n", "n", str(k)] for k in range(6)])
+    return rec
+
+
+def _sheet_cells(table):
+    """(row, paragraph, width, row height) of every single-row cell."""
+    spans = {tuple(c[1]): tuple(c[2]) for c in table._spanCmds}
+    W, H = table._colWidths, table._argH
+    for r, row in enumerate(table._cellvalues):
+        for c, v in enumerate(row):
+            c1, r1 = spans.get((c, r), (c, r))
+            if r1 == r and hasattr(v, "wrap") and not hasattr(v, "drawWidth"):
+                yield r, v, sum(W[c:c1 + 1]) - 12, H[r]
+
+
+@pytest.mark.parametrize("builder", SHEET_BUILDERS)
+def test_finds_sheet_rows_grow_with_their_text(home, monkeypatch, builder):
+    m = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    table = getattr(m.single_Finds_pdf_sheet(_long_find()), builder)()
+    cells = list(_sheet_cells(table))
+    assert len(cells) > 15
+    for r, par, width, height in cells:
+        assert par.wrap(width, 1e7)[1] <= height, (builder, r)      # no text over the next row
+    short = getattr(m.single_Finds_pdf_sheet(_finds_rec(PLT)), builder)()
+    assert short._argH[0] == 30 and short._argH[6] >= 220           # the usual header and description box
+    assert sum(short._argH) < 686                                    # one A4 page
+
+
+@pytest.mark.parametrize("lang", ["it", "de", "en", "pl", "fr"])
+def test_finds_sheet_long_record_and_markup_in_values(home, monkeypatch, lang):
+    from modules.utility.pdf_lang_builder import pdf_builder
+    m = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    g = m.generate_reperti_pdf()
+    g.PDF_path = str(home / "pyarchinit_PDF_folder")
+    pdf_builder(g, "build_Finds_sheets", lang)([_long_find()])
+    (pdf,) = _pdfs(home / "pyarchinit_PDF_folder")
+    text = _pdf_text(pdf)
+    if text is None:
+        pytest.skip("pdftotext missing")
+    assert XS in text
+    assert "elemento14" in text and "Autore9" in text and "parola229" in text
+
+
+@pytest.mark.parametrize("builder", ["build_Finds_sheets", "build_Finds_sheets_de",
+                                     "build_Finds_sheets_en", "build_Finds_sheets_pl"])
+def test_finds_sheet_longer_than_a_page_is_continued(home, monkeypatch, builder):
+    """A row cannot break across pages: a description of 1800 words and 90
+    elements go on in rows below instead of failing with LayoutError."""
+    m = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    g = m.generate_reperti_pdf()
+    g.PDF_path = str(home / "pyarchinit_PDF_folder")
+    getattr(g, builder)([_long_find(desc_words=1800, n_elements=90)])
+    (pdf,) = _pdfs(home / "pyarchinit_PDF_folder")
+    text = _pdf_text(pdf)
+    if text is not None:
+        assert "parola0" in text and "parola1799" in text and "elemento89" in text
+
+
+@pytest.mark.parametrize("lang, label", [("it", "N."), ("de", "Nr."), ("en", "Nr."), ("pl", "Nr"), ("ca", "Nr.")])
+def test_box_list_number_column_is_wide_enough(home, monkeypatch, lang, label):
+    from modules.utility.pdf_lang_builder import pdf_builder
+    m = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    g = m.generate_reperti_pdf()
+    g.PDF_path = str(home / "pyarchinit_PDF_folder")
+    boxes = [["<b>1234-AB</b>", "Nr.inv:1/" + XS, "Area:1,US:2", "Magazzino " + XS], ["<b>7</b>", None, None, None]]
+    pdf_builder(g, "build_index_Casse", lang)(boxes, "Sito " + XS)
+    (pdf,) = _pdfs(home / "pyarchinit_PDF_folder")
+    text = _pdf_text(pdf)
+    if text is None:
+        pytest.skip("pdftotext missing")
+    tokens = text.split()
+    assert tokens.count(label) >= 2                      # label not cut letter by letter
+    assert "1234-AB" in tokens and "7" in tokens
+    assert text.count(XS) >= 3                           # title, inventory list, place
+    assert "None" not in tokens

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-UT Analysis Labels - 7-language support for archaeological potential and risk analysis.
+UT Analysis Labels - 8-language support for archaeological potential and risk analysis.
 
 Supported languages:
 - IT: Italian
@@ -11,13 +11,14 @@ Supported languages:
 - FR: French
 - AR: Arabic
 - CA: Catalan
+- PL: Polish (14 Dec 2026)
 
 Created for PyArchInit QGIS Plugin
 """
 
 
 class UTAnalysisLabels:
-    """Centralized labels for UT analysis in 7 languages."""
+    """Centralized labels for UT analysis in 8 languages."""
 
     # =========================================================================
     # MAIN SECTION HEADERS
@@ -106,6 +107,18 @@ class UTAnalysisLabels:
             'factors_breakdown': 'Desglossament de Factors',
             'data_sources': 'Fonts de Dades',
             'export_options': 'Opcions d\'Exportació',
+        },
+        'PL': {
+            'title': 'Analiza potencjału i ryzyka archeologicznego',
+            'potential_section': 'Potencjał archeologiczny',
+            'risk_section': 'Ryzyko archeologiczne',
+            'heatmap_section': 'Generowanie map cieplnych',
+            'methodology': 'Metodyka',
+            'results': 'Wyniki',
+            'recommendations': 'Zalecenia',
+            'factors_breakdown': 'Szczegóły czynników',
+            'data_sources': 'Źródła danych',
+            'export_options': 'Opcje eksportu',
         },
     }
 
@@ -197,6 +210,18 @@ class UTAnalysisLabels:
             'structure_presence': 'Presència d\'estructures',
             'structure_presence_desc': 'Ubicació d\'estructures arqueològiques properes',
         },
+        'PL': {
+            'site_proximity': 'Bliskość znanych stanowisk',
+            'site_proximity_desc': 'Odległość od znanych stanowisk archeologicznych na obszarze',
+            'find_density': 'Gęstość znalezisk',
+            'find_density_desc': 'Liczba znalezisk na metr kwadratowy i ich skupiska',
+            'environmental': 'Czynniki środowiskowe',
+            'environmental_desc': 'Nachylenie terenu, widoczność, użytkowanie terenu',
+            'chronology': 'Chronologia/okresy',
+            'chronology_desc': 'Wiarygodność datowania i fazy chronologiczne',
+            'structure_presence': 'Obecność struktur',
+            'structure_presence_desc': 'Położenie struktur archeologicznych w pobliżu',
+        },
     }
 
     # =========================================================================
@@ -286,6 +311,18 @@ class UTAnalysisLabels:
             'conservation_state_desc': 'Condició actual dels dipòsits arqueològics',
             'discovery_probability': 'Probabilitat de descobriment',
             'discovery_probability_desc': 'Probabilitat de trobar restes arqueològiques addicionals',
+        },
+        'PL': {
+            'urban_development': 'Rozwój zabudowy',
+            'urban_development_desc': 'Bliskość terenów zurbanizowanych i inwestycji budowlanych',
+            'natural_erosion': 'Erozja naturalna',
+            'natural_erosion_desc': 'Ryzyko erozji wynikające z nachylenia, odpływu wód i wietrzenia',
+            'agricultural_activity': 'Działalność rolnicza',
+            'agricultural_activity_desc': 'Intensywność prac rolnych i głębokiej orki',
+            'conservation_state': 'Stan zachowania',
+            'conservation_state_desc': 'Obecny stan nawarstwień archeologicznych',
+            'discovery_probability': 'Prawdopodobieństwo odkrycia',
+            'discovery_probability_desc': 'Prawdopodobieństwo natrafienia na kolejne pozostałości archeologiczne',
         },
     }
 
@@ -377,6 +414,18 @@ class UTAnalysisLabels:
             'power': 'Potència',
             'search_radius': 'Radi de cerca (m)',
         },
+        'PL': {
+            'kde': 'Estymacja jądrowa gęstości (KDE)',
+            'kde_desc': 'Tworzy gładką, ciągłą powierzchnię na podstawie gęstości punktów',
+            'idw': 'Interpolacja odwrotnych odległości (IDW)',
+            'idw_desc': 'Interpoluje wartości średnią ważoną odległością',
+            'grid': 'Agregacja w siatce',
+            'grid_desc': 'Dzieli obszar na komórki i agreguje wartości w każdej komórce',
+            'cell_size': 'Rozmiar komórki (m)',
+            'bandwidth': 'Szerokość pasma',
+            'power': 'Wykładnik',
+            'search_radius': 'Promień wyszukiwania (m)',
+        },
     }
 
     # =========================================================================
@@ -459,6 +508,21 @@ class UTAnalysisLabels:
             'weight': 'Pes',
             'contribution': 'Contribució',
             'total': 'Total',
+        },
+        # PL also carries 'factor' and 'points' (column header and «punti» of
+        # the PDF, which the other languages print as before)
+        'PL': {
+            'very_low': 'Bardzo niski',
+            'low': 'Niski',
+            'medium': 'Średni',
+            'high': 'Wysoki',
+            'very_high': 'Bardzo wysoki',
+            'score': 'Wynik',
+            'weight': 'Waga',
+            'contribution': 'Udział',
+            'total': 'Razem',
+            'factor': 'Czynnik',
+            'points': 'pkt',
         },
     }
 
@@ -620,6 +684,28 @@ class UTAnalysisLabels:
             'apply': 'Aplicar',
             'cancel': 'Cancel·lar',
         },
+        'PL': {
+            'calculate_analysis': 'Oblicz analizę',
+            'calculating': 'Obliczanie...',
+            'generate_heatmap': 'Generuj mapę cieplną',
+            'generating': 'Generowanie...',
+            'export_pdf': 'Eksportuj raport PDF',
+            'export_raster': 'Eksportuj raster',
+            'preview': 'Podgląd',
+            'select_method': 'Wybierz metodę',
+            'analysis_date': 'Data analizy',
+            'analysis_method': 'Metoda analizy',
+            'no_data': 'Brak dostępnych danych',
+            'error': 'Błąd',
+            'success': 'Sukces',
+            'warning': 'Ostrzeżenie',
+            'save_results': 'Zapisz wyniki',
+            'load_results': 'Wczytaj wyniki',
+            'reset': 'Resetuj',
+            'close': 'Zamknij',
+            'apply': 'Zastosuj',
+            'cancel': 'Anuluj',
+        },
     }
 
     # =========================================================================
@@ -681,6 +767,17 @@ class UTAnalysisLabels:
             'idw_methodology': 'La Ponderació Inversa de la Distància (IDW) interpola valors assumint que els punts més propers tenen major influència en el valor predit. És particularment útil per interpolar valors coneguts.',
             'grid_methodology': 'L\'Agregació Basada en Quadrícula divideix l\'àrea d\'estudi en cel·les regulars i calcula estadístiques agregades (mitjana, suma, recompte) per a cada cel·la. És el mètode més simple i intuïtiu.',
             'data_quality_note': 'La qualitat dels resultats depèn de la completesa i precisió de les dades d\'entrada. Es recomana verificar les dades abans de l\'anàlisi.',
+        },
+        'PL': {
+            'potential_intro': 'Potencjał archeologiczny obliczany jest za pomocą ważonego systemu punktacji (0-100) opartego na pięciu kluczowych czynnikach:',
+            'risk_intro': 'Ryzyko archeologiczne oceniane jest z uwzględnieniem zagrożeń dla dziedzictwa archeologicznego za pomocą ważonego systemu punktacji (0-100):',
+            'kde_methodology': 'Estymacja jądrowa gęstości (KDE) wykorzystuje funkcję Gaussa do utworzenia ciągłej powierzchni gęstości na podstawie punktów próby. Metoda ta doskonale nadaje się do wizualizacji rozmieszczenia przestrzennego znalezisk.',
+            'idw_methodology': 'Interpolacja odwrotnych odległości (IDW) interpoluje wartości przy założeniu, że bliższe punkty mają większy wpływ na wartość szacowaną. Jest szczególnie przydatna do interpolacji znanych wartości.',
+            'grid_methodology': 'Agregacja w siatce dzieli obszar badań na regularne komórki i oblicza dla każdej z nich statystyki zbiorcze (średnia, suma, liczba). Jest to metoda najprostsza i najbardziej intuicyjna.',
+            'data_quality_note': 'Jakość wyników zależy od kompletności i dokładności danych wejściowych. Zaleca się sprawdzenie danych przed analizą.',
+            'potential_label': 'Potencjał',
+            'risk_label': 'Ryzyko',
+            'note_label': 'Uwaga',
         },
     }
 
@@ -793,6 +890,26 @@ class UTAnalysisLabels:
             'legend': 'Llegenda',
             'scale': 'Escala',
         },
+        'PL': {
+            'report_title': 'Raport z analizy archeologicznej',
+            'ut_identification': 'Identyfikacja UT',
+            'project': 'Projekt',
+            'ut_number': 'Nr UT',
+            'definition': 'Definicja',
+            'location': 'Lokalizacja',
+            'municipality': 'Gmina',
+            'province': 'Prowincja',
+            'generated_on': 'Wygenerowano',
+            'page': 'Strona',
+            'of': 'z',
+            'interpretation': 'Interpretacja',
+            'notes': 'Uwagi',
+            'legend': 'Legenda',
+            'scale': 'Skala',
+            'potential_map': 'Mapa potencjału archeologicznego',
+            'risk_map': 'Mapa ryzyka archeologicznego',
+            'footer': 'PyArchInit - moduł analizy UT',
+        },
     }
 
     @classmethod
@@ -801,13 +918,13 @@ class UTAnalysisLabels:
         Get all labels for a specific language.
 
         Args:
-            lang: Language code (IT, EN, DE, ES, FR, AR, CA)
+            lang: Language code (IT, EN, DE, ES, FR, AR, CA, PL)
 
         Returns:
             Dictionary containing all label categories for the language
         """
         lang = lang.upper() if lang else 'IT'
-        if lang not in ['IT', 'EN', 'DE', 'ES', 'FR', 'AR', 'CA']:
+        if lang not in ['IT', 'EN', 'DE', 'ES', 'FR', 'AR', 'CA', 'PL']:
             lang = 'EN'  # Default to English for unknown languages
 
         return {
