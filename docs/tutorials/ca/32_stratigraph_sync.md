@@ -332,6 +332,18 @@ La finestra només llegeix: no escriu res, ni aquí ni al node. Per portar els c
 
 > **Fig. 12**: La finestra «Què ha canviat a la sala»: tres unitats, un conflicte en el color, una relació afegida
 
+### Resultat de l'enviament, fitxa per fitxa
+
+Després de **Envia el jaciment** o **Envia els canvis** el registre diu quantes operacions ha acceptat la sala. Si alguna cosa no ha anat com s'esperava, s'obre a part la taula **Resultat de l'enviament, fitxa per fitxa**: cada fila dona la fitxa (US 12), què (un camp, una relació, una fitxa nova), el resultat i per què. Per exemple: *a la sala hi ha un valor més recent*, *la fitxa ja no és a la sala*, *llengua no vàlida*, *el teu perfil no pot escriure això a la sala*. També hi apareixen els camps on **el teu valor ha substituït el d'un col·lega**, amb qui, quan i el valor que ja no hi és. Les operacions que la sala ja tenia només es compten. **Copia la taula** la posa al porta-retalls, per enganxar-la en un full o un missatge.
+
+El que la sala no ha acceptat continua sent una modificació local: torna a sortir al proper **Compara amb la sala**.
+
+### Sense xarxa o amb l'accés caducat
+
+La feina és sempre a la base de dades; la sala només n'és la destinació. Si el node no respon (sense xarxa, node apagat), la finestra ho diu, manté l'accés i marca la sala **en espera**: es continua fitxant. Si el node ja no accepta l'accés, la finestra tanca la sessió i demana tornar a iniciar-la. En tots dos casos no es perd res i no cal refer res: quan torna la xarxa, **Compara amb la sala** troba els canvis per enviar.
+
+El tauler StratiGraph llista sota el seu botó les sales en espera i, quan torna la connexió, ho escriu al registre d'activitat. La marca desapareix amb el primer intercanvi correcte amb la sala.
+
 ### Geometries: jaciment, sondejos, àrees i retalls
 
 Amb el jaciment viatgen també els dibuixos de les capes SIG de pyArchInit, com a empremtes en el seu propi sistema de referència: el polígon del **jaciment** (`pyarchinit_siti_polygonal`), els **sondejos** (`pyarchinit_sondaggi`), **àrees i sectors** (`pyarchinit_ripartizioni_spaziali`) i els **retalls**, és a dir les UE negatives (`pyunitastratigrafiche`). Surten de SQLite i de PostGIS.

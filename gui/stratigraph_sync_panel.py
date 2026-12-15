@@ -145,6 +145,12 @@ class StratiGraphSyncPanel(QDockWidget):
         self._btn_room.setToolTip(
             t("room_tip"))
         root.addWidget(self._btn_room)
+        # rooms whose last exchange could not reach the node (offline
+        # fallback, 15 Dec 2026): the work is in the database, waiting
+        self._lbl_waiting = QLabel("")
+        self._lbl_waiting.setWordWrap(True)
+        self._lbl_waiting.setVisible(False)
+        root.addWidget(self._lbl_waiting)
 
         # ── Activity log ────────────────────────────────────
         log_group = QGroupBox(t("recent"))
@@ -210,6 +216,7 @@ class StratiGraphSyncPanel(QDockWidget):
             self._log_activity(t("cannot_read_sites", err=exc))
             return
         StratiGraphRoomDialog(url, sites, self).exec()
+        self._refresh_waiting()
 
     def _on_state_changed(self, old_state: str, new_state: str):
         icon = _STATE_ICONS.get(new_state, "")
@@ -223,6 +230,11 @@ class StratiGraphSyncPanel(QDockWidget):
             self._lbl_conn.setText(t("connection", x=f"{_ICON_OFFLINE} {t('offline')}"))
         self._log_activity(
             t("connectivity", x=t("online") if is_online else t("offline")))
+        waiting = self._refresh_waiting()
+        if is_online and waiting:
+            from .stratigraph_outcome_i18n import t as ot
+            self._log_activity(ot("online_again", n=len(waiting), list=self._rooms(waiting),
+                                  open=t("room_btn").rstrip(".…"), compare=t("compare")))
 
     def _on_sync_completed(self, entry_id: int, success: bool, message: str):
         ts = datetime.now(timezone.utc).strftime("%H:%M")
@@ -236,6 +248,24 @@ class StratiGraphSyncPanel(QDockWidget):
         self._refresh_stats()
 
     # -- helpers -------------------------------------------------------------
+
+    @staticmethod
+    def _rooms(waiting) -> str:
+        return ", ".join(f"{m.get('site')} → {m.get('room')}" for m in waiting[:4]) + (
+            " …" if len(waiting) > 4 else "")
+
+    def _refresh_waiting(self):
+        """The rooms with work waiting for the node, under the room button."""
+        try:
+            from ..modules.stratigraph.room_state import pending
+            waiting = pending()
+        except Exception:  # noqa: BLE001
+            waiting = []
+        if waiting:
+            from .stratigraph_outcome_i18n import t as ot
+            self._lbl_waiting.setText(ot("waiting", n=len(waiting), list=self._rooms(waiting)))
+        self._lbl_waiting.setVisible(bool(waiting))
+        return waiting
 
     def _refresh_stats(self):
         stats = self._orch.queue.get_stats()
@@ -259,6 +289,7 @@ class StratiGraphSyncPanel(QDockWidget):
         self._lbl_conn.setText(t("connection", x=f"{conn_icon} {conn_text}"))
 
         self._refresh_stats()
+        self._refresh_waiting()
 
         if self._last_sync_msg:
             self._lbl_last_sync.setText(

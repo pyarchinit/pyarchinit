@@ -9,7 +9,6 @@ this window only and goes with it.
 """
 from __future__ import annotations
 
-import json
 import os
 import re
 import tempfile
@@ -30,7 +29,7 @@ DEFAULT_NODE = "https://em.localhost:8443/em"
 
 class _Job(QThread):
     done = pyqtSignal(object)
-    failed = pyqtSignal(str)
+    failed = pyqtSignal(str, str)                       # why, kind (node_client.error_kind)
 
     def __init__(self, fn, parent=None):
         super().__init__(parent)
@@ -40,7 +39,8 @@ class _Job(QThread):
         try:
             self.done.emit(self._fn())
         except Exception as exc:                        # noqa: BLE001 — shown to the person
-            self.failed.emit(str(exc))
+            from ..modules.stratigraph.node_client import error_kind
+            self.failed.emit(str(exc), error_kind(exc))
 
 
 def room_id_for(site: str) -> str:
@@ -191,12 +191,68 @@ class StratiGraphRoomDialog(QDialog):
         self.btn_pull.setEnabled(signed and self._pull is not None)
         self.btn_restore.setEnabled(not busy and self._has_overwritten())
 
-    def _run(self, fn, on_done):
+    def _run(self, fn, on_done, action=None):
+        """``fn`` in a thread, ``on_done`` with its result. ``action`` (compare,
+        send, push, pull): an exchange with the room — when it cannot reach the
+        node or the node refuses the access, the room is marked as having work
+        waiting; when it succeeds, the mark goes."""
         self._busy(True)
         self._job = _Job(fn, self)
-        self._job.done.connect(lambda result: (self._busy(False), on_done(result)))
-        self._job.failed.connect(lambda why: (self._busy(False), self._say(t("error", why=why))))
+
+        def ok(result):
+            self._busy(False)
+            if action:
+                self._pending(clear=True)
+            on_done(result)
+
+        self._job.done.connect(ok)
+        self._job.failed.connect(lambda why, kind: self._failed(why, kind, action))
         self._job.start()
+
+    def _pending(self, *, clear=False, action=None, kind=None):
+        try:
+            from ..modules.stratigraph import room_state
+            node, site, room = self._target()
+            if clear:
+                room_state.clear_pending(self.connection_url, site, node, room)
+            else:
+                room_state.mark_pending(self.connection_url, site, node, room,
+                                        action=action, kind=kind)
+        except Exception:  # noqa: BLE001 — a mark never stands in the way
+            pass
+
+    def _failed(self, why, kind, action):
+        """Offline fallback (15 Dec 2026): the database is the work, the node
+        only where it goes. No network → the session is kept, the room marked;
+        the access refused → the session is dropped, sign in again. Either way
+        nothing to redo: the next compare finds the work again."""
+        from ..modules.stratigraph import node_client as NC
+        from .stratigraph_outcome_i18n import t as ot
+        if kind == NC.SIGNED_OUT:
+            self.session = None
+            self.who.setText(ot("signed_out_label"))
+            self._found = self._pull = None
+            self._say(ot("signed_out", why=why))
+        elif kind == NC.OFFLINE:
+            self._say(ot("offline", why=why, compare=t("compare")))
+        else:
+            self._say(t("error", why=why))
+        if action and kind in (NC.OFFLINE, NC.SIGNED_OUT):
+            self._pending(action=action, kind=kind)
+        self._busy(False)
+
+    def _say_outcome(self, rows, harmless=0):
+        """The room's answer record by record: the first rows in the log,
+        all of them in a table of their own."""
+        if not rows:
+            return
+        from .stratigraph_outcome_dialog import StratiGraphOutcomeDialog, log_lines
+        for line in log_lines(rows):
+            self._say(line)
+        dialog = StratiGraphOutcomeDialog(rows, harmless, self)
+        dialog.setModal(False)
+        dialog.show()
+        self._outcome_dialog = dialog          # kept alive while open
 
     def _sign_in(self):
         from ..modules.stratigraph import node_client as NC
@@ -368,13 +424,15 @@ class StratiGraphRoomDialog(QDialog):
             if plans.get("plans"):
                 self._say(t("plans_sent", n=plans["plans"], units=plans.get("units", 0)))
             self._say_provenance(report.get("provenance"))
-            for refusal in (seeded.get("refusals") or [])[:5]:
-                self._say(t("refused", what=json.dumps(refusal, ensure_ascii=False, default=str)[:200]))
+            if seeded.get("refusals"):
+                from ..modules.stratigraph.room_outcome import names_from_em_json, outcome
+                told = outcome([], seeded["refusals"], names=names_from_em_json(report.get("em_json")))
+                self._say_outcome(told["rows"], seeded.get("not_news") or 0)
             link = report.get("room_link") or report.get("link")
             if link:
                 self._say(t("room_link", link=link))
 
-        self._run(work, done)
+        self._run(work, done, action=None if dry else "send")
 
     # ── both directions with a room that already holds data ──────────────
 
@@ -461,24 +519,26 @@ class StratiGraphRoomDialog(QDialog):
                 self._say(t("room_only", n=f['room_only']))
             self._busy(False)
 
-        self._run(work, done)
+        self._run(work, done, action="compare")
 
     def _push(self):
         from ..modules.stratigraph import room_sync as RS
         node, _site, room = self._target()
 
         def work():
-            return RS.push_new(self._found, node=node, room=room, token=self.session.access_token())
+            return RS.push_new(self._found, node=node, room=room, token=self.session.access_token(),
+                               me=[self.me.get("orcid")])
 
         def done(result):
             self._say(t("changes_sent", applied=result.get('applied', 0),
                         refused=len(result.get('refused') or []), uploaded=result.get('uploaded', 0),
                         fields=result.get('fields', 0), removals=result.get('removals', 0)))
             self._say_provenance(result.get("provenance"))
+            self._say_outcome(result.get("rows") or [], result.get("harmless") or 0)
             self._found = None
             self._busy(False)
 
-        self._run(work, done)
+        self._run(work, done, action="push")
 
     def _pull_room(self):
         from ..modules.stratigraph import room_sync as RS
@@ -550,4 +610,4 @@ class StratiGraphRoomDialog(QDialog):
             self._pull = None
             self._busy(False)
 
-        self._run(work, done)
+        self._run(work, done, action="pull")

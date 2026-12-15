@@ -331,6 +331,18 @@ The window only reads: it writes nothing, here or on the node. To bring the chan
 
 > **Fig. 12**: The «What changed in the room» window: three units, a conflict on the colour, a relation added
 
+### What the room did, record by record
+
+After **Send site** or **Send changes** the log says how many operations the room took. When something did not go as expected, the table **What the room did, record by record** opens separately: each row gives the record (US 12), what (a field, a relation, a new record), the result and why. For example: *the room has a newer value*, *the record is no longer in the room*, *not a valid language*, *your profile cannot write this in the room*. It also lists the fields where **your value replaced a colleague's**, with who, when and the value that is gone. Operations the room already had are only counted. **Copy the table** puts it on the clipboard, to paste into a spreadsheet or a message.
+
+What the room did not accept stays a local edit: it shows up again at the next **Compare with room**.
+
+### Without network, or when the access has expired
+
+The work is always in the database; the room is only where it goes. If the node does not answer (no network, node down), the window says so, keeps the access and marks the room as **waiting**: recording goes on. If the node no longer accepts the access, the window ends the session and asks you to sign in again. Either way nothing is lost and nothing has to be redone: when the network is back, **Compare with room** finds the changes to send.
+
+The StratiGraph panel lists the waiting rooms under its button and, when the connection comes back, writes it in the activity log. The mark goes away at the first successful exchange with the room.
+
 ### Geometries: site, trenches, areas and cuts
 
 The drawings of pyArchInit's GIS layers travel with the site too, as footprints in their own reference system: the **site** polygon (`pyarchinit_siti_polygonal`), the **trenches** (`pyarchinit_sondaggi`), **areas and sectors** (`pyarchinit_ripartizioni_spaziali`) and the **cuts**, i.e. the negative SU (`pyunitastratigrafiche`). They leave from SQLite and from PostGIS.

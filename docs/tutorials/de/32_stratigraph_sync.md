@@ -332,6 +332,18 @@ Das Fenster liest nur: es schreibt nichts, weder hier noch auf dem Knoten. Um di
 
 > **Fig. 12**: Das Fenster «Was sich im Raum geändert hat»: drei Einheiten, ein Konflikt bei der Farbe, eine hinzugefügte Beziehung
 
+### Ergebnis des Sendens, Datensatz für Datensatz
+
+Nach **Fundstelle senden** oder **Änderungen senden** sagt das Protokoll, wie viele Operationen der Raum übernommen hat. Lief etwas nicht wie erwartet, öffnet sich separat die Tabelle **Ergebnis des Sendens, Datensatz für Datensatz**: jede Zeile nennt den Datensatz (US 12), was (ein Feld, eine Beziehung, ein neuer Datensatz), das Ergebnis und warum. Zum Beispiel: *im Raum gibt es einen neueren Wert*, *der Datensatz ist nicht mehr im Raum*, *keine gültige Sprache*, *dein Profil darf das im Raum nicht schreiben*. Sie zeigt auch die Felder, in denen **dein Wert den einer Kollegin oder eines Kollegen ersetzt hat**, mit wer, wann und dem Wert, der nicht mehr da ist. Operationen, die der Raum schon hatte, werden nur gezählt. **Tabelle kopieren** legt sie in die Zwischenablage, zum Einfügen in eine Tabelle oder Nachricht.
+
+Was der Raum nicht angenommen hat, bleibt eine lokale Änderung: Sie erscheint beim nächsten **Mit dem Raum vergleichen** wieder.
+
+### Ohne Netz oder mit abgelaufener Anmeldung
+
+Die Arbeit ist immer in der Datenbank; der Raum ist nur ihr Ziel. Antwortet der Knoten nicht (kein Netz, Knoten aus), sagt das Fenster es, behält die Anmeldung und markiert den Raum als **wartend**: die Aufnahme geht weiter. Akzeptiert der Knoten die Anmeldung nicht mehr, beendet das Fenster die Sitzung und bittet um eine neue Anmeldung. In beiden Fällen geht nichts verloren und nichts muss wiederholt werden: Ist das Netz zurück, findet **Mit dem Raum vergleichen** die zu sendenden Änderungen.
+
+Das StratiGraph-Panel listet die wartenden Räume unter seiner Schaltfläche auf und schreibt ins Aktivitätsprotokoll, wenn die Verbindung zurückkommt. Die Markierung verschwindet beim ersten erfolgreichen Austausch mit dem Raum.
+
 ### Geometrien: Fundstelle, Sondagen, Areale und Eingriffe
 
 Mit der Fundstelle reisen auch die Zeichnungen der GIS-Layer von pyArchInit, als Footprints in ihrem eigenen Bezugssystem: das Polygon der **Fundstelle** (`pyarchinit_siti_polygonal`), die **Sondagen** (`pyarchinit_sondaggi`), **Areale und Sektoren** (`pyarchinit_ripartizioni_spaziali`) und die **Eingriffe**, also die negativen SE (`pyunitastratigrafiche`). Sie gehen von SQLite und von PostGIS aus.

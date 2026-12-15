@@ -1,0 +1,263 @@
+"""The words of the send outcome (record by record) and of the offline
+fallback, in pyArchInit's eleven languages. Same rules as ``stratigraph_i18n``:
+``t(key, **values)``, English when a language or key is missing."""
+from __future__ import annotations
+
+from .stratigraph_i18n import LANGS, lang  # noqa: F401 — LANGS for the tests
+
+
+def t(key: str, **values) -> str:
+    entry = TEXTS.get(key) or {}
+    text = entry.get(lang()) or entry.get("en") or key
+    return text.format(**values) if values else text
+
+
+TEXTS = {
+    # ── the table ────────────────────────────────────────────────────────
+    "title": {
+        "it": "Esito dell'invio, scheda per scheda", "en": "What the room did, record by record",
+        "de": "Ergebnis des Sendens, Datensatz für Datensatz", "es": "Resultado del envío, ficha por ficha",
+        "fr": "Résultat de l'envoi, fiche par fiche", "ar": "نتيجة الإرسال، بطاقةً بطاقة",
+        "ca": "Resultat de l'enviament, fitxa per fitxa", "ro": "Rezultatul trimiterii, fișă cu fișă",
+        "pt": "Resultado do envio, ficha a ficha", "el": "Αποτέλεσμα αποστολής, δελτίο προς δελτίο",
+        "pl": "Wynik wysyłki, rekord po rekordzie"},
+    "col_record": {
+        "it": "Scheda", "en": "Record", "de": "Datensatz", "es": "Ficha", "fr": "Fiche", "ar": "البطاقة",
+        "ca": "Fitxa", "ro": "Fișă", "pt": "Ficha", "el": "Δελτίο", "pl": "Rekord"},
+    "col_what": {
+        "it": "Cosa", "en": "What", "de": "Was", "es": "Qué", "fr": "Quoi", "ar": "ماذا",
+        "ca": "Què", "ro": "Ce", "pt": "O quê", "el": "Τι", "pl": "Co"},
+    "col_result": {
+        "it": "Esito", "en": "Result", "de": "Ergebnis", "es": "Resultado", "fr": "Résultat",
+        "ar": "النتيجة", "ca": "Resultat", "ro": "Rezultat", "pt": "Resultado", "el": "Αποτέλεσμα",
+        "pl": "Wynik"},
+    "col_why": {
+        "it": "Perché", "en": "Why", "de": "Warum", "es": "Por qué", "fr": "Pourquoi", "ar": "السبب",
+        "ca": "Per què", "ro": "De ce", "pt": "Porquê", "el": "Γιατί", "pl": "Dlaczego"},
+    "copy": {
+        "it": "Copia la tabella", "en": "Copy the table", "de": "Tabelle kopieren",
+        "es": "Copiar la tabla", "fr": "Copier le tableau", "ar": "انسخ الجدول",
+        "ca": "Copia la taula", "ro": "Copiază tabelul", "pt": "Copiar a tabela",
+        "el": "Αντιγραφή πίνακα", "pl": "Kopiuj tabelę"},
+    "harmless": {
+        "it": "Altre {n} operazioni erano già nella stanza: nessun problema.",
+        "en": "{n} more operation(s) were already in the room: nothing wrong.",
+        "de": "Weitere {n} Operation(en) waren schon im Raum: kein Problem.",
+        "es": "Otras {n} operaciones ya estaban en la sala: ningún problema.",
+        "fr": "{n} autre(s) opération(s) étaient déjà dans la salle : aucun problème.",
+        "ar": "{n} عملية أخرى كانت موجودة في الغرفة أصلًا: لا مشكلة.",
+        "ca": "Altres {n} operacions ja eren a la sala: cap problema.",
+        "ro": "Alte {n} operații erau deja în cameră: nicio problemă.",
+        "pt": "Outras {n} operações já estavam na sala: nenhum problema.",
+        "el": "Άλλες {n} λειτουργίες υπήρχαν ήδη στην αίθουσα: κανένα πρόβλημα.",
+        "pl": "Pozostałe operacje były już w pokoju ({n}): wszystko w porządku."},
+    "summary": {
+        "it": "⚠ {n} righe da guardare: la tabella «Esito dell'invio» si apre a parte.",
+        "en": "⚠ {n} row(s) to look at: the «What the room did» table opens separately.",
+        "de": "⚠ {n} Zeile(n) zum Ansehen: Die Tabelle «Ergebnis des Sendens» öffnet sich separat.",
+        "es": "⚠ {n} fila(s) para revisar: la tabla «Resultado del envío» se abre aparte.",
+        "fr": "⚠ {n} ligne(s) à regarder : le tableau «Résultat de l'envoi» s'ouvre à part.",
+        "ar": "⚠ {n} سطر يستحق النظر: يُفتح جدول «نتيجة الإرسال» في نافذة منفصلة.",
+        "ca": "⚠ {n} fila(es) per revisar: la taula «Resultat de l'enviament» s'obre a part.",
+        "ro": "⚠ {n} rând(uri) de verificat: tabelul «Rezultatul trimiterii» se deschide separat.",
+        "pt": "⚠ {n} linha(s) para ver: a tabela «Resultado do envio» abre-se à parte.",
+        "el": "⚠ {n} γραμμές για έλεγχο: ο πίνακας «Αποτέλεσμα αποστολής» ανοίγει χωριστά.",
+        "pl": "⚠ Wiersze do sprawdzenia: {n} — tabela «Wynik wysyłki» otworzy się osobno."},
+    "row": {
+        "it": "  · {record} · {what}: {result} — {why}", "en": "  · {record} · {what}: {result} — {why}",
+        "de": "  · {record} · {what}: {result} — {why}", "es": "  · {record} · {what}: {result} — {why}",
+        "fr": "  · {record} · {what} : {result} — {why}", "ar": "  · {record} · {what}: {result} — {why}",
+        "ca": "  · {record} · {what}: {result} — {why}", "ro": "  · {record} · {what}: {result} — {why}",
+        "pt": "  · {record} · {what}: {result} — {why}", "el": "  · {record} · {what}: {result} — {why}",
+        "pl": "  · {record} · {what}: {result} — {why}"},
+    # ── what ─────────────────────────────────────────────────────────────
+    "what_new_record": {
+        "it": "scheda nuova", "en": "new record", "de": "neuer Datensatz", "es": "ficha nueva",
+        "fr": "nouvelle fiche", "ar": "بطاقة جديدة", "ca": "fitxa nova", "ro": "fișă nouă",
+        "pt": "ficha nova", "el": "νέο δελτίο", "pl": "nowy rekord"},
+    "what_field": {
+        "it": "campo {field}", "en": "field {field}", "de": "Feld {field}", "es": "campo {field}",
+        "fr": "champ {field}", "ar": "الحقل {field}", "ca": "camp {field}", "ro": "câmpul {field}",
+        "pt": "campo {field}", "el": "πεδίο {field}", "pl": "pole {field}"},
+    "what_field_unknown": {
+        "it": "una modifica di campo", "en": "a field edit", "de": "eine Feldänderung",
+        "es": "una modificación de campo", "fr": "une modification de champ", "ar": "تعديل حقل",
+        "ca": "una modificació de camp", "ro": "o modificare de câmp", "pt": "uma alteração de campo",
+        "el": "μια αλλαγή πεδίου", "pl": "zmiana pola"},
+    "what_relation": {
+        "it": "rapporto {rel}", "en": "relation {rel}", "de": "Beziehung {rel}", "es": "relación {rel}",
+        "fr": "relation {rel}", "ar": "العلاقة {rel}", "ca": "relació {rel}", "ro": "relația {rel}",
+        "pt": "relação {rel}", "el": "σχέση {rel}", "pl": "relacja {rel}"},
+    "what_relation_removed": {
+        "it": "rapporto tolto {rel}", "en": "relation removed {rel}", "de": "entfernte Beziehung {rel}",
+        "es": "relación quitada {rel}", "fr": "relation retirée {rel}", "ar": "علاقة محذوفة {rel}",
+        "ca": "relació treta {rel}", "ro": "relație eliminată {rel}", "pt": "relação retirada {rel}",
+        "el": "σχέση που αφαιρέθηκε {rel}", "pl": "usunięta relacja {rel}"},
+    # ── result ───────────────────────────────────────────────────────────
+    "res_refused": {
+        "it": "non accettato", "en": "not accepted", "de": "nicht angenommen", "es": "no aceptado",
+        "fr": "non accepté", "ar": "لم يُقبل", "ca": "no acceptat", "ro": "neacceptat",
+        "pt": "não aceite", "el": "δεν έγινε δεκτό", "pl": "nie przyjęto"},
+    "res_replaced": {
+        "it": "il tuo valore ha sostituito quello di {who} ({when})",
+        "en": "your value replaced the one by {who} ({when})",
+        "de": "dein Wert hat den von {who} ersetzt ({when})",
+        "es": "tu valor sustituyó el de {who} ({when})",
+        "fr": "ta valeur a remplacé celle de {who} ({when})",
+        "ar": "قيمتك حلّت محل قيمة {who} ({when})",
+        "ca": "el teu valor ha substituït el de {who} ({when})",
+        "ro": "valoarea ta a înlocuit-o pe cea a lui {who} ({when})",
+        "pt": "o teu valor substituiu o de {who} ({when})",
+        "el": "η τιμή σου αντικατέστησε εκείνη του/της {who} ({when})",
+        "pl": "twoja wartość zastąpiła wartość autorstwa {who} ({when})"},
+    "res_kept_room": {
+        "it": "la stanza ha tenuto il valore di {who} ({when})",
+        "en": "the room kept the value by {who} ({when})",
+        "de": "der Raum hat den Wert von {who} behalten ({when})",
+        "es": "la sala mantuvo el valor de {who} ({when})",
+        "fr": "la salle a gardé la valeur de {who} ({when})",
+        "ar": "احتفظت الغرفة بقيمة {who} ({when})",
+        "ca": "la sala ha mantingut el valor de {who} ({when})",
+        "ro": "camera a păstrat valoarea lui {who} ({when})",
+        "pt": "a sala manteve o valor de {who} ({when})",
+        "el": "η αίθουσα κράτησε την τιμή του/της {who} ({when})",
+        "pl": "pokój zachował wartość autorstwa {who} ({when})"},
+    # ── why ──────────────────────────────────────────────────────────────
+    "why_stale": {
+        "it": "nella stanza c'è un valore più recente; resta da decidere al prossimo confronto",
+        "en": "the room has a newer value; to decide at the next compare",
+        "de": "im Raum gibt es einen neueren Wert; beim nächsten Vergleich zu entscheiden",
+        "es": "en la sala hay un valor más reciente; se decide en la próxima comparación",
+        "fr": "la salle a une valeur plus récente ; à décider à la prochaine comparaison",
+        "ar": "في الغرفة قيمة أحدث؛ يُحسم الأمر في المقارنة التالية",
+        "ca": "a la sala hi ha un valor més recent; es decideix a la propera comparació",
+        "ro": "în cameră există o valoare mai nouă; se decide la următoarea comparare",
+        "pt": "a sala tem um valor mais recente; decide-se na próxima comparação",
+        "el": "η αίθουσα έχει νεότερη τιμή· θα αποφασιστεί στην επόμενη σύγκριση",
+        "pl": "pokój ma nowszą wartość; do rozstrzygnięcia przy następnym porównaniu"},
+    "why_gone": {
+        "it": "la scheda non c'è più nella stanza (tolta da un collega?): scarica e guarda",
+        "en": "the record is no longer in the room (removed by a colleague?): pull and look",
+        "de": "der Datensatz ist nicht mehr im Raum (von jemandem entfernt?): herunterladen und prüfen",
+        "es": "la ficha ya no está en la sala (¿la quitó un colega?): descarga y revisa",
+        "fr": "la fiche n'est plus dans la salle (retirée par un collègue ?) : télécharge et regarde",
+        "ar": "البطاقة لم تعد في الغرفة (حذفها زميل؟): نزّل وتحقق",
+        "ca": "la fitxa ja no és a la sala (la va treure un col·lega?): descarrega i revisa",
+        "ro": "fișa nu mai este în cameră (eliminată de un coleg?): descarcă și verifică",
+        "pt": "a ficha já não está na sala (retirada por um colega?): descarrega e vê",
+        "el": "το δελτίο δεν υπάρχει πια στην αίθουσα (το αφαίρεσε συνάδελφος;): κατέβασε και έλεγξε",
+        "pl": "rekordu nie ma już w pokoju (usunięty przez współpracownika?): pobierz i sprawdź"},
+    "why_field": {
+        "it": "la stanza non conosce questo campo", "en": "the room does not know this field",
+        "de": "der Raum kennt dieses Feld nicht", "es": "la sala no conoce este campo",
+        "fr": "la salle ne connaît pas ce champ", "ar": "الغرفة لا تعرف هذا الحقل",
+        "ca": "la sala no coneix aquest camp", "ro": "camera nu cunoaște acest câmp",
+        "pt": "a sala não conhece este campo", "el": "η αίθουσα δεν γνωρίζει αυτό το πεδίο",
+        "pl": "pokój nie zna tego pola"},
+    "why_lang": {
+        "it": "lingua non valida (serve un codice come «it», «en»)",
+        "en": "not a valid language (a code such as «it», «en» is needed)",
+        "de": "keine gültige Sprache (ein Code wie «it», «en» ist nötig)",
+        "es": "idioma no válido (hace falta un código como «it», «en»)",
+        "fr": "langue non valide (il faut un code comme «it», «en»)",
+        "ar": "لغة غير صالحة (يلزم رمز مثل «it» أو «en»)",
+        "ca": "llengua no vàlida (cal un codi com «it», «en»)",
+        "ro": "limbă nevalidă (e nevoie de un cod ca «it», «en»)",
+        "pt": "língua não válida (é preciso um código como «it», «en»)",
+        "el": "μη έγκυρη γλώσσα (χρειάζεται κωδικός όπως «it», «en»)",
+        "pl": "nieprawidłowy język (potrzebny kod, np. «it», «en»)"},
+    "why_permission": {
+        "it": "il tuo profilo non può scrivere questo nella stanza: chiedi a chi la gestisce",
+        "en": "your profile cannot write this in the room: ask whoever runs it",
+        "de": "dein Profil darf das im Raum nicht schreiben: frag die Person, die ihn verwaltet",
+        "es": "tu perfil no puede escribir esto en la sala: pregunta a quien la gestiona",
+        "fr": "ton profil ne peut pas écrire cela dans la salle : demande à qui la gère",
+        "ar": "ملفك لا يسمح بكتابة هذا في الغرفة: اسأل من يديرها",
+        "ca": "el teu perfil no pot escriure això a la sala: pregunta a qui la gestiona",
+        "ro": "profilul tău nu poate scrie asta în cameră: întreabă pe cine o administrează",
+        "pt": "o teu perfil não pode escrever isto na sala: pergunta a quem a gere",
+        "el": "το προφίλ σου δεν μπορεί να γράψει αυτό στην αίθουσα: ρώτα όποιον τη διαχειρίζεται",
+        "pl": "twój profil nie może tego zapisać w pokoju: zapytaj osobę, która nim zarządza"},
+    "why_model": {
+        "it": "il modello dati non ammette questo legame", "en": "the data model does not allow this link",
+        "de": "das Datenmodell erlaubt diese Verbindung nicht", "es": "el modelo de datos no admite este vínculo",
+        "fr": "le modèle de données n'admet pas ce lien", "ar": "نموذج البيانات لا يسمح بهذا الربط",
+        "ca": "el model de dades no admet aquest vincle", "ro": "modelul de date nu permite această legătură",
+        "pt": "o modelo de dados não admite esta ligação", "el": "το μοντέλο δεδομένων δεν επιτρέπει αυτόν τον σύνδεσμο",
+        "pl": "model danych nie dopuszcza tego powiązania"},
+    "why_conflict": {
+        "it": "valore che non c'è più: «{value}»", "en": "value no longer there: «{value}»",
+        "de": "Wert, der nicht mehr da ist: «{value}»", "es": "valor que ya no está: «{value}»",
+        "fr": "valeur qui n'est plus là : «{value}»", "ar": "قيمة لم تعد موجودة: «{value}»",
+        "ca": "valor que ja no hi és: «{value}»", "ro": "valoare care nu mai există: «{value}»",
+        "pt": "valor que já não está: «{value}»", "el": "τιμή που δεν υπάρχει πια: «{value}»",
+        "pl": "wartość, której już nie ma: «{value}»"},
+    "why_unplaced": {
+        "it": "il nodo non dice di quale scheda: le modifiche di campo restano da inviare ({reason})",
+        "en": "the node does not say which record: the field edits stay to be sent ({reason})",
+        "de": "der Knoten sagt nicht, welcher Datensatz: die Feldänderungen bleiben zu senden ({reason})",
+        "es": "el nodo no dice qué ficha: las modificaciones de campo quedan por enviar ({reason})",
+        "fr": "le nœud ne dit pas quelle fiche : les modifications de champ restent à envoyer ({reason})",
+        "ar": "العقدة لا تحدد أي بطاقة: تبقى تعديلات الحقول بانتظار الإرسال ({reason})",
+        "ca": "el node no diu quina fitxa: les modificacions de camp queden per enviar ({reason})",
+        "ro": "nodul nu spune care fișă: modificările de câmp rămân de trimis ({reason})",
+        "pt": "o nó não diz que ficha: as alterações de campo ficam por enviar ({reason})",
+        "el": "ο κόμβος δεν λέει ποιο δελτίο: οι αλλαγές πεδίων μένουν για αποστολή ({reason})",
+        "pl": "węzeł nie podaje, który rekord: zmiany pól czekają na wysłanie ({reason})"},
+    # ── offline fallback ─────────────────────────────────────────────────
+    "offline": {
+        "it": "⚠ Il nodo non risponde (rete assente?): {why}\nNon si perde nulla: il lavoro resta nel database e si continua a schedare. Quando la rete torna, premi «{compare}» e le modifiche partono.",
+        "en": "⚠ The node does not answer (no network?): {why}\nNothing is lost: the work stays in the database and recording goes on. When the network is back, press «{compare}» and the changes go up.",
+        "de": "⚠ Der Knoten antwortet nicht (kein Netz?): {why}\nNichts geht verloren: Die Arbeit bleibt in der Datenbank, die Aufnahme geht weiter. Wenn das Netz zurück ist, «{compare}» drücken, dann gehen die Änderungen hoch.",
+        "es": "⚠ El nodo no responde (¿sin red?): {why}\nNo se pierde nada: el trabajo queda en la base de datos y se sigue fichando. Cuando vuelva la red, pulsa «{compare}» y los cambios se envían.",
+        "fr": "⚠ Le nœud ne répond pas (pas de réseau ?) : {why}\nRien n'est perdu : le travail reste dans la base de données et l'enregistrement continue. Quand le réseau revient, appuie sur «{compare}» et les modifications partent.",
+        "ar": "⚠ العقدة لا تستجيب (لا شبكة؟): {why}\nلا يضيع شيء: يبقى العمل في قاعدة البيانات ويستمر التسجيل. عند عودة الشبكة اضغط «{compare}» فتُرسل التعديلات.",
+        "ca": "⚠ El node no respon (sense xarxa?): {why}\nNo es perd res: la feina queda a la base de dades i es continua fitxant. Quan torni la xarxa, prem «{compare}» i els canvis s'envien.",
+        "ro": "⚠ Nodul nu răspunde (fără rețea?): {why}\nNu se pierde nimic: munca rămâne în baza de date și se continuă înregistrarea. Când revine rețeaua, apasă «{compare}» și modificările pleacă.",
+        "pt": "⚠ O nó não responde (sem rede?): {why}\nNão se perde nada: o trabalho fica na base de dados e continua-se a registar. Quando a rede voltar, carrega em «{compare}» e as alterações seguem.",
+        "el": "⚠ Ο κόμβος δεν απαντά (χωρίς δίκτυο;): {why}\nΔεν χάνεται τίποτα: η εργασία μένει στη βάση δεδομένων και η καταγραφή συνεχίζεται. Όταν επιστρέψει το δίκτυο, πάτα «{compare}» και οι αλλαγές θα σταλούν.",
+        "pl": "⚠ Węzeł nie odpowiada (brak sieci?): {why}\nNic nie przepada: praca zostaje w bazie danych i można dalej rejestrować. Gdy sieć wróci, naciśnij «{compare}», a zmiany zostaną wysłane."},
+    "signed_out": {
+        "it": "⚠ Il nodo non accetta più l'accesso: {why}\nAccedi di nuovo. Nel frattempo il lavoro resta nel database: non si perde nulla.",
+        "en": "⚠ The node no longer accepts the access: {why}\nSign in again. Meanwhile the work stays in the database: nothing is lost.",
+        "de": "⚠ Der Knoten akzeptiert die Anmeldung nicht mehr: {why}\nMelde dich erneut an. Bis dahin bleibt die Arbeit in der Datenbank: nichts geht verloren.",
+        "es": "⚠ El nodo ya no acepta el acceso: {why}\nVuelve a iniciar sesión. Mientras tanto el trabajo queda en la base de datos: no se pierde nada.",
+        "fr": "⚠ Le nœud n'accepte plus l'accès : {why}\nReconnecte-toi. En attendant, le travail reste dans la base de données : rien n'est perdu.",
+        "ar": "⚠ العقدة لم تعد تقبل الدخول: {why}\nسجّل الدخول من جديد. في الأثناء يبقى العمل في قاعدة البيانات: لا يضيع شيء.",
+        "ca": "⚠ El node ja no accepta l'accés: {why}\nTorna a iniciar la sessió. Mentrestant la feina queda a la base de dades: no es perd res.",
+        "ro": "⚠ Nodul nu mai acceptă accesul: {why}\nAutentifică-te din nou. Între timp munca rămâne în baza de date: nu se pierde nimic.",
+        "pt": "⚠ O nó já não aceita o acesso: {why}\nInicia sessão de novo. Entretanto o trabalho fica na base de dados: não se perde nada.",
+        "el": "⚠ Ο κόμβος δεν δέχεται πια την πρόσβαση: {why}\nΣυνδέσου ξανά. Στο μεταξύ η εργασία μένει στη βάση δεδομένων: δεν χάνεται τίποτα.",
+        "pl": "⚠ Węzeł nie przyjmuje już dostępu: {why}\nZaloguj się ponownie. Do tego czasu praca zostaje w bazie danych: nic nie przepada."},
+    "signed_out_label": {
+        "it": "Sessione scaduta: accedi di nuovo", "en": "Session ended: sign in again",
+        "de": "Sitzung beendet: erneut anmelden", "es": "Sesión terminada: vuelve a iniciar sesión",
+        "fr": "Session terminée : reconnecte-toi", "ar": "انتهت الجلسة: سجّل الدخول من جديد",
+        "ca": "Sessió acabada: torna a iniciar la sessió", "ro": "Sesiune încheiată: autentifică-te din nou",
+        "pt": "Sessão terminada: inicia sessão de novo", "el": "Η συνεδρία έληξε: συνδέσου ξανά",
+        "pl": "Sesja zakończona: zaloguj się ponownie"},
+    "waiting": {
+        "it": "In attesa del nodo — {n} stanze con lavoro da inviare: {list}",
+        "en": "Waiting for the node — {n} room(s) with work to send: {list}",
+        "de": "Warten auf den Knoten — {n} Raum/Räume mit Arbeit zum Senden: {list}",
+        "es": "Esperando al nodo — {n} sala(s) con trabajo por enviar: {list}",
+        "fr": "En attente du nœud — {n} salle(s) avec du travail à envoyer : {list}",
+        "ar": "بانتظار العقدة — {n} غرفة فيها عمل للإرسال: {list}",
+        "ca": "Esperant el node — {n} sala(es) amb feina per enviar: {list}",
+        "ro": "În așteptarea nodului — {n} cameră/camere cu muncă de trimis: {list}",
+        "pt": "À espera do nó — {n} sala(s) com trabalho por enviar: {list}",
+        "el": "Αναμονή για τον κόμβο — {n} αίθουσες με εργασία για αποστολή: {list}",
+        "pl": "Oczekiwanie na węzeł — pokoje z pracą do wysłania ({n}): {list}"},
+    "online_again": {
+        "it": "Rete tornata: {n} stanze hanno lavoro da inviare ({list}). Apri «{open}», accedi e premi «{compare}».",
+        "en": "Network back: {n} room(s) have work to send ({list}). Open «{open}», sign in and press «{compare}».",
+        "de": "Netz wieder da: {n} Raum/Räume haben Arbeit zum Senden ({list}). «{open}» öffnen, anmelden und «{compare}» drücken.",
+        "es": "Red recuperada: {n} sala(s) tienen trabajo por enviar ({list}). Abre «{open}», inicia sesión y pulsa «{compare}».",
+        "fr": "Réseau revenu : {n} salle(s) ont du travail à envoyer ({list}). Ouvre «{open}», connecte-toi et appuie sur «{compare}».",
+        "ar": "عادت الشبكة: {n} غرفة فيها عمل للإرسال ({list}). افتح «{open}» وسجّل الدخول واضغط «{compare}».",
+        "ca": "Xarxa recuperada: {n} sala(es) tenen feina per enviar ({list}). Obre «{open}», inicia la sessió i prem «{compare}».",
+        "ro": "Rețeaua a revenit: {n} cameră/camere au muncă de trimis ({list}). Deschide «{open}», autentifică-te și apasă «{compare}».",
+        "pt": "Rede de volta: {n} sala(s) têm trabalho por enviar ({list}). Abre «{open}», inicia sessão e carrega em «{compare}».",
+        "el": "Το δίκτυο επέστρεψε: {n} αίθουσες έχουν εργασία για αποστολή ({list}). Άνοιξε «{open}», συνδέσου και πάτα «{compare}».",
+        "pl": "Sieć wróciła: pokoje z pracą do wysłania ({n}): {list}. Otwórz «{open}», zaloguj się i naciśnij «{compare}»."},
+}

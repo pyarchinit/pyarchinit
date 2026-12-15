@@ -332,6 +332,18 @@ La ventana solo lee: no escribe nada, ni aquí ni en el nodo. Para traer los cam
 
 > **Fig. 12**: La ventana «Qué ha cambiado en la sala»: tres unidades, un conflicto en el color, una relación añadida
 
+### Resultado del envío, ficha por ficha
+
+Después de **Enviar el sitio** o **Enviar los cambios** el registro dice cuántas operaciones aceptó la sala. Si algo no fue como se esperaba, se abre aparte la tabla **Resultado del envío, ficha por ficha**: cada fila da la ficha (US 12), qué (un campo, una relación, una ficha nueva), el resultado y por qué. Por ejemplo: *en la sala hay un valor más reciente*, *la ficha ya no está en la sala*, *idioma no válido*, *tu perfil no puede escribir esto en la sala*. También aparecen los campos donde **tu valor sustituyó el de un colega**, con quién, cuándo y el valor que ya no está. Las operaciones que la sala ya tenía solo se cuentan. **Copiar la tabla** la pone en el portapapeles, para pegarla en una hoja o un mensaje.
+
+Lo que la sala no aceptó sigue siendo una modificación local: vuelve a aparecer en el próximo **Comparar con la sala**.
+
+### Sin red o con el acceso caducado
+
+El trabajo está siempre en la base de datos; la sala es solo su destino. Si el nodo no responde (sin red, nodo apagado), la ventana lo dice, mantiene el acceso y marca la sala **en espera**: se sigue fichando. Si el nodo ya no acepta el acceso, la ventana cierra la sesión y pide iniciarla de nuevo. En ambos casos no se pierde nada y no hay nada que rehacer: cuando vuelve la red, **Comparar con la sala** encuentra los cambios por enviar.
+
+El panel StratiGraph lista bajo su botón las salas en espera y, cuando vuelve la conexión, lo escribe en el registro de actividad. La marca desaparece con el primer intercambio correcto con la sala.
+
 ### Geometrías: sitio, sondeos, áreas y cortes
 
 Con el sitio viajan también los dibujos de las capas SIG de pyArchInit, como huellas en su propio sistema de referencia: el polígono del **sitio** (`pyarchinit_siti_polygonal`), los **sondeos** (`pyarchinit_sondaggi`), **áreas y sectores** (`pyarchinit_ripartizioni_spaziali`) y los **cortes**, es decir las UE negativas (`pyunitastratigrafiche`). Salen de SQLite y de PostGIS.

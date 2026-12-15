@@ -332,6 +332,18 @@ La fenêtre lit seulement : elle n'écrit rien, ni ici ni sur le nœud. Pour ame
 
 > **Fig. 12**: La fenêtre « Ce qui a changé dans la salle » : trois unités, un conflit sur la couleur, une relation ajoutée
 
+### Résultat de l'envoi, fiche par fiche
+
+Après **Envoyer le site** ou **Envoyer les modifications**, le journal indique combien d'opérations la salle a prises. Si quelque chose ne s'est pas passé comme prévu, le tableau **Résultat de l'envoi, fiche par fiche** s'ouvre à part : chaque ligne donne la fiche (US 12), quoi (un champ, une relation, une nouvelle fiche), le résultat et pourquoi. Par exemple : *la salle a une valeur plus récente*, *la fiche n'est plus dans la salle*, *langue non valide*, *ton profil ne peut pas écrire cela dans la salle*. Il montre aussi les champs où **ta valeur a remplacé celle d'un collègue**, avec qui, quand et la valeur qui n'est plus là. Les opérations que la salle avait déjà sont seulement comptées. **Copier le tableau** le met dans le presse-papiers, à coller dans un tableur ou un message.
+
+Ce que la salle n'a pas accepté reste une modification locale : elle réapparaît au prochain **Comparer avec la salle**.
+
+### Sans réseau ou avec l'accès expiré
+
+Le travail est toujours dans la base de données ; la salle n'est que sa destination. Si le nœud ne répond pas (pas de réseau, nœud éteint), la fenêtre le dit, garde l'accès et marque la salle **en attente** : l'enregistrement continue. Si le nœud n'accepte plus l'accès, la fenêtre ferme la session et demande de se reconnecter. Dans les deux cas rien n'est perdu et rien n'est à refaire : quand le réseau revient, **Comparer avec la salle** retrouve les modifications à envoyer.
+
+Le panneau StratiGraph liste sous son bouton les salles en attente et, quand la connexion revient, l'écrit dans le journal d'activité. La marque disparaît au premier échange réussi avec la salle.
+
 ### Géométries : site, sondages, zones et creusements
 
 Avec le site voyagent aussi les dessins des couches SIG de pyArchInit, comme empreintes dans leur propre système de référence : le polygone du **site** (`pyarchinit_siti_polygonal`), les **sondages** (`pyarchinit_sondaggi`), **zones et secteurs** (`pyarchinit_ripartizioni_spaziali`) et les **creusements**, c'est-à-dire les US négatives (`pyunitastratigrafiche`). Ils partent de SQLite et de PostGIS.

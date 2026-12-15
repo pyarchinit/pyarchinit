@@ -311,3 +311,66 @@ def restore_overwritten(connection_url: str, site: str, node: str, room: str,
                 e["restored"] = True
             fh.write(json.dumps(e, ensure_ascii=False, default=str) + "\n")
     return {"restored": restored, "skipped": skipped}
+
+
+# ── work waiting for the node (offline, or signed out) ───────────────────────
+#
+# pyArchInit never needs the node to work: the records are in the database,
+# and the base says what has not gone up yet. When a compare, a send or a pull
+# cannot reach the node, or the node no longer accepts the access, the room
+# gets a mark here — so the StratiGraph panel can say, when the network is
+# back, which rooms have work waiting. The mark goes at the next exchange that
+# succeeds. Nothing is queued: the next compare finds the work again, from the
+# database and the base, as it would anyway.
+
+def _pending_path(connection_url: str, site: str, node: str, room: str,
+                  home: Optional[str] = None) -> str:
+    return os.path.join(state_dir(connection_url, site, node, room, home), "pending.json")
+
+
+def mark_pending(connection_url: str, site: str, node: str, room: str, *, action: str,
+                 kind: str, home: Optional[str] = None) -> Dict[str, Any]:
+    """Remember that ``action`` (compare, send, push, pull) did not reach the
+    room because of ``kind`` (offline, signed_out). ``since`` keeps the first
+    time; the database is named without its password."""
+    path = _pending_path(connection_url, site, node, room, home)
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            since = json.load(fh).get("since") or now
+    except (OSError, ValueError):
+        since = now
+    mark = {"database": _database_identity(connection_url), "site": site,
+            "node": node, "room": room, "action": action, "kind": kind,
+            "since": since, "at": now}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".part"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(mark, fh, ensure_ascii=False)
+    os.replace(tmp, path)
+    return mark
+
+
+def clear_pending(connection_url: str, site: str, node: str, room: str,
+                  home: Optional[str] = None) -> None:
+    try:
+        os.remove(_pending_path(connection_url, site, node, room, home))
+    except OSError:
+        pass
+
+
+def pending(home: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Every room with a mark, oldest first."""
+    root = os.path.join(_home(home), "stratigraph_rooms")
+    out = []
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return out
+    for name in names:
+        try:
+            with open(os.path.join(root, name, "pending.json"), encoding="utf-8") as fh:
+                out.append(json.load(fh))
+        except (OSError, ValueError):
+            continue
+    return sorted(out, key=lambda m: str(m.get("since") or ""))

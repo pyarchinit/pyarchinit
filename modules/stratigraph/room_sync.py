@@ -34,7 +34,7 @@ import os
 import time
 import urllib.parse
 import urllib.request
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from .node_client import NodeError, _json, node_base
 
@@ -531,7 +531,8 @@ def contribution(connection_url: str, site: str, *, node: str, room: str, token:
              "connection_url": connection_url, "site": site,
              "local_em_json": local_path, "read": how, "base": base is not None,
              "base_doc": (base or {}).get("doc"), "base_cursor": (base or {}).get("cursor"),
-             "not_here": list((base or {}).get("not_here") or [])}
+             "not_here": list((base or {}).get("not_here") or []),
+             "names": names}
     from .room_checks import ambiguous_numbers
     found["ambiguous_numbers"] = ambiguous_numbers(connection_url, site)
     if base is None:
@@ -652,9 +653,16 @@ def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset())
     return out
 
 
-def push_new(found: Dict[str, Any], *, node: str, room: str, token: str) -> Dict[str, Any]:
-    """Send only the additions of a ``contribution``: ``add_node`` and
-    ``add_edge``, into the room's graph. Idempotent on the node's side."""
+def push_new(found: Dict[str, Any], *, node: str, room: str, token: str,
+             me: Iterable[str] = ()) -> Dict[str, Any]:
+    """Send what a ``contribution`` found: new records and relations, local
+    field edits and relation removals. Idempotent on the node's side.
+
+    The node's answer is read record by record (``room_outcome``): ``rows``
+    says what it refused or decided otherwise and why, and the base moves by
+    the operations it took — before 5.26.3 one refusal kept it from moving at
+    all. ``me``: the sender's identities (ORCID), so that replacing one's own
+    earlier value is not shown as a conflict."""
     from s3dgraphy.room_import import node as nodeio
     delta = found["delta"]
     uploaded = 0
@@ -699,18 +707,27 @@ def push_new(found: Dict[str, Any], *, node: str, room: str, token: str) -> Dict
     removals = [{"op": "remove_edge", "id": r["id"]} for r in found.get("send_removals") or []]
     ops += removals
     if not ops:
-        return {"applied": 0, "refused": [], "requests": 0, "uploaded": 0, "fields": 0, "removals": 0}
-    sent = nodeio.send_ops(node_base(node), token, room, ops, graph_id=found["graph_id"])
+        return {"applied": 0, "refused": [], "requests": 0, "uploaded": 0, "fields": 0,
+                "removals": 0, "rows": [], "harmless": 0}
+    from .room_outcome import outcome, post_ops
+    sent = post_ops(node_base(node), token, room, ops, graph_id=found["graph_id"])
+    told = outcome(ops, sent["refused"], sent["conflicts"], names=found.get("names"),
+                   triples={r["id"]: tuple(r["triple"]) for r in found.get("send_removals") or []},
+                   me=me)
+    sent["rows"] = told["rows"]
+    sent["harmless"] = told["harmless"]
+    sent["refused"] = [r for r in told["rows"] if r["result"] == "refused"]
     sent["uploaded"] = uploaded
     sent["provenance"] = provenance
     sent["fields"] = len(fields)
     sent["removals"] = len(removals)
-    if found.get("base") and found.get("connection_url") and not sent.get("refused"):
-        # the base moves by what was sent — not to the room, which may hold
-        # others' changes not yet pulled
+    if found.get("base") and found.get("connection_url"):
+        # the base moves by what the room TOOK — not to the room, which may
+        # hold others' changes not yet pulled, and not by what it refused,
+        # which stays a local edit to look at
         from . import room_state
         room_state.save(found["connection_url"], found["site"], node, room,
-                        room_state.advance(found["base_doc"], found["graph_id"], ops),
+                        room_state.advance(found["base_doc"], found["graph_id"], told["accepted"]),
                         found.get("base_cursor"), how="send", not_here=found.get("not_here"))
         sent["base_saved"] = True
     return sent

@@ -332,6 +332,18 @@ La finestra legge soltanto: non scrive niente né qui né sul nodo. Per portare 
 
 > **Fig. 12**: La finestra «Cosa è cambiato nella stanza»: tre unità, un conflitto sul colore, un rapporto aggiunto
 
+### Esito dell'invio, scheda per scheda
+
+Dopo **Invia il sito** o **Invia le modifiche** il registro dice quante operazioni la stanza ha preso. Se qualcosa non è andato come previsto, si apre a parte la tabella **Esito dell'invio, scheda per scheda**: per ogni riga la scheda (US 12), cosa (un campo, un rapporto, una scheda nuova), l'esito e il perché. Per esempio: *nella stanza c'è un valore più recente*, *la scheda non c'è più nella stanza*, *lingua non valida*, *il tuo profilo non può scrivere questo nella stanza*. Compaiono anche i campi in cui **il tuo valore ha sostituito quello di un collega**, con chi, quando e il valore che non c'è più. Le operazioni che la stanza aveva già sono solo contate. **Copia la tabella** la mette negli appunti, da incollare in un foglio o in un messaggio.
+
+Ciò che la stanza non ha accettato resta una modifica locale: ricompare al prossimo **Confronta con la stanza**.
+
+### Senza rete o con l'accesso scaduto
+
+Il lavoro è sempre nel database; la stanza è solo dove va. Se il nodo non risponde (niente rete, nodo spento), la finestra lo dice, tiene l'accesso e segna la stanza **in attesa**: si continua a schedare. Se il nodo non accetta più l'accesso, la finestra chiude la sessione e chiede di accedere di nuovo. In tutti e due i casi non si perde niente e non c'è niente da rifare: quando la rete torna, **Confronta con la stanza** ritrova le modifiche da inviare.
+
+Il pannello StratiGraph elenca sotto il pulsante le stanze in attesa e, quando la connessione torna, lo scrive nel registro delle attività. Il segno sparisce al primo scambio riuscito con la stanza.
+
 ### Geometrie: sito, saggi, aree e tagli
 
 Con il sito viaggiano anche i disegni dei layer GIS di pyArchInit, come impronte nel loro sistema di riferimento: il poligono del **sito** (`pyarchinit_siti_polygonal`), i **saggi** (`pyarchinit_sondaggi`), **aree e settori** (`pyarchinit_ripartizioni_spaziali`) e i **tagli**, cioè le US negative (`pyunitastratigrafiche`). Partono da SQLite e da PostGIS.

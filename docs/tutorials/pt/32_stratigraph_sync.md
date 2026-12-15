@@ -331,6 +331,18 @@ A janela só lê: não escreve nada, nem aqui nem no nó. Para trazer as altera�
 
 > **Fig. 12**: A janela «O que mudou na sala»: três unidades, um conflito na cor, uma relação acrescentada
 
+### Resultado do envio, ficha a ficha
+
+Depois de **Enviar o sítio** ou **Enviar as alterações**, o registo diz quantas operações a sala aceitou. Se algo não correu como esperado, abre-se à parte a tabela **Resultado do envio, ficha a ficha**: cada linha dá a ficha (US 12), o quê (um campo, uma relação, uma ficha nova), o resultado e porquê. Por exemplo: *a sala tem um valor mais recente*, *a ficha já não está na sala*, *língua não válida*, *o teu perfil não pode escrever isto na sala*. Também aparecem os campos em que **o teu valor substituiu o de um colega**, com quem, quando e o valor que já não está. As operações que a sala já tinha são apenas contadas. **Copiar a tabela** põe-na na área de transferência, para colar numa folha de cálculo ou numa mensagem.
+
+O que a sala não aceitou continua a ser uma alteração local: volta a aparecer no próximo **Comparar com a sala**.
+
+### Sem rede ou com o acesso expirado
+
+O trabalho está sempre na base de dados; a sala é apenas o seu destino. Se o nó não responde (sem rede, nó desligado), a janela di-lo, mantém o acesso e marca a sala **em espera**: continua-se a registar. Se o nó já não aceita o acesso, a janela termina a sessão e pede para iniciar sessão de novo. Em ambos os casos não se perde nada e não há nada a refazer: quando a rede volta, **Comparar com a sala** encontra as alterações por enviar.
+
+O painel StratiGraph lista sob o seu botão as salas em espera e, quando a ligação volta, escreve-o no registo de atividade. A marca desaparece na primeira troca bem-sucedida com a sala.
+
 ### Geometrias: sítio, sondagens, áreas e cortes
 
 Com o sítio viajam também os desenhos das camadas SIG do pyArchInit, como pegadas no seu próprio sistema de referência: o polígono do **sítio** (`pyarchinit_siti_polygonal`), as **sondagens** (`pyarchinit_sondaggi`), **áreas e sectores** (`pyarchinit_ripartizioni_spaziali`) e os **cortes**, ou seja as UE negativas (`pyunitastratigrafiche`). Partem do SQLite e do PostGIS.

@@ -332,6 +332,18 @@ Fereastra doar citește: nu scrie nimic, nici aici, nici pe nod. Ca să aduci mo
 
 > **Fig. 12**: Fereastra «Ce s-a schimbat în cameră»: trei unități, un conflict la culoare, o relație adăugată
 
+### Rezultatul trimiterii, fișă cu fișă
+
+După **Trimite situl** sau **Trimite modificările**, jurnalul spune câte operații a preluat camera. Dacă ceva nu a mers cum era de așteptat, se deschide separat tabelul **Rezultatul trimiterii, fișă cu fișă**: fiecare rând dă fișa (US 12), ce (un câmp, o relație, o fișă nouă), rezultatul și de ce. De exemplu: *în cameră există o valoare mai nouă*, *fișa nu mai este în cameră*, *limbă nevalidă*, *profilul tău nu poate scrie asta în cameră*. Apar și câmpurile în care **valoarea ta a înlocuit-o pe a unui coleg**, cu cine, când și valoarea care nu mai există. Operațiile pe care camera le avea deja sunt doar numărate. **Copiază tabelul** îl pune în clipboard, pentru a-l lipi într-o foaie de calcul sau un mesaj.
+
+Ce nu a acceptat camera rămâne o modificare locală: reapare la următorul **Compară cu camera**.
+
+### Fără rețea sau cu accesul expirat
+
+Munca este mereu în baza de date; camera este doar destinația ei. Dacă nodul nu răspunde (fără rețea, nod oprit), fereastra spune asta, păstrează accesul și marchează camera **în așteptare**: înregistrarea continuă. Dacă nodul nu mai acceptă accesul, fereastra închide sesiunea și cere o nouă autentificare. În ambele cazuri nu se pierde nimic și nu trebuie refăcut nimic: când revine rețeaua, **Compară cu camera** găsește modificările de trimis.
+
+Panoul StratiGraph listează sub butonul său camerele în așteptare și, când revine conexiunea, scrie asta în jurnalul de activitate. Marcajul dispare la primul schimb reușit cu camera.
+
 ### Geometrii: sit, sondaje, zone și tăieturi
 
 Odată cu situl călătoresc și desenele straturilor GIS din pyArchInit, ca amprente în propriul sistem de referință: poligonul **sitului** (`pyarchinit_siti_polygonal`), **sondajele** (`pyarchinit_sondaggi`), **zonele și sectoarele** (`pyarchinit_ripartizioni_spaziali`) și **tăieturile**, adică US negative (`pyunitastratigrafiche`). Pleacă din SQLite și din PostGIS.

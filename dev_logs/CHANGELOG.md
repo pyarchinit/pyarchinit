@@ -5,6 +5,22 @@
 
 ---
 
+## [feat] - 2026-12-15 — Fase 3: errori dell'invio scheda per scheda e lavoro senza rete — 5.26.3-alpha
+
+#### Added / Aggiunto
+- **Esito dell'invio, scheda per scheda** (`modules/stratigraph/room_outcome.py`, `gui/stratigraph_outcome_dialog.py`): la risposta del nodo a «Invia il sito» e «Invia le modifiche» diventa una riga per scheda: scheda, cosa (campo, rapporto, scheda nuova), esito, perché. I rifiuti hanno un motivo leggibile (valore più recente nella stanza, scheda tolta, campo sconosciuto, lingua non valida, permesso, modello dati); «già nella stanza» è solo contato. I conflitti che il nodo restituisce (il tuo valore ha sostituito quello di un collega, o la stanza ha tenuto il suo) mostrano chi, quando e il valore che non c'è più; un proprio valore precedente non è un conflitto. Prime righe nel registro, tutte in una tabella a parte con «Copia la tabella». Prima si vedevano solo i conteggi.
+- **Senza rete o con l'accesso scaduto** (task 3.7 «fallback offline»): `node_client.error_kind` distingue *senza rete*, *accesso rifiutato*, *rifiuto*; `NodeSession` tiene la sessione se il rinnovo del token non raggiunge il nodo e la chiude se il nodo lo rifiuta. La finestra della stanza lo dice in chiaro (il lavoro resta nel database, si continua a schedare) e segna la stanza «in attesa» (`room_state.mark_pending`, `pending.json` accanto alla base, database senza password); il segno sparisce al primo scambio riuscito. Il pannello StratiGraph elenca le stanze in attesa e, quando la rete torna, dice cosa fare. Niente coda: il confronto successivo ritrova il lavoro da base e database.
+
+#### Changed / Modificato
+- **La base avanza per ciò che la stanza ha preso**: prima un solo rifiuto lasciava ferma tutta la base. Un rifiuto di campo senza id è attribuito alla scheda che il motivo nomina, o al campo che nomina se una sola modifica lo ha; se non si sa di quale scheda, nessuna modifica di campo entra nella base (restano modifiche locali, nulla viene mandato due volte).
+- L'invio delle modifiche usa `room_outcome.post_ops` al posto di `s3dgraphy…send_ops`, che scarta i `conflicts` della risposta.
+- `STRATIGRAPH_INTEGRATION.md` riallineato: task 3.1 e 3.2 chiusi, §3.5 errori al 100%, §3.7 fallback fatto, pin s3dgraphy dev195, #27 chiusa, albero dei moduli reale, riepilogo globale (era rotto, ~57% → ~81%).
+
+#### Verified / Verificato
+- Dev-stack locale (stratigraph-server dev149 / s3dgraphy dev195): stanza nuova, poi un invio con un campo su una scheda inesistente («node 'zz' is not here»), una lingua non valida (il motivo nomina solo `data.lang`, attribuito alla scheda giusta), un nodo già presente (unito), un campo sovrascritto da sé stessi (non mostrato). Righe e operazioni accettate come attese.
+- `tests/sync/test_room_outcome_offline.py` (16 test): righe, base che avanza su un nodo finto, tipi di errore, rinnovo senza rete, segni di attesa (senza password), finestra che tiene o chiude la sessione, testi in 11 lingue.
+- Tutorial 32 in 11 lingue: «Esito dell'invio, scheda per scheda» e «Senza rete o con l'accesso scaduto».
+
 ## [fix] - 2026-12-15 — Rust funziona davvero, su Windows, Linux e macOS — 5.26.2-alpha
 
 #### Fixed / Corretto

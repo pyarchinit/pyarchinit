@@ -37,8 +37,41 @@ from typing import Any, Callable, Dict, Optional
 LOOPBACK_PATH = "/"
 
 
+#: What went wrong with a node, for the window to act on (15 Dec 2026, task
+#: «fallback offline»): ``offline`` — the node could not be reached (no
+#: network, node down, timeout): the session is kept, the work stays in the
+#: database and goes up at the next compare; ``signed_out`` — the node no
+#: longer accepts this identity (401, renewal refused): sign in again;
+#: ``refused`` — the node answered no to this request; ``error`` — anything else.
+OFFLINE, SIGNED_OUT, REFUSED, ERROR = "offline", "signed_out", "refused", "error"
+
+
 class NodeError(RuntimeError):
-    """A node answered no, or could not be reached — worded for a person."""
+    """A node answered no, or could not be reached — worded for a person.
+    ``kind``: one of OFFLINE, SIGNED_OUT, REFUSED, ERROR."""
+
+    def __init__(self, message: str, *, kind: str = ERROR):
+        super().__init__(message)
+        self.kind = kind
+
+
+def error_kind(exc: BaseException) -> str:
+    """OFFLINE, SIGNED_OUT, REFUSED or ERROR for any exception a talk with a
+    node can raise: ours, s3dgraphy's ``RoomError``, urllib's, a socket's."""
+    if isinstance(exc, NodeError):
+        return exc.kind
+    status = getattr(exc, "status", None) or getattr(exc, "code", None)
+    if isinstance(status, int):
+        return SIGNED_OUT if status == 401 else REFUSED
+    try:
+        from s3dgraphy.room_import.errors import RoomError
+    except ImportError:                                     # library absent
+        RoomError = ()                                      # noqa: N806
+    if RoomError and isinstance(exc, RoomError):
+        return OFFLINE if str(exc).startswith("could not reach") else REFUSED
+    if isinstance(exc, (urllib.error.URLError, OSError)):  # incl. timeouts, refused sockets
+        return OFFLINE
+    return ERROR
 
 
 def trust_ca_file(path: str) -> None:
@@ -67,9 +100,12 @@ def _json(request: urllib.request.Request, timeout: float = 30.0) -> Dict[str, A
             detail = json.loads(detail).get("detail") or detail
         except (ValueError, AttributeError):
             pass
-        raise NodeError(f"{request.full_url} → {exc.code}: {detail}") from None
+        raise NodeError(f"{request.full_url} → {exc.code}: {detail}",
+                        kind=SIGNED_OUT if exc.code == 401 else REFUSED) from None
     except urllib.error.URLError as exc:
-        raise NodeError(f"{request.full_url} unreachable: {exc.reason}") from None
+        raise NodeError(f"{request.full_url} unreachable: {exc.reason}", kind=OFFLINE) from None
+    except OSError as exc:                               # a timeout while reading
+        raise NodeError(f"{request.full_url} unreachable: {exc}", kind=OFFLINE) from None
 
 
 def node_base(url: str) -> str:
@@ -225,7 +261,10 @@ class NodeSession:
     refresh token it gives with it lives the session. ``access_token()`` is
     what every call asks for: the current token, or a renewed one when fewer
     than ``margin`` seconds are left. A refused renewal (session ended on the
-    node, refresh token revoked) is said as «sign in again», never retried.
+    node, refresh token revoked) is said as «sign in again», never retried,
+    and ends the session (``ended``). A renewal that cannot reach the node is
+    OFFLINE and keeps the session: the refresh token may still be good when
+    the network is back.
     """
 
     def __init__(self, node: str, tokens: Dict[str, Any], *, config: Optional[Dict[str, Any]] = None,
@@ -237,6 +276,7 @@ class NodeSession:
         self.client_id = client_id or client_of(self.config)
         self.margin = margin
         self.renewals = 0
+        self.ended = False
         self._take(tokens)
 
     def _take(self, tokens: Dict[str, Any]) -> None:
@@ -259,14 +299,20 @@ class NodeSession:
     def access_token(self) -> str:
         if self.expires_in() > self.margin:
             return self._access
-        if not self._refresh:
+        if self.ended or not self._refresh:
+            self.ended = True
             raise NodeError("the access token expired and the node gave no refresh token: "
-                            "sign in again")
+                            "sign in again", kind=SIGNED_OUT)
         try:
             tokens = refresh_tokens(self.config, refresh_token=self._refresh,
                                     client_id=self.client_id)
         except NodeError as exc:
-            raise NodeError(f"the session on the node ended ({exc}): sign in again") from None
+            if exc.kind == OFFLINE:
+                raise NodeError(f"the node cannot be reached to renew the access ({exc})",
+                                kind=OFFLINE) from None
+            self.ended = True
+            raise NodeError(f"the session on the node ended ({exc}): sign in again",
+                            kind=SIGNED_OUT) from None
         self._take(tokens)
         self.renewals += 1
         return self._access

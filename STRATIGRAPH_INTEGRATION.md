@@ -2,7 +2,7 @@
 
 > Documento di riferimento per l'implementazione delle funzionalità richieste dal progetto europeo StratiGraph.
 > Aggiornare le percentuali di completamento man mano che si procede.
-> Ultimo aggiornamento: 2026-02-08
+> Ultimo aggiornamento: 2026-12-15
 
 ---
 
@@ -319,17 +319,17 @@ File: `modules/db/database_sync.py` (1290 righe)
 
 | Sotto-requisito | Stato | % | Note |
 |-----------------|-------|---|------|
-| Client API StratiGraph | `[FATTO]` | 95% | `modules/stratigraph/node_client.py` (accesso, invio), `room_sync.py` (confronto a tre vie, invio delle modifiche, pull), `room_state.py` (base e cursore per stanza; lettura incrementale con `GET …/ops?after=`, operazioni applicate con `s3dgraphy.api.apply_op`; documento intero se il cursore non vale). Non usato: `GET …/changes?since=` (riepilogo per persona) |
+| Client API StratiGraph | `[FATTO]` | 100% | `modules/stratigraph/node_client.py` (accesso, invio; errori classificati: senza rete / accesso scaduto / rifiuto), `room_sync.py` (confronto a tre vie, invio delle modifiche, pull), `room_state.py` (base e cursore per stanza; lettura incrementale con `GET …/ops?after=`, operazioni applicate con `s3dgraphy.api.apply_op`; documento intero se il cursore non vale), `room_outcome.py` (risposta del nodo scheda per scheda). Base, cursore e documento vivo proposti in s3dgraphy come PR ExtendedMatrix/s3Dgraphy#46 (#45 punti 1–2): unita la PR, pyArchInit userà la versione della libreria. Non usato: `GET …/changes?since=` (riepilogo per persona) |
 | Autenticazione token-based | `[FATTO]` | 100% | Login nativo Authorization Code + PKCE sul Keycloak del nodo; `NodeSession` rinnova da sola il token con il refresh token |
-| Lettura delle modifiche dalla stanza | `[FATTO]` | 80% | `room_sync.pull_room`: la stanza nelle schede native via ingestore, a secco di default, conflitti classificati (formato / veri), conferma se si toglierebbero rapporti locali. Verificato: un sito ricostruito da una stanza in un database vuoto (50 unità su 51, manca solo la continuità CON generata). Media delle US nei due sensi (`room_media.py`): 150 foto ricostruite su un altro computer con legami (foto, US) identici, secondo pull senza effetti, foto nuova arrivata con descrizione e tag. Le ortofoto restano fuori (layer QGIS). Scheda US intera nella stanza (`room_records.py`) e riscritta dal pull: ricostruita altrove, 130 colonne su 131 identiche (i rapporti tornano nella forma completa a quattro elementi: tipo, US, area, sito). Verificato anche su PostgreSQL (database creato vuoto con lo schema di pyArchInit): pull, secondo pull senza effetti, confronto con la stanza a zero differenze; pannello e finestra della stanza nelle dieci lingue. Ancora aperti: i media di reperti/ceramica/tombe/strutture (non sono nodi del grafo) |
+| Lettura delle modifiche dalla stanza | `[FATTO]` | 95% | `room_sync.pull_room`: la stanza nelle schede native via ingestore, a secco di default, conflitti classificati (formato / veri), conferma se si toglierebbero rapporti locali. Verificato: un sito ricostruito da una stanza in un database vuoto (50 unità su 51, manca solo la continuità CON generata). Media delle US nei due sensi (`room_media.py`): 150 foto ricostruite su un altro computer con legami (foto, US) identici, secondo pull senza effetti, foto nuova arrivata con descrizione e tag. Le ortofoto restano fuori (layer QGIS). Scheda US intera nella stanza (`room_records.py`) e riscritta dal pull: ricostruita altrove, 130 colonne su 131 identiche (i rapporti tornano nella forma completa a quattro elementi: tipo, US, area, sito). Verificato anche su PostgreSQL (database creato vuoto con lo schema di pyArchInit): pull, secondo pull senza effetti, confronto con la stanza a zero differenze; pannello e finestra della stanza nelle undici lingue. Fuori per scelta: i media di reperti/ceramica/tombe/strutture (non sono nell'ambito StratiGraph) |
 | Invio dati al nodo (era «submit bundle») | `[FATTO]` | 100% | Sito → em.json → `s3dgraphy.room_import` (stanza creata, file caricati una volta, grafo come operazioni). I file di database restano riferimenti |
 | Query stato sync | `[FATTO]` | 95% | Confronto a tre vie con la base dell'ultima sincronizzazione: cambiato qui (si invia), cambiato nella stanza (lo porta il pull), conflitto (mostrato), tolto nella stanza (il pull lo toglie), tolto qui (si invia, solo rapporti fra unità). Il pull non sovrascrive in silenzio lavoro non inviato. Rimozioni nella stanza lette come lapidi CRDT. Verificato su due computer simulati (SQLite) e su PostgreSQL 17 |
 | Provenienza dei media (deposito con la scheda) | `[FATTO]` | 100% | `modules/stratigraph/media_provenance.py` + `gui/media_provenance_dialog.py` (5.23.0-alpha): ogni file va nella stanza con la sua scheda `em-bucket-dtc/1` (`POST …/objects`): autore, licenza, data, tipo; valori predefiniti per sito (fotografo, licenza), EXIF prima, data della scheda US se la foto non ne ha; lotti per tipo/giorno/autore; allo scaricamento rilettura con `GET …/objects/{sha}/dtc`. Colonne nuove in `media_table` e `site_table` su SQLite/PostgreSQL esistenti, template vuoti e SQL di creazione. 10 lingue. |
 | Cosa è cambiato nella stanza | `[FATTO]` | 100% | `modules/stratigraph/room_changes.py` + `gui/stratigraph_changes_dialog.py` (5.20.0-alpha): le operazioni arrivate dopo l'ultima sincronizzazione (`GET …/ops?after=<cursore della base>`), descritte per unità come nella scheda (campo · prima barrato → dopo, chi, quando; rapporti come voci; foto; unità nuove), con lo stato rispetto al database (da scaricare / già qui / cambiato anche qui). I campi che nella stanza stanno su nodi collegati (interpretazione…) tornano alla loro US via `RowReader`. Solo lettura; 10 lingue; tema di pyArchInit. Dalla 5.22.0 i colleghi hanno il nome che dà il nodo (`/changes?detail=1`, server dev148+); su un nodo più vecchio resta l'ORCID. |
 | Geometrie nella stanza | `[FATTO]` | 85% | Nei due sensi: sito, saggi, aree/settori, tagli (US negative) partono come impronte WKT+CRS (SQLite e PostGIS) e il pull le riscrive nei layer GIS (`room_geometry.py`): aggiunge ciò che manca, lascia ciò che è uguale, non sovrascrive mai un disegno locale diverso (lo segnala); trasformazione di CRS con OGR, layer senza CRS (srid -1) gestiti. I poligoni delle US positive viaggiano come piante di scavo (vedi riga sotto) |
 | Piante di scavo (US positive) | `[FATTO]` | 80% | Forma decisa da E.D. in s3Dgraphy#44: un documento «Piante di scavo · sito», una RMDoc per pianta (US + data + layer), geometria in un file GeoJSON con CRS caricato nel bucket come le foto; la US raggiunge la pianta con `has_linked_resource` sulla stessa risorsa (nel modello dati non c'è un arco US↔RMDoc). Pull: scritte nei layer US/USM solo dove manca il disegno, mai sopra un disegno locale; confronto con unioni OGR rese valide. `room_plans.py`, 5.17.0-alpha. Verificato SQLite e PostGIS: 56/56 identiche. Legame diretto US→GeoJSON confermato da E.D. (s3Dgraphy#44, 27 nov). Una pianta nuova viaggia solo con un nuovo «Invia il sito» |
-| Prestazioni | `[IN CORSO]` | 60% | Misurato 26 nov: 3.060 US → export 17,8 s (era 47,8), confronto a tre vie < 2 s, pull in database vuoto 4,0 s, secondo pull 2,8 s. Resta `_find_node_by_name` O(n²) in s3dgraphy (issue #27) |
-| Recupero errori validazione | `[PARZIALE]` | 50% | `refused` e `conflicts` delle operazioni arrivano nel report; non ancora mostrati riga per riga nella UI |
+| Prestazioni | `[FATTO]` | 90% | Misurato 26 nov: 3.060 US → export 17,8 s (era 47,8), confronto a tre vie < 2 s, pull in database vuoto 4,0 s, secondo pull 2,8 s. s3Dgraphy#27 chiusa il 15 dic: esportazione GraphML su dev195 0,28 s per 758 US, 11,5 s per 9.854 US (alla segnalazione 990 US non finivano in 30 minuti). Accelerazione Rust 5.26.2: riduzione transitiva del matrix 6–45×, IDW 5–32× |
+| Recupero errori validazione | `[FATTO]` | 100% | `room_outcome.py` + `gui/stratigraph_outcome_dialog.py` (5.26.3-alpha): la risposta del nodo scheda per scheda (scheda, cosa, esito, perché), nel registro e in una tabella da copiare; rifiuti spiegati (valore più recente nella stanza, scheda tolta, campo sconosciuto, lingua non valida, permesso, modello dati), «già presente» solo contato; i conflitti che il nodo restituisce (il valore di un collega sostituito) mostrati con chi e quando. La base avanza per ciò che la stanza ha preso, non più tutto-o-niente. Verificato sul dev-stack (server dev149 / s3dgraphy dev195). 11 lingue |
 | Retry su fallimento | `[FATTO]` | 100% | Backoff esponenziale in SyncOrchestrator; l'invio a una stanza è idempotente (un secondo invio non duplica) |
 | Un progetto EMStudio fino alla stanza e ritorno | `[FATTO]` | 100% | Provato 27 nov 2026 con TempluMare v3.2 (E.D.): import in pyArchInit vuoto (851 schede, 106 media, con «Ricava piante e prospetti dai modelli 3D» 65 piante e 320 prospetti in un DB EPSG:31700 o 3844), invio (7.878 operazioni, 0 rifiutate, 129 piante come GeoJSON), pull in un altro DB vuoto: 851 schede, 106 media, rapporti identici. Correzioni 5.19.1–5.19.3: identità dei media importati, indirizzi delle risorse ricordate, `doc_usv` delle schede DOC, niente rapporti di una scheda con sé stessa |
 
@@ -376,13 +376,12 @@ File: `modules/db/database_sync.py` (1290 righe)
 | Sotto-requisito | Stato | % | Note |
 |-----------------|-------|---|------|
 | Auth locale (offline) | `[FATTO]` | 90% | `user_management_dialog.py` + `permission_handler.py` |
-| Auth token StratiGraph | `[FATTO]` | 90% | OIDC Authorization Code + PKCE (S256) con il client nativo che il nodo indica (`native_client_id`), ritorno su `127.0.0.1`; nessuna password in pyArchInit. Da chiedere a WP4 un client Keycloak dedicato a pyArchInit |
+| Auth token StratiGraph | `[FATTO]` | 95% | OIDC Authorization Code + PKCE (S256) con il client nativo che il nodo indica (`native_client_id`), ritorno su `127.0.0.1`; nessuna password in pyArchInit. Client Keycloak dedicato `pyarchinit` pronto (`docs/stratigraph/keycloak-client-pyarchinit.json`, importato nel realm del dev-stack); sul nodo CNR si usa ancora `em-tools`: da chiedere a chi gestisce il nodo |
 | Token storage sicuro | `[FATTO]` | 100% | Per scelta il token **non viene salvato**: resta in memoria nella finestra |
 | Token refresh automatico | `[FATTO]` | 100% | `NodeSession.access_token()` rinnova a meno di 30 s dalla scadenza (verificato sul Keycloak del dev-stack); un rinnovo rifiutato chiede un nuovo accesso |
-| Fallback offline su scadenza token | `[DA FARE]` | 0% | Logica da integrare nella state machine |
+| Fallback offline su scadenza token | `[FATTO]` | 100% | 5.26.3-alpha: il lavoro è sempre nel database, il nodo è solo dove va. Senza rete (anche durante il rinnovo del token) la sessione resta e la stanza è segnata «in attesa» (`room_state.mark_pending`, `pending.json` accanto alla base, database senza password); accesso rifiutato → sessione chiusa, «accedi di nuovo». Il pannello StratiGraph elenca le stanze in attesa e, quando la rete torna, dice cosa fare; il segno sparisce al primo scambio riuscito. Niente coda: il confronto successivo ritrova il lavoro da base e database. La macchina a stati dei bundle (Fase 2) resta per i bundle |
 
-**File da creare**: `modules/stratigraph/auth_stratigraph.py`
-**File da estendere**: `modules/storage/credentials.py`, `gui/user_management_dialog.py`
+**File**: `modules/stratigraph/node_client.py` (`NodeSession`, `error_kind`), `modules/stratigraph/room_state.py` (segni di attesa), `gui/stratigraph_room_dialog.py`, `gui/stratigraph_sync_panel.py`. Il token non viene salvato: `credentials.py` non serve
 
 ---
 
@@ -392,14 +391,13 @@ File: `modules/db/database_sync.py` (1290 righe)
 
 | Sotto-requisito | Stato | % | Note |
 |-----------------|-------|---|------|
-| Installazione dipendenze WP4 | `[FATTO]` | 100% | La libreria condivisa è s3dgraphy (pin esatto `1.6.0.dev149` in `requirements.txt`, 5.19.7-alpha — la versione che fissa stratigraph-server dev99): i campi della scheda viaggiano come nodi e archi (`s3dgraphy.unit_row`), il `data` di un'unità tiene solo `node_uuid`; dalla dev144 `quad_par` è il luogo `quadrato` e schedatore/direttore/responsabile tornano col pull (autori di atti) |
+| Installazione dipendenze WP4 | `[FATTO]` | 100% | La libreria condivisa è s3dgraphy (pin esatto `1.6.0.dev195` in `requirements.txt`, 5.24.0-alpha — come stratigraph-server dev149): i campi della scheda viaggiano come nodi e archi (`s3dgraphy.unit_row`), il `data` di un'unità tiene solo `node_uuid`; dalla dev144 `quad_par` è il luogo `quadrato` e schedatore/direttore/responsabile tornano col pull (autori di atti) |
 | Wrapper per accesso KG | `[PARZIALE]` | 40% | Accesso alle stanze via REST in `node_client.py`; nessuna query sul Catalog ancora |
-| Wrapper per auth WP4 | `[FATTO]` | 90% | Vedi 3.7 |
-| Wrapper per sync WP4 | `[PARZIALE]` | 30% | Solo sito → stanza. La sincronizzazione campo ↔ cloud fra nodi è ancora aperta lato WP4 (`docs/SYNC-FIELD-TO-CLOUD.md` del server, decisioni D1–D5) |
+| Wrapper per auth WP4 | `[FATTO]` | 100% | Vedi 3.7 |
+| Wrapper per sync WP4 | `[PARZIALE]` | 70% | Sito ↔ stanza nei due sensi: invio del sito, invio delle modifiche, pull, base e cursore, media, geometrie e piante. Resta la sincronizzazione campo ↔ cloud fra nodi, ancora aperta lato WP4 (`docs/SYNC-FIELD-TO-CLOUD.md` del server, decisioni D1–D5 con PSNC) |
 | Wrapper per I/O dati WP4 | `[FATTO]` | 100% | em.json via `s3dgraphy.room_import`, il motore usato anche da EMStudio ed EM Tools |
 
-**File da creare**: `modules/stratigraph/wp4_sdk_wrapper.py`
-**File da estendere**: `requirements.txt`, `scripts/modules_installer.py`
+**File**: nessun `wp4_sdk_wrapper.py`: la «SDK» è s3dgraphy (pin in `requirements.txt`) più la REST del nodo, usate da `modules/stratigraph/node_client.py`, `room_*.py`, `media_provenance.py`
 
 ---
 
@@ -420,12 +418,19 @@ modules/stratigraph/
     sync_queue.py              # Fase 2 — coda operazioni pendenti (SQLite)
     connectivity_monitor.py    # Fase 2 — rilevamento connettività
     sync_orchestrator.py       # Fase 2 — orchestratore automatico
-    api_client.py              # Fase 3 — client API StratiGraph
-    auth_stratigraph.py        # Fase 3 — autenticazione token
-    wp4_sdk_wrapper.py         # Fase 3 — wrapper SDK WP4
+    node_client.py             # Fase 3 — accesso al nodo (PKCE), invio del sito, errori
+    room_state.py              # Fase 3 — base, cursore, segni di attesa per stanza
+    room_sync.py               # Fase 3 — confronto a tre vie, invio modifiche, pull
+    room_outcome.py            # Fase 3 — risposta del nodo scheda per scheda
+    room_media.py / room_geometry.py / room_plans.py / room_records.py
+                               # Fase 3 — media, impronte, piante, scheda intera
+    room_changes.py            # Fase 3 — cosa è cambiato nella stanza
+    media_provenance.py        # Fase 3 — deposito con la scheda em-bucket-dtc/1
 
 gui/
-    stratigraph_sync_panel.py  # Fase 2 — dock widget stato sync
+    stratigraph_sync_panel.py  # Fase 2 — dock widget stato sync (+ stanze in attesa)
+    stratigraph_room_dialog.py # Fase 3 — finestra della stanza
+    stratigraph_outcome_dialog.py # Fase 3 — esito dell'invio, scheda per scheda
 
 scripts/
     stratigraph_mock_server.py # Testing — mock server KG per test locale
@@ -621,6 +626,7 @@ scripts/
 **Obiettivo**: Client API, autenticazione StratiGraph, integrazione SDK.
 **Dipendenze esterne**: ~~CRITICA — richiede specifiche API e SDK da WP4~~ → sbloccata: lo StratiGraph Server e s3dgraphy forniscono API, identità e motore di importazione. Resta aperta la sincronizzazione campo ↔ cloud fra nodi (decisioni D1–D5 con PSNC).
 **Avviata**: 26 nov 2026, release 5.14.0-alpha. Il disegno dei task qui sotto (bundle, `api_client.py`, `auth_stratigraph.py`) è superato dal modello a stanze e operazioni: lo stato reale è nelle tabelle §3.5, §3.7, §3.8.
+**Stato al 15 dic 2026 (5.26.3-alpha)**: fatto tutto ciò che dipende solo da pyArchInit, tranne la query sul Catalog. Restano: la sincronizzazione fra nodi (D1–D5, WP4/PSNC) e il nodo istituzionale PSNC (board #35/#36); l'unione di s3Dgraphy#46 (base e cursore nella libreria); il client Keycloak `pyarchinit` sul nodo CNR; la query sul Catalog.
 
 #### Task 3.1 — Client API StratiGraph
 
@@ -638,7 +644,7 @@ scripts/
   4. Configurazione endpoint via `QgsSettings`
 - **Dipendenza**: sbloccata (StratiGraph Server)
 - **Impatto**: NESSUNO — modulo nuovo
-- **Stato**: `[PARZIALE]` | **60%** — realizzato come `modules/stratigraph/node_client.py` (stanze e operazioni, non bundle)
+- **Stato**: `[FATTO]` | **100%** — realizzato come `node_client.py` + `room_*.py` (stanze e operazioni, non bundle): invio, stato con il confronto a tre vie, errori scheda per scheda (`room_outcome.py`), nuovo tentativo idempotente
 
 #### Task 3.2 — Autenticazione StratiGraph
 
@@ -655,7 +661,7 @@ scripts/
   3. Fallback: se token scaduto e offline, permettere operazioni locali
 - **Dipendenza**: sbloccata (Keycloak del nodo)
 - **Impatto**: BASSO — non serve più estendere `credentials.py`
-- **Stato**: `[PARZIALE]` | **70%** — login nativo PKCE in `node_client.py`, senza username/password in pyArchInit; manca il rinnovo automatico del token
+- **Stato**: `[FATTO]` | **100%** — login nativo PKCE in `node_client.py`, senza username/password in pyArchInit; rinnovo automatico del token (`NodeSession`); senza rete o con l'accesso scaduto il lavoro resta locale e la stanza è segnata in attesa (5.26.3-alpha)
 
 #### Task 3.3 — Wrapper SDK WP4
 
@@ -671,7 +677,7 @@ scripts/
   4. Gestire installazione via `modules_installer.py`
 - **Dipendenza**: sbloccata — la «SDK» è s3dgraphy (`room_import`) più la REST del server
 - **Impatto**: BASSO
-- **Stato**: `[PARZIALE]` | **50%** — import nelle stanze fatto; query sul Catalog e sync fra nodi da fare
+- **Stato**: `[PARZIALE]` | **75%** — stanze nei due sensi fatte; query sul Catalog e sync fra nodi da fare
 
 #### Task 3.4 — Tab StratiGraph nella UI
 
@@ -686,7 +692,7 @@ scripts/
   2. Integrato nel dialog user management esistente
 - **Dipendenza**: nessuna
 - **Impatto**: BASSO
-- **Stato**: `[FATTO]` | **80%** — finestra «Send site to a room…» dal pannello StratiGraph Sync (nodo, sito, stanza, accesso nel browser, invio); niente campi username/password, per scelta
+- **Stato**: `[FATTO]` | **90%** — finestra «Send site to a room…» dal pannello StratiGraph Sync (nodo, sito, stanza, accesso nel browser, invio); niente campi username/password, per scelta
 
 ---
 
@@ -803,6 +809,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-12-15 | — | 5.26.0-alpha: pulsante «Scheda vuota» in tutte le schede (PDF senza valori, campi allungati fino al fondo di ogni pagina, 11 lingue); numero di pagina nella lingua della scheda; rapporti es/ca corretti con i termini vecchi come alias; ΣΜ/ΤΣΜ in greco; 635 traduzioni rumene corrette; strumento d'importazione e impostazioni matrix non più rotti dalle traduzioni. |
 | 2026-12-15 | — | 5.26.1-alpha: ricerca immagini in 11 lingue, tipo di entità per codice (non rompibile dalle traduzioni), UT nel menu e «Vai al record» corretto per UT, Reperti e Ceramica. |
 | 2026-12-15 | — | 5.26.2-alpha: accelerazione Rust caricata davvero (binari inclusi per Windows, Linux x86_64/ARM con glibc 2.17, macOS Intel e Apple Silicon); riduzione transitiva del matrix riscritta (da O(V³) a 16 ms per 10000 US); ordine stratigrafico lasciato in Python, più veloce. |
+| 2026-12-15 | — | 5.26.3-alpha: Fase 3 — errori dell'invio scheda per scheda (`room_outcome.py`, tabella «Esito dell'invio»: rifiuti spiegati, conflitti con chi e quando, base che avanza per ciò che la stanza ha preso) e fallback offline (errori di rete / accesso scaduto distinti, sessione tenuta senza rete, stanze «in attesa» nel pannello, avviso al ritorno della rete). Verificato sul dev-stack dev149/dev195. Documento riallineato: task 3.1/3.2 chiusi, pin s3dgraphy dev195, #27 chiusa, riepilogo globale corretto. |
 
 ---
 
@@ -819,9 +826,9 @@ Per i task `[BLOCCATO]`, la strategia è:
 | Offline-first (state machine) | 100% |
 | Coda sync + orchestratore | 100% |
 | UI pannello sync | 100% |
-| Client API StratiGraph | `[FATTO]` | 95% | `modules/stratigraph/node_client.py` (accesso, invio), `room_sync.py` (confronto a tre vie, invio delle modifiche, pull), `room_state.py` (base e cursore per stanza; lettura incrementale con `GET …/ops?after=`, operazioni applicate con `s3dgraphy.api.apply_op`; documento intero se il cursore non vale). Non usato: `GET …/changes?since=` (riepilogo per persona) |
-| Auth StratiGraph | 0% (bloccato) |
-| SDK WP4 | 0% (bloccato) |
+| Client API StratiGraph (stanze) | 100% |
+| Auth StratiGraph | 100% |
+| SDK WP4 (s3dgraphy + REST del nodo) | 80% |
 | Test conformità CIDOC-CRM | 0% |
-| Performance optimization | 0% |
-| **MEDIA COMPLESSIVA** | **~57%** |
+| Performance optimization | 50% |
+| **MEDIA COMPLESSIVA** | **~81%** |

@@ -332,6 +332,18 @@ Okno tylko odczytuje: niczego nie zapisuje ani tutaj, ani na węźle. Aby przeni
 
 > **Rys. 12**: Okno „Co się zmieniło w pokoju”: trzy jednostki, konflikt dotyczący koloru, dodana relacja
 
+### Wynik wysyłki, rekord po rekordzie
+
+Po **Wyślij stanowisko** lub **Wyślij zmiany** dziennik podaje, ile operacji przyjął pokój. Jeśli coś poszło inaczej niż oczekiwano, osobno otwiera się tabela **Wynik wysyłki, rekord po rekordzie**: każdy wiersz podaje rekord (JS 12), co (pole, relacja, nowy rekord), wynik i powód. Na przykład: *pokój ma nowszą wartość*, *rekordu nie ma już w pokoju*, *nieprawidłowy język*, *twój profil nie może tego zapisać w pokoju*. Pokazuje też pola, w których **twoja wartość zastąpiła wartość współpracownika**, z informacją kto, kiedy i jaka wartość zniknęła. Operacje, które pokój już miał, są tylko liczone. **Kopiuj tabelę** umieszcza ją w schowku, do wklejenia w arkusz lub wiadomość.
+
+To, czego pokój nie przyjął, pozostaje lokalną zmianą: pojawi się ponownie przy następnym **Porównaj z pokojem**.
+
+### Bez sieci lub po wygaśnięciu dostępu
+
+Praca jest zawsze w bazie danych; pokój to tylko miejsce docelowe. Jeśli węzeł nie odpowiada (brak sieci, węzeł wyłączony), okno o tym informuje, zachowuje dostęp i oznacza pokój jako **oczekujący**: można dalej rejestrować. Jeśli węzeł nie przyjmuje już dostępu, okno kończy sesję i prosi o ponowne zalogowanie. W obu przypadkach nic nie przepada i niczego nie trzeba powtarzać: gdy sieć wróci, **Porównaj z pokojem** znajdzie zmiany do wysłania.
+
+Panel StratiGraph wymienia pod swoim przyciskiem oczekujące pokoje, a gdy połączenie wraca, zapisuje to w dzienniku aktywności. Oznaczenie znika przy pierwszej udanej wymianie z pokojem.
+
 ### Geometrie: stanowisko, sondaże, obszary i wkopy
 
 Razem ze stanowiskiem podróżują też rysunki z warstw GIS pyArchInit, jako obrysy w ich własnym układzie odniesienia: poligon **stanowiska** (`pyarchinit_siti_polygonal`), **sondaże** (`pyarchinit_sondaggi`), **obszary i sektory** (`pyarchinit_ripartizioni_spaziali`) oraz **wkopy**, czyli JS negatywowe (`pyunitastratigrafiche`). Wychodzą zarówno z SQLite, jak i z PostGIS.
