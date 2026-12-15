@@ -10,6 +10,7 @@ from reportlab.platypus import Table, PageBreak, SimpleDocTemplate, Spacer, Tabl
 from reportlab.platypus.paragraph import Paragraph
 from .pyarchinit_OS_utility import *
 from ..db.pyarchinit_conn_strings import Connection
+from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT_BOLD
 
 # Font for the Polish sheet: the default Helvetica has no glyphs for
 # ą ć ę ł ń ś ź ż, so the Polish version uses Cambria (as the other sheets
@@ -863,7 +864,95 @@ class single_pottery_pdf_sheet:
         return t
 
     def create_sheet_ar(self):
-        """Arabic version of Pottery sheet"""
+        """Arabic pottery sheet: same grid, labels and values shaped and
+        right-aligned by pdf_arabic (drawn as before when it cannot)."""
+        if not arabic_ready():
+            return self._create_sheet_ar_raw()
+        styleSheet = getSampleStyleSheet()
+        styInt = ar_style(styleSheet['Normal'], name='PotteryIntAr', align_right=False)
+        styInt.fontSize = 8
+        styInt.alignment = 1
+        styNormal = ar_style(styleSheet['Normal'], name='PotteryNormalAr')
+        styNormal.fontSize = 6
+        styNormal.leading = 8
+        widths = (15,) + (30,) * 17
+
+        def cell(label, value, first, last):
+            """Label over value; the cell spans columns first..last."""
+            width = sum(widths[first:last + 1]) - 12
+            value = '' if value is None else str(value)
+            return Paragraph('<b>%s</b><br/>%s' % (ar_text(label, width, 6, font=AR_FONT_BOLD),
+                                                   ar_text(value, width, 6)), styNormal)
+
+        intestazione = Paragraph(ar_markup("<b>المسح الأثري تحت الماء - بطاقة الفخار</b>"), styInt)
+        home = os.environ['PYARCHINIT_HOME']
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
+        logo = Image('{}{}{}'.format(home_DB_path, os.sep, 'logo.png'))
+        logo.drawHeight = 0.5*inch*logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 0.5*inch
+        logo2 = Image('{}{}{}'.format(home_DB_path, os.sep, 'logo2.png'))
+        logo2.drawHeight = 0.5*inch*logo2.drawHeight / logo2.drawWidth
+        logo2.drawWidth = 0.5*inch
+        sito = cell("الموقع", self.sito, 0, 8)
+        artefact_id = cell("رقم القطعة", self.artefact_id, 9, 17)
+        divelog_id = cell("رقم الغوص", self.divelog_id, 0, 5)
+        area = cell("المنطقة", self.area, 6, 11)
+        anno = cell("السنة", self.anno, 12, 17)
+        fabric = cell("الشوائب", self.fabric, 0, 5)
+        specific_part = cell("الجزء المحدد", self.specific_part, 6, 11)
+        category = cell("الفئة", self.category, 12, 17)
+        specific_shape = cell("الشكل", self.specific_shape, 0, 5)
+        typology = cell("النمط", self.typology, 6, 11)
+        depth = cell("العمق", self.depth, 12, 17)
+        retrieved = cell("مُنتشَل", self.retrieved, 0, 5)
+        percent = cell("نسبة الشوائب", self.percent, 6, 11)
+        provenience = cell("المصدر", self.provenience, 12, 17)
+        munsell = cell("لون الطين (مونسل)", self.munsell, 0, 5)
+        munsell_surf = cell("لون السطح (مونسل)", self.munsell_surf, 6, 11)
+        surf_trat = cell("معالجة السطح", self.surf_trat, 12, 17)
+        treatment = cell("الحفظ", self.treatment, 0, 5)
+        period = cell("الفترة", self.period, 6, 11)
+        state = cell("الحالة", self.state, 12, 17)
+        samples = cell("العينات", self.samples, 0, 5)
+        photographed = cell("مصوَّر", self.photographed, 6, 11)
+        drawing = cell("مرسوم", self.drawing, 12, 15)
+        wheel_made = cell("مصنوع بالدولاب", self.wheel_made, 16, 17)
+        diametro_max = cell("القطر الأقصى", self.diametro_max, 0, 5)
+        diametro_rim = cell("قطر الحافة", self.diametro_rim, 6, 11)
+        diametro_bottom = cell("قطر القاع", self.diametro_bottom, 12, 17)
+        total_height = cell("الارتفاع الكلي", self.total_height, 0, 5)
+        preserved_height = cell("الارتفاع المحفوظ", self.preserved_height, 6, 11)
+        base_height = cell("ارتفاع القاعدة", self.base_height, 12, 17)
+        thickmin = cell("السماكة الدنيا", self.thickmin, 0, 5)
+        thickmax = cell("السماكة القصوى", self.thickmax, 6, 11)
+        data_ = cell("التاريخ", self.data_, 12, 17)
+        description = cell("الوصف", self.description, 0, 17)
+        cell_schema = [
+            [logo2, '01', intestazione, '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', logo, '17'],
+            [sito, '01', '02', '03', '04', '05', '06', '07', '08', artefact_id, '10', '11', '12', '13', '14', '15', '16', '17'],
+            [divelog_id, '01', '02', '03', '04', '05', area, '07', '08', '09', '10', '11', anno, '13', '14', '15', '16', '17'],
+            [fabric, '01', '02', '03', '04', '05', specific_part, '07', '08', '09', '10', '11', category, '13', '14', '15', '16', '17'],
+            [specific_shape, '01', '02', '03', '04', '05', typology, '07', '08', '09', '10', '11', depth, '13', '14', '15', '16', '17'],
+            [retrieved, '01', '02', '03', '04', '05', percent, '07', '08', '09', '10', '11', provenience, '13', '14', '15', '16', '17'],
+            [munsell, '01', '02', '03', '04', '05', munsell_surf, '07', '08', '09', '10', '11', surf_trat, '13', '14', '15', '16', '17'],
+            [treatment, '01', '02', '03', '04', '05', period, '07', '08', '09', '10', '11', state, '13', '14', '15', '16', '17'],
+            [samples, '01', '02', '03', '04', '05', photographed, '07', '08', '09', '10', '11', drawing, '13', '14', '15', wheel_made, '17'],
+            [diametro_max, '01', '02', '03', '04', '05', diametro_rim, '07', '08', '09', '10', '11', diametro_bottom, '13', '14', '15', '16', '17'],
+            [total_height, '01', '02', '03', '04', '05', preserved_height, '07', '08', '09', '10', '11', base_height, '13', '14', '15', '16', '17'],
+            [thickmin, '01', '02', '03', '04', '05', thickmax, '07', '08', '09', '10', '11', data_, '13', '14', '15', '16', '17'],
+            [description, '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17'],
+        ]
+        table_style = [('GRID', (0, 0), (-1, -1), 0.5, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                       ('SPAN', (0, 0), (1, 0)), ('SPAN', (2, 0), (15, 0)), ('SPAN', (16, 0), (17, 0)),
+                       ('SPAN', (0, 1), (8, 1)), ('SPAN', (9, 1), (17, 1)), ('SPAN', (0, 12), (17, 12))]
+        for row in range(2, 12):
+            table_style += [('SPAN', (0, row), (5, row)), ('SPAN', (6, row), (11, row))]
+            table_style += [('SPAN', (12, row), (15, row)), ('SPAN', (16, row), (17, row))] if row == 8 \
+                else [('SPAN', (12, row), (17, row))]
+        return Table(cell_schema, colWidths=widths, rowHeights=None, style=table_style)
+
+    def _create_sheet_ar_raw(self):
+        """The Arabic sheet as drawn before pdf_arabic (labels unshaped)."""
         styleSheet = getSampleStyleSheet()
         stylogo = styleSheet['Normal']
         stylogo.spaceBefore = 20

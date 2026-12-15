@@ -24,6 +24,12 @@ import pytest
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+# arabic-reshaper / python-bidi live in ext_libs (on sys.path in QGIS). The
+# tests/conftest.py that adds it is not loaded here (pyproject's confcutdir),
+# so add it too, last, so it never shadows what QGIS ships.
+_EXT_LIBS = str(_ROOT / "ext_libs")
+if os.path.isdir(_EXT_LIBS) and _EXT_LIBS not in sys.path:
+    sys.path.append(_EXT_LIBS)
 
 LANGS = ["it", "en", "de", "fr", "es", "ca", "ro", "pt", "el", "ar", "pl"]
 PLT = "Zażółć gęślą jaźń ĄĆĘŁŃÓŚŹŻ"
@@ -445,3 +451,176 @@ def test_period_list_prints_the_chronology(monkeypatch, method):
     empty = per.Periodizzazione_index_pdf_sheet(["Sito", "1", "2", None, None, ""])
     texts = " ".join(getattr(c, "text", str(c)) for c in getattr(empty, method)())
     assert "None" not in texts
+
+
+# --- Arabic (15 Dec 2026): Arabic labels, shaped and right to left ------------
+# Before, the Arabic SU sheet, lists, individual and periodization PDFs used
+# the English labels (or Arabic in Cambria: boxes). With arabic-reshaper,
+# python-bidi and DejaVu Sans (pdf_arabic.arabic_ready()) they are Arabic;
+# without them they stay English.
+
+AR_LONG = ("طبقة من التربة الطينية البنية الداكنة تحتوي على كسر فخارية وعظام حيوانية وقطع من الفحم، "
+           "تمتد على كامل مساحة المربع وتغطي أرضية المبنى الحجرية. ") * 3 + "القيمة < 5 سم & أكثر."
+_AR_CHARS = re.compile("[؀-ۿﭐ-﷿ﹰ-﻿]")
+
+
+def _arabic_or_skip():
+    try:
+        from modules.utility.pdf_arabic import arabic_ready
+    except Exception as e:                          # noqa: BLE001
+        pytest.skip(str(e))
+    if not arabic_ready():
+        pytest.skip("arabic-reshaper / python-bidi / DejaVu Sans not available")
+
+
+def _pdf_fonts(path):
+    import shutil
+    import subprocess
+    if not shutil.which("pdffonts"):
+        pytest.skip("pdffonts not installed")
+    return subprocess.run(["pdffonts", str(path)], capture_output=True, text=True).stdout
+
+
+def _ar_us(unit_type):
+    rec = _us(unit_type)
+    for i in (5, 6, 34, 75):                        # description, interpretation, dating elements, notes
+        rec[i] = AR_LONG
+    rec[0], rec[22] = "موقع الاختبار", "بني < داكن & رمادي"
+    return rec
+
+
+def _ar_jobs(us, ind, per, home):
+    """(builder, expected file stem) of every Arabic export of the group."""
+    logo = str(home / "pyarchinit_DB_folder" / "logo.jpg")
+    photos = [[PLT, "1", "10", "US", AR_LONG, "33", logo], [PLT, "1", "11", "USM", "None", "34", logo]]
+    su = [_us("US"), _ar_us("US"), _us("USM"), _ar_us("USM")]
+    ind_rec = list(IND23)
+    ind_rec[10] = AR_LONG
+    per_rec = list(PER7)
+    per_rec[6] = AR_LONG
+    return [
+        (us.generate_US_pdf(), lambda g: g.build_US_sheets_lang(su, "ar"), "Bitaqa_US"),
+        (us.generate_US_pdf(), lambda g: g.build_index_US_lang(su, "موقع", "ar"), "List_SU_ar"),
+        (us.generate_US_pdf(), lambda g: g.build_index_Foto_lang(photos, "موقع", "ar"),
+         "List_photos_with_thumbnails_ar"),
+        (us.generate_US_pdf(), lambda g: g.build_index_Foto_2_lang(photos, "موقع", "ar"), "List_photos_ar"),
+        (ind.generate_pdf(), lambda g: g.build_Individui_sheets_lang([IND23, ind_rec], "ar"), "Individual_form_ar.pdf"),
+        (ind.generate_pdf(), lambda g: g.build_index_individui_lang([IND23, ind_rec], "موقع", "ar"),
+         "Individual_list_ar.pdf"),
+        (per.generate_Periodizzazione_pdf(), lambda g: g.build_Periodizzazione_sheets_lang([PER7, per_rec], "ar"),
+         "Periodization_form_ar.pdf"),
+        (per.generate_Periodizzazione_pdf(), lambda g: g.build_index_Periodizzazione_lang([PER7, per_rec], "موقع", "ar"),
+         "Periodization_list_ar.pdf"),
+    ]
+
+
+def _stem(name):
+    return name.rsplit("_", 6)[0] if name[-5].isdigit() else name
+
+
+def test_arabic_label_tables():
+    try:
+        from modules.utility import pyarchinit_exp_USsheet_pdf as us
+        from modules.utility import pyarchinit_exp_Individui_pdf as ind
+        from modules.utility import pyarchinit_exp_Periodizzazionesheet_pdf as per
+    except Exception as e:                          # noqa: BLE001
+        pytest.skip(str(e))
+    assert set(us._SU_SHEET_LABELS['ar']) == set(us._SU_SHEET_LABELS['en'])
+    assert all(_AR_CHARS.search(v) for v in us._SU_SHEET_LABELS['ar'].values())
+    assert len(us._RAPPORTI_I18N['ar']['labels']) == 10
+    assert len(us.US_index_pdf_sheet._TABLE_LABELS['ar']) == len(us.US_index_pdf_sheet._TABLE_LABELS['en'])
+    for labels in (ind.single_Individui_pdf_sheet.SHEET_LABELS, ind.Individui_index_pdf_sheet.TABLE_LABELS,
+                   per.single_Periodizzazione_pdf_sheet.SHEET_LABELS):
+        assert set(labels['ar']) == set(labels['en'])
+        assert all(_AR_CHARS.search(v) for v in labels['ar'].values())
+    # relation names are those of the Arabic UI
+    from modules.utility.pyarchinit_i18n_stratigraphic import RELATIONSHIPS
+    assert set(us._RAPPORTI_I18N['ar']['labels']) == set(RELATIONSHIPS['ar'])
+
+
+def test_arabic_pdfs_are_arabic(home, monkeypatch):
+    _arabic_or_skip()
+    us = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    ind = _module("pyarchinit_exp_Individui_pdf", monkeypatch)
+    per = _module("pyarchinit_exp_Periodizzazionesheet_pdf", monkeypatch)
+    for gen, fn, stem in _ar_jobs(us, ind, per, home):
+        paths = _build(home, gen, fn)
+        assert [_stem(p.name) for p in paths] == [stem] and paths[0].name.isascii()
+        assert not getattr(gen, "skipped_records", None), gen.skipped_records
+        assert "DejaVu" in _pdf_fonts(paths[0]), stem
+        text = _pdf_text(paths)
+        assert len(_AR_CHARS.findall(text)) > 20, stem      # Arabic labels, not English ones
+        assert "Description" not in text and "Site:" not in text and "RESPONSIBLE" not in text, stem
+
+
+def _logical(visual_line):
+    """A visual-order Arabic line back to logical order (for assertions)."""
+    import unicodedata
+    return unicodedata.normalize("NFKC", visual_line[::-1])
+
+
+def test_arabic_sheet_cells(home, monkeypatch):
+    """Labels in Arabic, the long description wrapped before it is turned
+    around (its first line is the beginning of the text), «<» and «&»
+    kept, Latin values untouched, the annex in Arabic."""
+    _arabic_or_skip()
+    m = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    for unit_type in ("US", "USM"):
+        cells = [c.text for row in m.single_US_pdf_sheet(_ar_us(unit_type)).create_sheet_ar()._cellvalues
+                 for c in row if hasattr(c, "text")]
+        logical = "\n".join(_logical(line) for c in cells for line in re.split(r"<br/>", re.sub(r"</?b>", "", c)))
+        assert "الجهة المسؤولة" in logical and "الوصف" in logical and "يغطي" in logical
+        description = [c for c in cells if "الوصف" in _logical(re.sub(r"<[^>]+>", "", c))]
+        lines = [_logical(line) for line in description[0].split("<br/>")[1:]]
+        assert len(lines) >= 3 and lines[0].startswith("طبقة من التربة") and lines[-1].endswith("أكثر.")
+        # «القيمة < 5» in a right-to-left run: the sign is mirrored (bidi rule
+        # L4), so the visual string holds «5 >», escaped once
+        assert "5 &gt;" in description[0] and "&amp;gt;" not in description[0]
+        assert "&amp;" in description[0] and "&amp;amp;" not in description[0]
+    rec = _us("US", rapporti="[['Copre', '12', '1', 'S'], ['Copre', '15', '1', 'S']]")
+    assert "12, 15" in "\n".join(_texts(m.single_US_pdf_sheet(rec).create_sheet_ar()))  # Latin as it is
+    rec = _us("US", rapporti=str([['Copre', str(n), '1', 'S'] for n in range(100)]))
+    sheet = m.single_US_pdf_sheet(rec)
+    sheet.create_sheet_ar()
+    annex = "\n".join(_logical(p.getPlainText()) for p in sheet.create_rapporti_annex('ar')
+                      if hasattr(p, 'getPlainText'))
+    assert "العلاقات الطبقية للوحدة الطبقية" in annex
+
+
+def test_arabic_lists_are_right_to_left(home, monkeypatch):
+    _arabic_or_skip()
+    us = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    ind = _module("pyarchinit_exp_Individui_pdf", monkeypatch)
+    per = _module("pyarchinit_exp_Periodizzazionesheet_pdf", monkeypatch)
+    photo = [PLT, "1", "10", "USM", AR_LONG, "33", str(home / "missing.jpg")]
+    for row, first, last in ((us.US_index_pdf_sheet(_us("US")).getTable_ar(), "يرتبط ب", "المنطقة"),
+                             (us.FOTO_index_pdf_sheet(photo).getTable_ar(), "الوصف", "رقم الصورة"),
+                             (us.FOTO_index_pdf_sheet_2(photo).getTable_ar(), "الوصف", "رقم الصورة"),
+                             (ind.Individui_index_pdf_sheet(IND23).getTable_ar(), "الفئة العمرية", "رقم الفرد"),
+                             (per.Periodizzazione_index_pdf_sheet(PER7).getTable_ar(), "التأريخ الموسع", "الفترة")):
+        texts = [_logical(re.sub(r"<[^>]+>", " ", c.text)) for c in row if hasattr(c, "text")]
+        assert first in texts[0] and last in texts[-1], texts
+    assert any("WSU" in c.text for c in us.FOTO_index_pdf_sheet(photo).getTable_ar() if hasattr(c, "text"))
+
+
+def test_arabic_disabled_falls_back_to_english(home, monkeypatch):
+    """No arabic-reshaper / python-bidi / font: the English PDFs, as before."""
+    us = _module("pyarchinit_exp_USsheet_pdf", monkeypatch)
+    ind = _module("pyarchinit_exp_Individui_pdf", monkeypatch)
+    per = _module("pyarchinit_exp_Periodizzazionesheet_pdf", monkeypatch)
+    for m in (us, ind, per):
+        monkeypatch.setattr(m, "arabic_ready", lambda: False)
+    expected = ["Bitaqa_US", "List SU", "List Photo", "List Photo", "Individual_form.pdf", "individual_list.pdf",
+                "form_Periodization.pdf", "list_periodization.pdf"]
+    texts = []
+    for (gen, fn, _), stem in zip(_ar_jobs(us, ind, per, home), expected):
+        paths = _build(home, gen, fn)
+        assert [_stem(p.name) for p in paths] == [stem]
+        texts.append(_pdf_text(paths))
+    assert "RESPONSIBLE INSTITUTION" in texts[0] and "COVERS" in texts[0]
+    assert "LIST OF STRATIGRAPHIC UNITS" in texts[1] and "Covers" in texts[1]
+    assert "Description" in texts[2] and "Description" in texts[3]
+    assert "INDIVIDUAL FORM" in texts[4] and "INDIVIDUAL LIST" in texts[5]
+    assert "PERIODIZATION FORM" in texts[6] and "LIST PERIODIZATION" in texts[7]
+    sheet = us.single_US_pdf_sheet(_us("US"))
+    assert "RESPONSIBLE INSTITUTION" in "\n".join(_texts(sheet.create_sheet_ar()))

@@ -25,6 +25,10 @@ import pytest
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+# arabic-reshaper / python-bidi live in the plugin's ext_libs (on sys.path in
+# QGIS); tests/conftest.py is not read here (pyproject: --confcutdir=tests/sync)
+if (_ROOT / "ext_libs").is_dir() and str(_ROOT / "ext_libs") not in sys.path:
+    sys.path.append(str(_ROOT / "ext_libs"))
 
 LANGS = ["it", "en", "de", "fr", "es", "ca", "ro", "pt", "el", "ar", "pl"]
 PLT = "Zażółć gęślą jaźń ĄĆĘŁŃÓŚŹŻ"
@@ -150,7 +154,8 @@ def test_inventory_a5_card(home, monkeypatch, lang):
     g.build_Inventario_a5(A5, PLT, "SCUOLA " + PLT, "SCAVI " + PLT, lang)
     files = _pdfs(home / "pyarchinit_PDF_folder")
     assert _uses_cambria(files)
-    assert m._a5_labels(lang)["object"] == {"it": "OGGETTO:", "pl": "PRZEDMIOT:"}.get(lang, "OBJECT:")
+    arabic = "القطعة:" if _arabic_ready() else "OBJECT:"         # English without the Arabic libraries
+    assert m._a5_labels(lang)["object"] == {"it": "OGGETTO:", "pl": "PRZEDMIOT:", "ar": arabic}.get(lang, "OBJECT:")
 
 
 # --------------------------------------------------------------------------- Campioni / Documentazione / Lapidei
@@ -563,3 +568,210 @@ def test_box_list_number_column_is_wide_enough(home, monkeypatch, lang, label):
     assert "1234-AB" in tokens and "7" in tokens
     assert text.count(XS) >= 3                           # title, inventory list, place
     assert "None" not in tokens
+
+
+# --------------------------------------------------------------------------- Arabic (15 Dec 2026)
+# Arabic PDFs used the English labels in Cambria (no Arabic glyphs). Now the
+# labels are Arabic, drawn in DejaVu Sans, shaped and right to left
+# (pdf_arabic); lists read from the right; a long Arabic value is broken
+# into lines before it is put in visual order, so it reads top to bottom.
+# Without arabic-reshaper/python-bidi or the font: English, as before.
+import re as _re
+import unicodedata as _ud
+
+AR_DESC = ("عثر على هذه القطعة الفخارية في الطبقة الثانية من الحفرية بالقرب من الجدار الشمالي، "
+           "وهي جزء من جرة كبيرة ذات مقبضين مزخرفة بخطوط حمراء متوازية على الكتف والبدن. "
+           "يبلغ قطر الفوهة حوالي اثني عشر سنتيمترا والحالة العامة جيدة رغم وجود كسور صغيرة على الحافة. "
+           "تشير الخصائص التقنية والزخرفية إلى العصر الروماني المتأخر، ويقارن هذا الشكل بأمثلة "
+           "من مواقع ساحلية أخرى في المنطقة الختامية")
+AR_SITE = "موقع تل الحصن"
+AR_AMP = "خزف & فخار < 5 سم"
+_ARABIC = _re.compile("[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]")
+
+
+def _arabic_ready():
+    try:
+        from modules.utility.pdf_arabic import arabic_ready
+        return arabic_ready()
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def _logical(path):
+    """pdftotext of an Arabic PDF, presentation forms folded (NFKC), bidi
+    embedding marks (added by pdftotext) dropped."""
+    text = _pdf_text(path)
+    if text is None:
+        return None
+    text = _re.sub("[\u200e\u200f\u202a-\u202e\u2066-\u2069]", "", _ud.normalize("NFKC", text))
+    return " ".join(text.split())
+
+
+def _arabic_records():
+    f = _finds_rec(AR_SITE)
+    f[6], f[11], f[5], f[3] = AR_DESC, AR_AMP, AR_AMP, "جرة"
+    f[14] = "[['حافة', 'عدد', '2']]"
+    f[16] = "[['أحمد', '1999', 'الفخار الروماني', '3', '2']]"
+    a5 = list(A5[0])
+    a5[1], a5[6], a5[5], a5[3] = AR_SITE, AR_DESC, AR_AMP, "جرة"
+    sample = [AR_SITE, "5", "فحم", AR_DESC + " " + AR_AMP, "1", "2", "12", AR_AMP, "3"]
+    doc = [AR_SITE, "مخطط 1", "2026-12-14", "Pianta", "PH", "1:20", "رسام", AR_DESC, AR_AMP]
+    stone = list(STONES[0])
+    stone[1], stone[14], stone[15] = AR_SITE, AR_DESC, AR_AMP
+    boxes = [["<b>3</b>", "Nr.inv:1/جرة,Nr.inv:2/" + AR_AMP, "Area:1,US:2", AR_AMP], BOXES[1]]
+    photo = [AR_SITE, "7", "", "2", "جرة", "العصر الروماني", AR_AMP, "صندوق", "3", "F1; F2", "D1"]
+    inventory = [AR_SITE, "12", "1", "2", "جرة", "Si", "7", "صندوق", "3", AR_AMP, "2026", "F1", "D1"]
+    return dict(finds=[f] + FINDS[1:], a5=[a5, A5[1]], samples=[sample, SAMPLES[1]], docs=[doc, DOCS[1]],
+                stones=[stone, STONES[1]], boxes=boxes, photos=[photo, PHOTOS[1]],
+                inventory=[inventory, INVENTORY[1]])
+
+
+def _build_arabic(home, monkeypatch, R, site):
+    """Every export of these modules in Arabic, the way the forms call them."""
+    from modules.utility.pdf_lang_builder import pdf_builder
+    out = str(home / "pyarchinit_PDF_folder")
+    fi = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    g = fi.generate_reperti_pdf()
+    g.PDF_path = out
+    pdf_builder(g, "build_Finds_sheets", "ar")(R["finds"])
+    pdf_builder(g, "build_index_Finds", "ar")(R["finds"], site)
+    pdf_builder(g, "build_index_Casse", "ar")(R["boxes"], site)
+    g.build_box_labels_Finds(R["boxes"], site, "ar")
+    pdf_builder(g, "build_index_Foto", "ar")(R["photos"], site)
+    pdf_builder(g, "build_index_Foto_2", "ar")(R["inventory"], site)
+    a5 = _module("pyarchinit_exp_Inventario_A5_pdf", monkeypatch)
+    monkeypatch.setattr(a5.single_Inventario_pdf_sheet_a5, "get_first_image", lambda self: None)
+    g = a5.generate_inventario_pdf_a5()
+    g.PDF_path = out
+    g.build_Inventario_a5(R["a5"], site, "مدرسة", "حفريات " + site, "ar")
+    ca = _module("pyarchinit_exp_Campsheet_pdf", monkeypatch)
+    g = ca.generate_campioni_pdf()
+    g.PDF_path = out
+    pdf_builder(g, "build_Champ_sheets", "ar")(R["samples"])
+    pdf_builder(g, "build_index_Campioni", "ar")(R["samples"], site)
+    pdf_builder(g, "build_index_Casse", "ar")(R["boxes"], site)
+    pdf_builder(g, "build_box_labels_Campioni", "ar")(R["boxes"], site)
+    do = _module("pyarchinit_exp_Documentazionesheet_pdf", monkeypatch)
+    g = do.generate_documentazione_pdf()
+    g.PDF_path = out
+    pdf_builder(g, "build_Documentazione_sheets", "ar")(R["docs"])
+    pdf_builder(g, "build_index_Documentazione", "ar")(R["docs"], site)
+    il = _module("pyarchinit_exp_Invlapsheet_pdf", monkeypatch)
+    g = il.generate_reperti_pdf()
+    g.PDF_path = out
+    pdf_builder(g, "build_Invlap_sheets", "ar")(R["stones"])
+    return {f.name: f for f in _pdfs(out)}
+
+
+# file → an Arabic label it must show, the English label it replaced
+_AR_FILES = {
+    "Bitaqa_Mawad.pdf": ("بطاقة القطعة الأثرية", "Artefact Card"),
+    "Qaimat_al_Mawad.pdf": ("قائمة المواد", "LIST MATERIAL"),
+    "Qaimat_al_Sanadiq.pdf": ("قائمة الصناديق", "BOX LIST"),
+    "Mulsaqat_Sanadiq_al_Mawad.pdf": ("مكان الحفظ", "Storage location"),
+    "Qaimat_al_Qita_suwar_": ("قائمة جرد القطع الأثرية", "INVENTORY LIST ARTIFACTS"),
+    "Qaimat_al_Jard_": ("قائمة الجرد", "INVENTORY LIST"),
+    "scheda_Inventario_A5.pdf": ("القطعة:", "OBJECT:"),
+    "Bitaqat_al_Ayyina.pdf": ("بطاقة العينة", "Sample Form"),
+    "Qaimat_al_Ayyinat.pdf": ("قائمة العينات", "SAMPLE LIST"),
+    "Qaimat_Sanadiq_al_Ayyinat.pdf": ("قائمة صناديق العينات", "LIST BOX SAMPLES"),
+    "Mulsaqat_Sanadiq_al_Ayyinat.pdf": ("صندوق رقم", "Box N."),
+    "Bitaqat_al_Tawthiq.pdf": ("بطاقة التوثيق", "DOCUMENTATION FORM"),
+    "Qaimat_al_Tawthiq.pdf": ("قائمة التوثيق", "DOCUMENTATION LIST"),
+    "Bitaqat_al_Qita_al_Hajariyya.pdf": ("بطاقة القطع الحجرية", "STONE FORM"),
+}
+
+
+def _one(files, prefix):
+    found = [f for name, f in files.items() if name.startswith(prefix)]
+    assert len(found) == 1, (prefix, sorted(files))
+    return found[0]
+
+
+@pytest.mark.parametrize("arabic_values", [False, True])
+def test_arabic_exports_have_arabic_labels_right_to_left(home, monkeypatch, arabic_values):
+    if not _arabic_ready():
+        pytest.skip("arabic-reshaper / python-bidi or DejaVu Sans missing")
+    R = _arabic_records() if arabic_values else dict(
+        finds=FINDS, a5=A5, samples=SAMPLES, docs=DOCS, stones=STONES, boxes=BOXES, photos=PHOTOS,
+        inventory=INVENTORY)
+    files = _build_arabic(home, monkeypatch, R, AR_SITE if arabic_values else PLT)
+    assert len(files) == len(_AR_FILES), sorted(files)
+    for prefix, (arabic, english) in _AR_FILES.items():
+        pdf = _one(files, prefix)
+        assert b"DejaVu" in pdf.read_bytes(), prefix
+        text = _logical(pdf)
+        if text is None:                           # no poppler: fonts only
+            continue
+        assert _ARABIC.search(text), prefix
+        assert arabic in text, (prefix, arabic)
+        assert english not in text, (prefix, english)
+        assert "<b>" not in text and "&amp;" not in text, prefix
+    text = _logical(_one(files, "Bitaqa_Mawad.pdf"))
+    if text is None or not arabic_values:
+        return
+    # the long description: every word there, the first line first
+    assert "عثر على هذه" in text and "المنطقة الختامية" in text
+    assert text.index("عثر على هذه") < text.index("المنطقة الختامية")
+    assert "خزف & فخار" in text                     # '&' kept as text, not markup
+
+
+def test_arabic_lists_read_from_the_right(home, monkeypatch):
+    """One row per record: the first column is the rightmost one."""
+    if not _arabic_ready():
+        pytest.skip("arabic-reshaper / python-bidi or DejaVu Sans missing")
+    from reportlab.platypus import Table
+    fi = _module("pyarchinit_exp_Findssheet_pdf", monkeypatch)
+    g = fi.generate_reperti_pdf()
+    g.PDF_path = str(home / "pyarchinit_PDF_folder")
+    seen = []
+    monkeypatch.setattr(fi.SimpleDocTemplate, "build",
+                        lambda self, flow, **kw: seen.extend(x for x in flow if isinstance(x, Table)))
+    g.build_index_Finds_ar(FINDS, PLT)
+    g.build_index_Finds_en(FINDS, PLT)
+    ar, en = seen
+    assert ar._colWidths[-1] == en._colWidths[0] and len(ar._colWidths) == len(en._colWidths)
+    assert ar._cellvalues[0][-1].text != en._cellvalues[0][0].text      # Arabic label
+    assert "12" in ar._cellvalues[0][-1].text                           # inventory number, rightmost
+    assert ar.hAlign == "RIGHT" and en.hAlign == "LEFT"
+
+
+def test_arabic_paragraph_lines_and_bold():
+    if not _arabic_ready():
+        pytest.skip("arabic-reshaper / python-bidi or DejaVu Sans missing")
+    from modules.utility.pdf_arabic_paragraph import ar_wrap_markup, ar_paragraph
+    from reportlab.lib.styles import getSampleStyleSheet
+    out = ar_wrap_markup("<b>الموقع</b><br/>" + AR_DESC + "<br/>12 &amp; 13", 150, 7)
+    lines = out.split("<br/>")
+    assert lines[0].startswith("<b>") and lines[0].endswith("</b>")    # label line stays bold
+    assert len(lines) > 4 and lines[-1] == "12 &amp; 13"               # Latin line untouched
+    assert all(_ARABIC.search(l) for l in lines[1:-1])
+    # visual order is the logical one reversed: the value starts on its
+    # first line and ends on its last one (top to bottom)
+    logical = [_ud.normalize("NFKC", l)[::-1] for l in lines[1:-1]]
+    assert logical[0].startswith("عثر على") and logical[-1].endswith("الختامية")
+    p = ar_paragraph("<b>الوصف</b><br/>" + AR_DESC, getSampleStyleSheet()["Normal"])
+    w1, h1 = p.wrap(150, 1e6)
+    w2, h2 = p.wrap(400, 1e6)
+    assert h1 > h2                                   # broken again at the new width
+
+
+def test_arabic_falls_back_to_english_without_the_libraries(home, monkeypatch):
+    """No arabic-reshaper/python-bidi or no font: the English labels in
+    Cambria, as before 5.25.3, and every export still written."""
+    import modules.utility.pdf_arabic_paragraph as pap
+    monkeypatch.setattr(pap, "arabic_ready", lambda: False)
+    files = _build_arabic(home, monkeypatch, dict(
+        finds=FINDS, a5=A5, samples=SAMPLES, docs=DOCS, stones=STONES, boxes=BOXES, photos=PHOTOS,
+        inventory=INVENTORY), PLT)
+    assert len(files) == 14, sorted(files)
+    for f in files.values():
+        assert b"DejaVu" not in f.read_bytes(), f.name
+    for name, english in (("Sample_form.pdf", "Sample Form"), ("documentation_list.pdf", "DOCUMENTATION LIST"),
+                          ("Stone_form.pdf", "STONE FORM"), ("List Material.pdf", "LIST MATERIAL"),
+                          ("list_box_material.pdf", "Storage location"), ("scheda_Inventario_A5.pdf", "OBJECT:")):
+        assert name in files, (name, sorted(files))
+        text = _pdf_text(files[name])
+        if text is not None:
+            assert english in " ".join(text.split()), name
+            assert not _ARABIC.search(text), name

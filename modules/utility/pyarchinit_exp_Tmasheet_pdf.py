@@ -49,6 +49,42 @@ except:
 
 from ..db.pyarchinit_conn_strings import Connection
 from .pyarchinit_OS_utility import *
+from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, ar_string, AR_FONT, AR_FONT_BOLD
+from reportlab.pdfbase.pdfmetrics import stringWidth
+
+
+# Arabic TMA sheet (15 Dec 2026): the Arabic UI used to get the Italian
+# sheet. With arabic_ready() every word of the sheet is translated here and
+# drawn by pdf_arabic; the record values are shaped too.
+TMA_SHEET_AR = {
+    'SCHEDA TMA': 'بطاقة جدول المواد الأثرية (TMA)',
+    '[Immagine non disponibile]': '[الصورة غير متوفرة]',
+    '1. INFORMAZIONI DI BASE': '1. المعلومات الأساسية',
+    'Località': 'المحلة', 'Area': 'المنطقة', 'US': 'الوحدة الطبقية',
+    'Numero Cassetta': 'رقم الصندوق', 'Inventariati': 'المسجَّلة في الجرد',
+    'Materiale componente': 'المادة المكوِّنة', 'Fascia cronologica': 'النطاق الزمني',
+    '2. LOCALIZZAZIONE': '2. مكان الحفظ',
+    'Tipologia': 'النوع', 'Denominazione': 'التسمية', 'Vecchia collocazione': 'مكان الحفظ السابق',
+    'Magazzino': 'مستودع', 'Magazzino 1': 'مستودع 1',
+    "3. MODALITA' DI REPERIMENTO": '3. ظروف العثور',
+    'Tipo di reperimento': 'نوع العثور', 'scavo archeologico': 'تنقيب أثري',
+    'Denominazione dello scavo': 'اسم التنقيب', 'Settore': 'القطاع', 'Saggio': 'المجس',
+    'Vano/Locus': 'الحجرة/الموضع', 'Data': 'التاريخ',
+    '4. DATI ANALITICI': '4. البيانات التحليلية',
+    'Indicazioni sugli oggetti': 'بيانات عن القطع', 'Indicazione oggetti': 'بيانات عن القطع',
+    '5. FONTI E DOCUMENTI': '5. المصادر والوثائق',
+    'Doc. fotografica_tipo': 'التوثيق الفوتوغرافي: النوع',
+    'Doc. fotografica_codice': 'التوثيق الفوتوغرافي: الرمز',
+    'Doc. grafica_tipo': 'التوثيق الخطي: النوع',
+    'Doc. grafica_codice': 'التوثيق الخطي: الرمز',
+    'Doc. grafica_autore': 'التوثيق الخطي: المُعِدّ',
+    '6. COMPILAZIONE': '6. الإعداد',
+    'Data compilazione': 'تاريخ الإعداد', 'Nome compilatore': 'اسم المُعِدّ',
+    '7. MATERIALE': '7. المواد',
+    'Nessun materiale registrato': 'لا توجد مواد مسجلة', 'Non specificato': 'غير محدد',
+    'Definizione': 'التعريف', 'Classe': 'الصنف', 'Prec. tipologica': 'التحديد النمطي',
+    'Cronologia': 'التأريخ', 'Quantità': 'الكمية', 'Peso': 'الوزن',
+}
 
 
 class NumberedCanvas_TMAsheet(canvas.Canvas):
@@ -108,6 +144,7 @@ class generate_tma_pdf:
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('FONTSIZE', (0, 0), (-1, -1), 8),
         ])
+        self._ar = False      # set by create_sheet_ar when Arabic can be drawn
 
     def datestrfdate(self):
         """Convert date for display"""
@@ -120,6 +157,8 @@ class generate_tma_pdf:
         # Cambria for every language: record values may hold Polish,
         # Romanian or Greek letters that Helvetica cannot draw.
         self._use_unicode_font()
+        if self._ar:
+            self._use_arabic_font()
         elements = []
         
         # Add header with photo if available
@@ -195,9 +234,9 @@ class generate_tma_pdf:
         return self.create_sheet()
 
     def create_sheet_ar(self):
-        """Arabic version of TMA sheet - uses Italian structure.
-        TODO: Add proper Arabic translations for all labels.
-        """
+        """Arabic TMA sheet: the Italian ICCD layout with Arabic words, right
+        to left (the Italian sheet when Arabic cannot be drawn)."""
+        self._ar = arabic_ready()
         return self.create_sheet()
 
     def create_sheet_ca(self):
@@ -231,12 +270,53 @@ class generate_tma_pdf:
         self.table_style_blue_header.add('FONTNAME', (0, 0), (-1, -1), 'Cambria')
         self.table_style_blue_header.add('FONTNAME', (0, 0), (-1, 0), bold)
 
+    def _use_arabic_font(self):
+        """Arabic styles: DejaVu (pdf_arabic), right-aligned."""
+        for name in ('Normal', 'Normal_small', 'Bold', 'Bold_large'):
+            self.styles.byName[name] = ar_style(self.styles[name], name=name + '_ar')
+        self.styles['Bold'].fontName = AR_FONT_BOLD
+        self.styles['Bold_large'].fontName = AR_FONT_BOLD
+        self.styles['Bold_large'].leading = 18
+        self.styles.byName['Center'] = ar_style(self.styles['Center'], name='Center_ar', align_right=False)
+
+    def _t(self, text):
+        """*text* of the Italian layout, in Arabic for the Arabic sheet."""
+        return TMA_SHEET_AR.get(text, text) if self._ar else text
+
+    def _p(self, text, style='Normal_small', width=85 * mm - 12):
+        """A value paragraph; Arabic values wrapped at *width* points."""
+        if self._ar:
+            return Paragraph(ar_text(text, width, self.styles[style].fontSize), self.styles[style])
+        return Paragraph(text, self.styles[style])
+
+    def _head(self, text):
+        """White title of a section on the navy band."""
+        if self._ar:
+            return Paragraph("<font color='white'><b>%s</b></font>" % ar_text(self._t(text)), self.styles['Normal'])
+        return Paragraph("<font color='white'><b>%s</b></font>" % text, self.styles['Normal'])
+
+    def _details(self, rows):
+        """Label/value table of a section; right to left for Arabic."""
+        if self._ar:
+            out = []
+            for label, value in rows:
+                if not isinstance(value, Paragraph):
+                    value = self._p(self._t(value), 'Normal')
+                out.append([value, Paragraph(ar_text(self._t(label), 85 * mm - 12, 10), self.styles['Bold'])])
+            rows = out
+        table = Table(rows, colWidths=[85*mm, 85*mm])
+        table.setStyle(self.table_style)
+        return table
+
     def _create_header(self):
         """Create header with title and optional image"""
         elements = []
         
         # Title row
-        title_data = [[Paragraph("<b>SCHEDA TMA</b>", self.styles['Bold_large'])]]
+        if self._ar:
+            title_data = [[Paragraph(ar_markup("<b>%s</b>" % self._t("SCHEDA TMA")), self.styles['Bold_large'])]]
+        else:
+            title_data = [[Paragraph("<b>SCHEDA TMA</b>", self.styles['Bold_large'])]]
         
         # Use thumbnail path if provided (following Inv_Materiali logic)
         if self.thumbnail and os.path.exists(self.thumbnail):
@@ -249,10 +329,10 @@ class generate_tma_pdf:
                 image_found = True
             except Exception as e:
                 print(f"Error loading thumbnail: {e}")
-                title_data.append([Paragraph("[Immagine non disponibile]", self.styles['Normal'])])
+                title_data.append([Paragraph(ar_markup(self._t("[Immagine non disponibile]")), self.styles['Normal'])])
         else:
             # If no thumbnail provided, show placeholder
-            title_data.append([Paragraph("[Immagine non disponibile]", self.styles['Normal'])])
+            title_data.append([Paragraph(ar_markup(self._t("[Immagine non disponibile]")), self.styles['Normal'])])
             
             # Try to find images by naming convention
             image_found = False
@@ -288,7 +368,7 @@ class generate_tma_pdf:
         
         # Add placeholder if no image found
         if not image_found:
-            title_data.append([Paragraph("[Immagine non disponibile]", self.styles['Normal'])])
+            title_data.append([Paragraph(ar_markup(self._t("[Immagine non disponibile]")), self.styles['Normal'])])
         
         table = Table(title_data, colWidths=[170*mm])
         table.setStyle(TableStyle([
@@ -304,7 +384,7 @@ class generate_tma_pdf:
     def _create_section_cd(self):
         """Create CD section with blue header"""
         data = [
-            [Paragraph("<font color='white'><b>1. INFORMAZIONI DI BASE</b></font>", self.styles['Normal'])],
+            [self._head("1. INFORMAZIONI DI BASE")],
         ]
         
         # Create the section header
@@ -317,13 +397,12 @@ class generate_tma_pdf:
             ["Area", str(self.record.area) if self.record.area else ""],
             ["US", str(self.record.dscu) if self.record.dscu else ""],
             ["Numero Cassetta", str(self.record.cassetta) if self.record.cassetta else ""],
-            ["Inventariati", Paragraph(str(self.record.nsc) if self.record.nsc else "", self.styles['Normal_small'])],
-            ["Materiale componente", Paragraph(str(self.record.ogtm) if self.record.ogtm else "", self.styles['Normal_small'])],
+            ["Inventariati", self._p(str(self.record.nsc) if self.record.nsc else "")],
+            ["Materiale componente", self._p(str(self.record.ogtm) if self.record.ogtm else "")],
             ["Fascia cronologica", str(self.record.dtzg) if self.record.dtzg else ""],
         ]
         
-        detail_table = Table(detail_data, colWidths=[85*mm, 85*mm])
-        detail_table.setStyle(self.table_style)
+        detail_table = self._details(detail_data)
         
         return Table([[header_table], [detail_table]], colWidths=[170*mm])
     
@@ -331,28 +410,26 @@ class generate_tma_pdf:
     def _create_section_og(self):
         """Create section 2 - LOCALIZZAZIONE"""
         data = [
-            [Paragraph("<font color='white'><b>2. LOCALIZZAZIONE</b></font>", self.styles['Normal'])],
+            [self._head("2. LOCALIZZAZIONE")],
         ]
         
         detail_data = [
             ["Tipologia", str(self.record.ldct) if self.record.ldct else "Magazzino"],
             ["Denominazione", str(self.record.ldcn) if self.record.ldcn else "Magazzino 1"],
-            ["Vecchia collocazione", Paragraph(str(self.record.vecchia_collocazione) if self.record.vecchia_collocazione else "", self.styles['Normal_small'])],
+            ["Vecchia collocazione", self._p(str(self.record.vecchia_collocazione) if self.record.vecchia_collocazione else "")],
         ]
         
         header_table = Table(data, colWidths=[170*mm])
         header_table.setStyle(self.table_style_blue_header)
         
-        detail_table = Table(detail_data, colWidths=[85*mm, 85*mm])
-        detail_table.setStyle(self.table_style)
+        detail_table = self._details(detail_data)
         
         return Table([[header_table], [detail_table]], colWidths=[170*mm])
         
     def _create_section_lc(self):
         """Create section 3 - MODALITA' DI REPERIMENTO"""
         data = [
-            [Paragraph("<font color='white'><b>3. MODALITA' DI REPERIMENTO</b></font>", 
-                      self.styles['Normal'])],
+            [self._head("3. MODALITA' DI REPERIMENTO")],
         ]
         
         detail_data = [
@@ -367,34 +444,31 @@ class generate_tma_pdf:
         header_table = Table(data, colWidths=[170*mm])
         header_table.setStyle(self.table_style_blue_header)
         
-        detail_table = Table(detail_data, colWidths=[85*mm, 85*mm])
-        detail_table.setStyle(self.table_style)
+        detail_table = self._details(detail_data)
         
         return Table([[header_table], [detail_table]], colWidths=[170*mm])
         
     def _create_section_la(self):
         """Create section 4 - DATI ANALITICI"""
         data = [
-            [Paragraph("<font color='white'><b>4. DATI ANALITICI</b></font>", 
-                      self.styles['Normal'])],
+            [self._head("4. DATI ANALITICI")],
         ]
         
         detail_data = [
-            ["Indicazioni sugli oggetti", Paragraph(str(self.record.deso) if self.record.deso else "", self.styles['Normal_small'])],
+            ["Indicazioni sugli oggetti", self._p(str(self.record.deso) if self.record.deso else "")],
         ]
         
         header_table = Table(data, colWidths=[170*mm])
         header_table.setStyle(self.table_style_blue_header)
         
-        detail_table = Table(detail_data, colWidths=[85*mm, 85*mm])
-        detail_table.setStyle(self.table_style)
+        detail_table = self._details(detail_data)
         
         return Table([[header_table], [detail_table]], colWidths=[170*mm])
         
     def _create_section_ub(self):
         """Create UB - DATI PATRIMONIALI section"""
         data = [
-            [Paragraph("<font color='white'><b>UB - DATI PATRIMONIALI</b></font>", self.styles['Normal'])],
+            [self._head("UB - DATI PATRIMONIALI")],
         ]
         
         detail_data = [
@@ -405,15 +479,14 @@ class generate_tma_pdf:
         header_table = Table(data, colWidths=[170*mm])
         header_table.setStyle(self.table_style_blue_header)
         
-        detail_table = Table(detail_data, colWidths=[85*mm, 85*mm])
-        detail_table.setStyle(self.table_style)
+        detail_table = self._details(detail_data)
         
         return Table([[header_table], [detail_table]], colWidths=[170*mm])
         
     def _create_section_re(self):
         """Create section 5 - FONTI E DOCUMENTI"""
         data = [
-            [Paragraph("<font color='white'><b>5. FONTI E DOCUMENTI</b></font>", self.styles['Normal'])],
+            [self._head("5. FONTI E DOCUMENTI")],
         ]
         
         detail_data = [
@@ -427,15 +500,14 @@ class generate_tma_pdf:
         header_table = Table(data, colWidths=[170*mm])
         header_table.setStyle(self.table_style_blue_header)
         
-        detail_table = Table(detail_data, colWidths=[85*mm, 85*mm])
-        detail_table.setStyle(self.table_style)
+        detail_table = self._details(detail_data)
         
         return Table([[header_table], [detail_table]], colWidths=[170*mm])
         
     def _create_section_dt(self):
         """Create section 6 - COMPILAZIONE"""
         data = [
-            [Paragraph("<font color='white'><b>6. COMPILAZIONE</b></font>", self.styles['Normal'])],
+            [self._head("6. COMPILAZIONE")],
         ]
         
         detail_data = [
@@ -446,8 +518,7 @@ class generate_tma_pdf:
         header_table = Table(data, colWidths=[170*mm])
         header_table.setStyle(self.table_style_blue_header)
         
-        detail_table = Table(detail_data, colWidths=[85*mm, 85*mm])
-        detail_table.setStyle(self.table_style)
+        detail_table = self._details(detail_data)
         
         return Table([[header_table], [detail_table]], colWidths=[170*mm])
         
@@ -457,20 +528,20 @@ class generate_tma_pdf:
         
         # Section header
         data = [
-            [Paragraph("<font color='white'><b>7. MATERIALE</b></font>", self.styles['Normal'])],
+            [self._head("7. MATERIALE")],
         ]
         header_table = Table(data, colWidths=[170*mm])
         header_table.setStyle(self.table_style_blue_header)
         elements.append(header_table)
         
         if not self.materials:
-            elements.append(Paragraph("Nessun materiale registrato", self.styles['Normal']))
+            elements.append(Paragraph(ar_markup(self._t("Nessun materiale registrato")), self.styles['Normal']))
             return elements
         
         # Group materials by definition (madi field)
         materials_by_definition = {}
         for material in self.materials:
-            definition = str(material.madi) if material.madi else 'Non specificato'
+            definition = str(material.madi) if material.madi else self._t('Non specificato')
             if definition not in materials_by_definition:
                 materials_by_definition[definition] = []
             materials_by_definition[definition].append(material)
@@ -480,7 +551,12 @@ class generate_tma_pdf:
         
         for definition in sorted_definitions:
             # Add definition header with gray background
-            def_header_data = [[Paragraph(f"<b>Definizione: {definition}</b>", self.styles['Normal'])]]
+            if self._ar:
+                def_header_data = [[Paragraph("<b>%s</b>" % ar_text("%s: %s" % (self._t('Definizione'), definition),
+                                                                   170 * mm - 12, 10, font=AR_FONT_BOLD),
+                                              self.styles['Normal'])]]
+            else:
+                def_header_data = [[Paragraph(f"<b>Definizione: {definition}</b>", self.styles['Normal'])]]
             def_header_table = Table(def_header_data, colWidths=[170*mm])
             def_header_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#E0E0E0")),
@@ -491,9 +567,13 @@ class generate_tma_pdf:
             elements.append(def_header_table)
             
             # Create table for materials in this definition group
-            material_headers = [
+            material_headers = [self._t(h) for h in (
                 'Classe', 'Prec. tipologica', 'Definizione', 'Cronologia', 'Quantità', 'Peso'
-            ]
+            )]
+            widths = [30*mm, 35*mm, 35*mm, 30*mm, 20*mm, 20*mm]
+            if self._ar:
+                material_headers = [Paragraph("<b>%s</b>" % ar_text(h, w - 6, 8, font=AR_FONT_BOLD), self.styles['Bold'])
+                                    for h, w in zip(material_headers, widths)]
 
             material_data = [material_headers]
 
@@ -518,18 +598,21 @@ class generate_tma_pdf:
                 cronologia_val = str(material.cronologia_mac) if material.cronologia_mac is not None and material.cronologia_mac != 'None' else ''
 
                 row = [
-                    Paragraph(classe_val, self.styles['Normal_small']),  # Classe
-                    Paragraph(prec_tipo_val, self.styles['Normal_small']),  # Prec. tipologica
-                    Paragraph(definizione_val, self.styles['Normal_small']),  # Definizione
-                    Paragraph(cronologia_val, self.styles['Normal_small']),  # Cronologia
-                    Paragraph(qty, self.styles['Normal_small']),  # Quantità
-                    Paragraph(weight, self.styles['Normal_small'])  # Peso
+                    self._p(classe_val, width=widths[0] - 6),  # Classe
+                    self._p(prec_tipo_val, width=widths[1] - 6),  # Prec. tipologica
+                    self._p(definizione_val, width=widths[2] - 6),  # Definizione
+                    self._p(cronologia_val, width=widths[3] - 6),  # Cronologia
+                    self._p(qty, width=widths[4] - 6),  # Quantità
+                    self._p(weight, width=widths[5] - 6)  # Peso
                 ]
                 material_data.append(row)
+            if self._ar:                                   # right to left
+                material_data = [r[::-1] for r in material_data]
+                widths = widths[::-1]
 
             # Create materials table with responsive widths
             # Total width is 170mm, distribute proportionally for better text wrapping
-            materials_table = Table(material_data, colWidths=[30*mm, 35*mm, 35*mm, 30*mm, 20*mm, 20*mm])
+            materials_table = Table(material_data, colWidths=widths)
             materials_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#CCCCCC")),
                 ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
@@ -552,10 +635,9 @@ class generate_tma_pdf:
         if self.record.deso:
             elements.append(Spacer(1, 12))
             desc_data = [
-                ["Indicazione oggetti", Paragraph(str(self.record.deso), self.styles['Normal_small'])],
+                ["Indicazione oggetti", self._p(str(self.record.deso))],
             ]
-            desc_table = Table(desc_data, colWidths=[85*mm, 85*mm])
-            desc_table.setStyle(self.table_style)
+            desc_table = self._details(desc_data)
             elements.append(desc_table)
         
         return elements
@@ -571,7 +653,7 @@ class generate_tma_pdf:
     def _create_section_co(self):
         """Create CO - CONSERVAZIONE section"""
         data = [
-            [Paragraph("<font color='white'><b>CO - CONSERVAZIONE</b></font>", self.styles['Normal'])],
+            [self._head("CO - CONSERVAZIONE")],
         ]
         
         detail_data = [
@@ -581,15 +663,14 @@ class generate_tma_pdf:
         header_table = Table(data, colWidths=[170*mm])
         header_table.setStyle(self.table_style_blue_header)
         
-        detail_table = Table(detail_data, colWidths=[85*mm, 85*mm])
-        detail_table.setStyle(self.table_style)
+        detail_table = self._details(detail_data)
         
         return Table([[header_table], [detail_table]], colWidths=[170*mm])
         
     def _create_section_tu(self):
         """Create TU - CONDIZIONE GIURIDICA section"""
         data = [
-            [Paragraph("<font color='white'><b>TU - CONDIZIONE GIURIDICA E VINCOLI</b></font>", self.styles['Normal'])],
+            [self._head("TU - CONDIZIONE GIURIDICA E VINCOLI")],
         ]
         
         detail_data = [
@@ -599,8 +680,7 @@ class generate_tma_pdf:
         header_table = Table(data, colWidths=[170*mm])
         header_table.setStyle(self.table_style_blue_header)
         
-        detail_table = Table(detail_data, colWidths=[85*mm, 85*mm])
-        detail_table.setStyle(self.table_style)
+        detail_table = self._details(detail_data)
         
         return Table([[header_table], [detail_table]], colWidths=[170*mm])
         
@@ -646,6 +726,51 @@ TMA_LIST_LABELS = {
                        'Kategoria', 'Klasa', 'Określenie', 'Liczba', 'Waga'],
            'file': 'Wykaz_TMA'},
 }
+# Arabic: only when pdf_arabic can draw it (otherwise the English list).
+TMA_LIST_LABELS_AR = {
+    'title': 'قائمة جداول المواد الأثرية (TMA)', 'date': 'التاريخ',
+    'filters': 'المرشحات المطبقة', 'material': 'المادة', 'category': 'الفئة',
+    'headers': ['المحلة', 'المنطقة', 'الوحدة الطبقية', 'الصندوق', 'النطاق الزمني', 'المادة',
+                'الفئة', 'الصنف', 'التعريف', 'الكمية', 'الوزن'],
+    'file': 'Qaimat_TMA'}
+
+
+# A list row can't be split across pages by ReportLab: one cell taller than
+# the page raised LayoutError and no list came out. Such a cell is cut into
+# pieces that go on continuation rows just below (the other cells empty).
+_LIST_MAX_CELL_HEIGHT = 290   # fits under the title on page 1 (frame 451 pt)
+
+
+def _split_tall_rows(rows, col_widths, max_height=_LIST_MAX_CELL_HEIGHT, hpad=6):
+    """Return (rows, groups): groups[i] is the record index of each row, so
+    the alternating backgrounds follow the records, not the pieces."""
+    out, groups = [], []
+    for index, row in enumerate(rows):
+        pieces = {}
+        for c, cell in enumerate(row):
+            if not (hasattr(cell, 'wrap') and hasattr(cell, 'split')):   # Paragraph, not ''
+                continue
+            width = col_widths[c] - hpad
+            if cell.wrap(width, 1e7)[1] <= max_height:
+                continue
+            parts, rest = [], cell
+            while rest is not None:
+                if rest.wrap(width, 1e7)[1] <= max_height:
+                    parts.append(rest)
+                    break
+                halves = rest.split(width, max_height)
+                if len(halves) < 2:          # one line taller than the limit
+                    parts.append(rest)
+                    break
+                parts.append(halves[0])
+                rest = halves[1]
+            pieces[c] = parts
+        n = max([len(p) for p in pieces.values()] or [1])
+        for k in range(n):
+            out.append([pieces[c][k] if c in pieces and k < len(pieces[c])
+                        else (cell if k == 0 else '') for c, cell in enumerate(row)])
+            groups.append(index)
+    return out, groups
 
 
 def build_tma_list_pdf(pdf_folder, data_list, lang='it', font_size=8,
@@ -658,6 +783,8 @@ def build_tma_list_pdf(pdf_folder, data_list, lang='it', font_size=8,
     """
     from xml.sax.saxutils import escape
     from reportlab.lib.pagesizes import landscape
+    if str(lang or '')[:2].lower() == 'ar' and arabic_ready():
+        return _build_tma_list_pdf_ar(pdf_folder, data_list, font_size, material_filter, category_filter)
     lab = TMA_LIST_LABELS.get(str(lang or 'en')[:2].lower(), TMA_LIST_LABELS['en'])
     registered = pdfmetrics.getRegisteredFontNames()
     regular = 'Cambria' if 'Cambria' in registered else 'Helvetica'
@@ -683,7 +810,11 @@ def build_tma_list_pdf(pdf_folder, data_list, lang='it', font_size=8,
         elements.append(Paragraph('%s: %s' % (lab['filters'], ', '.join(filter_info)), normal))
     elements.append(Paragraph('<br/><br/>', normal))
 
-    table_data = [list(lab['headers'])]
+    # headers as paragraphs: a plain string doesn't wrap and «Fascia
+    # cronologica» ran into the next column
+    head_style = ParagraphStyle('TmaListHead', parent=normal, fontName=bold, fontSize=font_size,
+                                leading=font_size * 1.2, alignment=1, textColor=colors.whitesmoke)
+    table_data = [[Paragraph(escape(h), head_style) for h in lab['headers']]]
     for row in data_list:
         table_data.append([Paragraph(escape(str(cell)), cell_style)
                            if cell is not None and str(cell).strip() and str(cell) != 'None' else ''
@@ -697,7 +828,9 @@ def build_tma_list_pdf(pdf_folder, data_list, lang='it', font_size=8,
         scale_factor = 750.0 / total_width
         col_widths = [int(w * scale_factor) for w in col_widths]
 
-    table = Table(table_data, colWidths=col_widths)
+    body, groups = _split_tall_rows(table_data[1:], col_widths)
+    table_data = table_data[:1] + body
+    table = Table(table_data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.blue),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
@@ -713,9 +846,81 @@ def build_tma_list_pdf(pdf_folder, data_list, lang='it', font_size=8,
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ('LEFTPADDING', (0, 0), (-1, -1), 3),
         ('RIGHTPADDING', (0, 0), (-1, -1), 3),
-        *[('BACKGROUND', (0, i), (-1, i), colors.white if i % 2 == 0 else colors.lightgrey)
-          for i in range(1, len(table_data))],
+        *[('BACKGROUND', (0, i + 1), (-1, i + 1), colors.lightgrey if g % 2 == 0 else colors.white)
+          for i, g in enumerate(groups)],
     ]))
+    elements.append(table)
+    doc.build(elements)
+    return filepath
+
+
+def _build_tma_list_pdf_ar(pdf_folder, data_list, font_size=8, material_filter='', category_filter=''):
+    """The TMA list in Arabic: same columns as the other languages, right to
+    left, every text shaped by pdf_arabic."""
+    from reportlab.lib.pagesizes import landscape
+    lab = TMA_LIST_LABELS_AR
+    now = datetime.datetime.now()
+    filepath = os.path.join(pdf_folder, '{}_{}.pdf'.format(lab['file'], now.strftime('%Y%m%d_%H%M%S')))
+    doc = SimpleDocTemplate(filepath, pagesize=landscape(A4))
+    styles = getSampleStyleSheet()
+    title_style = ar_style(ParagraphStyle('TmaListTitleAr', parent=styles['Title'], fontName=AR_FONT_BOLD),
+                           align_right=False)
+    normal = ar_style(ParagraphStyle('TmaListNormalAr', parent=styles['Normal']))
+    cell_style = ParagraphStyle('TmaListCellAr', parent=normal, fontSize=font_size, leading=font_size * 1.2)
+    head_style = ParagraphStyle('TmaListHeadAr', parent=cell_style, fontName=AR_FONT_BOLD, fontSize=font_size + 1,
+                                leading=(font_size + 1) * 1.2, alignment=1, textColor=colors.whitesmoke)
+
+    elements = [Paragraph(ar_markup('<b>%s</b>' % lab['title']), title_style),
+                Paragraph(ar_text('%s: %s' % (lab['date'], now.strftime('%d/%m/%Y'))), normal)]
+    filter_info = []
+    if material_filter:
+        filter_info.append('%s: %s' % (lab['material'], material_filter))
+    if category_filter:
+        filter_info.append('%s: %s' % (lab['category'], category_filter))
+    if filter_info:
+        elements.append(Paragraph(ar_text('%s: %s' % (lab['filters'], '، '.join(filter_info))), normal))
+    elements.append(Paragraph('<br/><br/>', normal))
+
+    base_widths = [50, 40, 30, 50, 70, 60, 60, 50, 80, 40, 40]
+    width_factor = font_size / 8.0
+    col_widths = [int(w * width_factor) for w in base_widths]
+    total_width = sum(col_widths)
+    if total_width > 750:
+        scale_factor = 750.0 / total_width
+        col_widths = [int(w * scale_factor) for w in col_widths]
+
+    def head(text, width):
+        # a narrow column gets a smaller font: an Arabic word cut in two
+        # by ReportLab would come out in the wrong order
+        size = float(font_size + 1)
+        while size > 5 and max(stringWidth(ar_string(w), AR_FONT_BOLD, size) for w in text.split()) > width:
+            size -= 0.5
+        style = ParagraphStyle('TmaListHeadAr%s' % size, parent=head_style, fontSize=size, leading=size * 1.2)
+        return Paragraph(ar_text(text, width, size, font=AR_FONT_BOLD), style)
+
+    table_data = [[head(h, w - 6) for h, w in zip(lab['headers'], col_widths)][::-1]]
+    for row in data_list:
+        table_data.append([Paragraph(ar_text(str(cell), w - 6, font_size), cell_style)
+                           if cell is not None and str(cell).strip() and str(cell) != 'None' else ''
+                           for cell, w in zip(row, col_widths)][::-1])
+
+    body, groups = _split_tall_rows(table_data[1:], col_widths[::-1])
+    table_data = table_data[:1] + body
+    table = Table(table_data, colWidths=col_widths[::-1], repeatRows=1)
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.blue),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
+        ('TOPPADDING', (0, 1), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 1), (-1, -1), 4),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 3),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 3),
+        *[('BACKGROUND', (0, i + 1), (-1, i + 1), colors.lightgrey if g % 2 == 0 else colors.white)
+          for i, g in enumerate(groups)],
+    ]))
+    table.hAlign = 'RIGHT'
     elements.append(table)
     doc.build(elements)
     return filepath

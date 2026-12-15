@@ -29,12 +29,14 @@ import io
 from html import escape
 
 from .pdf_page_label import page_label
+from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT, AR_FONT_BOLD
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, cm, mm 
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Table, PageBreak, SimpleDocTemplate, Spacer, TableStyle, Image
+from reportlab.platypus.flowables import Flowable
 from reportlab.platypus.paragraph import Paragraph
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
@@ -129,6 +131,16 @@ _RAPPORTI_I18N = {
         'labels': ('WIĄŻE SIĘ Z', 'RÓWNY', 'PRZYKRYWA', 'PRZYKRYTY PRZEZ',
                    'WYPEŁNIA', 'WYPEŁNIONY PRZEZ', 'PRZECINA', 'PRZECIĘTY PRZEZ',
                    'OPIERA SIĘ O', 'JEST OPARTY PRZEZ'),
+    },
+    # Arabic (15 Dec 2026): relation names of RELATIONSHIPS['ar'] in
+    # pyarchinit_i18n_stratigraphic. Used only when arabic_ready().
+    'ar': {
+        # no brackets: the bidi step does not mirror them, «(x)» came out «)x(»
+        'more': '… +{n}، انظر الملحق',
+        'title': 'ملحق – العلاقات الطبقية للوحدة الطبقية {us} – القائمة الكاملة',
+        'cont': '– تابع',
+        'labels': ('يرتبط ب', 'مساوي ل', 'يغطي', 'مغطى من', 'يملأ',
+                   'ممتلئ من', 'يقطع', 'مقطوع من', 'يستند إلى', 'يستند عليه'),
     },
 }
 
@@ -250,15 +262,202 @@ _SU_SHEET_PL = {
     "LATERIZI SAMPLE": "PRÓBKI CEGŁY",
     "LITHICHS SAMLE": "PRÓBKI KAMIENIA",
 }
+# Arabic labels (15 Dec 2026; the Arabic sheet printed the English ones).
+# Relation names follow RELATIONSHIPS['ar'] of pyarchinit_i18n_stratigraphic,
+# the other words the Arabic UI (ar_LB.ts, tabs/US_USM.py). Drawn only when
+# arabic_ready(): shaped, right to left, in DejaVu Sans (pdf_arabic).
+_SU_SHEET_AR = {
+    # header
+    "RESPONSIBLE INSTITUTION": "الجهة المسؤولة",
+    "SUPERINTENDENCE RESPONSIBLE FOR PROTECTION": "الهيئة المختصة بحماية الآثار",
+    "NUMBER/SU CODE": "رقم/رمز الوحدة الطبقية",
+    "NUMBER/IDENTIFICATION CODE OF THE STRATIGRAPHIC ASSAY/BUILDING/STRUCTURE/FUNERARY DEPOSITION OF REFERENCE":
+        # two lines: a wrapped Arabic run would put its end on the first line
+        "رقم/رمز تعريف المجس الطبقي/المبنى/<br/>المنشأة/الدفن المرجعي",
+    "LOCATION": "الموقع",
+    "AREA/BUILDING/STRUCTURE": "المنطقة/المبنى/المنشأة",
+    "TEST PIT": "المجس",
+    "PLACE": "الغرفة",
+    "PLACE POSITION": "الموضع",
+    "SECTOR": "القطاع",
+    "SQUARE": "المربع",
+    "ELEVATION": "المناسيب",
+    "min: ": "الأدنى: ",
+    "max: ": "الأقصى: ",
+    "NAT.": "طبيعي",
+    "ART.": "اصطناعي",
+    # documentation
+    "MAPS": "المساقط",
+    "SECTION": "المقاطع",
+    "ELEVATION (drawing)": "الواجهات",
+    "PHOTO": "الصور",
+    "Yes": "نعم",
+    "ARTEFACT TABLE REFERENCES": "مراجع جداول اللقى",
+    # definition
+    "DEFINITION AND POSITION": "التعريف والموضع",
+    "Stratigraphic definition: ": "التعريف الطبقي: ",
+    "Interpretative definition: ": "التعريف التفسيري: ",
+    "DISTINCTION CRITERIA": "معايير التمييز",
+    "FORMING MODE": "طريقة التكون",
+    "COMPONENTS": "المكونات",
+    "ORGANIC": "عضوية",
+    "INORGANICS": "غير عضوية",
+    "CONSISTENCY": "التماسك",
+    "COLOR": "اللون",
+    "MEASURES": "القياسات",
+    "Len. ": "الطول ",
+    "Width ": "العرض ",
+    "Thick. ": "السماكة ",
+    "Elev. ": "الارتفاع ",
+    "STATE OF PRESERVATION": "حالة الحفظ",
+    "PRESERVATION STATE": "حالة الحفظ",
+    "DESCRIPTION": "الوصف",
+    # stratigraphic relations
+    "CONNECTED TO": "يرتبط ب",
+    "SAME AS": "مساوي ل",
+    "COVERS": "يغطي",
+    "COVERED BY": "مغطى من",
+    "FILLS": "يملأ",
+    "FILLED BY": "ممتلئ من",
+    "CUTS": "يقطع",
+    "CUTTED BY": "مقطوع من",
+    "ABUTS": "يستند إلى",
+    "SUPPORT": "يستند عليه",
+    "SEQUENCE STRATIGRAPHIC": "التسلسل الطبقي",
+    "BACK TO": "لاحق لـ",
+    "EARLIER TO": "سابق لـ",
+    # interpretation, dating
+    "NOTE": "ملاحظات",
+    "INTERPRETATION": "التفسير",
+    "DATING ELEMENTS": "عناصر التأريخ",
+    "DATING": "التأريخ",
+    "PERIOD OR PHASE": "الفترة أو المرحلة",
+    "Starting period: ": "الفترة الأولى: ",
+    "Starting phase: ": "المرحلة الأولى: ",
+    "Final Period: ": "الفترة النهائية: ",
+    "Final phase: ": "المرحلة النهائية: ",
+    "ACTIVITIES": "الأنشطة",
+    "ARTEFACT QUANTITY": "كمية اللقى",
+    "SAMPLE": "العينات",
+    "FLOTTATION": "التعويم",
+    "SIEVING": "الغربلة",
+    # responsibility
+    "STRATIGRAPHIC RELIABILITY": "الموثوقية الطبقية",
+    "SCIENTIFIC HEAD OF INVESTIGATIONS": "المسؤول العلمي عن الأبحاث",
+    "FIELD DIRECTOR": "المسؤول عن التسجيل الميداني",
+    "RESPONSIBLE FOR REVISION": "المسؤول عن المراجعة",
+    "DATE FIELDWORK": "تاريخ الرفع الميداني",
+    "PROCESSING DATE": "تاريخ المراجعة",
+    # masonry (WSU)
+    "TYPE OF MASONRY": "نوع البناء",
+    "CONSTRUCTION TECHNIQUE": "تقنية البناء",
+    "CROSS-SECTION": "مقطع الجدار",
+    "MODULE": "الوحدة القياسية",
+    "ANALYSED SURFACE": "السطح المدروس",
+    "ARTEFACT SOURCE": "مصدر المواد",
+    "PRIMARY USE": "الاستخدام الأصلي",
+    "REUSE": "إعادة الاستخدام",
+    "ORIENTATION": "الاتجاه",
+    "LATERIZI": "الآجر",
+    "MATERIALS": "المواد",
+    "PROCESSING": "المعالجة",
+    "SHAPE": "الشكل",
+    "MIXTURE": "العجينة",
+    "INSTALLATION": "طريقة الوضع",
+    "LITHICS ELEMENTS": "الحجارة",
+    "CUT": "القطع",
+    "TYPE": "النوع",
+    "INERTI": "الركام",
+    "THICKNESS": "السماكة",
+    "REFINEMENT": "التشطيب",
+    "LEGANTE": "المادة الرابطة",
+    "LEGANTE NOTE": "ملاحظات المادة الرابطة",
+    "MATERIALS NOTE": "ملاحظات المواد",
+    "MALTA SAMPLE": "عينات الملاط",
+    "LATERIZI SAMPLE": "عينات الآجر",
+    "LITHICHS SAMLE": "عينات الحجارة",
+}
 #: 'en' prints the keys themselves (two keys differ from what they print).
 _SU_SHEET_LABELS = {
     'en': dict({k: k for k in _SU_SHEET_PL}, **{"ELEVATION (drawing)": "ELEVATION"}),
     'pl': _SU_SHEET_PL,
+    'ar': _SU_SHEET_AR,
 }
 
 
+def _is_ar(lang):
+    """True for Arabic when it can really be drawn (libraries + font);
+    without them Arabic gets the English labels, as before 15 Dec 2026."""
+    return str(lang or '')[:2].lower() == 'ar' and arabic_ready()
+
+
+def _label_lang(lang):
+    """Two-letter key of the label tables; 'ar' falls back to 'en'."""
+    lang = str(lang or 'en')[:2].lower()
+    return 'en' if lang == 'ar' and not arabic_ready() else lang
+
+
 def _su_sheet_labels(lang):
-    return _SU_SHEET_LABELS.get((lang or 'en')[:2].lower(), _SU_SHEET_LABELS['en'])
+    return _SU_SHEET_LABELS.get(_label_lang(lang), _SU_SHEET_LABELS['en'])
+
+
+def _paragraph_maker(arabic):
+    """``Paragraph`` itself, or for Arabic a Paragraph whose markup is put
+    in visual order (``ar_markup``) with the style's Arabic copy (font with
+    Arabic letters; left/justified text becomes right-aligned)."""
+    if not arabic:
+        return Paragraph
+    styles = {}
+
+    def make(markup, style):
+        s = styles.get(id(style))
+        if s is None:
+            s = styles[id(style)] = ar_style(style, align_right=style.alignment in (0, 4))
+        return Paragraph(ar_markup(markup), s)
+    return make
+
+
+def _ar_cell(label, value, style, width):
+    """Arabic list cell «<b>label</b><br/>value»: label (bold) and value
+    are broken into lines of the column's text *width* before they are put
+    in visual order, so a two-word label or a long value reads top to
+    bottom. ``None``/'None' → empty value."""
+    value = '' if value is None or str(value) == 'None' else value
+    size = style.fontSize
+    return Paragraph('<b>%s</b><br/>%s' % (ar_text(label, width=width, size=size, font=AR_FONT_BOLD),
+                                           ar_text(value, width=width, size=size)), style)
+
+
+def _ar_long_cell(label_markup, value, style, width):
+    """An Arabic label + long free-text value: the value is broken into
+    lines of *width* first (``ar_text``) so it reads top to bottom."""
+    s = ar_style(style, align_right=True)
+    return Paragraph(ar_markup(label_markup) + '<br/>' + ar_text(value, width=width, size=s.fontSize), s)
+
+
+class _RotatedLabel(Flowable):
+    """A label drawn bottom to top, for the narrow vertical cells of the
+    Arabic sheet (letters one per line, as the Latin sheets do, would not
+    join)."""
+
+    def __init__(self, text, font=AR_FONT, size=7):
+        Flowable.__init__(self)
+        from .pdf_arabic import ar_string
+        self.text = ar_string(text)
+        self.font, self.size = font, size
+
+    def wrap(self, available_width, available_height):
+        self._aw = available_width
+        return available_width, pdfmetrics.stringWidth(self.text, self.font, self.size) + 2
+
+    def draw(self):
+        c = self.canv
+        c.saveState()
+        c.setFont(self.font, self.size)
+        c.translate(self._aw / 2.0 + self.size / 3.0, 1)
+        c.rotate(90)
+        c.drawString(0, 0, self.text)
+        c.restoreState()
 
 
 def _vertical(text):
@@ -306,7 +505,7 @@ _parse_list = _parse_rapporti
 
 
 def _rapporti_i18n(lang):
-    return _RAPPORTI_I18N.get((lang or 'en')[:2].lower(), _RAPPORTI_I18N['en'])
+    return _RAPPORTI_I18N.get(_label_lang(lang), _RAPPORTI_I18N['en'])
 
 
 def _split_rapporti_targets(value):
@@ -626,6 +825,8 @@ class single_US_pdf_sheet(object):
         if not overflow:
             return []
         i18n = _rapporti_i18n(lang)
+        arabic = _is_ar(lang)
+        P = _paragraph_maker(arabic)
         sty = ParagraphStyle('rapporti_annex', fontName='Cambria',
                              fontSize=7, leading=9)
         sty_title = ParagraphStyle('rapporti_annex_title', parent=sty,
@@ -639,14 +840,18 @@ class single_US_pdf_sheet(object):
             for k in range(0, len(targets), per_row):
                 label = labels[attr] if k == 0 else '%s %s' % (labels[attr], i18n['cont'])
                 rows.append([
-                    Paragraph('<b>%s</b>' % self.escape_html(label), sty),
-                    Paragraph(self.escape_html(', '.join(targets[k:k + per_row])), sty),
+                    P('<b>%s</b>' % self.escape_html(label), sty),
+                    P(self.escape_html(', '.join(targets[k:k + per_row])), sty),
                 ])
-        table = Table(rows, colWidths=(110, 405), style=[
+        col_widths = (110, 405)
+        if arabic:                          # right to left: the label column on the right
+            rows = [row[::-1] for row in rows]
+            col_widths = col_widths[::-1]
+        table = Table(rows, colWidths=col_widths, style=[
             ('GRID', (0, 0), (-1, -1), 0.3, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ])
-        title = Paragraph('<b>%s</b>' % self.escape_html(
+        title = P('<b>%s</b>' % self.escape_html(
             i18n['title'].format(us=self.us)), sty_title)
         return [Spacer(0, 10), title, Spacer(0, 4), table]
 
@@ -1814,8 +2019,24 @@ class single_US_pdf_sheet(object):
 
     def _create_sheet_iccd_en(self, lang):
         """The English ICCD-style SU sheet; *lang* picks its labels
-        (``_SU_SHEET_LABELS``: en, pl). Same layout for every language."""
+        (``_SU_SHEET_LABELS``: en, pl, ar). Same layout for every language.
+
+        Arabic (when ``arabic_ready()``): every cell in visual order, in
+        DejaVu Sans, right-aligned; long free texts wrapped before they are
+        reordered, vertical labels rotated. Otherwise English labels."""
+        lang = _label_lang(lang)
         T = _su_sheet_labels(lang)
+        arabic = _is_ar(lang)
+        P = _paragraph_maker(arabic)
+
+        def LONG(label, value):
+            """Description, notes…: a full-width cell (≈500 pt of text)."""
+            if arabic:
+                return _ar_long_cell("<b>" + label + "</b>", '' if value is None else value, styDescrizione, 495)
+            return P("<b>" + label + "</b><br/>" + self.escape_html(value), styDescrizione)
+
+        def VERTICAL(label, markup, style):
+            return _RotatedLabel(label) if arabic else P(markup, style)
         self.unzip_rapporti_stratigrafici_en()
         self.cap_rapporti_for_sheet(lang)
         self.unzip_documentazione_en(yes=T['Yes'])
@@ -1896,61 +2117,61 @@ class single_US_pdf_sheet(object):
         lst2=[]
         lst.append(logo)
         if not _is_masonry(self.unita_tipo):
-            unita_tipo = Paragraph(self.escape_html(self.unita_tipo), styUnitaTipo)
-            label_ente_responsabile = Paragraph("<b>" + T["RESPONSIBLE INSTITUTION"] + "</b><br/>" + self.escape_html(str(self.cod_ente_schedatore)), styNormal)
-            #label_catalogo_internazionale = Paragraph("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
-            ente_responsabile = Paragraph(self.escape_html(self.n_catalogo_generale), styNormal)
-            #catalogo_internazionale = Paragraph(str(self.n_catalogo_internazionale), styNormal)
-            sop =  Paragraph("<b>" + T["SUPERINTENDENCE RESPONSIBLE FOR PROTECTION"] + "</b><br/>" + self.escape_html(str(self.soprintendenza)), styNormal)
+            unita_tipo = P(self.escape_html(self.unita_tipo), styUnitaTipo)
+            label_ente_responsabile = P("<b>" + T["RESPONSIBLE INSTITUTION"] + "</b><br/>" + self.escape_html(str(self.cod_ente_schedatore)), styNormal)
+            #label_catalogo_internazionale = P("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
+            ente_responsabile = P(self.escape_html(self.n_catalogo_generale), styNormal)
+            #catalogo_internazionale = P(str(self.n_catalogo_internazionale), styNormal)
+            sop =  P("<b>" + T["SUPERINTENDENCE RESPONSIBLE FOR PROTECTION"] + "</b><br/>" + self.escape_html(str(self.soprintendenza)), styNormal)
             #2-3 row
 
-            sito = Paragraph("<b>" + T["LOCATION"] + "</b><br/>" + self.escape_html(str(self.sito)), styNormal)
-            #anno_di_scavo = Paragraph("<b>ANNO</b><br/>" + self.anno_scavo, styNormal)
+            sito = P("<b>" + T["LOCATION"] + "</b><br/>" + self.escape_html(str(self.sito)), styNormal)
+            #anno_di_scavo = P("<b>ANNO</b><br/>" + self.anno_scavo, styNormal)
             if self.struttura!='':
             
-                area = Paragraph("<b>" + T["AREA/BUILDING/STRUCTURE"] + "</b><br/>" + self.escape_html(self.area)+'/'+self.escape_html(self.struttura),styNormal)
+                area = P("<b>" + T["AREA/BUILDING/STRUCTURE"] + "</b><br/>" + self.escape_html(self.area)+'/'+self.escape_html(self.struttura),styNormal)
             
             else:
-                area = Paragraph("<b>" + T["AREA/BUILDING/STRUCTURE"] + "</b><br/>" + self.escape_html(self.area),styNormal)
+                area = P("<b>" + T["AREA/BUILDING/STRUCTURE"] + "</b><br/>" + self.escape_html(self.area),styNormal)
             
-            saggio = Paragraph("<b>" + T["TEST PIT"] + "</b><br/>" + self.escape_html(self.saggio), styNormal)
-            ambiente = Paragraph("<b>" + T["PLACE"] + "</b><br/>" + self.escape_html(self.ambient), styNormal)
-            posizione = Paragraph("<b>" + T["PLACE POSITION"] + "</b><br/>" + self.escape_html(self.posizione), styNormal)
-            settore = Paragraph("<b>" + T["SECTOR"] + "</b><br/>" + self.escape_html(self.settore), styNormal)
-            quadrato = Paragraph("<b>" + T["SQUARE"] + "</b><br/>" + self.escape_html(self.quad_par), styNormal)
-            quote = Paragraph("<b>" + T["ELEVATION"] + "</b><br/>" + T["min: "] + self.escape_html(self.quota_min) + "<br/>" + T["max: "]+self.escape_html(self.quota_max), styNormal)
-            label_unita_stratigrafica = Paragraph("<b>" + T["NUMBER/SU CODE"] + "</b><br/>"+ self.escape_html(self.us), styNormal)
-            label_sas = Paragraph("<b>" + T["NUMBER/IDENTIFICATION CODE OF THE STRATIGRAPHIC ASSAY/BUILDING/STRUCTURE/FUNERARY DEPOSITION OF REFERENCE"] + "</b><br/>", styNormal)
+            saggio = P("<b>" + T["TEST PIT"] + "</b><br/>" + self.escape_html(self.saggio), styNormal)
+            ambiente = P("<b>" + T["PLACE"] + "</b><br/>" + self.escape_html(self.ambient), styNormal)
+            posizione = P("<b>" + T["PLACE POSITION"] + "</b><br/>" + self.escape_html(self.posizione), styNormal)
+            settore = P("<b>" + T["SECTOR"] + "</b><br/>" + self.escape_html(self.settore), styNormal)
+            quadrato = P("<b>" + T["SQUARE"] + "</b><br/>" + self.escape_html(self.quad_par), styNormal)
+            quote = P("<b>" + T["ELEVATION"] + "</b><br/>" + T["min: "] + self.escape_html(self.quota_min) + "<br/>" + T["max: "]+self.escape_html(self.quota_max), styNormal)
+            label_unita_stratigrafica = P("<b>" + T["NUMBER/SU CODE"] + "</b><br/>"+ self.escape_html(self.us), styNormal)
+            label_sas = P("<b>" + T["NUMBER/IDENTIFICATION CODE OF THE STRATIGRAPHIC ASSAY/BUILDING/STRUCTURE/FUNERARY DEPOSITION OF REFERENCE"] + "</b><br/>", styNormal)
             
             if self.formazione and 'natural' in self.formazione.lower():
-                label_NAT = Paragraph("<i>" + T["NAT."] + "</i><br/>X", styNormal)
-                label_ART = Paragraph("<i>" + T["ART."] + "</i>",  styNormal) 
+                label_NAT = P("<i>" + T["NAT."] + "</i><br/>X", styNormal)
+                label_ART = P("<i>" + T["ART."] + "</i>",  styNormal) 
             elif self.formazione:
-                label_NAT = Paragraph("<i>" + T["NAT."] + "</i>", styNormal)
-                label_ART = Paragraph("<i>" + T["ART."] + "</i><br/>X", styNormal)
+                label_NAT = P("<i>" + T["NAT."] + "</i>", styNormal)
+                label_ART = P("<i>" + T["ART."] + "</i><br/>X", styNormal)
             else:    
-                label_NAT = Paragraph("<i>" + T["NAT."] + "</i><br/>", styNormal)
-                label_ART = Paragraph("<i>" + T["ART."] + "</i>",  styNormal) 
+                label_NAT = P("<i>" + T["NAT."] + "</i><br/>", styNormal)
+                label_ART = P("<i>" + T["ART."] + "</i>",  styNormal) 
             
 
-            piante = Paragraph("<b>" + T["MAPS"] + "</b><br/>" + self.escape_html(self.piante_iccd), styNormal)
-            sezioni = Paragraph("<b>" + T["SECTION"] + "</b><br/>" + self.escape_html(self.sezioni_iccd), styNormal)
-            prospetti = Paragraph("<b>" + T["ELEVATION (drawing)"] + "</b><br/>"+ self.escape_html(self.prospetti_iccd), styNormal)                    #manca valore
-            foto = Paragraph("<b>" + T["PHOTO"] + "</b><br/>"+ self.escape_html(self.foto_iccd), styNormal)            #manca valore
+            piante = P("<b>" + T["MAPS"] + "</b><br/>" + self.escape_html(self.piante_iccd), styNormal)
+            sezioni = P("<b>" + T["SECTION"] + "</b><br/>" + self.escape_html(self.sezioni_iccd), styNormal)
+            prospetti = P("<b>" + T["ELEVATION (drawing)"] + "</b><br/>"+ self.escape_html(self.prospetti_iccd), styNormal)                    #manca valore
+            foto = P("<b>" + T["PHOTO"] + "</b><br/>"+ self.escape_html(self.foto_iccd), styNormal)            #manca valore
 
-            tabelle_materiali = Paragraph("<b>" + T["ARTEFACT TABLE REFERENCES"] + "<br/><br/>RA</b>:"+ self.escape_html(self.ref_ra), styNormal)  #manca valore
+            tabelle_materiali = P("<b>" + T["ARTEFACT TABLE REFERENCES"] + "<br/><br/>RA</b>:"+ self.escape_html(self.ref_ra), styNormal)  #manca valore
 
             #5 row
 
-            d_stratigrafica = Paragraph("<b>" + T["DEFINITION AND POSITION"] + "</b><br/>" + T["Stratigraphic definition: "] + self.escape_html(self.d_stratigrafica)+"<br/>" + T["Interpretative definition: "]+self.escape_html(self.d_interpretativa), styNormal)
+            d_stratigrafica = P("<b>" + T["DEFINITION AND POSITION"] + "</b><br/>" + T["Stratigraphic definition: "] + self.escape_html(self.d_stratigrafica)+"<br/>" + T["Interpretative definition: "]+self.escape_html(self.d_interpretativa), styNormal)
 
             #6 row
 
-            criteri_distinzione = Paragraph("<b>" + T["DISTINCTION CRITERIA"] + "</b><br/>" + self.escape_html(self.criteri_distinzione), styNormal)
+            criteri_distinzione = P("<b>" + T["DISTINCTION CRITERIA"] + "</b><br/>" + self.escape_html(self.criteri_distinzione), styNormal)
 
             #7 row
 
-            modo_formazione = Paragraph("<b>" + T["FORMING MODE"] + "</b><br/>" + self.escape_html(self.modo_formazione), styNormal)
+            modo_formazione = P("<b>" + T["FORMING MODE"] + "</b><br/>" + self.escape_html(self.modo_formazione), styNormal)
 
             #8-9 row
 
@@ -1969,74 +2190,74 @@ class single_US_pdf_sheet(object):
                     except:
                         pass
 
-            label_componenti = Paragraph("<b>" + T["COMPONENTS"] + "</b>",styVerticale)
+            label_componenti = VERTICAL(T["COMPONENTS"], "<b>" + T["COMPONENTS"] + "</b>",styVerticale)
 
-            label_inorganici = Paragraph("<i>" + T["INORGANICS"] + "</i>",styTitoloComponenti) #inorganici
-            label_organici = Paragraph("<i>" + T["ORGANIC"] + "</i>", styTitoloComponenti) #organici
-            #label_artificiali = Paragraph("<i>INORGANICI</i>", styTitoloComponenti) #inclusi
+            label_inorganici = P("<i>" + T["INORGANICS"] + "</i>",styTitoloComponenti) #inorganici
+            label_organici = P("<i>" + T["ORGANIC"] + "</i>", styTitoloComponenti) #organici
+            #label_artificiali = P("<i>INORGANICI</i>", styTitoloComponenti) #inclusi
 
-            comp_organici = Paragraph(self.escape_html(organici), styNormal) #organici
-            comp_inorganici = Paragraph(self.escape_html(inorganici), styNormal)  #geologici
-            #inclusi = Paragraph(inclusi, styNormal)  #artificiali
+            comp_organici = P(self.escape_html(organici), styNormal) #organici
+            comp_inorganici = P(self.escape_html(inorganici), styNormal)  #geologici
+            #inclusi = P(inclusi, styNormal)  #artificiali
 
             #10 row
 
-            consistenza = Paragraph("<b>" + T["CONSISTENCY"] + "</b><br/>" + self.escape_html(self.consistenza), styNormal)
-            colore = Paragraph("<b>" + T["COLOR"] + "</b><br/>" + self.escape_html(self.colore), styNormal)
+            consistenza = P("<b>" + T["CONSISTENCY"] + "</b><br/>" + self.escape_html(self.consistenza), styNormal)
+            colore = P("<b>" + T["COLOR"] + "</b><br/>" + self.escape_html(self.colore), styNormal)
             #misure = ''                 # manca valore
             if bool(self.lunghezza_max) and bool(self.larghezza_media) and bool(self.altezza_max):
-                misure = Paragraph("<b>" + T["MEASURES"] + "</b><br/>" + T['Len. ']+ self.escape_html(self.lunghezza_max) + ' x '+ T['Width '] + self.escape_html(self.larghezza_media) + ' x '+ T['Thick. '] + self.escape_html(self.altezza_max) + 'm', styNormal)
+                misure = P("<b>" + T["MEASURES"] + "</b><br/>" + T['Len. ']+ self.escape_html(self.lunghezza_max) + ' x '+ T['Width '] + self.escape_html(self.larghezza_media) + ' x '+ T['Thick. '] + self.escape_html(self.altezza_max) + 'm', styNormal)
             elif bool(self.lunghezza_max) and bool(self.larghezza_media) and not bool(self.altezza_max):
-                misure = Paragraph("<b>" + T["MEASURES"] + "</b><br/>" + T['Len. '] + self.escape_html(self.lunghezza_max) + ' x '+ T['Width ']+ self.escape_html(self.larghezza_media) + 'm', styNormal)
+                misure = P("<b>" + T["MEASURES"] + "</b><br/>" + T['Len. '] + self.escape_html(self.lunghezza_max) + ' x '+ T['Width ']+ self.escape_html(self.larghezza_media) + 'm', styNormal)
             
             else:
-                misure = Paragraph("<b>" + T["MEASURES"] + "</b><br/>", styNormal)
+                misure = P("<b>" + T["MEASURES"] + "</b><br/>", styNormal)
             #11 row
 
-            stato_conservazione = Paragraph("<b>" + T["STATE OF PRESERVATION"] + "</b><br/>" + self.escape_html(self.stato_di_conservazione), styNormal)
+            stato_conservazione = P("<b>" + T["STATE OF PRESERVATION"] + "</b><br/>" + self.escape_html(self.stato_di_conservazione), styNormal)
 
             #12 row
 
-            descrizione = Paragraph("<b>" + T["DESCRIPTION"] + "</b><br/>" + self.escape_html(self.descrizione), styDescrizione)
+            descrizione = LONG(T["DESCRIPTION"], self.descrizione)
 
             #13-22 row
 
-            si_lega_a = Paragraph("<b>" + T["CONNECTED TO"] + "</b><br/>" + self.escape_html(self.si_lega_a), styNormal)
-            uguale_a = Paragraph("<b>" + T["SAME AS"] + "</b><br/>" + self.escape_html(self.uguale_a), styNormal)
-            copre = Paragraph("<b>" + T["COVERS"] + "</b><br/>" + self.escape_html(self.copre), styNormal)
-            coperto_da = Paragraph("<b>" + T["COVERED BY"] + "</b><br/>" + self.escape_html(self.coperto_da), styNormal)
-            riempie = Paragraph("<b>" + T["FILLS"] + "</b><br/>" + self.escape_html(self.riempie), styNormal)
-            riempito_da = Paragraph("<b>" + T["FILLED BY"] + "</b><br/>" + self.escape_html(self.riempito_da), styNormal)
-            taglia = Paragraph("<b>" + T["CUTS"] + "</b><br/>" + self.escape_html(self.taglia), styNormal)
-            tagliato_da = Paragraph("<b>" + T["CUTTED BY"] + "</b><br/>" + self.escape_html(self.tagliato_da), styNormal)
-            si_appoggia_a = Paragraph("<b>" + T["ABUTS"] + "</b><br/>" + self.escape_html(self.si_appoggia_a), styNormal)
-            gli_si_appoggia = Paragraph("<b>" + T["SUPPORT"] + "</b><br/>" + self.escape_html(self.gli_si_appoggia), styNormal)
+            si_lega_a = P("<b>" + T["CONNECTED TO"] + "</b><br/>" + self.escape_html(self.si_lega_a), styNormal)
+            uguale_a = P("<b>" + T["SAME AS"] + "</b><br/>" + self.escape_html(self.uguale_a), styNormal)
+            copre = P("<b>" + T["COVERS"] + "</b><br/>" + self.escape_html(self.copre), styNormal)
+            coperto_da = P("<b>" + T["COVERED BY"] + "</b><br/>" + self.escape_html(self.coperto_da), styNormal)
+            riempie = P("<b>" + T["FILLS"] + "</b><br/>" + self.escape_html(self.riempie), styNormal)
+            riempito_da = P("<b>" + T["FILLED BY"] + "</b><br/>" + self.escape_html(self.riempito_da), styNormal)
+            taglia = P("<b>" + T["CUTS"] + "</b><br/>" + self.escape_html(self.taglia), styNormal)
+            tagliato_da = P("<b>" + T["CUTTED BY"] + "</b><br/>" + self.escape_html(self.tagliato_da), styNormal)
+            si_appoggia_a = P("<b>" + T["ABUTS"] + "</b><br/>" + self.escape_html(self.si_appoggia_a), styNormal)
+            gli_si_appoggia = P("<b>" + T["SUPPORT"] + "</b><br/>" + self.escape_html(self.gli_si_appoggia), styNormal)
 
-            label_sequenza_stratigrafica = Paragraph("<b>" + _vertical(T["SEQUENCE STRATIGRAPHIC"]) + "</b>", styVerticale)
+            label_sequenza_stratigrafica = VERTICAL(T["SEQUENCE STRATIGRAPHIC"], "<b>" + _vertical(T["SEQUENCE STRATIGRAPHIC"]) + "</b>", styVerticale)
 
-            posteriore_a = Paragraph("<b>" + T["BACK TO"] + "</b><br/>" + self.escape_html(self.copre) +"<br/>" + self.escape_html(self.riempie) +"<br/>"+  self.escape_html(self.taglia)+ "<br/>" +   self.escape_html(self.si_appoggia_a), styNormal)               # manca valore
-            anteriore_a = Paragraph("<b>" + T["EARLIER TO"] + "</b><br/>"+ self.escape_html(self.coperto_da) +"<br/>"+  self.escape_html(self.riempito_da) +"<br/>"+ self.escape_html(self.tagliato_da) +  "<br/>" + self.escape_html(self.gli_si_appoggia), styNormal)                 # manca valore
+            posteriore_a = P("<b>" + T["BACK TO"] + "</b><br/>" + self.escape_html(self.copre) +"<br/>" + self.escape_html(self.riempie) +"<br/>"+  self.escape_html(self.taglia)+ "<br/>" +   self.escape_html(self.si_appoggia_a), styNormal)               # manca valore
+            anteriore_a = P("<b>" + T["EARLIER TO"] + "</b><br/>"+ self.escape_html(self.coperto_da) +"<br/>"+  self.escape_html(self.riempito_da) +"<br/>"+ self.escape_html(self.tagliato_da) +  "<br/>" + self.escape_html(self.gli_si_appoggia), styNormal)                 # manca valore
 
             #23 row
 
-            osservazioni = Paragraph("<b>" + T["NOTE"] + "</b><br/>" + self.escape_html(self.osservazioni), styDescrizione)
+            osservazioni = LONG(T["NOTE"], self.osservazioni)
 
             #24 row
 
-            interpretazione = Paragraph("<b>" + T["INTERPRETATION"] + "</b><br/>" + self.escape_html(self.interpretazione), styDescrizione)
+            interpretazione = LONG(T["INTERPRETATION"], self.interpretazione)
 
             #25 row
 
-            elementi_datanti = Paragraph("<b>" + T["DATING ELEMENTS"] + "</b><br/>" + self.escape_html(self.elem_datanti), styDescrizione)
+            elementi_datanti = LONG(T["DATING ELEMENTS"], self.elem_datanti)
 
             #26 row
 
-            datazione_ipotesi = Paragraph("<b>" + T["DATING"] + "</b><br/>" + self.escape_html(self.datazione), styNormal)
-            periodo_o_fase = Paragraph("<b>" + T["PERIOD OR PHASE"] + "</b><br/>" + T["Starting period: "]+self.escape_html(self.periodo_iniziale)+"<br/>" + T["Starting phase: "]+self.escape_html(self.fase_iniziale)+"<br/>" + T["Final Period: "]+self.escape_html(self.periodo_finale)+"<br/>" + T["Final phase: "]+self.escape_html(self.fase_finale), styNormal)
+            datazione_ipotesi = P("<b>" + T["DATING"] + "</b><br/>" + self.escape_html(self.datazione), styNormal)
+            periodo_o_fase = P("<b>" + T["PERIOD OR PHASE"] + "</b><br/>" + T["Starting period: "]+self.escape_html(self.periodo_iniziale)+"<br/>" + T["Starting phase: "]+self.escape_html(self.fase_iniziale)+"<br/>" + T["Final Period: "]+self.escape_html(self.periodo_finale)+"<br/>" + T["Final phase: "]+self.escape_html(self.fase_finale), styNormal)
 
             #27 row
 
-            dati_quantitativi = Paragraph("<b>" + T["ARTEFACT QUANTITY"] + "</b><br/>" + self.escape_html(inclusi), styNormal)
+            dati_quantitativi = P("<b>" + T["ARTEFACT QUANTITY"] + "</b><br/>" + self.escape_html(inclusi), styNormal)
 
             #28 row
 
@@ -2053,20 +2274,20 @@ class single_US_pdf_sheet(object):
                         campioni += ', ' + str(i[0])
                     except:
                         pass
-            campioni = Paragraph("<b>" + T["SAMPLE"] + "</b><br/>" + self.escape_html(campioni), styNormal)
-            flottazione = Paragraph("<b>" + T["FLOTTATION"] + "</b><br/>" + self.escape_html(self.flottazione), styNormal)
-            setacciatura = Paragraph("<b>" + T["SIEVING"] + "</b><br/>" + self.escape_html(self.setacciatura), styNormal)
+            campioni = P("<b>" + T["SAMPLE"] + "</b><br/>" + self.escape_html(campioni), styNormal)
+            flottazione = P("<b>" + T["FLOTTATION"] + "</b><br/>" + self.escape_html(self.flottazione), styNormal)
+            setacciatura = P("<b>" + T["SIEVING"] + "</b><br/>" + self.escape_html(self.setacciatura), styNormal)
 
             #28 row
 
-            affidabilita = Paragraph("<b>" + T["STRATIGRAPHIC RELIABILITY"] + "</b><br/>" + self.escape_html(self.affidabilita), styNormal)
-            direttore = Paragraph("<b>" + T["SCIENTIFIC HEAD OF INVESTIGATIONS"] + "</b><br/>" + self.escape_html(self.direttore_us), styNormal)
-            responsabile2 = Paragraph("<b>" + T["FIELD DIRECTOR"] + "</b><br/>" + self.escape_html(self.schedatore), styNormal)
-            responsabile = Paragraph("<b>" + T["RESPONSIBLE FOR REVISION"] + "</b><br/>" + self.escape_html(self.responsabile_us), styNormal)
-            data_rilievo = Paragraph("<b>" + T["DATE FIELDWORK"] + "</b><br/>" + self.escape_html(self.data_rilevazione), styNormal)
-            data_rielaborazione = Paragraph("<b>" + T["PROCESSING DATE"] + "</b><br/>" + self.escape_html(self.data_rielaborazione), styNormal)
-            attivita = Paragraph("<b>" + T["ACTIVITIES"] + "</b><br/>" + self.escape_html(self.attivita), styNormal)
-            licenza =  Paragraph("<b>MIBACT- ICCD_licenza CC BY-SA 4.0_Creative Commons Attribution-ShareAlike 4.0 International</b>",styL)
+            affidabilita = P("<b>" + T["STRATIGRAPHIC RELIABILITY"] + "</b><br/>" + self.escape_html(self.affidabilita), styNormal)
+            direttore = P("<b>" + T["SCIENTIFIC HEAD OF INVESTIGATIONS"] + "</b><br/>" + self.escape_html(self.direttore_us), styNormal)
+            responsabile2 = P("<b>" + T["FIELD DIRECTOR"] + "</b><br/>" + self.escape_html(self.schedatore), styNormal)
+            responsabile = P("<b>" + T["RESPONSIBLE FOR REVISION"] + "</b><br/>" + self.escape_html(self.responsabile_us), styNormal)
+            data_rilievo = P("<b>" + T["DATE FIELDWORK"] + "</b><br/>" + self.escape_html(self.data_rilevazione), styNormal)
+            data_rielaborazione = P("<b>" + T["PROCESSING DATE"] + "</b><br/>" + self.escape_html(self.data_rielaborazione), styNormal)
+            attivita = P("<b>" + T["ACTIVITIES"] + "</b><br/>" + self.escape_html(self.attivita), styNormal)
+            licenza =  P("<b>MIBACT- ICCD_licenza CC BY-SA 4.0_Creative Commons Attribution-ShareAlike 4.0 International</b>",styL)
             # schema
             cell_schema = [
                 
@@ -2262,183 +2483,183 @@ class single_US_pdf_sheet(object):
             
             return t
         else:
-            unita_tipo = Paragraph(self.escape_html(self.unita_tipo), styUnitaTipo)
-            label_ente_responsabile = Paragraph("<b>" + T["RESPONSIBLE INSTITUTION"] + "</b><br/>" + self.escape_html(str(self.cod_ente_schedatore)), styNormal)
-            #label_catalogo_internazionale = Paragraph("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
-            ente_responsabile = Paragraph(self.escape_html(self.n_catalogo_generale), styNormal)
-            #catalogo_internazionale = Paragraph(str(self.n_catalogo_internazionale), styNormal)
-            sop =  Paragraph("<b>" + T["SUPERINTENDENCE RESPONSIBLE FOR PROTECTION"] + "</b><br/>" + self.escape_html(str(self.soprintendenza)), styNormal)
+            unita_tipo = P(self.escape_html(self.unita_tipo), styUnitaTipo)
+            label_ente_responsabile = P("<b>" + T["RESPONSIBLE INSTITUTION"] + "</b><br/>" + self.escape_html(str(self.cod_ente_schedatore)), styNormal)
+            #label_catalogo_internazionale = P("<b>N° CATALOGO INTERNAZIONALE</b>", styNormal)
+            ente_responsabile = P(self.escape_html(self.n_catalogo_generale), styNormal)
+            #catalogo_internazionale = P(str(self.n_catalogo_internazionale), styNormal)
+            sop =  P("<b>" + T["SUPERINTENDENCE RESPONSIBLE FOR PROTECTION"] + "</b><br/>" + self.escape_html(str(self.soprintendenza)), styNormal)
             #2-3 row
 
-            sito = Paragraph("<b>" + T["LOCATION"] + "</b><br/>" + self.escape_html(str(self.sito)), styNormal)
-            #anno_di_scavo = Paragraph("<b>ANNO</b><br/>" + self.anno_scavo, styNormal)
+            sito = P("<b>" + T["LOCATION"] + "</b><br/>" + self.escape_html(str(self.sito)), styNormal)
+            #anno_di_scavo = P("<b>ANNO</b><br/>" + self.anno_scavo, styNormal)
             if self.struttura!='':
             
-                area = Paragraph("<b>" + T["AREA/BUILDING/STRUCTURE"] + "</b><br/>" + self.escape_html(self.area)+'/'+self.escape_html(self.struttura),styNormal)
+                area = P("<b>" + T["AREA/BUILDING/STRUCTURE"] + "</b><br/>" + self.escape_html(self.area)+'/'+self.escape_html(self.struttura),styNormal)
             
             else:
-                area = Paragraph("<b>" + T["AREA/BUILDING/STRUCTURE"] + "</b><br/>" + self.escape_html(self.area),styNormal)
+                area = P("<b>" + T["AREA/BUILDING/STRUCTURE"] + "</b><br/>" + self.escape_html(self.area),styNormal)
             
-            saggio = Paragraph("<b>" + T["TEST PIT"] + "</b><br/>" + self.escape_html(self.saggio), styNormal)
-            ambiente = Paragraph("<b>" + T["PLACE"] + "</b><br/>" + self.escape_html(self.ambient), styNormal)
-            posizione = Paragraph("<b>" + T["PLACE POSITION"] + "</b><br/>" + self.escape_html(self.posizione), styNormal)
-            settore = Paragraph("<b>" + T["SECTOR"] + "</b><br/>" + self.escape_html(self.settore), styNormal)
-            quadrato = Paragraph("<b>" + T["SQUARE"] + "</b><br/>" + self.escape_html(self.quad_par), styNormal)
-            quote = Paragraph("<b>" + T["ELEVATION"] + "</b><br/>" + T["min: "] + self.escape_html(self.quota_min) + "<br/>" + T["max: "]+self.escape_html(self.quota_max), styNormal)
-            label_unita_stratigrafica = Paragraph("<b>" + T["NUMBER/SU CODE"] + "</b><br/>"+ self.escape_html(self.us), styNormal)
-            label_sas = Paragraph("<b>" + T["NUMBER/IDENTIFICATION CODE OF THE STRATIGRAPHIC ASSAY/BUILDING/STRUCTURE/FUNERARY DEPOSITION OF REFERENCE"] + "</b><br/>", styNormal)
+            saggio = P("<b>" + T["TEST PIT"] + "</b><br/>" + self.escape_html(self.saggio), styNormal)
+            ambiente = P("<b>" + T["PLACE"] + "</b><br/>" + self.escape_html(self.ambient), styNormal)
+            posizione = P("<b>" + T["PLACE POSITION"] + "</b><br/>" + self.escape_html(self.posizione), styNormal)
+            settore = P("<b>" + T["SECTOR"] + "</b><br/>" + self.escape_html(self.settore), styNormal)
+            quadrato = P("<b>" + T["SQUARE"] + "</b><br/>" + self.escape_html(self.quad_par), styNormal)
+            quote = P("<b>" + T["ELEVATION"] + "</b><br/>" + T["min: "] + self.escape_html(self.quota_min) + "<br/>" + T["max: "]+self.escape_html(self.quota_max), styNormal)
+            label_unita_stratigrafica = P("<b>" + T["NUMBER/SU CODE"] + "</b><br/>"+ self.escape_html(self.us), styNormal)
+            label_sas = P("<b>" + T["NUMBER/IDENTIFICATION CODE OF THE STRATIGRAPHIC ASSAY/BUILDING/STRUCTURE/FUNERARY DEPOSITION OF REFERENCE"] + "</b><br/>", styNormal)
             
             if self.formazione and 'natural' in self.formazione.lower():
-                label_NAT = Paragraph("<i>" + T["NAT."] + "</i><br/>X", styNormal)
-                label_ART = Paragraph("<i>" + T["ART."] + "</i>",  styNormal) 
+                label_NAT = P("<i>" + T["NAT."] + "</i><br/>X", styNormal)
+                label_ART = P("<i>" + T["ART."] + "</i>",  styNormal) 
             elif self.formazione:
-                label_NAT = Paragraph("<i>" + T["NAT."] + "</i>", styNormal)
-                label_ART = Paragraph("<i>" + T["ART."] + "</i><br/>X", styNormal)
+                label_NAT = P("<i>" + T["NAT."] + "</i>", styNormal)
+                label_ART = P("<i>" + T["ART."] + "</i><br/>X", styNormal)
             else:    
-                label_NAT = Paragraph("<i>" + T["NAT."] + "</i><br/>", styNormal)
-                label_ART = Paragraph("<i>" + T["ART."] + "</i>",  styNormal) 
+                label_NAT = P("<i>" + T["NAT."] + "</i><br/>", styNormal)
+                label_ART = P("<i>" + T["ART."] + "</i>",  styNormal) 
             
 
-            piante = Paragraph("<b>" + T["MAPS"] + "</b><br/>" + self.escape_html(self.piante_iccd), styNormal)
-            sezioni = Paragraph("<b>" + T["SECTION"] + "</b><br/>" + self.escape_html(self.sezioni_iccd), styNormal)
-            prospetti = Paragraph("<b>" + T["ELEVATION (drawing)"] + "</b><br/>"+ self.escape_html(self.prospetti_iccd), styNormal)                    #manca valore
-            foto = Paragraph("<b>" + T["PHOTO"] + "</b><br/>"+ self.escape_html(self.foto_iccd), styNormal) 
+            piante = P("<b>" + T["MAPS"] + "</b><br/>" + self.escape_html(self.piante_iccd), styNormal)
+            sezioni = P("<b>" + T["SECTION"] + "</b><br/>" + self.escape_html(self.sezioni_iccd), styNormal)
+            prospetti = P("<b>" + T["ELEVATION (drawing)"] + "</b><br/>"+ self.escape_html(self.prospetti_iccd), styNormal)                    #manca valore
+            foto = P("<b>" + T["PHOTO"] + "</b><br/>"+ self.escape_html(self.foto_iccd), styNormal) 
 
            
 
-            t_muraria = Paragraph("<b>" + T["TYPE OF MASONRY"] + "</b><br/>"+ self.escape_html(self.tipologia_opera), styNormal)
-            t_costruttiva = Paragraph("<b>" + T["CONSTRUCTION TECHNIQUE"] + "</b><br/>"+ self.escape_html(self.tecnica_muraria_usm), styNormal)
-            sezione_muraria = Paragraph("<b>" + T["CROSS-SECTION"] + "</b><br/>"+ self.escape_html(self.sezione_muraria), styNormal)
+            t_muraria = P("<b>" + T["TYPE OF MASONRY"] + "</b><br/>"+ self.escape_html(self.tipologia_opera), styNormal)
+            t_costruttiva = P("<b>" + T["CONSTRUCTION TECHNIQUE"] + "</b><br/>"+ self.escape_html(self.tecnica_muraria_usm), styNormal)
+            sezione_muraria = P("<b>" + T["CROSS-SECTION"] + "</b><br/>"+ self.escape_html(self.sezione_muraria), styNormal)
             
-            modulo = Paragraph("<b>" + T["MODULE"] + "</b><br/>"+ self.escape_html(self.modulo_usm), styNormal)
+            modulo = P("<b>" + T["MODULE"] + "</b><br/>"+ self.escape_html(self.modulo_usm), styNormal)
             
             
             if bool(self.lunghezza_usm) and bool(self.altezza_usm):
-                misure = Paragraph("<b>" + T["MEASURES"] + "</b><br/>" + T['Len. ']+ self.escape_html(self.lunghezza_usm) + ' x '+ T['Elev. '] + self.escape_html(self.altezza_usm) + 'm', styNormal)
+                misure = P("<b>" + T["MEASURES"] + "</b><br/>" + T['Len. ']+ self.escape_html(self.lunghezza_usm) + ' x '+ T['Elev. '] + self.escape_html(self.altezza_usm) + 'm', styNormal)
             elif bool(self.lunghezza_usm) and  not bool(self.altezza_usm):
-                misure = Paragraph("<b>" + T["MEASURES"] + "</b><br/>" + T['Len. '] + self.escape_html(self.lunghezza_usm) + 'm', styNormal)
+                misure = P("<b>" + T["MEASURES"] + "</b><br/>" + T['Len. '] + self.escape_html(self.lunghezza_usm) + 'm', styNormal)
             elif bool(self.altezza_usm) and  not bool(self.lunghezza_usm):
-                misure = Paragraph("<b>" + T["MEASURES"] + "</b><br/>" + T['Elev. '] + self.escape_html(self.altezza_usm) + 'm', styNormal)
+                misure = P("<b>" + T["MEASURES"] + "</b><br/>" + T['Elev. '] + self.escape_html(self.altezza_usm) + 'm', styNormal)
             else:
-                misure = Paragraph("<b>" + T["MEASURES"] + "</b><br/>", styNormal)
-            superficie_analizzata = Paragraph("<b>" + T["ANALYSED SURFACE"] + "</b><br/>"+ self.escape_html(self.superficie_analizzata), styNormal)
+                misure = P("<b>" + T["MEASURES"] + "</b><br/>", styNormal)
+            superficie_analizzata = P("<b>" + T["ANALYSED SURFACE"] + "</b><br/>"+ self.escape_html(self.superficie_analizzata), styNormal)
             
-            d_stratigrafica = Paragraph("<b>" + T["DEFINITION AND POSITION"] + "</b><br/>" + self.escape_html(self.d_stratigrafica)+"<br/>"+self.escape_html(self.d_interpretativa), styNormal)
+            d_stratigrafica = P("<b>" + T["DEFINITION AND POSITION"] + "</b><br/>" + self.escape_html(self.d_stratigrafica)+"<br/>"+self.escape_html(self.d_interpretativa), styNormal)
             
 
             #6 row
 
-            criteri_distinzione = Paragraph("<b>" + T["DISTINCTION CRITERIA"] + "</b><br/>" + self.escape_html(self.criteri_distinzione), styNormal)
+            criteri_distinzione = P("<b>" + T["DISTINCTION CRITERIA"] + "</b><br/>" + self.escape_html(self.criteri_distinzione), styNormal)
 
             #7 row
 
-            provenienza_materiali = Paragraph("<b>" + T["ARTEFACT SOURCE"] + "</b><br/>"+self.escape_html(self.provenienza_materiali_usm),styNormal2)
+            provenienza_materiali = P("<b>" + T["ARTEFACT SOURCE"] + "</b><br/>"+self.escape_html(self.provenienza_materiali_usm),styNormal2)
             
-            uso_primario = Paragraph("<b>" + T["PRIMARY USE"] + "</b><br/>" + self.escape_html(self.uso_primario_usm),styNormal2)
+            uso_primario = P("<b>" + T["PRIMARY USE"] + "</b><br/>" + self.escape_html(self.uso_primario_usm),styNormal2)
             
-            reimpiego = Paragraph("<b>" + T["REUSE"] + "</b><br/>"+self.escape_html(self.reimp), styNormal2)
+            reimpiego = P("<b>" + T["REUSE"] + "</b><br/>"+self.escape_html(self.reimp), styNormal2)
 
-            orientamento = Paragraph("<b>" + T["ORIENTATION"] + "</b><br/>"+self.escape_html(self.orientamento), styNormal)
+            orientamento = P("<b>" + T["ORIENTATION"] + "</b><br/>"+self.escape_html(self.orientamento), styNormal)
             
             #8-9 row
-            stato_conservazione = Paragraph("<b>" + T["PRESERVATION STATE"] + "</b><br/>" + self.escape_html(self.stato_di_conservazione), styNormal)
+            stato_conservazione = P("<b>" + T["PRESERVATION STATE"] + "</b><br/>" + self.escape_html(self.stato_di_conservazione), styNormal)
             
             
            
-            label_laterizi = Paragraph("<b>" + T["LATERIZI"] + "</b>", styVerticale)
-            materiali = Paragraph("<b>" + T["MATERIALS"] + "</b><br/>", styNormal)
-            lavorazione = Paragraph("<b>" + T["PROCESSING"] + "</b><br/>",  styNormal)
-            consistenza = Paragraph("<b>" + T["CONSISTENCY"] + "</b><br/>", styNormal)
-            forma = Paragraph("<b>" + T["SHAPE"] + "</b><br/>", styNormal)
-            colore = Paragraph("<b>" + T["COLOR"] + "</b><br/>", styNormal)
-            impasto = Paragraph("<b>" + T["MIXTURE"] + "</b><br/>", styNormal)
-            posa_opera= Paragraph("<b>" + T["INSTALLATION"] + "</b><br/>", styNormal)
+            label_laterizi = VERTICAL(T["LATERIZI"], "<b>" + T["LATERIZI"] + "</b>", styVerticale)
+            materiali = P("<b>" + T["MATERIALS"] + "</b><br/>", styNormal)
+            lavorazione = P("<b>" + T["PROCESSING"] + "</b><br/>",  styNormal)
+            consistenza = P("<b>" + T["CONSISTENCY"] + "</b><br/>", styNormal)
+            forma = P("<b>" + T["SHAPE"] + "</b><br/>", styNormal)
+            colore = P("<b>" + T["COLOR"] + "</b><br/>", styNormal)
+            impasto = P("<b>" + T["MIXTURE"] + "</b><br/>", styNormal)
+            posa_opera= P("<b>" + T["INSTALLATION"] + "</b><br/>", styNormal)
             
             
-            materiali_1 = Paragraph(self.escape_html(self.materiali_lat), styNormal)
-            lavorazione_1 = Paragraph(self.escape_html(self.lavorazione_lat), styNormal)
-            consistenza_1 = Paragraph(self.escape_html(self.consistenza_lat), styNormal)
-            forma_1 = Paragraph(self.escape_html(self.forma_lat), styNormal)
-            colore_1 = Paragraph(self.escape_html(self.colore_lat), styNormal)
-            impasto_1 = Paragraph(self.escape_html(self.impasto_lat), styNormal)
-            posa_opera_1 = Paragraph(self.escape_html(self.posa_opera), styNormal)
-            #taglio_l = Paragraph(self.taglio_p,styNormal)
-            label_pietra = Paragraph("<b>" + T["LITHICS ELEMENTS"] + "</b>", styVerticale)
-            p_1 = Paragraph(self.escape_html(self.materiale_p), styNormal)
-            p_2 = Paragraph(self.escape_html(self.lavorazione), styNormal)
-            p_3 = Paragraph(self.escape_html(self.consistenza_p), styNormal)
-            p_4 = Paragraph(self.escape_html(self.forma_p), styNormal)
-            p_5 = Paragraph(self.escape_html(self.colore_p), styNormal)
-            taglio= Paragraph("<b>" + T["CUT"] + "</b><br/>"+ self.escape_html(self.taglio_p), styNormal)
-            p_7 = Paragraph(self.escape_html(self.posa_opera_p), styNormal)
+            materiali_1 = P(self.escape_html(self.materiali_lat), styNormal)
+            lavorazione_1 = P(self.escape_html(self.lavorazione_lat), styNormal)
+            consistenza_1 = P(self.escape_html(self.consistenza_lat), styNormal)
+            forma_1 = P(self.escape_html(self.forma_lat), styNormal)
+            colore_1 = P(self.escape_html(self.colore_lat), styNormal)
+            impasto_1 = P(self.escape_html(self.impasto_lat), styNormal)
+            posa_opera_1 = P(self.escape_html(self.posa_opera), styNormal)
+            #taglio_l = P(self.taglio_p,styNormal)
+            label_pietra = VERTICAL(T["LITHICS ELEMENTS"], "<b>" + T["LITHICS ELEMENTS"] + "</b>", styVerticale)
+            p_1 = P(self.escape_html(self.materiale_p), styNormal)
+            p_2 = P(self.escape_html(self.lavorazione), styNormal)
+            p_3 = P(self.escape_html(self.consistenza_p), styNormal)
+            p_4 = P(self.escape_html(self.forma_p), styNormal)
+            p_5 = P(self.escape_html(self.colore_p), styNormal)
+            taglio= P("<b>" + T["CUT"] + "</b><br/>"+ self.escape_html(self.taglio_p), styNormal)
+            p_7 = P(self.escape_html(self.posa_opera_p), styNormal)
             
             #12 row
-            n=Paragraph('',styNormal)
+            n=P('',styNormal)
             
-            tipo = Paragraph("<b>" + T["TYPE"] + "</b><br/>", styNormal)
-            consistenza_l = Paragraph("<b>" + T["CONSISTENCY"] + "</b><br/>",  styNormal)
-            colore_l = Paragraph("<b>" + T["COLOR"] + "</b><br/>", styNormal)
-            inerti = Paragraph("<b>" + T["INERTI"] + "</b><br/>", styNormal)
-            spessore = Paragraph("<b>" + T["THICKNESS"] + "</b><br/>", styNormal)
-            rifinitura = Paragraph("<b>" + T["REFINEMENT"] + "</b><br/>", styNormal)
+            tipo = P("<b>" + T["TYPE"] + "</b><br/>", styNormal)
+            consistenza_l = P("<b>" + T["CONSISTENCY"] + "</b><br/>",  styNormal)
+            colore_l = P("<b>" + T["COLOR"] + "</b><br/>", styNormal)
+            inerti = P("<b>" + T["INERTI"] + "</b><br/>", styNormal)
+            spessore = P("<b>" + T["THICKNESS"] + "</b><br/>", styNormal)
+            rifinitura = P("<b>" + T["REFINEMENT"] + "</b><br/>", styNormal)
             
-            label_legante= Paragraph("<b>" + T["LEGANTE"] + "</b>", styVerticale)
-            tipo_1 = Paragraph(self.escape_html(self.tipo_legante_usm), styNormal)
-            consistenza_2 = Paragraph(self.escape_html(self.cons_legante), styNormal)
-            colore_3 =Paragraph(self.escape_html(self.col_legante),styNormal)
-            inerti_4 =Paragraph(self.escape_html(self.aggreg_legante),styNormal)
-            spessore_5 = Paragraph(self.escape_html(self.spessore_usm), styNormal)
-            rifinitura_6 = Paragraph(self.escape_html(self.rifinitura_usm), styNormal)
+            label_legante= VERTICAL(T["LEGANTE"], "<b>" + T["LEGANTE"] + "</b>", styVerticale)
+            tipo_1 = P(self.escape_html(self.tipo_legante_usm), styNormal)
+            consistenza_2 = P(self.escape_html(self.cons_legante), styNormal)
+            colore_3 =P(self.escape_html(self.col_legante),styNormal)
+            inerti_4 =P(self.escape_html(self.aggreg_legante),styNormal)
+            spessore_5 = P(self.escape_html(self.spessore_usm), styNormal)
+            rifinitura_6 = P(self.escape_html(self.rifinitura_usm), styNormal)
             
-            note_legante = Paragraph("<b>" + T["LEGANTE NOTE"] + "</b><br/>" , styDescrizione)
-            note_materiali = Paragraph("<b>" + T["MATERIALS NOTE"] + "</b><br/>" , styDescrizione)
+            note_legante = P("<b>" + T["LEGANTE NOTE"] + "</b><br/>" , styDescrizione)
+            note_materiali = P("<b>" + T["MATERIALS NOTE"] + "</b><br/>" , styDescrizione)
             
 
             #13-22 row
 
-            si_lega_a = Paragraph("<b>" + T["CONNECTED TO"] + "</b><br/>" + self.escape_html(self.si_lega_a), styNormal)
-            uguale_a = Paragraph("<b>" + T["SAME AS"] + "</b><br/>" + self.escape_html(self.uguale_a), styNormal)
-            copre = Paragraph("<b>" + T["COVERS"] + "</b><br/>" + self.escape_html(self.copre), styNormal)
-            coperto_da = Paragraph("<b>" + T["COVERED BY"] + "</b><br/>" + self.escape_html(self.coperto_da), styNormal)
-            riempie = Paragraph("<b>" + T["FILLS"] + "</b><br/>" + self.escape_html(self.riempie), styNormal)
-            riempito_da = Paragraph("<b>" + T["FILLED BY"] + "</b><br/>" + self.escape_html(self.riempito_da), styNormal)
-            taglia = Paragraph("<b>" + T["CUTS"] + "</b><br/>" + self.escape_html(self.taglia), styNormal)
-            tagliato_da = Paragraph("<b>" + T["CUTTED BY"] + "</b><br/>" + self.escape_html(self.tagliato_da), styNormal)
-            si_appoggia_a = Paragraph("<b>" + T["ABUTS"] + "</b><br/>" + self.escape_html(self.si_appoggia_a), styNormal)
-            gli_si_appoggia = Paragraph("<b>" + T["SUPPORT"] + "</b><br/>" + self.escape_html(self.gli_si_appoggia), styNormal)
+            si_lega_a = P("<b>" + T["CONNECTED TO"] + "</b><br/>" + self.escape_html(self.si_lega_a), styNormal)
+            uguale_a = P("<b>" + T["SAME AS"] + "</b><br/>" + self.escape_html(self.uguale_a), styNormal)
+            copre = P("<b>" + T["COVERS"] + "</b><br/>" + self.escape_html(self.copre), styNormal)
+            coperto_da = P("<b>" + T["COVERED BY"] + "</b><br/>" + self.escape_html(self.coperto_da), styNormal)
+            riempie = P("<b>" + T["FILLS"] + "</b><br/>" + self.escape_html(self.riempie), styNormal)
+            riempito_da = P("<b>" + T["FILLED BY"] + "</b><br/>" + self.escape_html(self.riempito_da), styNormal)
+            taglia = P("<b>" + T["CUTS"] + "</b><br/>" + self.escape_html(self.taglia), styNormal)
+            tagliato_da = P("<b>" + T["CUTTED BY"] + "</b><br/>" + self.escape_html(self.tagliato_da), styNormal)
+            si_appoggia_a = P("<b>" + T["ABUTS"] + "</b><br/>" + self.escape_html(self.si_appoggia_a), styNormal)
+            gli_si_appoggia = P("<b>" + T["SUPPORT"] + "</b><br/>" + self.escape_html(self.gli_si_appoggia), styNormal)
 
-            label_sequenza_stratigrafica = Paragraph("<b>" + _vertical(T["SEQUENCE STRATIGRAPHIC"]) + "</b>", styVerticale)
+            label_sequenza_stratigrafica = VERTICAL(T["SEQUENCE STRATIGRAPHIC"], "<b>" + _vertical(T["SEQUENCE STRATIGRAPHIC"]) + "</b>", styVerticale)
 
-            posteriore_a = Paragraph("<b>" + T["BACK TO"] + "</b><br/>" + self.escape_html(self.copre) +"<br/>" + self.escape_html(self.riempie) +"<br/>"+  self.escape_html(self.taglia)+ "<br/>" +   self.escape_html(self.si_appoggia_a), styNormal)               # manca valore
-            anteriore_a = Paragraph("<b>" + T["EARLIER TO"] + "</b><br/>"+ self.escape_html(self.coperto_da) +"<br/>"+  self.escape_html(self.riempito_da) +"<br/>"+ self.escape_html(self.tagliato_da) +  "<br/>" + self.escape_html(self.gli_si_appoggia), styNormal)                 # manca valore
+            posteriore_a = P("<b>" + T["BACK TO"] + "</b><br/>" + self.escape_html(self.copre) +"<br/>" + self.escape_html(self.riempie) +"<br/>"+  self.escape_html(self.taglia)+ "<br/>" +   self.escape_html(self.si_appoggia_a), styNormal)               # manca valore
+            anteriore_a = P("<b>" + T["EARLIER TO"] + "</b><br/>"+ self.escape_html(self.coperto_da) +"<br/>"+  self.escape_html(self.riempito_da) +"<br/>"+ self.escape_html(self.tagliato_da) +  "<br/>" + self.escape_html(self.gli_si_appoggia), styNormal)                 # manca valore
 
-            descrizione = Paragraph("<b>" + T["DESCRIPTION"] + "</b><br/>" + self.escape_html(self.descrizione), styDescrizione)
+            descrizione = LONG(T["DESCRIPTION"], self.descrizione)
 
-            osservazioni = Paragraph("<b>" + T["NOTE"] + "</b><br/>" + self.escape_html(self.osservazioni), styDescrizione)
+            osservazioni = LONG(T["NOTE"], self.osservazioni)
 
             #24 row
 
-            interpretazione = Paragraph("<b>" + T["INTERPRETATION"] + "</b><br/>" + self.escape_html(self.interpretazione), styDescrizione)
+            interpretazione = LONG(T["INTERPRETATION"], self.interpretazione)
 
-            campioni_malta = Paragraph("<b>" + T["MALTA SAMPLE"] + "</b><br/>"+ self.escape_html(self.campioni_malta_usm), styNormal)
-            campioni_mattone = Paragraph("<b>" + T["LATERIZI SAMPLE"] + "</b><br/>"+ self.escape_html(self.campioni_mattone_usm), styNormal)
-            campioni_pietra = Paragraph("<b>" + T["LITHICHS SAMLE"] + "</b><br/>"+ self.escape_html(self.campioni_pietra_usm), styNormal)
+            campioni_malta = P("<b>" + T["MALTA SAMPLE"] + "</b><br/>"+ self.escape_html(self.campioni_malta_usm), styNormal)
+            campioni_mattone = P("<b>" + T["LATERIZI SAMPLE"] + "</b><br/>"+ self.escape_html(self.campioni_mattone_usm), styNormal)
+            campioni_pietra = P("<b>" + T["LITHICHS SAMLE"] + "</b><br/>"+ self.escape_html(self.campioni_pietra_usm), styNormal)
 
-            elementi_datanti = Paragraph("<b>" + T["DATING ELEMENTS"] + "</b><br/>" + self.escape_html(self.elem_datanti), styDescrizione)
+            elementi_datanti = LONG(T["DATING ELEMENTS"], self.elem_datanti)
 
             #26 row
 
-            datazione_ipotesi = Paragraph("<b>" + T["DATING"] + "</b><br/>" + self.escape_html(self.datazione), styNormal)
-            periodo_o_fase = Paragraph("<b>" + T["PERIOD OR PHASE"] + "</b><br/>" + T["Starting period: "]+self.escape_html(self.periodo_iniziale)+"<br/>" + T["Starting phase: "]+self.escape_html(self.fase_iniziale)+"<br/>" + T["Final Period: "]+self.escape_html(self.periodo_finale)+"<br/>" + T["Final phase: "]+self.escape_html(self.fase_finale), styNormal)
+            datazione_ipotesi = P("<b>" + T["DATING"] + "</b><br/>" + self.escape_html(self.datazione), styNormal)
+            periodo_o_fase = P("<b>" + T["PERIOD OR PHASE"] + "</b><br/>" + T["Starting period: "]+self.escape_html(self.periodo_iniziale)+"<br/>" + T["Starting phase: "]+self.escape_html(self.fase_iniziale)+"<br/>" + T["Final Period: "]+self.escape_html(self.periodo_finale)+"<br/>" + T["Final phase: "]+self.escape_html(self.fase_finale), styNormal)
 
-            affidabilita = Paragraph("<b>" + T["STRATIGRAPHIC RELIABILITY"] + "</b><br/>" + self.escape_html(self.affidabilita), styNormal)
-            direttore = Paragraph("<b>" + T["SCIENTIFIC HEAD OF INVESTIGATIONS"] + "</b><br/>" + self.escape_html(self.direttore_us), styNormal)
-            responsabile2 = Paragraph("<b>" + T["FIELD DIRECTOR"] + "</b><br/>" + self.escape_html(self.schedatore), styNormal)
-            responsabile = Paragraph("<b>" + T["RESPONSIBLE FOR REVISION"] + "</b><br/>" + self.escape_html(self.responsabile_us), styNormal)
-            data_rilievo = Paragraph("<b>" + T["DATE FIELDWORK"] + "</b><br/>" + self.escape_html(self.data_rilevazione), styNormal)
-            data_rielaborazione = Paragraph("<b>" + T["PROCESSING DATE"] + "</b><br/>" + self.escape_html(self.data_rielaborazione), styNormal)
-            attivita = Paragraph("<b>" + T["ACTIVITIES"] + "</b><br/>" + self.escape_html(self.attivita), styNormal)
-            licenza =  Paragraph("<b>MIBACT- ICCD_licenza CC BY-SA 4.0_Creative Commons Attribution-ShareAlike 4.0 International</b>",styL)
+            affidabilita = P("<b>" + T["STRATIGRAPHIC RELIABILITY"] + "</b><br/>" + self.escape_html(self.affidabilita), styNormal)
+            direttore = P("<b>" + T["SCIENTIFIC HEAD OF INVESTIGATIONS"] + "</b><br/>" + self.escape_html(self.direttore_us), styNormal)
+            responsabile2 = P("<b>" + T["FIELD DIRECTOR"] + "</b><br/>" + self.escape_html(self.schedatore), styNormal)
+            responsabile = P("<b>" + T["RESPONSIBLE FOR REVISION"] + "</b><br/>" + self.escape_html(self.responsabile_us), styNormal)
+            data_rilievo = P("<b>" + T["DATE FIELDWORK"] + "</b><br/>" + self.escape_html(self.data_rilevazione), styNormal)
+            data_rielaborazione = P("<b>" + T["PROCESSING DATE"] + "</b><br/>" + self.escape_html(self.data_rielaborazione), styNormal)
+            attivita = P("<b>" + T["ACTIVITIES"] + "</b><br/>" + self.escape_html(self.attivita), styNormal)
+            licenza =  P("<b>MIBACT- ICCD_licenza CC BY-SA 4.0_Creative Commons Attribution-ShareAlike 4.0 International</b>",styL)
             # schema
 
             # schema
@@ -3601,10 +3822,11 @@ class single_US_pdf_sheet(object):
         return self.create_sheet_en()
 
     def create_sheet_ar(self):
-        """Arabic version of US sheet - uses English structure for now.
-        TODO: Add proper Arabic translations for all labels.
-        """
-        return self.create_sheet_en()
+        """Arabic SU sheet: the English layout with Arabic labels
+        (``_SU_SHEET_AR``), shaped and right to left (15 Dec 2026; it
+        printed the English labels before). Without the Arabic libraries
+        or font (``arabic_ready()`` False) it is the English sheet."""
+        return self._create_sheet_iccd_en('ar')
 
     def create_sheet_ca(self):
         """Catalan version of US sheet - uses English structure for now.
@@ -3749,12 +3971,27 @@ class US_index_pdf_sheet(object):
         'pl': ("Obszar", "JS", "Definicja JS", "Przykrywa", "Przykryty przez", "Przecina",
                "Przecięty przez", "Wypełnia", "Wypełniony przez", "Opiera się o",
                "Jest oparty przez", "Równy", "Wiąże się z"),
+        'ar': ("المنطقة", "الوحدة الطبقية", "التعريف الطبقي", "يغطي", "مغطى من", "يقطع",
+               "مقطوع من", "يملأ", "ممتلئ من", "يستند إلى", "يستند عليه", "مساوي ل", "يرتبط ب"),
     }
+    #: column widths of the list (Arabic: wider area/SU columns for the
+    #: Arabic labels, the definition column pays for them)
+    COL_WIDTHS = {'en': [28, 28, 120, 45, 58, 45, 58, 55, 64, 64, 52, 52, 52],
+                  'pl': [33, 28, 115, 45, 58, 45, 58, 55, 64, 64, 52, 52, 52],
+                  'ar': [42, 40, 100, 45, 58, 45, 58, 55, 64, 64, 52, 52, 52]}
 
     def getTable_pl(self):
         return self.getTable_en('pl')
 
+    def getTable_ar(self):
+        """Arabic columns (15 Dec 2026), right to left: the first column
+        (area) is the last cell. English when Arabic cannot be drawn."""
+        return self.getTable_en('ar')
+
     def getTable_en(self, lang='en'):
+        lang = _label_lang(lang)
+        if _is_ar(lang):
+            return self._table_ar()
         (l_area, l_us, l_def, l_copre, l_coperto, l_taglia, l_tagliato, l_riempie,
          l_riempito, l_appoggia, l_gli_appoggia, l_uguale, l_lega) = self._TABLE_LABELS[lang]
         styleSheet = getSampleStyleSheet()
@@ -3814,6 +4051,19 @@ class US_index_pdf_sheet(object):
 
         return data
     
+    def _table_ar(self):
+        """The row of the Arabic list, cells from right to left."""
+        style = ar_style(ParagraphStyle('us_index_ar', fontName='Cambria', fontSize=7,
+                                        spaceBefore=20, spaceAfter=20))
+        self.unzip_rapporti_stratigrafici_en()
+        _cap_rapporti(self, MAX_INLINE_RAPPORTI_INDEX, _MORE_INDEX)
+        values = (self.area, self.us, self.d_stratigrafica, self.copre, self.coperto_da, self.taglia,
+                  self.tagliato_da, self.riempie, self.riempito_da, self.si_appoggia_a,
+                  self.gli_si_appoggia, self.uguale_a, self.si_lega_a)
+        row = [_ar_cell(label, value, style, width - 12)
+               for label, value, width in zip(self._TABLE_LABELS['ar'], values, self.COL_WIDTHS['ar'])]
+        return row[::-1]
+
     def unzip_rapporti_stratigrafici_de(self):
         """Delegate to unified unzip_rapporti_stratigrafici (handles all languages)."""
         self.unzip_rapporti_stratigrafici()
@@ -4025,6 +4275,26 @@ class FOTO_index_pdf_sheet(object):
         area = Paragraph("<b>Obsz.</b><br/>" + escape(str(self.area), quote=False), styNormal)
         d_stratigrafica = Paragraph("<b>Opis</b><br/>" + escape(str(self.d_stratigrafica), quote=False), styNormal)
         return [foto, self._thumbnail(styNormal), us, area, d_stratigrafica]
+
+    #: Arabic list, right to left: description, area, SU, photo, ID
+    COL_WIDTHS_AR = [188, 42, 30, 105, 100]
+
+    def getTable_ar(self):
+        """Columns of the Arabic photo list with thumbnails (15 Dec 2026),
+        right to left; SU or WSU from the unit type. English without
+        Arabic support."""
+        if not arabic_ready():
+            return self.getTable_en()
+        style = ar_style(ParagraphStyle('foto_index_ar', fontName='Cambria', fontSize=7,
+                                        spaceBefore=20, spaceAfter=20))
+        code = 'WSU' if _is_masonry(self.unita_tipo) else 'SU'
+        desc = self.d_stratigrafica
+
+        def cell(label, value, width):
+            return _ar_cell(label, value, style, width - 12)
+        widths = self.COL_WIDTHS_AR
+        return [cell("الوصف", desc, widths[0]), cell("المنطقة", self.area, widths[1]),
+                cell(code, self.us, widths[2]), self._thumbnail(style), cell("رقم الصورة", self.foto, widths[4])]
     
     def makeStyles(self):
         styles = TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')
@@ -4209,29 +4479,25 @@ class FOTO_index_pdf_sheet_2(object):
         data = [foto, us, area, d_stratigrafica]
         return data
 
+    #: Arabic list, right to left: description, area, SU, photo ID
+    COL_WIDTHS_AR = [200, 50, 50, 100]
+
     def getTable_ar(self):
-        styleSheet = getSampleStyleSheet()
-        styNormal = styleSheet['Normal']
-        styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
-        styNormal.spaceBefore = 20
-        styNormal.spaceAfter = 20
-        styNormal.alignment = 0  # LEFT
-        styNormal.fontSize = 7
+        """Columns of the Arabic photo list without thumbnails (15 Dec
+        2026: before, Cambria drew the Arabic labels as boxes), right to
+        left; SU or WSU from the unit type. English without Arabic support."""
+        if not arabic_ready():
+            return self.getTable_en()
+        style = ar_style(ParagraphStyle('foto_index_2_ar', fontName='Cambria', fontSize=7,
+                                        spaceBefore=20, spaceAfter=20))
+        code = 'WSU' if _is_masonry(self.unita_tipo) else 'SU'
+        desc = self.d_stratigrafica
 
-        conn = Connection()
-        thumb_path = conn.thumb_path()
-        thumb_path_str = thumb_path['thumb_path']
-        area = Paragraph("<b>المنطقة</b><br/>" + _esc(self.area), styNormal)
-        if self.unita_tipo == 'US':
-            us = Paragraph("<b>وحدة طبقية</b><br/>" + _esc(self.us), styNormal)
-        else:
-            us = Paragraph("<b>وحدة طبقية جدارية</b><br/>" + _esc(self.us), styNormal)
-        foto = Paragraph("<b>رقم الصورة</b><br/>" + _esc(self.foto), styNormal)
-        d_stratigrafica = Paragraph("<b>الوصف</b><br/>" + _esc(self.d_stratigrafica), styNormal)
-        us_presenti = Paragraph("<b>الوحدات الطبقية الحاضرة</b><br/>", styNormal)
-
-        data = [foto, us, area, d_stratigrafica]
-        return data
+        def cell(label, value, width):
+            return _ar_cell(label, value, style, width - 12)
+        widths = self.COL_WIDTHS_AR
+        return [cell("الوصف", desc, widths[0]), cell("المنطقة", self.area, widths[1]),
+                cell(code, self.us, widths[2]), cell("رقم الصورة", self.foto, widths[3])]
 
     def getTable_ca(self):
         styleSheet = getSampleStyleSheet()
@@ -4608,7 +4874,7 @@ class generate_US_pdf(object):
             try:
                 single_us_sheet = single_US_pdf_sheet(records[i])
                 page = [logo, Spacer(4, 6), single_us_sheet.create_sheet_ar()]
-                page.extend(single_us_sheet.create_rapporti_annex('en'))
+                page.extend(single_us_sheet.create_rapporti_annex('ar'))
             except Exception as e:  # noqa: BLE001 — reported by the form, see _skip_record
                 self._skip_record(records[i], e)
                 continue
@@ -5033,11 +5299,14 @@ class generate_US_pdf(object):
     _INDEX_US_TEXT = {
         'en': ("<b>LIST OF STRATIGRAPHIC UNITS</b><br/><b>Site: %s,  Date: %s</b>", 'List SU'),
         'pl': ("<b>WYKAZ JEDNOSTEK STRATYGRAFICZNYCH</b><br/><b>Stanowisko: %s, Data: %s</b>", 'Wykaz_JS'),
+        'ar': ("<b>قائمة الوحدات الطبقية</b><br/><b>الموقع: %s، التاريخ: %s</b>", 'List_SU_ar'),
     }
     _INDEX_FOTO_TEXT = {
         'en': ("<b>LIST OF STRATIGRAPHIC PHOTOS</b><br/><b> Site: %s,  Date: %s</b>", 'List Photo'),
         'pl': ("<b>WYKAZ ZDJĘĆ STRATYGRAFICZNYCH</b><br/><b>Stanowisko: %s, Data: %s</b>",
                'Wykaz_zdjec_z_miniaturami'),
+        'ar': ("<b>قائمة الصور الطبقية</b><br/><b>الموقع: %s، التاريخ: %s</b>",
+               'List_photos_with_thumbnails_ar'),
     }
 
     def build_index_US_pl(self, records, sito):
@@ -5046,7 +5315,17 @@ class generate_US_pdf(object):
     def build_index_Foto_pl(self, records, sito):
         return self.build_index_Foto_en(records, sito, 'pl')
 
+    def build_index_US_ar(self, records, sito):
+        """Arabic SU list, right to left (English without Arabic support)."""
+        return self.build_index_US_en(records, sito, 'ar')
+
+    def build_index_Foto_ar(self, records, sito):
+        """Arabic photo list with thumbnails (English without Arabic support)."""
+        return self.build_index_Foto_en(records, sito, 'ar')
+
     def build_index_US_en(self, records, sito, lang='en'):
+        lang = _label_lang(lang)
+        arabic = _is_ar(lang)
         heading, file_stem = self._INDEX_US_TEXT[lang]
         home = os.environ['PYARCHINIT_HOME']
 
@@ -5072,9 +5351,12 @@ class generate_US_pdf(object):
 
         data = self.datestrfdate()
 
+        if arabic:                          # right to left: logo, heading, table on the right
+            logo.hAlign = "RIGHT"
+            styH1 = ar_style(styH1)
         lst = []
         lst.append(logo)
-        lst.append(Paragraph(heading % (escape(str(sito), quote=False), data), styH1))
+        lst.append(_paragraph_maker(arabic)(heading % (escape(str(sito), quote=False), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -5082,12 +5364,13 @@ class generate_US_pdf(object):
             table_data.append(exp_index.getTable_en(lang))
 
         styles = exp_index.makeStyles()
-        colWidths = [28, 28, 120, 45, 58, 45, 58, 55, 64, 64, 52, 52, 52]
-        if lang == 'pl':                    # «Obszar» needs 5 pt more than «Area»
-            colWidths = [33, 28, 115] + colWidths[3:]
+        # «Obszar» needs 5 pt more than «Area»; Arabic: first column on the right
+        colWidths = US_index_pdf_sheet.COL_WIDTHS.get(lang, US_index_pdf_sheet.COL_WIDTHS['en'])
+        if arabic:
+            colWidths = colWidths[::-1]
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if arabic else "LEFT"
 
         lst.append(table_data_formatted)
         lst.append(Spacer(0, 2))
@@ -5103,6 +5386,8 @@ class generate_US_pdf(object):
         f.close()
         
     def build_index_Foto_en(self, records, sito, lang='en'):
+        lang = _label_lang(lang)
+        arabic = _is_ar(lang)
         heading, file_stem = self._INDEX_FOTO_TEXT[lang]
         home = os.environ['PYARCHINIT_HOME']
 
@@ -5128,9 +5413,12 @@ class generate_US_pdf(object):
 
         data = self.datestrfdate()
 
+        if arabic:                          # right to left: logo, heading, table on the right
+            logo.hAlign = "RIGHT"
+            styH1 = ar_style(styH1)
         lst = []
         lst.append(logo)
-        lst.append(Paragraph(heading % (escape(str(sito), quote=False), data), styH1))
+        lst.append(_paragraph_maker(arabic)(heading % (escape(str(sito), quote=False), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -5138,10 +5426,10 @@ class generate_US_pdf(object):
             table_data.append(getattr(exp_index, 'getTable_' + lang)())
 
         styles = exp_index.makeStyles()
-        colWidths = [100, 105, 30, 30, 200]
+        colWidths = FOTO_index_pdf_sheet.COL_WIDTHS_AR if arabic else [100, 105, 30, 30, 200]
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if arabic else "LEFT"
 
         lst.append(table_data_formatted)
         lst.append(Spacer(0, 2))
@@ -5217,7 +5505,7 @@ class generate_US_pdf(object):
     # ------------------------------------------------------------------
     _SHEET_SUFFIX = {'it': '', 'en': '_en', 'de': '_de', 'fr': '_fr', 'es': '_es',
                      'ar': '_ar', 'ca': '_ca', 'pl': '_pl'}
-    _LIST_SUFFIX = {'it': '', 'en': '_en', 'de': '_de', 'pl': '_pl'}
+    _LIST_SUFFIX = {'it': '', 'en': '_en', 'de': '_de', 'pl': '_pl', 'ar': '_ar'}
 
     @staticmethod
     def _lang(lang):
@@ -5229,12 +5517,12 @@ class generate_US_pdf(object):
         return getattr(self, 'build_US_sheets' + suffix)(records)
 
     def build_index_US_lang(self, records, sito, lang):
-        """The SU list in *lang* (it/en/de/pl; English for the others)."""
+        """The SU list in *lang* (it/en/de/pl/ar; English for the others)."""
         suffix = self._LIST_SUFFIX.get(self._lang(lang), '_en')
         return getattr(self, 'build_index_US' + suffix)(records, sito)
 
     def build_index_Foto_lang(self, records, sito, lang):
-        """The photo list with thumbnails in *lang* (it/en/de/pl; else English)."""
+        """The photo list with thumbnails in *lang* (it/en/de/pl/ar; else English)."""
         suffix = self._LIST_SUFFIX.get(self._lang(lang), '_en')
         return getattr(self, 'build_index_Foto' + suffix)(records, sito)
 
@@ -5249,9 +5537,11 @@ class generate_US_pdf(object):
 
     def build_index_Foto_2_lang(self, records, sito, lang):
         """The photo list without thumbnails in *lang*: it/en/de as before,
-        fr/es/ca/pl with their own columns, English for the others (the
-        Arabic columns need a font with Arabic letters)."""
+        fr/es/ca/pl with their own columns, Arabic right to left when it can
+        be drawn (``build_index_Foto_2_ar``), English for the others."""
         lang = self._lang(lang)
+        if lang == 'ar':
+            return self.build_index_Foto_2_ar(records, sito)
         if lang in ('it', 'en', 'de'):
             return getattr(self, 'build_index_Foto_2' + self._LIST_SUFFIX[lang])(records, sito)
         if lang not in self._FOTO_2_LOCALIZED:
@@ -5278,5 +5568,36 @@ class generate_US_pdf(object):
         dt = datetime.datetime.now()
         filename = '%s%s%s_%s_%s_%s_%s_%s_%s.pdf' % (
             self.PDF_path, os.sep, file_stem, dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second)
+        with open(filename, "wb") as f:
+            SimpleDocTemplate(f, pagesize=A4).build(lst, canvasmaker=NumberedCanvas_USsheet)
+
+    def build_index_Foto_2_ar(self, records, sito):
+        """Arabic photo list without thumbnails, right to left (15 Dec
+        2026). English (``build_index_Foto_2_en``) without Arabic support."""
+        if not arabic_ready():
+            return self.build_index_Foto_2_en(records, sito)
+        home = os.environ['PYARCHINIT_HOME']
+        lo_path_str = Connection().logo_path()['logo']
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
+        logo_path = lo_path_str if lo_path_str else '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg')
+        logo = Image(logo_path)
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+        logo.hAlign = "RIGHT"
+
+        styH1 = getSampleStyleSheet()['Heading3']
+        styH1.fontName = 'Cambria'
+        heading = "<b>قائمة الصور الطبقية</b><br/><b>الموقع: %s، التاريخ: %s</b>" % (
+            escape(str(sito), quote=False), self.datestrfdate())
+        lst = [logo, Paragraph(ar_markup(heading), ar_style(styH1))]
+        table_data = [FOTO_index_pdf_sheet_2(r).getTable_ar() for r in records]
+        table = Table(table_data, FOTO_index_pdf_sheet_2.COL_WIDTHS_AR,
+                      style=FOTO_index_pdf_sheet_2(records[0]).makeStyles())
+        table.hAlign = "RIGHT"
+        lst += [table, Spacer(0, 2)]
+
+        dt = datetime.datetime.now()
+        filename = '%s%s%s_%s_%s_%s_%s_%s_%s.pdf' % (
+            self.PDF_path, os.sep, 'List_photos_ar', dt.day, dt.month, dt.year, dt.hour, dt.minute, dt.second)
         with open(filename, "wb") as f:
             SimpleDocTemplate(f, pagesize=A4).build(lst, canvasmaker=NumberedCanvas_USsheet)

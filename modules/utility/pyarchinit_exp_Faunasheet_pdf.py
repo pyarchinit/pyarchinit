@@ -47,6 +47,7 @@ registerFontFamily('Cambria', normal='Cambria')
 
 from ..db.pyarchinit_conn_strings import Connection
 from .pyarchinit_OS_utility import *
+from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT_BOLD
 
 # Page dimensions and margins for A4
 PAGE_WIDTH, PAGE_HEIGHT = A4
@@ -233,7 +234,40 @@ class single_Fauna_pdf_sheet(object):
             spaceBefore=0
         )
 
+        if self._ar:
+            # Arabic: DejaVu (Cambria has no Arabic letters), right-aligned
+            styles = {k: ar_style(v, align_right=(k != 'title')) for k, v in styles.items()}
         return styles
+
+    # Arabic sheet (15 Dec 2026): the labels of create_sheet_ar used to be
+    # drawn raw in Cambria (boxes, letters apart, left to right). With
+    # arabic_ready() every text goes through pdf_arabic; the grid is the same.
+    _ar = False
+
+    def _bold(self, text, style):
+        """A bold heading paragraph."""
+        if self._ar:
+            return Paragraph(ar_markup("<b>%s</b>" % text), style)
+        return Paragraph(f"<b>{text}</b>", style)
+
+    def _cell(self, text, style, width):
+        """A value paragraph (table cells of species and measures)."""
+        if self._ar:
+            return Paragraph(ar_text(text, width, style.fontSize), style)
+        return Paragraph(text, style)
+
+    def _table_styles(self, align):
+        """Header and value styles of the species / measures tables."""
+        header = ParagraphStyle('TableHeader', fontName='Cambria', fontSize=7,
+                                leading=9, alignment=TA_CENTER,
+                                textColor=colors.white)
+        value = ParagraphStyle('TableValue', fontName='Cambria', fontSize=7,
+                               leading=9, alignment=align,
+                               textColor=colors.black)
+        if self._ar:
+            header = ar_style(header, align_right=False)
+            value = ar_style(value, align_right=(align != TA_CENTER))
+        return header, value
 
     def _get_logo(self):
         """Get the logo image"""
@@ -255,10 +289,16 @@ class single_Fauna_pdf_sheet(object):
             return logo
         return None
 
-    def _make_field(self, label, value, styles, long=False):
-        """Create a field paragraph with label and value"""
+    def _make_field(self, label, value, styles, long=False, width=USABLE_WIDTH / 4):
+        """Create a field paragraph with label and value (*width*: of the
+        cell, used by the Arabic sheet to wrap the value line by line)"""
         style = styles['longtext'] if long else styles['value']
         val_str = str(value) if value else '-'
+        if self._ar:
+            width -= 10                       # cell padding: 4 left, 6 right
+            return Paragraph("<b>%s</b><br/>%s" % (
+                ar_text(label, width, style.fontSize, font=AR_FONT_BOLD),
+                ar_text(val_str, width, style.fontSize)), style)
         return Paragraph(f"<b>{label}:</b> {val_str}", style)
 
     def _parse_specie_psi(self, specie_psi_str):
@@ -368,25 +408,20 @@ class single_Fauna_pdf_sheet(object):
             return None
 
         # Table header
-        header_style = ParagraphStyle('TableHeader', fontName='Cambria', fontSize=7,
-                                      leading=9, alignment=TA_CENTER,
-                                      textColor=colors.white)
-        value_style = ParagraphStyle('TableValue', fontName='Cambria', fontSize=7,
-                                     leading=9, alignment=TA_LEFT,
-                                     textColor=colors.black)
+        header_style, value_style = self._table_styles(TA_LEFT)
+        col_widths = [USABLE_WIDTH * 0.4, USABLE_WIDTH * 0.6]
 
         table_data = [
-            [Paragraph(f"<b>{labels['species']}</b>", header_style),
-             Paragraph(f"<b>{labels['skeletal_parts']}</b>", header_style)]
+            [self._bold(labels['species'], header_style),
+             self._bold(labels['skeletal_parts'], header_style)]
         ]
 
         for row in rows:
             table_data.append([
-                Paragraph(row[0], value_style),
-                Paragraph(row[1], value_style)
+                self._cell(row[0], value_style, col_widths[0] - 10),
+                self._cell(row[1], value_style, col_widths[1] - 10)
             ])
 
-        col_widths = [USABLE_WIDTH * 0.4, USABLE_WIDTH * 0.6]
         table = Table(table_data, colWidths=col_widths)
         table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), SECTION_BG),
@@ -407,16 +442,11 @@ class single_Fauna_pdf_sheet(object):
             return None
 
         # Table header
-        header_style = ParagraphStyle('TableHeader', fontName='Cambria', fontSize=7,
-                                      leading=9, alignment=TA_CENTER,
-                                      textColor=colors.white)
-        value_style = ParagraphStyle('TableValue', fontName='Cambria', fontSize=7,
-                                     leading=9, alignment=TA_CENTER,
-                                     textColor=colors.black)
+        header_style, value_style = self._table_styles(TA_CENTER)
 
         table_data = [
-            [Paragraph(f"<b>{labels.get('element', 'Elemento')}</b>", header_style),
-             Paragraph(f"<b>{labels['species']}</b>", header_style),
+            [self._bold(labels.get('element', 'Elemento'), header_style),
+             self._bold(labels['species'], header_style),
              Paragraph("<b>GL</b>", header_style),
              Paragraph("<b>GB</b>", header_style),
              Paragraph("<b>Bp</b>", header_style),
@@ -425,8 +455,8 @@ class single_Fauna_pdf_sheet(object):
 
         for row in rows:
             table_data.append([
-                Paragraph(row[0], value_style),
-                Paragraph(row[1], value_style),
+                self._cell(row[0], value_style, USABLE_WIDTH * 0.25 - 8),
+                self._cell(row[1], value_style, USABLE_WIDTH * 0.25 - 8),
                 Paragraph(row[2], value_style),
                 Paragraph(row[3], value_style),
                 Paragraph(row[4], value_style),
@@ -467,7 +497,7 @@ class single_Fauna_pdf_sheet(object):
 
         # ==================== HEADER ====================
         header_data = [
-            [Paragraph(f"<b>{labels['title']}</b>", styles['title']),
+            [self._bold(labels['title'], styles['title']),
              '', '',
              logo if logo else '']
         ]
@@ -486,7 +516,7 @@ class single_Fauna_pdf_sheet(object):
         elements.append(Spacer(1, 3*mm))
 
         # ==================== RECORD INFO ====================
-        record_header = [[Paragraph(f"<b>{labels['section_record']}</b>", styles['section'])]]
+        record_header = [[self._bold(labels['section_record'], styles['section'])]]
         record_header_table = Table(record_header, colWidths=[full_width])
         record_header_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), SECTION_BG),
@@ -518,7 +548,7 @@ class single_Fauna_pdf_sheet(object):
         elements.append(Spacer(1, 3*mm))
 
         # ==================== CONTEXT & METHODOLOGY ====================
-        context_header = [[Paragraph(f"<b>{labels['section_context']}</b>", styles['section'])]]
+        context_header = [[self._bold(labels['section_context'], styles['section'])]]
         context_header_table = Table(context_header, colWidths=[full_width])
         context_header_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), SECTION_BG),
@@ -532,7 +562,7 @@ class single_Fauna_pdf_sheet(object):
              self._make_field(labels['context'], self.contesto, styles),
              self._make_field(labels['photo_doc'], self.documentazione_fotografica, styles),
              ''],
-            [Paragraph(f"<b>{labels['context_desc']}:</b> {self.descrizione_contesto or '-'}", styles['longtext']), '', '', '']
+            [self._make_field(labels['context_desc'], self.descrizione_contesto, styles, long=True, width=full_width), '', '', '']
         ]
         context_table = Table(context_data, colWidths=[col_width]*4)
         context_table.setStyle(TableStyle([
@@ -548,7 +578,7 @@ class single_Fauna_pdf_sheet(object):
         elements.append(Spacer(1, 3*mm))
 
         # ==================== DEPOSIT CHARACTERISTICS ====================
-        deposit_header = [[Paragraph(f"<b>{labels['section_deposit']}</b>", styles['section'])]]
+        deposit_header = [[self._bold(labels['section_deposit'], styles['section'])]]
         deposit_header_table = Table(deposit_header, colWidths=[full_width])
         deposit_header_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), SECTION_BG),
@@ -580,7 +610,7 @@ class single_Fauna_pdf_sheet(object):
         elements.append(Spacer(1, 3*mm))
 
         # ==================== TAXONOMIC DATA ====================
-        taxo_header = [[Paragraph(f"<b>{labels['section_taxonomy']}</b>", styles['section'])]]
+        taxo_header = [[self._bold(labels['section_taxonomy'], styles['section'])]]
         taxo_header_table = Table(taxo_header, colWidths=[full_width])
         taxo_header_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), SECTION_BG),
@@ -593,7 +623,7 @@ class single_Fauna_pdf_sheet(object):
         specie_psi_table = self._create_specie_psi_table(self.specie_psi, labels, styles)
         if specie_psi_table:
             # Sub-header for species table
-            specie_subheader = [[Paragraph(f"<b>{labels['species']} / {labels['skeletal_parts']}</b>", styles['label'])]]
+            specie_subheader = [[self._bold(f"{labels['species']} / {labels['skeletal_parts']}", styles['label'])]]
             specie_subheader_table = Table(specie_subheader, colWidths=[full_width])
             specie_subheader_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, -1), SUBSECTION_BG),
@@ -610,7 +640,11 @@ class single_Fauna_pdf_sheet(object):
                 specie_formatted = self.specie
             if parti_formatted == '-' and self.parti_scheletriche:
                 parti_formatted = self.parti_scheletriche
-            fallback_data = [[Paragraph(f"<b>{labels['species']}:</b> {specie_formatted} | <b>{labels['skeletal_parts']}:</b> {parti_formatted}", styles['value'])]]
+            if self._ar:
+                fallback_data = [[Paragraph(ar_text(f"{labels['species']}: {specie_formatted} | {labels['skeletal_parts']}: {parti_formatted}",
+                                                    full_width - 10, styles['value'].fontSize), styles['value'])]]
+            else:
+                fallback_data = [[Paragraph(f"<b>{labels['species']}:</b> {specie_formatted} | <b>{labels['skeletal_parts']}:</b> {parti_formatted}", styles['value'])]]
             fallback_table = Table(fallback_data, colWidths=[full_width])
             fallback_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, -1), LABEL_BG),
@@ -627,7 +661,7 @@ class single_Fauna_pdf_sheet(object):
         misure_table = self._create_misure_table(self.misure_ossa, labels, styles)
         if misure_table:
             # Sub-header for measurements table
-            misure_subheader = [[Paragraph(f"<b>{labels['bone_measurements']}</b>", styles['label'])]]
+            misure_subheader = [[self._bold(labels['bone_measurements'], styles['label'])]]
             misure_subheader_table = Table(misure_subheader, colWidths=[full_width])
             misure_subheader_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, -1), SUBSECTION_BG),
@@ -640,7 +674,7 @@ class single_Fauna_pdf_sheet(object):
         else:
             # Fallback: show as text if no data
             misure_formatted = self._format_misure_ossa(self.misure_ossa)
-            fallback_data = [[Paragraph(f"<b>{labels['bone_measurements']}:</b> {misure_formatted}", styles['value'])]]
+            fallback_data = [[self._make_field(labels['bone_measurements'], misure_formatted, styles, width=full_width)]]
             fallback_table = Table(fallback_data, colWidths=[full_width])
             fallback_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, -1), LABEL_BG),
@@ -654,7 +688,7 @@ class single_Fauna_pdf_sheet(object):
         elements.append(Spacer(1, 3*mm))
 
         # ==================== TAPHONOMY & PRESERVATION ====================
-        tafo_header = [[Paragraph(f"<b>{labels['section_taphonomy']}</b>", styles['section'])]]
+        tafo_header = [[self._bold(labels['section_taphonomy'], styles['section'])]]
         tafo_header_table = Table(tafo_header, colWidths=[full_width])
         tafo_header_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), SECTION_BG),
@@ -674,7 +708,7 @@ class single_Fauna_pdf_sheet(object):
              self._make_field(labels['other_burned'], combustion_other, styles),
              ''],
             [self._make_field(labels['taphonomic_signs'], self.segni_tafonomici_evidenti, styles),
-             Paragraph(f"<b>{labels['taphonomic_char']}:</b> {self.caratterizzazione_segni_tafonomici or '-'}", styles['longtext']),
+             self._make_field(labels['taphonomic_char'], self.caratterizzazione_segni_tafonomici, styles, long=True, width=col_width * 3),
              '', '']
         ]
         tafo_table = Table(tafo_data, colWidths=[col_width]*4)
@@ -691,7 +725,7 @@ class single_Fauna_pdf_sheet(object):
         elements.append(Spacer(1, 3*mm))
 
         # ==================== NOTES & INTERPRETATION ====================
-        notes_header = [[Paragraph(f"<b>{labels['section_notes']}</b>", styles['section'])]]
+        notes_header = [[self._bold(labels['section_notes'], styles['section'])]]
         notes_header_table = Table(notes_header, colWidths=[full_width])
         notes_header_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), SECTION_BG),
@@ -701,11 +735,11 @@ class single_Fauna_pdf_sheet(object):
         elements.append(notes_header_table)
 
         notes_data = [
-            [Paragraph(f"<b>{labels['position_notes']}:</b> {self.note_terreno_giacitura or '-'}", styles['longtext'])],
-            [Paragraph(f"<b>{labels['sampling']}:</b> {self.campionature_effettuate or '-'}", styles['value'])],
-            [Paragraph(f"<b>{labels['associated_finds']}:</b> {self.classi_reperti_associazione or '-'}", styles['longtext'])],
-            [Paragraph(f"<b>{labels['observations']}:</b> {self.osservazioni or '-'}", styles['longtext'])],
-            [Paragraph(f"<b>{labels['interpretation']}:</b> {self.interpretazione or '-'}", styles['longtext'])]
+            [self._make_field(labels['position_notes'], self.note_terreno_giacitura, styles, long=True, width=full_width)],
+            [self._make_field(labels['sampling'], self.campionature_effettuate, styles, long=False, width=full_width)],
+            [self._make_field(labels['associated_finds'], self.classi_reperti_associazione, styles, long=True, width=full_width)],
+            [self._make_field(labels['observations'], self.osservazioni, styles, long=True, width=full_width)],
+            [self._make_field(labels['interpretation'], self.interpretazione, styles, long=True, width=full_width)]
         ]
         notes_table = Table(notes_data, colWidths=[full_width])
         notes_table.setStyle(TableStyle([
@@ -722,7 +756,12 @@ class single_Fauna_pdf_sheet(object):
         elements.append(Spacer(1, 5*mm))
         footer_style = ParagraphStyle('Footer', fontName='Cambria', fontSize=7,
                                        alignment=TA_RIGHT, textColor=colors.gray)
-        footer = Paragraph(f"{labels['generated']} {self.datestrfdate()} - PyArchInit", footer_style)
+        if self._ar:
+            footer_style = ar_style(footer_style)
+            footer_style.alignment = TA_LEFT
+            footer = Paragraph(ar_text(f"{labels['generated']} {self.datestrfdate()} - PyArchInit"), footer_style)
+        else:
+            footer = Paragraph(f"{labels['generated']} {self.datestrfdate()} - PyArchInit", footer_style)
         elements.append(footer)
 
         # Create main table containing all elements
@@ -1048,6 +1087,19 @@ class single_Fauna_pdf_sheet(object):
             'yes': '\u0646\u0639\u0645',
             'no': '\u0644\u0627'
         }
+        # Arabic letters joined and right to left when pdf_arabic can draw
+        # them (with clearer terms for a few fields); without it the sheet
+        # is drawn as before.
+        self._ar = arabic_ready()
+        if self._ar:
+            labels.update({
+                'su': 'الوحدة الطبقية',
+                'su_dating': 'تأريخ الوحدة الطبقية',
+                'recorder': 'المسؤول عن البطاقة',
+                'date': 'تاريخ الإعداد',
+                'estimated_number': 'العدد المقدَّر للبقايا',
+                'mni': 'الحد الأدنى لعدد الأفراد',
+            })
         return self._create_professional_sheet(labels)
 
     def create_sheet_ca(self):

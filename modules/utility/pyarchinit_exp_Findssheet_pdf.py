@@ -121,8 +121,8 @@ def _make_qr_image(text, size_cm=5.0):
     return _RLImage(buf, width=size_cm * _cm, height=size_cm * _cm)
 
 
-# i18n strings for box labels; a language without its own strings (ar)
-# falls back to English.
+# i18n strings for box labels; a language without its own strings falls
+# back to English.
 TR_LABEL = {
     'it': {
         'sito': 'Sito',
@@ -225,7 +225,18 @@ TR_LABEL = {
         'no_data': '—',
     },
 }
-# Arabic: Cambria has no Arabic glyphs, so the labels stay English.
+TR_LABEL['ar'] = {
+    'sito': 'الموقع',
+    'cassa': 'صندوق',
+    'luogo': 'مكان الحفظ',
+    'us': 'الوحدات الطبقية',
+    'materiali': 'قائمة المواد',
+    'generato': 'أُنشئ في',
+    'scan_hint': 'امسح الرمز لقراءة المعرّف',
+    'no_data': '—',
+}
+# Arabic is drawn in DejaVu Sans (pdf_arabic); without the Arabic libraries
+# or the font the labels fall back to English (label_lang).
 # ----------------------------------------------------------------------------
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -245,6 +256,18 @@ pdfmetrics.registerFont(TTFont('VeraBI', 'VeraBI.ttf'))
 registerFontFamily('Cambria',normal='Cambria')
 from ..db.pyarchinit_conn_strings import Connection
 from xml.sax.saxutils import escape as _xml_escape
+from .pdf_arabic_paragraph import is_arabic, label_lang, mirror_rows, paragraph_for
+from .pdf_arabic import AR_FONT, AR_FONT_BOLD
+
+
+def _val_for(lang):
+    """How the lists write a value: str() as always; in Arabic escaped
+    and without 'None' (the Arabic Paragraph reads markup)."""
+    return _ar_val if is_arabic(lang) else str
+
+
+def _ar_val(value):
+    return '' if value is None or str(value) == 'None' else _esc(value)
 
 
 def _esc(value):
@@ -394,7 +417,9 @@ _BOXES_COL_WIDTHS = [60, 350, 250, 150]
 
 
 # Labels of the English layouts of the finds sheet and lists, shared by
-# Polish (14 Dec 2026). Before, Polish got the English sheet and lists. The
+# Polish (14 Dec 2026) and Arabic (15 Dec 2026: right to left in DejaVu
+# Sans, English when Arabic cannot be drawn). Before, Polish got the
+# English sheet and lists. The
 # English text is kept word for word ("Whashed", "Diagnostico" included) so
 # English exports do not change.
 FINDS_LABELS = {
@@ -469,6 +494,39 @@ FINDS_LABELS = {
         'foto2_place': 'Miejsce przechowywania',
         'file_list': 'Wykaz_zabytkow.pdf', 'file_boxes': 'Wykaz_skrzynek.pdf',
         'file_foto': 'Wykaz_zabytkow_miniatury', 'file_foto2': 'Wykaz_inwentarzowy',
+    },
+    'ar': {
+        'sheet_title': 'بطاقة القطعة الأثرية', 'img': 'صورة',
+        'no_image': 'لا توجد صورة في قاعدة البيانات',
+        'thumb_missing': 'صورة موسومة \n لكن الصورة المصغرة مفقودة',
+        'site': 'الموقع', 'find_no': 'رقم القطعة الأثرية', 'inv_no': 'رقم الجرد:',
+        'strat_ref': 'المراجع الطبقية', 'area': 'المنطقة', 'su': 'الوحدة الطبقية', 'year': 'السنة',
+        'typology': 'التصنيف النمطي', 'structure': 'الهيكل', 'material_class': 'فئة المواد',
+        'find_type': 'نوع القطعة', 'definition': 'التعريف',
+        'preservation': 'حالة الحفظ', 'dating': 'التأريخ', 'description': 'الوصف',
+        'elements': 'عناصر القطعة', 'element_item': 'العنصر: %s، وحدة القياس: %s، الكمية: %s',
+        'measurements': 'القياسات', 'technologies': 'التقنيات',
+        'technology_item': 'التقنية: %s، الموضع: %s، نوع الكمية: %s، وحدة القياس: %s، الكمية: %s',
+        'biblio': 'المراجع الببليوغرافية',
+        'biblio_item': '<b>المؤلف: %s، السنة: %s، العنوان: %s، الصفحة: %s، الشكل: %s</b>', 'biblio_sep': '<br/>',
+        'inventoried': 'مسجّلة', 'diagnostic': 'تشخيصية', 'store': 'المخزن', 'washed': 'مغسولة',
+        'box': 'الصندوق', 'place': 'مكان الحفظ',
+        'list_title': '<b>قائمة المواد</b><br/><b>الموقع: %s، التاريخ: %s</b>',
+        'list_inv': 'رقم الجرد', 'list_find_type': 'نوع القطعة', 'list_class': 'فئة المواد',
+        'list_area': 'المنطقة', 'list_washed': 'مغسولة', 'list_inventoried': 'مسجّلة', 'list_diagnostic': 'تشخيص',
+        'list_box': 'رقم الصندوق', 'list_find_no': 'رقم القطعة', 'photo_id': 'معرّف الصورة', 'drawing_id': 'معرّف الرسم',
+        'boxes_title': '<b>قائمة الصناديق</b><br/><b>الموقع: %s، التاريخ: %s</b>',
+        'boxes_no': 'رقم', 'boxes_inv': 'رقم الجرد / نوع المادة', 'boxes_su': 'الوحدة الطبقية / الهيكل',
+        'foto_title': '<b>قائمة جرد القطع الأثرية</b><br/><b> الموقع: %s </b><br/><b>  التاريخ: %s</b>',
+        'foto_find_no': 'رقم القطعة', 'foto_type': 'نوع القطعة', 'foto_dating': 'التأريخ',
+        'foto_preservation': 'حالة الحفظ', 'foto_container_type': 'نوع الحاوية',
+        'foto_container_no': 'رقم الحاوية', 'not_in_db': 'غير موجودة في قاعدة البيانات',
+        'foto_thumb_missing': 'صورة موسومة \n لكن الصورة المصغرة مفقودة',
+        'foto2_title': '<b>قائمة الجرد</b><br/><b> الموقع: %s </b><br/><b>  التاريخ: %s</b>',
+        'foto2_inv': 'رقم الجرد', 'foto2_inventoried': 'مسجّلة', 'foto2_container_no': 'رقم الحاوية',
+        'foto2_place': 'مكان الحفظ',
+        'file_list': 'Qaimat_al_Mawad.pdf', 'file_boxes': 'Qaimat_al_Sanadiq.pdf',
+        'file_foto': 'Qaimat_al_Qita_suwar', 'file_foto2': 'Qaimat_al_Jard',
     },
 }
 
@@ -1203,7 +1261,9 @@ class single_Finds_pdf_sheet(object):
         return self._create_sheet_lang('en')
 
     def _create_sheet_lang(self, lang):
+        lang = label_lang(lang)
         T = FINDS_LABELS[lang]
+        P = paragraph_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -1222,7 +1282,7 @@ class single_Finds_pdf_sheet(object):
         # format labels
 
         # 0 row
-        intestazione = Paragraph("<b>" + T['sheet_title'] + "<br/></b>", styNormal)
+        intestazione = P("<b>" + T['sheet_title'] + "<br/></b>", styNormal)
         # intestazione2 = Paragraph("<b>pyArchInit</b>", styNormal)
 
         home = os.environ['PYARCHINIT_HOME']
@@ -1267,11 +1327,11 @@ class single_Finds_pdf_sheet(object):
                 th.hAlign = "CENTER"
         except Exception:
             # tagged image whose thumbnail file is missing: th was left unset
-            th = Paragraph("<b>" + T['img'] + "</b><br/>" + T['thumb_missing'], styNormal)
+            th = P("<b>" + T['img'] + "</b><br/>" + T['thumb_missing'], styNormal)
         if not self.thumbnail.endswith('.png'):
             # else:
             #     # if th == None:
-            th = Paragraph("<b>" + T['img'] + "</b><br/>" + T['no_image'], styNormal)
+            th = P("<b>" + T['img'] + "</b><br/>" + T['no_image'], styNormal)
 
         if str(self.n_reperto) == '0':
             print("no RA")
@@ -1279,31 +1339,33 @@ class single_Finds_pdf_sheet(object):
 
         else:
             # 1 row
-            sito = Paragraph("<b>" + T['site'] + "</b><br/>" + _esc(self.sito), styNormal)
-            n_reperto = Paragraph(
-                "<b>" + T['find_no'] + "</b><br/>" + _esc(self.n_reperto) + "<br/>" "<b>(" + T['inv_no'] + " </b>" + _esc(
-                    self.numero_inventario) + "<b>)</b>", styNormal)
+            # «(Inv. no. 12)»; Arabic without brackets (python-bidi does not mirror them)
+            inv_open, inv_close = ('', '') if is_arabic(lang) else ('(', ')')
+            sito = P("<b>" + T['site'] + "</b><br/>" + _esc(self.sito), styNormal)
+            n_reperto = P(
+                "<b>" + T['find_no'] + "</b><br/>" + _esc(self.n_reperto) + "<br/>" "<b>" + inv_open + T['inv_no'] + " </b>" + _esc(
+                    self.numero_inventario) + "<b>" + inv_close + "</b>", styNormal)
 
             # 2 row
-            riferimenti_stratigrafici = Paragraph("<b>" + T['strat_ref'] + "</b>", styNormal)
-            area = Paragraph("<b>" + T['area'] + "</b><br/>" + _esc(self.area), styNormal)
-            us = Paragraph("<b>" + T['su'] + "</b><br/>" + _esc(self.us), styNormal)
-            anno = Paragraph("<b>" + T['year'] + "</b><br/>" + _esc(self.years), styNormal)
-            tipologia = Paragraph("<b>" + T['typology'] + "</b><br/>" + _esc(self.tipo), styNormal)
-            struttura = Paragraph("<b>" + T['structure'] + "</b><br/>" + _esc(self.struttura), styNormal)
+            riferimenti_stratigrafici = P("<b>" + T['strat_ref'] + "</b>", styNormal)
+            area = P("<b>" + T['area'] + "</b><br/>" + _esc(self.area), styNormal)
+            us = P("<b>" + T['su'] + "</b><br/>" + _esc(self.us), styNormal)
+            anno = P("<b>" + T['year'] + "</b><br/>" + _esc(self.years), styNormal)
+            tipologia = P("<b>" + T['typology'] + "</b><br/>" + _esc(self.tipo), styNormal)
+            struttura = P("<b>" + T['structure'] + "</b><br/>" + _esc(self.struttura), styNormal)
             # 3 row
-            criterio_schedatura = Paragraph("<b>" + T['material_class'] + "</b><br/>" + _esc(self.criterio_schedatura), styNormal)
-            tipo_reperto = Paragraph("<b>" + T['find_type'] + "</b><br/>" + _esc(self.tipo_reperto), styNormal)
-            definizione = Paragraph("<b>" + T['definition'] + "</b><br/>" + _esc(self.definizione), styNormal)
+            criterio_schedatura = P("<b>" + T['material_class'] + "</b><br/>" + _esc(self.criterio_schedatura), styNormal)
+            tipo_reperto = P("<b>" + T['find_type'] + "</b><br/>" + _esc(self.tipo_reperto), styNormal)
+            definizione = P("<b>" + T['definition'] + "</b><br/>" + _esc(self.definizione), styNormal)
 
             # 4 row
-            stato_conservazione = Paragraph("<b>" + T['preservation'] + "</b><br/>" + _esc(self.stato_conservazione), styNormal)
-            datazione = Paragraph("<b>" + T['dating'] + "</b><br/>" + _esc(self.datazione_reperto), styNormal)
+            stato_conservazione = P("<b>" + T['preservation'] + "</b><br/>" + _esc(self.stato_conservazione), styNormal)
+            datazione = P("<b>" + T['dating'] + "</b><br/>" + _esc(self.datazione_reperto), styNormal)
 
             # 5 row
             descrizione = ''
             try:
-                descrizione = Paragraph("<b>" + T['description'] + "</b><br/>" + _esc(self.descrizione), styDescrizione)
+                descrizione = P("<b>" + T['description'] + "</b><br/>" + _esc(self.descrizione), styDescrizione)
             except:
                 pass
 
@@ -1324,7 +1386,7 @@ class single_Finds_pdf_sheet(object):
                         except:
                             pass
 
-            elementi_reperto = Paragraph("<b>" + T['elements'] + "</b><br/>" + elementi_reperto, styNormal)
+            elementi_reperto = P("<b>" + T['elements'] + "</b><br/>" + elementi_reperto, styNormal)
 
             # 7 row
             misurazioni = ''
@@ -1340,7 +1402,7 @@ class single_Finds_pdf_sheet(object):
                             misurazioni += ("<br/>%s: %s %s") % (_esc(i[0]), _esc(i[1]), _esc(i[2]))
                         except:
                             pass
-            misurazioni = Paragraph("<b>" + T['measurements'] + "</b><br/>" + misurazioni, styNormal)
+            misurazioni = P("<b>" + T['measurements'] + "</b><br/>" + misurazioni, styNormal)
 
             # 8 row
             tecnologie = ''
@@ -1360,7 +1422,7 @@ class single_Finds_pdf_sheet(object):
                                               _esc(i[0]), _esc(i[1]), _esc(i[2]), _esc(i[3]), _esc(i[4]))
                         except:
                             pass
-            tecnologie = Paragraph("<b>" + T['technologies'] + "</b><br/>" + tecnologie, styNormal)
+            tecnologie = P("<b>" + T['technologies'] + "</b><br/>" + tecnologie, styNormal)
 
             # 9 row
             rif_biblio = ''
@@ -1379,19 +1441,19 @@ class single_Finds_pdf_sheet(object):
                         except:
                             pass
 
-            rif_biblio = Paragraph("<b>" + T['biblio'] + "</b><br/>" + rif_biblio, styNormal)
+            rif_biblio = P("<b>" + T['biblio'] + "</b><br/>" + rif_biblio, styNormal)
 
             # 11 row
-            repertato = Paragraph("<b>" + T['inventoried'] + "</b><br/>" + _esc(self.repertato), styNormal)
-            diagnostico = Paragraph("<b>" + T['diagnostic'] + "</b><br/>" + _esc(self.diagnostico), styNormal)
+            repertato = P("<b>" + T['inventoried'] + "</b><br/>" + _esc(self.repertato), styNormal)
+            diagnostico = P("<b>" + T['diagnostic'] + "</b><br/>" + _esc(self.diagnostico), styNormal)
 
             # 12 row
-            riferimenti_magazzino = Paragraph("<b>" + T['store'] + "</b>", styNormal)
+            riferimenti_magazzino = P("<b>" + T['store'] + "</b>", styNormal)
 
             # 13 row
-            lavato = Paragraph("<b>" + T['washed'] + "</b><br/>" + _esc(self.lavato), styNormal)
-            nr_cassa = Paragraph("<b>" + T['box'] + "</b><br/>" + _esc(self.nr_cassa), styNormal)
-            luogo_conservazione = Paragraph("<b>" + T['place'] + "</b><br/>" + _esc(self.luogo_conservazione), styNormal)
+            lavato = P("<b>" + T['washed'] + "</b><br/>" + _esc(self.lavato), styNormal)
+            nr_cassa = P("<b>" + T['box'] + "</b><br/>" + _esc(self.nr_cassa), styNormal)
+            luogo_conservazione = P("<b>" + T['place'] + "</b><br/>" + _esc(self.luogo_conservazione), styNormal)
 
             # schema
             cell_schema = [  # 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 rows
@@ -1523,10 +1585,9 @@ class single_Finds_pdf_sheet(object):
         return self.create_sheet_en()
 
     def create_sheet_ar(self):
-        """Arabic version of Finds sheet - uses English structure.
-        TODO: Add proper Arabic translations for all labels.
-        """
-        return self.create_sheet_en()
+        """Arabic: the English layout, Arabic labels, text right to left
+        (English labels when Arabic cannot be drawn)."""
+        return self._create_sheet_lang('ar')
 
     def create_sheet_ca(self):
         """Catalan version of Finds sheet - uses English structure.
@@ -1562,7 +1623,12 @@ class Box_labels_Finds_pdf_sheet(object):
     # that future inventory apps can parse.
 
     def _render_label(self, lang='it'):
+        lang = label_lang(lang)
         t = TR_LABEL.get(lang, TR_LABEL['en'])
+        ar = is_arabic(lang)
+        # Arabic: DejaVu Sans, right to left, the banner and the body mirrored
+        P = paragraph_for(lang)
+        esc = _esc if ar else (lambda v: v)
 
         # --- Styles ---
         styles = getSampleStyleSheet()
@@ -1635,16 +1701,16 @@ class Box_labels_Finds_pdf_sheet(object):
             logo.drawHeight = 2.0 * cm * logo.drawHeight / logo.drawWidth
             logo.drawWidth = 2.0 * cm
         except Exception:
-            logo = Paragraph("", styBody)
+            logo = P("", styBody)
 
         # --- Header banner: logo + site + cassa badge (right) ---
-        site_block = Paragraph(
-            f"<b>{t['sito']}:</b> {sito_txt}", styBanner
+        site_block = P(
+            f"<b>{t['sito']}: {esc(sito_txt)}</b>" if ar else f"<b>{t['sito']}:</b> {sito_txt}", styBanner
         )
         cassa_badge_inner = Table(
             [
-                [Paragraph(t['cassa'].upper(), styCassaLabel)],
-                [Paragraph(f"<b>{cassa_num}</b>", styCassaBadge)],
+                [P(t['cassa'].upper(), styCassaLabel)],
+                [P(f"<b>{cassa_num}</b>", styCassaBadge)],
             ],
             colWidths=[4.5 * cm],
             rowHeights=[0.6 * cm, 2.4 * cm],
@@ -1660,9 +1726,12 @@ class Box_labels_Finds_pdf_sheet(object):
             ]),
         )
 
+        header_cells, header_widths = [[logo, site_block, cassa_badge_inner]], [2.5 * cm, None, 5.0 * cm]
+        if ar:
+            header_cells, header_widths = mirror_rows(header_cells, header_widths)
         header_row = Table(
-            [[logo, site_block, cassa_badge_inner]],
-            colWidths=[2.5 * cm, None, 5.0 * cm],
+            header_cells,
+            colWidths=header_widths,
             rowHeights=[3.2 * cm],
             style=TableStyle([
                 ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
@@ -1675,8 +1744,8 @@ class Box_labels_Finds_pdf_sheet(object):
         )
 
         # --- Storage band ---
-        storage_block = Paragraph(
-            f"<b>{t['luogo']}:</b> {luogo_txt}", styStorage
+        storage_block = P(
+            f"<b>{t['luogo']}:</b> {esc(luogo_txt)}", styStorage
         )
         storage_row = Table(
             [[storage_block]],
@@ -1693,11 +1762,11 @@ class Box_labels_Finds_pdf_sheet(object):
 
         # --- Body: 2 columns (US + items | QR) ---
         us_section = [
-            Paragraph(t['us'], stySectionHeader),
-            Paragraph(us_txt.replace(', ', '<br/>'), styBody),
+            P(t['us'], stySectionHeader),
+            P(esc(us_txt).replace(', ', '<br/>'), styBody),
             Spacer(0, 0.4 * cm),
-            Paragraph(t['materiali'], stySectionHeader),
-            Paragraph(items_txt.replace(',', '<br/>'), styBody),
+            P(t['materiali'], stySectionHeader),
+            P(esc(items_txt).replace(',', '<br/>'), styBody),
         ]
 
         qr_payload = _build_qr_payload(
@@ -1705,12 +1774,12 @@ class Box_labels_Finds_pdf_sheet(object):
         )
         qr_img = _make_qr_image(qr_payload, size_cm=5.0)
         if qr_img is None:
-            qr_cell = Paragraph(
+            qr_cell = P(
                 f"<font size=\'8\'>QR n/d<br/>(install qrcode)</font>", styBody
             )
         else:
             qr_cell = Table(
-                [[qr_img], [Paragraph(t['scan_hint'], styScanHint)]],
+                [[qr_img], [P(t['scan_hint'], styScanHint)]],
                 colWidths=[5.2 * cm],
                 style=TableStyle([
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
@@ -1720,23 +1789,28 @@ class Box_labels_Finds_pdf_sheet(object):
                 ]),
             )
 
+        body_cells, body_widths = [[us_section, qr_cell]], [None, 5.5 * cm]
+        text_col, qr_col = 0, 1
+        if ar:
+            body_cells, body_widths = mirror_rows(body_cells, body_widths)
+            text_col, qr_col = 1, 0
         body_row = Table(
-            [[us_section, qr_cell]],
-            colWidths=[None, 5.5 * cm],
+            body_cells,
+            colWidths=body_widths,
             style=TableStyle([
                 ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-                ('LEFTPADDING', (0, 0), (0, 0), 10),
-                ('RIGHTPADDING', (0, 0), (0, 0), 10),
+                ('LEFTPADDING', (text_col, 0), (text_col, 0), 10),
+                ('RIGHTPADDING', (text_col, 0), (text_col, 0), 10),
                 ('TOPPADDING', (0, 0), (-1, -1), 12),
                 ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-                ('LEFTPADDING', (1, 0), (1, 0), 4),
-                ('RIGHTPADDING', (1, 0), (1, 0), 4),
+                ('LEFTPADDING', (qr_col, 0), (qr_col, 0), 4),
+                ('RIGHTPADDING', (qr_col, 0), (qr_col, 0), 4),
             ]),
         )
 
         # --- Footer ---
         footer_row = Table(
-            [[Paragraph(f"{t['generato']} {today_str}  —  pyArchInit", styFooter)]],
+            [[P(f"{t['generato']} {today_str}  —  pyArchInit", styFooter)]],
             colWidths=[None],
             rowHeights=[0.8 * cm],
             style=TableStyle([
@@ -1771,6 +1845,9 @@ class Box_labels_Finds_pdf_sheet(object):
 
     def create_sheet_en(self):
         return self._render_label(lang='en')
+
+    def create_sheet_ar(self):
+        return self._render_label(lang='ar')
 
 
 class CASSE_index_pdf_sheet(object):
@@ -1850,8 +1927,14 @@ class CASSE_index_pdf_sheet(object):
     def getTable_pl(self):
         return self._getTable_lang('pl')
 
+    def getTable_ar(self):
+        return self._getTable_lang('ar')
+
     def _getTable_lang(self, lang):
+        lang = label_lang(lang)
         T = FINDS_LABELS[lang]
+        P = paragraph_for(lang)
+        V = _val_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -1861,20 +1944,20 @@ class CASSE_index_pdf_sheet(object):
         styNormal.fontName = 'Cambria'
         # self.unzip_rapporti_stratigrafici()
 
-        num_cassa = Paragraph("<b>" + T['boxes_no'] + "</b><br/>" + _box_no(self.cassa), styNormal)
+        num_cassa = P("<b>" + T['boxes_no'] + "</b><br/>" + _box_no(self.cassa), styNormal)
 
         if self.elenco_inv_tip_rep == None:
-            elenco_inv_tip_rep = Paragraph("<b>" + T['boxes_inv'] + "</b><br/>", styNormal)
+            elenco_inv_tip_rep = P("<b>" + T['boxes_inv'] + "</b><br/>", styNormal)
         else:
-            elenco_inv_tip_rep = Paragraph("<b>" + T['boxes_inv'] + "</b><br/>" + _esc(self.elenco_inv_tip_rep),
+            elenco_inv_tip_rep = P("<b>" + T['boxes_inv'] + "</b><br/>" + _esc(self.elenco_inv_tip_rep),
                                            styNormal)
 
         if self.elenco_us == None:
-            elenco_us = Paragraph("<b>" + T['boxes_su'] + "</b><br/>", styNormal)
+            elenco_us = P("<b>" + T['boxes_su'] + "</b><br/>", styNormal)
         else:
-            elenco_us = Paragraph("<b>" + T['boxes_su'] + "</b><br/>" + _esc(self.elenco_us), styNormal)
+            elenco_us = P("<b>" + T['boxes_su'] + "</b><br/>" + _esc(self.elenco_us), styNormal)
 
-        luogo_conservazione = Paragraph("<b>" + T['place'] + "</b><br/>" + _esc(self.luogo_conservazione), styNormal)
+        luogo_conservazione = P("<b>" + T['place'] + "</b><br/>" + _esc(self.luogo_conservazione), styNormal)
 
         data = [num_cassa,
                 elenco_inv_tip_rep,
@@ -2084,8 +2167,14 @@ class FINDS_index_pdf_sheet(object):
     def getTable_pl(self):
         return self._getTable_lang('pl')
 
+    def getTable_ar(self):
+        return self._getTable_lang('ar')
+
     def _getTable_lang(self, lang):
+        lang = label_lang(lang)
         T = FINDS_LABELS[lang]
+        P = paragraph_for(lang)
+        V = _val_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -2097,63 +2186,63 @@ class FINDS_index_pdf_sheet(object):
         # Style for wordwrap on photo_id and drawing_id
         styWrap = ParagraphStyle('wrap', parent=styNormal, wordWrap='CJK', fontSize=5)
 
-        num_inventario = Paragraph("<b>" + T['list_inv'] + "</b><br/>" + str(self.num_inventario), styNormal)
+        num_inventario = P("<b>" + T['list_inv'] + "</b><br/>" + V(self.num_inventario), styNormal)
 
         if self.tipo_reperto == None:
-            tipo_reperto = Paragraph("<b>" + T['list_find_type'] + "</b><br/>", styNormal)
+            tipo_reperto = P("<b>" + T['list_find_type'] + "</b><br/>", styNormal)
         else:
-            tipo_reperto = Paragraph("<b>" + T['list_find_type'] + "</b><br/>" + str(self.tipo_reperto), styNormal)
+            tipo_reperto = P("<b>" + T['list_find_type'] + "</b><br/>" + V(self.tipo_reperto), styNormal)
 
         if self.criterio_schedatura == None:
-            classe_materiale = Paragraph("<b>" + T['list_class'] + "</b><br/>", styNormal)
+            classe_materiale = P("<b>" + T['list_class'] + "</b><br/>", styNormal)
         else:
-            classe_materiale = Paragraph("<b>" + T['list_class'] + "</b><br/>" + str(self.criterio_schedatura), styNormal)
+            classe_materiale = P("<b>" + T['list_class'] + "</b><br/>" + V(self.criterio_schedatura), styNormal)
 
         if self.definizione == None:
-            definizione = Paragraph("<b>" + T['definition'] + "</b><br/>", styNormal)
+            definizione = P("<b>" + T['definition'] + "</b><br/>", styNormal)
         else:
-            definizione = Paragraph("<b>" + T['definition'] + "</b><br/>" + str(self.definizione), styNormal)
+            definizione = P("<b>" + T['definition'] + "</b><br/>" + V(self.definizione), styNormal)
 
         if str(self.area) == "None":
-            area = Paragraph("<b>" + T['list_area'] + "</b><br/>", styNormal)
+            area = P("<b>" + T['list_area'] + "</b><br/>", styNormal)
         else:
-            area = Paragraph("<b>" + T['list_area'] + "</b><br/>" + str(self.area), styNormal)
+            area = P("<b>" + T['list_area'] + "</b><br/>" + V(self.area), styNormal)
 
         if str(self.us) == "None":
-            us = Paragraph("<b>" + T['su'] + "</b><br/>", styNormal)
+            us = P("<b>" + T['su'] + "</b><br/>", styNormal)
         else:
-            us = Paragraph("<b>" + T['su'] + "</b><br/>" + str(self.us), styNormal)
+            us = P("<b>" + T['su'] + "</b><br/>" + V(self.us), styNormal)
 
         if self.lavato == None:
-            lavato = Paragraph("<b>" + T['list_washed'] + "</b><br/>", styNormal)
+            lavato = P("<b>" + T['list_washed'] + "</b><br/>", styNormal)
         else:
-            lavato = Paragraph("<b>" + T['list_washed'] + "</b><br/>" + str(self.lavato), styNormal)
+            lavato = P("<b>" + T['list_washed'] + "</b><br/>" + V(self.lavato), styNormal)
 
         if self.repertato == None:
-            repertato = Paragraph("<b>" + T['list_inventoried'] + "</b><br/>", styNormal)
+            repertato = P("<b>" + T['list_inventoried'] + "</b><br/>", styNormal)
         else:
-            repertato = Paragraph("<b>" + T['list_inventoried'] + "</b><br/>" + str(self.repertato), styNormal)
+            repertato = P("<b>" + T['list_inventoried'] + "</b><br/>" + V(self.repertato), styNormal)
 
         if self.diagnostico == None:
-            diagnostico = Paragraph("<b>" + T['list_diagnostic'] + "</b><br/>", styNormal)
+            diagnostico = P("<b>" + T['list_diagnostic'] + "</b><br/>", styNormal)
         else:
-            diagnostico = Paragraph("<b>" + T['list_diagnostic'] + "</b><br/>" + str(self.diagnostico), styNormal)
+            diagnostico = P("<b>" + T['list_diagnostic'] + "</b><br/>" + V(self.diagnostico), styNormal)
 
         if str(self.numero_cassa) == "None":
-            nr_cassa = Paragraph("<b>" + T['list_box'] + "</b><br/>", styNormal)
+            nr_cassa = P("<b>" + T['list_box'] + "</b><br/>", styNormal)
         else:
-            nr_cassa = Paragraph("<b>" + T['list_box'] + "</b><br/>" + str(self.numero_cassa), styNormal)
+            nr_cassa = P("<b>" + T['list_box'] + "</b><br/>" + V(self.numero_cassa), styNormal)
 
         if str(self.n_reperto) == "None":
-            n_reperto = Paragraph("<b>" + T['list_find_no'] + "</b><br/>", styNormal)
+            n_reperto = P("<b>" + T['list_find_no'] + "</b><br/>", styNormal)
         else:
-            n_reperto = Paragraph("<b>" + T['list_find_no'] + "</b><br/>" + str(self.n_reperto), styNormal)
+            n_reperto = P("<b>" + T['list_find_no'] + "</b><br/>" + V(self.n_reperto), styNormal)
 
         # Photo ID and Drawing ID with wordwrap
-        photo_id_text = str(self.photo_id).replace('; ', '<br/>') if self.photo_id else ''
-        drawing_id_text = str(self.drawing_id).replace('; ', '<br/>') if self.drawing_id else ''
-        photo_id = Paragraph("<b>" + T['photo_id'] + "</b><br/>" + photo_id_text, styWrap)
-        drawing_id = Paragraph("<b>" + T['drawing_id'] + "</b><br/>" + drawing_id_text, styWrap)
+        photo_id_text = V(self.photo_id).replace('; ', '<br/>') if self.photo_id else ''
+        drawing_id_text = V(self.drawing_id).replace('; ', '<br/>') if self.drawing_id else ''
+        photo_id = P("<b>" + T['photo_id'] + "</b><br/>" + photo_id_text, styWrap)
+        drawing_id = P("<b>" + T['drawing_id'] + "</b><br/>" + drawing_id_text, styWrap)
 
         data = [num_inventario,
                 tipo_reperto,
@@ -2261,8 +2350,14 @@ class FOTO_index_pdf_sheet(object):
     def getTable_pl(self):
         return self._getTable_lang('pl')
 
+    def getTable_ar(self):
+        return self._getTable_lang('ar')
+
     def _getTable_lang(self, lang):
+        lang = label_lang(lang)
         T = FINDS_LABELS[lang]
+        P = paragraph_for(lang)
+        V = _val_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -2274,22 +2369,22 @@ class FOTO_index_pdf_sheet(object):
         # Style for wordwrap on photo_id and drawing_id
         styWrap = ParagraphStyle('wrap', parent=styNormal, wordWrap='CJK', fontSize=5)
 
-        n_reperto = Paragraph("<b>" + T['foto_find_no'] + "</b><br/>" + str(self.n_reperto), styNormal)
-        us = Paragraph("<b>" + T['su'] + "</b><br/>" + str(self.us), styNormal)
-        definizione = Paragraph("<b>" + T['foto_type'] + "</b><br/>" + str(self.definizione), styNormal)
-        datazione_reperto = Paragraph("<b>" + T['foto_dating'] + "</b><br/>" + str(self.datazione_reperto), styNormal)
-        stato_conservazione = Paragraph("<b>" + T['foto_preservation'] + "</b><br/>"+ str(self.stato_conservazione), styNormal)
+        n_reperto = P("<b>" + T['foto_find_no'] + "</b><br/>" + V(self.n_reperto), styNormal)
+        us = P("<b>" + T['su'] + "</b><br/>" + V(self.us), styNormal)
+        definizione = P("<b>" + T['foto_type'] + "</b><br/>" + V(self.definizione), styNormal)
+        datazione_reperto = P("<b>" + T['foto_dating'] + "</b><br/>" + V(self.datazione_reperto), styNormal)
+        stato_conservazione = P("<b>" + T['foto_preservation'] + "</b><br/>"+ V(self.stato_conservazione), styNormal)
         if self.tipo_contenitore=='None':
-            tipo_contenitore = Paragraph("<b>" + T['foto_container_type'] + "</b><br/>", styNormal)
+            tipo_contenitore = P("<b>" + T['foto_container_type'] + "</b><br/>", styNormal)
         else:
-            tipo_contenitore = Paragraph("<b>" + T['foto_container_type'] + "</b><br/>"+ str(self.tipo_contenitore), styNormal)
-        nr_cassa = Paragraph("<b>" + T['foto_container_no'] + "</b><br/>"+ str(self.nr_cassa), styNormal)
+            tipo_contenitore = P("<b>" + T['foto_container_type'] + "</b><br/>"+ V(self.tipo_contenitore), styNormal)
+        nr_cassa = P("<b>" + T['foto_container_no'] + "</b><br/>"+ V(self.nr_cassa), styNormal)
 
         # Photo ID and Drawing ID with wordwrap
-        photo_id_text = str(self.photo_id).replace('; ', '<br/>') if self.photo_id else ''
-        drawing_id_text = str(self.drawing_id).replace('; ', '<br/>') if self.drawing_id else ''
-        photo_id = Paragraph("<b>" + T['photo_id'] + "</b><br/>" + photo_id_text, styWrap)
-        drawing_id = Paragraph("<b>" + T['drawing_id'] + "</b><br/>" + drawing_id_text, styWrap)
+        photo_id_text = V(self.photo_id).replace('; ', '<br/>') if self.photo_id else ''
+        drawing_id_text = V(self.drawing_id).replace('; ', '<br/>') if self.drawing_id else ''
+        photo_id = P("<b>" + T['photo_id'] + "</b><br/>" + photo_id_text, styWrap)
+        drawing_id = P("<b>" + T['drawing_id'] + "</b><br/>" + drawing_id_text, styWrap)
 
         try:
             if bool(self.thumbnail):
@@ -2299,9 +2394,9 @@ class FOTO_index_pdf_sheet(object):
                 th.hAlign = "CENTER"
                 foto = th
             else:
-                foto = Paragraph("<b>" + T['img'] + "</b><br/>" + T['not_in_db'], styNormal)
+                foto = P("<b>" + T['img'] + "</b><br/>" + T['not_in_db'], styNormal)
         except:
-            foto = Paragraph("<b>" + T['img'] + "</b><br/>" + T['foto_thumb_missing'], styNormal)
+            foto = P("<b>" + T['img'] + "</b><br/>" + T['foto_thumb_missing'], styNormal)
         data = [
                 n_reperto,
                 foto,
@@ -2450,8 +2545,14 @@ class FOTO_index_pdf_sheet_2(object):
     def getTable_pl(self):
         return self._getTable_lang('pl')
 
+    def getTable_ar(self):
+        return self._getTable_lang('ar')
+
     def _getTable_lang(self, lang):
+        lang = label_lang(lang)
         T = FINDS_LABELS[lang]
+        P = paragraph_for(lang)
+        V = _val_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -2463,24 +2564,24 @@ class FOTO_index_pdf_sheet_2(object):
         # Style for wordwrap on photo_id and drawing_id
         styWrap = ParagraphStyle('wrap', parent=styNormal, wordWrap='CJK', fontSize=5)
 
-        numero_inventario = Paragraph("<b>" + T['foto2_inv'] + "</b><br/>" + str(self.numero_inventario), styNormal)
-        us = Paragraph("<b>" + T['su'] + "</b><br/>" + str(self.us), styNormal)
-        tipo_reperto = Paragraph("<b>" + T['foto_type'] + "</b><br/>" + str(self.tipo_reperto), styNormal)
-        repertato = Paragraph("<b>" + T['foto2_inventoried'] + "</b><br/>" + str(self.repertato), styNormal)
+        numero_inventario = P("<b>" + T['foto2_inv'] + "</b><br/>" + V(self.numero_inventario), styNormal)
+        us = P("<b>" + T['su'] + "</b><br/>" + V(self.us), styNormal)
+        tipo_reperto = P("<b>" + T['foto_type'] + "</b><br/>" + V(self.tipo_reperto), styNormal)
+        repertato = P("<b>" + T['foto2_inventoried'] + "</b><br/>" + V(self.repertato), styNormal)
         if self.repertato == 'No':
-            n_reperto = Paragraph("<b>" + T['list_find_no'] + "</b><br/>", styNormal)
+            n_reperto = P("<b>" + T['list_find_no'] + "</b><br/>", styNormal)
         else:
-            n_reperto = Paragraph("<b>" + T['list_find_no'] + "</b><br/>" + str(self.n_reperto), styNormal)
-        tipo_contenitore = Paragraph("<b>" + T['foto_container_type'] + "</b><br/>" + str(self.tipo_contenitore), styNormal)
-        nr_cassa = Paragraph("<b>" + T['foto2_container_no'] + "</b><br/>" + str(self.nr_cassa), styNormal)
-        luogo_conservazione = Paragraph("<b>" + T['foto2_place'] + "</b><br/>" + str(self.luogo_conservazione), styNormal)
-        years = Paragraph("<b>" + T['year'] + "</b><br/>" + str(self.years), styNormal)
+            n_reperto = P("<b>" + T['list_find_no'] + "</b><br/>" + V(self.n_reperto), styNormal)
+        tipo_contenitore = P("<b>" + T['foto_container_type'] + "</b><br/>" + V(self.tipo_contenitore), styNormal)
+        nr_cassa = P("<b>" + T['foto2_container_no'] + "</b><br/>" + V(self.nr_cassa), styNormal)
+        luogo_conservazione = P("<b>" + T['foto2_place'] + "</b><br/>" + V(self.luogo_conservazione), styNormal)
+        years = P("<b>" + T['year'] + "</b><br/>" + V(self.years), styNormal)
 
         # Photo ID and Drawing ID with wordwrap
-        photo_id_text = str(self.photo_id).replace('; ', '<br/>') if self.photo_id else ''
-        drawing_id_text = str(self.drawing_id).replace('; ', '<br/>') if self.drawing_id else ''
-        photo_id = Paragraph("<b>" + T['photo_id'] + "</b><br/>" + photo_id_text, styWrap)
-        drawing_id = Paragraph("<b>" + T['drawing_id'] + "</b><br/>" + drawing_id_text, styWrap)
+        photo_id_text = V(self.photo_id).replace('; ', '<br/>') if self.photo_id else ''
+        drawing_id_text = V(self.drawing_id).replace('; ', '<br/>') if self.drawing_id else ''
+        photo_id = P("<b>" + T['photo_id'] + "</b><br/>" + photo_id_text, styWrap)
+        drawing_id = P("<b>" + T['drawing_id'] + "</b><br/>" + drawing_id_text, styWrap)
 
         data = [
                 numero_inventario,
@@ -2630,8 +2731,13 @@ class generate_reperti_pdf(object):
     def build_index_Foto_pl(self, records, sito):
         self._build_index_Foto_lang(records, sito, 'pl')
 
+    def build_index_Foto_ar(self, records, sito):
+        self._build_index_Foto_lang(records, sito, 'ar')
+
     def _build_index_Foto_lang(self, records, sito, lang):
+        lang = label_lang(lang)
         T = FINDS_LABELS[lang]
+        P = paragraph_for(lang)
         home = os.environ['PYARCHINIT_HOME']
 
         conn = Connection()
@@ -2646,7 +2752,7 @@ class generate_reperti_pdf(object):
         logo = Image(logo_path)
         logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
         logo.drawWidth = 1.5 * inch
-        logo.hAlign = "LEFT"
+        logo.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
         # logo_2 = Image(logo_path2)
         # logo_2.drawHeight = 1.5 * inch * logo_2.drawHeight / logo_2.drawWidth
         # logo_2.drawWidth = 1.5 * inch
@@ -2657,6 +2763,8 @@ class generate_reperti_pdf(object):
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
+        if is_arabic(lang):
+            sito = _esc(sito)
 
         data = self.datestrfdate()
 
@@ -2664,8 +2772,7 @@ class generate_reperti_pdf(object):
         #lst2=[]
         lst.append(logo)
         #lst2.append(logo_2)
-        lst.append(
-            Paragraph(T['foto_title'] % (sito, data), styH1))
+        lst.append(P(T['foto_title'] % (sito, data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2675,9 +2782,11 @@ class generate_reperti_pdf(object):
         styles = exp_index.makeStyles()
         # Updated colWidths to include photo_id and drawing_id columns
         colWidths = [60, 80, 40, 60, 60, 60, 60, 50, 80, 80]
+        if is_arabic(lang):            # the first column on the right
+            table_data, colWidths = mirror_rows(table_data, colWidths)
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         lst.append(table_data_formatted)
         lst.append(Spacer(0, 2))
@@ -2824,8 +2933,13 @@ class generate_reperti_pdf(object):
     def build_index_Foto_2_pl(self, records, sito):
         self._build_index_Foto_2_lang(records, sito, 'pl')
 
+    def build_index_Foto_2_ar(self, records, sito):
+        self._build_index_Foto_2_lang(records, sito, 'ar')
+
     def _build_index_Foto_2_lang(self, records, sito, lang):
+        lang = label_lang(lang)
         T = FINDS_LABELS[lang]
+        P = paragraph_for(lang)
         home = os.environ['PYARCHINIT_HOME']
 
         conn = Connection()
@@ -2840,7 +2954,7 @@ class generate_reperti_pdf(object):
         logo = Image(logo_path)
         logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
         logo.drawWidth = 1.5 * inch
-        logo.hAlign = "LEFT"
+        logo.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
         
         # logo_2 = Image(logo_path2)
         # logo_2.drawHeight = 1.5 * inch * logo_2.drawHeight / logo_2.drawWidth
@@ -2852,6 +2966,8 @@ class generate_reperti_pdf(object):
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
+        if is_arabic(lang):
+            sito = _esc(sito)
 
         data = self.datestrfdate()
 
@@ -2859,8 +2975,7 @@ class generate_reperti_pdf(object):
         #lst2=[]
         lst.append(logo)
         #lst2.append(logo_2)
-        lst.append(
-            Paragraph(T['foto2_title'] % (sito, data), styH1))
+        lst.append(P(T['foto2_title'] % (sito, data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -2870,9 +2985,12 @@ class generate_reperti_pdf(object):
         styles = exp_index.makeStyles()
         # Updated colWidths to include photo_id and drawing_id columns (11 total)
         colWidths = [40, 35, 60, 35, 40, 50, 45, 70, 35, 80, 80]
+        if is_arabic(lang):            # Arabic labels are wider; the first column on the right
+            colWidths = [45, 50, 60, 45, 45, 55, 50, 70, 40, 70, 70]
+            table_data, colWidths = mirror_rows(table_data, colWidths)
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         lst.append(table_data_formatted)
         lst.append(Spacer(0, 2))
@@ -3175,8 +3293,13 @@ class generate_reperti_pdf(object):
     def build_index_Finds_pl(self, records, sito):
         self._build_index_Finds_lang(records, sito, 'pl')
 
+    def build_index_Finds_ar(self, records, sito):
+        self._build_index_Finds_lang(records, sito, 'ar')
+
     def _build_index_Finds_lang(self, records, sito, lang):
+        lang = label_lang(lang)
         T = FINDS_LABELS[lang]
+        P = paragraph_for(lang)
         home = os.environ['PYARCHINIT_HOME']
 
         conn = Connection()
@@ -3190,19 +3313,21 @@ class generate_reperti_pdf(object):
         logo = Image(logo_path)
         logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
         logo.drawWidth = 1.5 * inch
-        logo.hAlign = "LEFT"
+        logo.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
+        if is_arabic(lang):
+            sito = _esc(sito)
 
         data = self.datestrfdate()
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph(T['list_title'] % (sito, data), styH1))
+        lst.append(P(T['list_title'] % (sito, data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -3212,9 +3337,12 @@ class generate_reperti_pdf(object):
         styles = exp_index.makeStyles()
         # Updated colWidths to include n_reperto, photo_id and drawing_id columns (13 total)
         colWidths = [50, 70, 70, 70, 30, 30, 30, 30, 30, 40, 40, 80, 80]
+        if is_arabic(lang):            # Arabic labels are wider; the first column on the right
+            colWidths = [50, 70, 70, 70, 42, 42, 42, 42, 42, 46, 46, 70, 70]
+            table_data, colWidths = mirror_rows(table_data, colWidths)
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         lst.append(table_data_formatted)
         lst.append(Spacer(0, 0))
@@ -3344,8 +3472,13 @@ class generate_reperti_pdf(object):
     def build_index_Casse_pl(self, records, sito):
         self._build_index_Casse_lang(records, sito, 'pl')
 
+    def build_index_Casse_ar(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'ar')
+
     def _build_index_Casse_lang(self, records, sito, lang):
+        lang = label_lang(lang)
         T = FINDS_LABELS[lang]
+        P = paragraph_for(lang)
         home = os.environ['PYARCHINIT_HOME']
 
         conn = Connection()
@@ -3359,7 +3492,7 @@ class generate_reperti_pdf(object):
         logo = Image(logo_path)
         logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
         logo.drawWidth = 1.5 * inch
-        logo.hAlign = "LEFT"
+        logo.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
@@ -3368,7 +3501,7 @@ class generate_reperti_pdf(object):
 
         data = self.datestrfdate()
         lst = [logo]
-        lst.append(Paragraph(T['boxes_title'] % (_esc(sito), data), styH1))
+        lst.append(P(T['boxes_title'] % (_esc(sito), data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -3377,9 +3510,11 @@ class generate_reperti_pdf(object):
 
         styles = exp_index.makeStyles()
         colWidths = _BOXES_COL_WIDTHS
+        if is_arabic(lang):            # the first column on the right
+            table_data, colWidths = mirror_rows(table_data, colWidths)
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         # table_data_formatted.setStyle(styles)
 
@@ -3408,6 +3543,7 @@ class generate_reperti_pdf(object):
         'pt': 'Etiquetas_caixas_materiais.pdf',
         'el': 'Box_labels_finds_el.pdf',
         'pl': 'Etykiety_skrzynek_zabytkow.pdf',
+        'ar': 'Mulsaqat_Sanadiq_al_Mawad.pdf',
     }
 
     def build_box_labels_Finds(self, records, sito, lang='it'):
@@ -3416,7 +3552,7 @@ class generate_reperti_pdf(object):
             single_finds_sheet = Box_labels_Finds_pdf_sheet(records[i], sito)
             elements.append(single_finds_sheet._render_label(lang=lang))
             elements.append(PageBreak())
-        name = self.BOX_LABEL_FILES.get(lang, self.BOX_LABEL_FILES['en'])
+        name = self.BOX_LABEL_FILES.get(label_lang(lang), self.BOX_LABEL_FILES['en'])
         filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f, pagesize=(21 * cm, 29.7 * cm), showBoundary=0.0, topMargin=20, bottomMargin=20,
@@ -3429,3 +3565,6 @@ class generate_reperti_pdf(object):
 
     def build_box_labels_Finds_en(self, records, sito):
         self.build_box_labels_Finds(records, sito, 'en')
+
+    def build_box_labels_Finds_ar(self, records, sito):
+        self.build_box_labels_Finds(records, sito, 'ar')

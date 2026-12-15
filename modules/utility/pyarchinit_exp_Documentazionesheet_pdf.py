@@ -71,9 +71,19 @@ DOC_LABELS = {
         'index_title': '<b>WYKAZ DOKUMENTACJI</b><br/><b>Stanowisko: %s,  Data: %s</b>',
         'file_sheet': 'Karta_dokumentacji.pdf', 'file_index': 'Wykaz_dokumentacji.pdf',
     },
+    # Arabic (15 Dec 2026): right to left in DejaVu Sans; English when
+    # Arabic cannot be drawn (label_lang).
+    'ar': {
+        'sheet_title': 'بطاقة التوثيق', 'site': 'الموقع', 'name': 'اسم التوثيق',
+        'date': 'التاريخ', 'type_long': 'نوع التوثيق', 'type': 'النوع', 'source': 'المصدر',
+        'scale': 'المقياس', 'drawer': 'الرسام', 'note': 'ملاحظات',
+        'index_title': '<b>قائمة التوثيق</b><br/><b>الموقع: %s، التاريخ: %s</b>',
+        'file_sheet': 'Bitaqat_al_Tawthiq.pdf', 'file_index': 'Qaimat_al_Tawthiq.pdf',
+    },
 }
 from .pyarchinit_OS_utility import *
 from xml.sax.saxutils import escape as _xml_escape
+from .pdf_arabic_paragraph import is_arabic, label_lang, mirror_rows, paragraph_for
 
 
 def _esc(value):
@@ -290,8 +300,13 @@ class single_Documentazione_pdf_sheet:
     def create_sheet_pl(self):
         return self._create_sheet_lang('pl')
 
+    def create_sheet_ar(self):
+        return self._create_sheet_lang('ar')
+
     def _create_sheet_lang(self, lang):
+        lang = label_lang(lang)
         T = DOC_LABELS[lang]
+        P = paragraph_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -309,7 +324,7 @@ class single_Documentazione_pdf_sheet:
         # format labels
 
         # 0 row
-        intestazione = Paragraph("<b>" + T['sheet_title'] + "<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
+        intestazione = P("<b>" + T['sheet_title'] + "<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
 
         home = os.environ['PYARCHINIT_HOME']
 
@@ -329,20 +344,20 @@ class single_Documentazione_pdf_sheet:
         logo.drawWidth = 1.5 * inch
 
         # 1 row
-        sito = Paragraph("<b>" + T['site'] + "</b><br/>" + _esc(self.sito), styNormal)
-        nome_doc = Paragraph("<b>" + T['name'] + "</b><br/>" + _esc(self.nome_doc), styNormal)
-        data = Paragraph("<b>" + T['date'] + "</b><br/>" + _esc(self.data), styNormal)
+        sito = P("<b>" + T['site'] + "</b><br/>" + _esc(self.sito), styNormal)
+        nome_doc = P("<b>" + T['name'] + "</b><br/>" + _esc(self.nome_doc), styNormal)
+        data = P("<b>" + T['date'] + "</b><br/>" + _esc(self.data), styNormal)
 
         # 2 row
-        tipo_documentazione = Paragraph("<b>" + T['type_long'] + "</b><br/>" + _esc(self.tipo_documentazione), styNormal)
-        sorgente = Paragraph("<b>" + T['source'] + "</b><br/>" + _esc(self.sorgente), styNormal)
-        scala = Paragraph("<b>" + T['scale'] + "</b><br/>" + _esc(self.scala), styNormal)
+        tipo_documentazione = P("<b>" + T['type_long'] + "</b><br/>" + _esc(self.tipo_documentazione), styNormal)
+        sorgente = P("<b>" + T['source'] + "</b><br/>" + _esc(self.sorgente), styNormal)
+        scala = P("<b>" + T['scale'] + "</b><br/>" + _esc(self.scala), styNormal)
 
         # 4 row
-        disegnatore = Paragraph("<b>" + T['drawer'] + "</b><br/>" + _esc(self.disegnatore), styNormal)
+        disegnatore = P("<b>" + T['drawer'] + "</b><br/>" + _esc(self.disegnatore), styNormal)
 
         # 4 row
-        note = Paragraph("<b>" + T['note'] + "</b><br/>" + _esc(self.note), styDescrizione)
+        note = P("<b>" + T['note'] + "</b><br/>" + _esc(self.note), styDescrizione)
         #       nr_cassa = Paragraph("<b>N° Cassa</b><br/>" + unicode(self.nr_cassa), styNormal)
 
         # schema
@@ -635,8 +650,13 @@ class Documentazione_index_pdf_sheet:
     def getTable_pl(self):
         return self._getTable_lang('pl')
 
+    def getTable_ar(self):
+        return self._getTable_lang('ar')
+
     def _getTable_lang(self, lang):
+        lang = label_lang(lang)
         T = DOC_LABELS[lang]
+        P = paragraph_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -651,39 +671,39 @@ class Documentazione_index_pdf_sheet:
 
 
         if self.tipo_documentazione == "":
-            tipo_documentazione = Paragraph("<b>" + T['type'] + "</b><br/>", styNormal)
+            tipo_documentazione = P("<b>" + T['type'] + "</b><br/>", styNormal)
         else:
-            tipo_documentazione = Paragraph("<b>" + T['type'] + "</b><br/>" + _esc(self.tipo_documentazione), styNormal)
+            tipo_documentazione = P("<b>" + T['type'] + "</b><br/>" + _esc(self.tipo_documentazione), styNormal)
 
         if self.nome_doc == "":
-            nome_doc = Paragraph("<b>" + T['name'] + "</b><br/>", styNormal)
+            nome_doc = P("<b>" + T['name'] + "</b><br/>", styNormal)
         else:
-            nome_doc = Paragraph("<b>" + T['name'] + "</b><br/>" + _esc(self.nome_doc), styNormal)
+            nome_doc = P("<b>" + T['name'] + "</b><br/>" + _esc(self.nome_doc), styNormal)
 
         if self.scala == "":
-            scala = Paragraph("<b>" + T['scale'] + "</b><br/>", styNormal)
+            scala = P("<b>" + T['scale'] + "</b><br/>", styNormal)
         else:
-            scala = Paragraph("<b>" + T['scale'] + "</b><br/>" + _esc(self.scala), styNormal)
+            scala = P("<b>" + T['scale'] + "</b><br/>" + _esc(self.scala), styNormal)
 
         if self.sorgente == "":
-            sorgente = Paragraph("<b>" + T['source'] + "</b><br/>", styNormal)
+            sorgente = P("<b>" + T['source'] + "</b><br/>", styNormal)
         else:
-            sorgente = Paragraph("<b>" + T['source'] + "</b><br/>" + _esc(self.sorgente), styNormal)
+            sorgente = P("<b>" + T['source'] + "</b><br/>" + _esc(self.sorgente), styNormal)
 
         if self.data == "":
-            data = Paragraph("<b>" + T['date'] + "</b><br/>", styNormal)
+            data = P("<b>" + T['date'] + "</b><br/>", styNormal)
         else:
-            data = Paragraph("<b>" + T['date'] + "</b><br/>" + _esc(self.data), styNormal)
+            data = P("<b>" + T['date'] + "</b><br/>" + _esc(self.data), styNormal)
 
         if self.disegnatore == "":
-            disegnatore = Paragraph("<b>" + T['drawer'] + "</b><br/>", styNormal)
+            disegnatore = P("<b>" + T['drawer'] + "</b><br/>", styNormal)
         else:
-            disegnatore = Paragraph("<b>" + T['drawer'] + "</b><br/>" + _esc(self.disegnatore), styNormal)
+            disegnatore = P("<b>" + T['drawer'] + "</b><br/>" + _esc(self.disegnatore), styNormal)
 
         if self.us == "":
-            us = Paragraph("<b>" + T['note'] + "</b><br/>", styNormal)
+            us = P("<b>" + T['note'] + "</b><br/>", styNormal)
         else:
-            us = Paragraph("<b>" + T['note'] + "</b><br/>" + _esc(self.us), styNormal)
+            us = P("<b>" + T['note'] + "</b><br/>" + _esc(self.us), styNormal)
 
         data = [tipo_documentazione,
                 nome_doc,
@@ -731,7 +751,11 @@ class generate_documentazione_pdf:
     def build_Documentazione_sheets_pl(self, records):
         self._build_Documentazione_sheets_lang(records, 'pl', lambda sheet: sheet.create_sheet_pl())
 
+    def build_Documentazione_sheets_ar(self, records):
+        self._build_Documentazione_sheets_lang(records, 'ar', lambda sheet: sheet.create_sheet_ar())
+
     def _build_Documentazione_sheets_lang(self, records, lang, make_sheet):
+        lang = label_lang(lang)
         T = DOC_LABELS[lang]
         elements = []
         for i in range(len(records)):
@@ -801,8 +825,13 @@ class generate_documentazione_pdf:
     def build_index_Documentazione_pl(self, records, sito):
         self._build_index_Documentazione_lang(records, sito, 'pl', lambda row: row.getTable_pl())
 
+    def build_index_Documentazione_ar(self, records, sito):
+        self._build_index_Documentazione_lang(records, sito, 'ar', lambda row: row.getTable_ar())
+
     def _build_index_Documentazione_lang(self, records, sito, lang, make_row):
+        lang = label_lang(lang)
         T = DOC_LABELS[lang]
+        P = paragraph_for(lang)
         home = os.environ['PYARCHINIT_HOME']
 
         conn = Connection()
@@ -817,19 +846,21 @@ class generate_documentazione_pdf:
         logo = Image(logo_path)
         logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
         logo.drawWidth = 1.5 * inch
-        logo.hAlign = "LEFT"
+        logo.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
+        if is_arabic(lang):
+            sito = _esc(sito)
 
         data = self.datestrfdate()
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph(T['index_title'] % (sito, data), styH1))
+        lst.append(P(T['index_title'] % (sito, data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -838,9 +869,11 @@ class generate_documentazione_pdf:
 
         styles = exp_index.makeStyles()
         colWidths = [100, 100, 60, 60, 60, 150]
+        if is_arabic(lang):            # the first column on the right
+            table_data, colWidths = mirror_rows(table_data, colWidths)
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         lst.append(table_data_formatted)
         # lst.append(Spacer(0,2))

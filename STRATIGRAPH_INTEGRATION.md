@@ -798,6 +798,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-12-14 | — | 5.25.0-alpha: polacco (`pl_PL`) undicesima lingua — interfaccia, finestre StratiGraph, sigle JS/JSM e rapporti polacchi (innestati in s3dgraphy finché upstream non li ha, compreso il ritorno dalla stanza in polacco), esportazioni PDF, guida in 38 capitoli. |
 | 2026-12-14 | — | 5.25.1-alpha: tutte le schede PDF e gli elenchi in 11 lingue — numero di pagina nella lingua, elenchi tombe/US/foto/casse non più solo italiani, errori di US, Individui, Lapidei, Reperti, TMA ed Esporta PDF corretti, lettere polacche con Cambria. |
 | 2026-12-15 | — | 5.25.2-alpha: etichette polacche in tutte le schede PDF ed elenchi (US, foto, Individui, Periodizzazione, Campioni, Documentazione, Lapidei, Reperti, analisi UT); testi con «<»/«&» protetti, esportazione US parziale segnalata, scheda reperti con righe che crescono, elenchi casse, Documentazione in/de con etichette proprie. |
+| 2026-12-15 | — | 5.25.3-alpha: arabo vero in tutte le schede PDF ed elenchi (arabic-reshaper + python-bidi, font DejaVu Sans, elenchi da destra a sinistra); senza librerie si torna all'inglese. Elenco UT con valori interi, scheda UT con data e numero di pagina nella lingua, elenco TMA senza `LayoutError`. |
 
 ---
 

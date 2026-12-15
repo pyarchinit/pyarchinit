@@ -25,6 +25,7 @@ from datetime import date
 from html import escape
 
 from .pdf_page_label import page_label
+from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT_BOLD
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -53,6 +54,23 @@ def _esc(value):
     lost its «<limo>» and an unbalanced «a<b» made the whole PDF fail
     (15 Dec 2026). Our own ``<b>…</b><br/>`` labels stay outside."""
     return '' if value is None else escape(str(value), quote=False)
+
+
+def _label_lang(lang):
+    """'ar' only when Arabic can be drawn (libraries + font), else 'en'
+    as before 15 Dec 2026."""
+    lang = str(lang or 'en')[:2].lower()
+    return 'en' if lang == 'ar' and not arabic_ready() else lang
+
+
+def _ar_cell(label, value, style, width):
+    """Arabic «<b>label</b><br/>value» cell: label (bold) and value are
+    broken into lines of the cell's text *width* before they are put in
+    visual order, so they read top to bottom; ``ar_text`` escapes."""
+    value = '' if value is None or str(value) == 'None' else value
+    size = style.fontSize
+    return Paragraph('<b>%s</b><br/>%s' % (ar_text(label, width=width, size=size, font=AR_FONT_BOLD),
+                                           ar_text(value, width=width, size=size)), style)
 
 
 class NumberedCanvas_Periodizzazioneindex(canvas.Canvas):
@@ -243,6 +261,22 @@ class Periodizzazione_index_pdf_sheet(object):
                 cell("Chronologia początkowa", self.cron_iniziale),
                 cell("Chronologia końcowa", self.cron_finale),
                 cell("Datowanie rozszerzone", self.datazione_estesa)]
+
+    #: Arabic list columns (labels of SHEET_LABELS['ar']), widths of the
+    #: English list; the row is right to left
+    COL_WIDTHS = [60, 60, 150, 150, 300]
+
+    def getTable_ar(self):
+        """Columns of the Arabic list (15 Dec 2026), right to left: the
+        period is the last cell. English without Arabic support."""
+        if not arabic_ready():
+            return self.getTable_en()
+        L = single_Periodizzazione_pdf_sheet.SHEET_LABELS['ar']
+        style = ar_style(ParagraphStyle('per_index_ar', fontName='Cambria', fontSize=7,
+                                        spaceBefore=20, spaceAfter=20))
+        values = (self.periodo, self.fase, self.cron_iniziale, self.cron_finale, self.datazione_estesa)
+        keys = ("period", "phase", "start", "final", "extended")
+        return [_ar_cell(L[k], v, style, w - 12) for k, v, w in zip(keys, values, self.COL_WIDTHS)][::-1]
     def makeStyles(self):
         styles = TableStyle([('GRID', (0, 0), (-1, -1), 0.0, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')
                              ])  # finale
@@ -477,13 +511,25 @@ class single_Periodizzazione_pdf_sheet(object):
                "chronology": "CHRONOLOGIA", "start": "Chronologia początkowa",
                "final": "Chronologia końcowa", "extended": "Datowanie rozszerzone",
                "description": "Opis"},
+        'ar': {"title": "بطاقة التحقيب الزمني", "site": "الموقع", "period": "الفترة", "phase": "المرحلة",
+               "chronology": "التسلسل الزمني", "start": "التسلسل الزمني الأولي",
+               "final": "التسلسل الزمني النهائي", "extended": "التأريخ الموسع",
+               "description": "الوصف"},
     }
 
     def create_sheet_pl(self):
         return self.create_sheet_en('pl')
 
+    def create_sheet_ar(self):
+        """Arabic sheet (15 Dec 2026): the English layout, text right to
+        left in DejaVu Sans. English without Arabic support."""
+        return self.create_sheet_en('ar')
+
     def create_sheet_en(self, lang='en'):
+        lang = _label_lang(lang)
         L = self.SHEET_LABELS[lang]
+        if lang == 'ar':
+            return self._create_sheet_ar(L)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
@@ -583,6 +629,42 @@ class single_Periodizzazione_pdf_sheet(object):
         t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
 
         return t
+    def _create_sheet_ar(self, L):
+        """The English periodization sheet (same grid) with Arabic text."""
+        styNormal = ar_style(ParagraphStyle('per_sheet_ar', fontName='Cambria', fontSize=10, leading=12))
+        home = os.environ['PYARCHINIT_HOME']
+        lo_path_str = Connection().logo_path()['logo']
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
+        logo = Image(lo_path_str if lo_path_str else '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg'))
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+
+        def cell(key, value, width=None):
+            return _ar_cell(L[key], value, styNormal, width)
+
+        intestazione = Paragraph(ar_markup("<b>%s<br/>%s</b>" % (L["title"], self.datestrfdate())), styNormal)
+        cronologia = Paragraph(ar_markup("<b>%s</b>" % L["chronology"]), styNormal)
+        # widths: the 10 columns are 50 pt (6 pt padding each side)
+        cell_schema = [
+            [intestazione, '01', '02', '03', '04', '05', '06', logo, '08', '09'],
+            [cell("site", self.sito, 388), '01', '02', '03', '04', '05', '06', '07',
+             cell("period", self.periodo, 38), cell("phase", self.fase, 38)],
+            [cronologia, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [cell("start", self.cron_iniziale, 88), '01', cell("final", self.cron_finale, 88), '03',
+             cell("extended", self.datazione_estesa, 288), '05', '06', '07', '08', '09'],
+            [cell("description", self.descrizione, 488), '01', '02', '03', '04', '05', '06', '07', '08', '09']]
+        table_style = [
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+            ('SPAN', (0, 0), (6, 0)), ('SPAN', (7, 0), (9, 0)),
+            ('SPAN', (0, 1), (7, 1)), ('SPAN', (8, 1), (8, 1)), ('SPAN', (9, 1), (9, 1)),
+            ('SPAN', (0, 2), (9, 2)),
+            ('SPAN', (0, 3), (1, 3)), ('SPAN', (2, 3), (3, 3)), ('SPAN', (4, 3), (9, 3)),
+            ('SPAN', (0, 4), (9, 4)),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ]
+        return Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
+
+
 class generate_Periodizzazione_pdf(object):
     HOME = os.environ['PYARCHINIT_HOME']
 
@@ -618,13 +700,18 @@ class generate_Periodizzazione_pdf(object):
     def build_Periodizzazione_sheets_pl(self, records):
         return self.build_Periodizzazione_sheets_en(records, 'pl')
 
+    def build_Periodizzazione_sheets_ar(self, records):
+        return self.build_Periodizzazione_sheets_en(records, 'ar')
+
     def build_Periodizzazione_sheets_en(self, records, lang='en'):
+        lang = _label_lang(lang)
         elements = []
         for i in range(len(records)):
             single_periodizzazione_sheet = single_Periodizzazione_pdf_sheet(records[i])
             elements.append(single_periodizzazione_sheet.create_sheet_en(lang))
             elements.append(PageBreak())
-        name = {'en': 'form_Periodization.pdf', 'pl': 'Karta_periodyzacji.pdf'}[lang]
+        name = {'en': 'form_Periodization.pdf', 'pl': 'Karta_periodyzacji.pdf',
+                'ar': 'Periodization_form_ar.pdf'}[lang]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -737,12 +824,19 @@ class generate_Periodizzazione_pdf(object):
         'en': ("<b>LIST PERIODIZATION</b><br/><b>Site: %s,  Date: %s</b>", 'getTable_en', 'list_periodization.pdf'),
         'pl': ("<b>WYKAZ PERIODYZACJI</b><br/><b>Stanowisko: %s, Data: %s</b>", 'getTable_pl',
                'Wykaz_periodyzacji.pdf'),
+        'ar': ("<b>قائمة التحقيب الزمني</b><br/><b>الموقع: %s، التاريخ: %s</b>", 'getTable_ar',
+               'Periodization_list_ar.pdf'),
     }
 
     def build_index_Periodizzazione_pl(self, records, sito):
         return self.build_index_Periodizzazione_en(records, sito, 'pl')
 
+    def build_index_Periodizzazione_ar(self, records, sito):
+        return self.build_index_Periodizzazione_en(records, sito, 'ar')
+
     def build_index_Periodizzazione_en(self, records, sito, lang='en'):
+        lang = _label_lang(lang)
+        arabic = lang == 'ar'
         heading, getter, file_name = self._INDEX_TEXT[lang]
         home = os.environ['PYARCHINIT_HOME']
 
@@ -769,9 +863,14 @@ class generate_Periodizzazione_pdf(object):
 
         data = self.datestrfdate()
 
+        heading = heading % (escape(str(sito), quote=False), data)
+        if arabic:                          # right to left: logo, heading, table on the right
+            logo.hAlign = "RIGHT"
+            styH1 = ar_style(styH1)
+            heading = ar_markup(heading)
         lst = []
         lst.append(logo)
-        lst.append(Paragraph(heading % (escape(str(sito), quote=False), data), styH1))
+        lst.append(Paragraph(heading, styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -779,10 +878,12 @@ class generate_Periodizzazione_pdf(object):
             table_data.append(getattr(exp_index, getter)())
 
         styles = exp_index.makeStyles()
-        colWidths = [60, 60, 150, 150, 300]
+        colWidths = list(Periodizzazione_index_pdf_sheet.COL_WIDTHS)
+        if arabic:
+            colWidths = colWidths[::-1]
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if arabic else "LEFT"
 
         lst.append(table_data_formatted)
         # lst.append(Spacer(0,2))
@@ -798,7 +899,7 @@ class generate_Periodizzazione_pdf(object):
     # One entry point per export, for every UI language (14 Dec 2026):
     # it/de/en layouts, Polish labels on the English one; English for the
     # other languages.
-    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl'}
+    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl', 'ar': '_ar'}
 
     def _suffix(self, lang):
         return self._LANG_SUFFIX.get(str(lang or 'en')[:2].lower(), '_en')

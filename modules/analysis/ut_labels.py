@@ -497,6 +497,8 @@ class UTAnalysisLabels:
             'weight': 'الوزن',
             'contribution': 'المساهمة',
             'total': 'المجموع',
+            'factor': 'العامل',
+            'points': 'نقطة',
         },
         'CA': {
             'very_low': 'Molt Baix',
@@ -759,6 +761,9 @@ class UTAnalysisLabels:
             'idw_methodology': 'يقوم الترجيح العكسي للمسافة (IDW) بتقحيم القيم على افتراض أن النقاط الأقرب لها تأثير أكبر على القيمة المتوقعة. وهي مفيدة بشكل خاص لتقحيم القيم المعروفة.',
             'grid_methodology': 'يقسم التجميع القائم على الشبكة منطقة الدراسة إلى خلايا منتظمة ويحسب الإحصائيات المجمعة (المتوسط، المجموع، العدد) لكل خلية. إنها الطريقة الأبسط والأكثر بديهية.',
             'data_quality_note': 'تعتمد جودة النتائج على اكتمال ودقة بيانات الإدخال. يوصى بالتحقق من البيانات قبل التحليل.',
+            'potential_label': 'الإمكانات',
+            'risk_label': 'المخاطر',
+            'note_label': 'ملاحظة',
         },
         'CA': {
             'potential_intro': 'El potencial arqueològic es calcula utilitzant un sistema de puntuació ponderat (0-100) basat en cinc factors clau:',
@@ -874,6 +879,11 @@ class UTAnalysisLabels:
             'notes': 'ملاحظات',
             'legend': 'وسيلة الإيضاح',
             'scale': 'المقياس',
+            'municipality': 'البلدية',
+            'province': 'المحافظة',
+            'potential_map': 'خريطة الإمكانات الأثرية',
+            'risk_map': 'خريطة المخاطر الأثرية',
+            'footer': 'PyArchInit - وحدة تحليل الوحدات الطبوغرافية',
         },
         'CA': {
             'report_title': 'Informe d\'Anàlisi Arqueològica',

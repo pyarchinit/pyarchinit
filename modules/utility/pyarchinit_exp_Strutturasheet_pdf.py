@@ -43,6 +43,60 @@ pdfmetrics.registerFont(TTFont('VeraBI', 'VeraBI.ttf'))
 registerFontFamily('Cambria',normal='Cambria')
 from ..db.pyarchinit_conn_strings import Connection
 from .pyarchinit_OS_utility import *
+from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT_BOLD
+
+
+# Arabic sheet and list (15 Dec 2026): until 5.25.2 they printed the English
+# labels, because ReportLab draws Arabic unshaped and left to right. With
+# arabic_ready() the labels are Arabic, drawn through pdf_arabic.
+AR_STRUCT = {
+    'title': 'بطاقة البنية', 'list_title': 'قائمة البنى',
+    'site': 'الموقع', 'code_nr': 'الرمز/الرقم', 'code': 'الرمز', 'nr': 'رقم البنية',
+    'category': 'الفئة', 'typology': 'النمط', 'definition': 'التعريف',
+    'description': 'الوصف', 'interpretation': 'التفسير',
+    'periodization': 'التحقيب', 'initial': 'البداية', 'final': 'النهاية',
+    'period': 'الفترة', 'phase': 'المرحلة',
+    'period_start': 'الفترة الابتدائية', 'phase_start': 'المرحلة الابتدائية',
+    'period_end': 'الفترة النهائية', 'phase_end': 'المرحلة النهائية',
+    'extended_dating': 'التأريخ الموسّع', 'materials': 'المواد المستخدمة',
+    'elements': 'العناصر الإنشائية', 'element_line': 'نوع العنصر: %s، الكمية: %s',
+    'relations': 'علاقات البنية',
+    'relation_line': 'نوع العلاقة: %s، الموقع: %s، الرمز: %s، الرقم: %s',
+    'measurements': 'القياسات', 'measure_line': 'نوع القياس: %s = %s %s',
+    'elevations': 'المناسيب', 'elev_min': 'أدنى منسوب', 'elev_max': 'أعلى منسوب',
+    'site_date': 'الموقع: %s، التاريخ: %s',
+}
+
+
+def _ar_value(value):
+    """'' for None / 'None', else the value as text."""
+    return '' if value is None or str(value) == 'None' else str(value)
+
+
+def _ar_cell(label, value, style, width):
+    """Arabic cell: bold label, then the value wrapped at *width* points
+    (each line of a multi-line value on its own)."""
+    markup = '<b>%s</b>' % ar_text(label, width, style.fontSize, font=AR_FONT_BOLD)
+    value = _ar_value(value)
+    if value:
+        markup += '<br/>' + '<br/>'.join(ar_text(line, width, style.fontSize)
+                                         for line in value.split('\n'))
+    return Paragraph(markup, style)
+
+
+def _ar_list(data, label):
+    """Lines of a [[...], ...] field formatted with *label* (a % template)."""
+    try:
+        rows = eval(data) if data and str(data) != 'None' else []
+    except Exception:
+        return ''
+    lines = []
+    for row in rows or []:
+        try:
+            lines.append(label(row))
+        except Exception:
+            pass
+    return '\n'.join(lines)
 
 
 class NumberedCanvas_STRUTTURAindex(canvas.Canvas):
@@ -296,6 +350,23 @@ class Struttura_index_pdf_sheet(object):
         return data
 
     def getTable_ar(self):
+        """Arabic list row, right to left (English when Arabic cannot be drawn)."""
+        if not arabic_ready():
+            return self._getTable_ar_english()
+        styleSheet = getSampleStyleSheet()
+        sty = ar_style(styleSheet['Normal'])
+        sty.fontSize = 7
+        L = AR_STRUCT
+        widths = (60, 60, 80, 80, 80, 50, 50, 50, 50, 100)      # as the other lists
+        cells = [('code', self.sigla_struttura), ('nr', self.numero_struttura),
+                 ('category', self.categoria_struttura), ('typology', self.tipologia_struttura),
+                 ('definition', self.definizione_struttura), ('period_start', self.periodo_iniziale),
+                 ('phase_start', self.fase_iniziale), ('period_end', self.periodo_finale),
+                 ('phase_end', self.fase_finale), ('extended_dating', self.datazione_estesa)]
+        row = [_ar_cell(L[key], value, sty, w - 12) for (key, value), w in zip(cells, widths)]
+        return row[::-1]
+
+    def _getTable_ar_english(self):
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -1519,7 +1590,97 @@ class single_Struttura_pdf_sheet(object):
         return t
 
     def create_sheet_ar(self):
-        """Arabic version of Struttura sheet - uses English labels as Arabic fonts may not be available"""
+        """Arabic structure sheet: same grid as the others, Arabic labels,
+        text right-aligned and shaped (English when Arabic cannot be drawn)."""
+        if not arabic_ready():
+            return self._create_sheet_ar_english()
+        L = AR_STRUCT
+        styleSheet = getSampleStyleSheet()
+        styNormal = ar_style(styleSheet['Normal'])
+        styNormal.fontSize = 7
+        styNormal.leading = 9
+        styDescrizione = ar_style(styleSheet['Normal'], name='Normal_ar_desc')
+        styDescrizione.fontSize = 7
+        styDescrizione.leading = 9
+        styHead = ar_style(styleSheet['Normal'], name='Normal_ar_head', align_right=False)
+        styHead.fontSize = 9
+        styHead.leading = 12
+        styHead.alignment = 1
+
+        def cell(label, value, span, style=styNormal):
+            return _ar_cell(label, value, style, span * 50 - 12)     # colWidths=50, padding 6+6
+
+        intestazione = Paragraph(ar_markup('<b>%s</b>' % L['title']) + '<br/><b>%s</b>' % self.datestrfdate(),
+                                 styHead)
+        home = os.environ['PYARCHINIT_HOME']
+        lo_path_str = Connection().logo_path()['logo']
+        if not bool(lo_path_str):
+            logo_path = '{}{}{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder', os.sep, 'logo.jpg')
+        else:
+            logo_path = lo_path_str
+        logo = Image(logo_path)
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+
+        code = '%s%s' % (_ar_value(self.sigla_struttura), _ar_value(self.numero_struttura))
+        sito = cell(L['site'], self.sito, 8)
+        sigla_struttura = cell(L['code_nr'], code, 2)
+        categoria = cell(L['category'], self.categoria_struttura, 4)
+        tipologia = cell(L['typology'], self.tipologia_struttura, 4)
+        definizione = cell(L['definition'], self.definizione_struttura, 2)
+        descrizione = cell(L['description'], self.descrizione, 5, styDescrizione)
+        interpretazione = cell(L['interpretation'], self.interpretazione, 5, styDescrizione)
+        periodizzazione = cell(L['periodization'], '', 10)
+        iniziale = cell(L['initial'], '', 2)
+        periodo_iniziale = cell(L['period'], self.periodo_iniziale, 2)
+        fase_iniziale = cell(L['phase'], self.fase_iniziale, 1)
+        finale = cell(L['final'], '', 2)
+        periodo_finale = cell(L['period'], self.periodo_finale, 2)
+        fase_finale = cell(L['phase'], self.fase_finale, 1)
+        datazione_estesa = cell(L['extended_dating'], self.datazione_estesa, 10)
+        materiali_impiegati = cell(L['materials'], _ar_list(self.materiali_impiegati, lambda i: str(i[0])), 10)
+        elementi_strutturali = cell(L['elements'], _ar_list(
+            self.elementi_strutturali, lambda i: L['element_line'] % (i[0], i[1])), 10)
+        rapporti_struttura = cell(L['relations'], _ar_list(
+            self.rapporti_struttura, lambda i: L['relation_line'] % (i[0], i[1], i[2], i[3])), 10)
+        misure_struttura = cell(L['measurements'], _ar_list(
+            self.misure_struttura, lambda i: L['measure_line'] % (i[0], i[2], i[1])), 10)
+        quote_struttura = cell(L['elevations'], '', 10)
+        quota_min = cell(L['elev_min'], self.quota_min, 4)
+        quota_max = cell(L['elev_max'], self.quota_max, 6)
+
+        cell_schema = [
+            [intestazione, '01', '02', '03', '04', '05', '06', logo, '08', '09'],
+            [sito, '01', '02', '03', '04', '05', '06', '07', sigla_struttura, '09'],
+            [categoria, '01', '02', '03', tipologia, '05', '06', '07', definizione, '09'],
+            [descrizione, '01', '02', '03', '04', interpretazione, '06', '07', '08', '09'],
+            [periodizzazione, '02', '03', '04', '05', '06', '06', '07', '08', '09'],
+            [iniziale, '01', periodo_iniziale, '03', fase_iniziale, finale, '06', periodo_finale, '08', fase_finale],
+            [datazione_estesa, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [rapporti_struttura, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [materiali_impiegati, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [elementi_strutturali, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [misure_struttura, '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [quote_struttura, '01', '02', '03', '04', '07', '06', '07', '08', '09'],
+            [quota_min, '01', '02', '03', quota_max, '06', '07', '08', '09']
+        ]
+        table_style = [
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+            ('SPAN', (0, 0), (6, 0)), ('SPAN', (7, 0), (9, 0)),
+            ('SPAN', (0, 1), (7, 1)), ('SPAN', (8, 1), (9, 1)),
+            ('SPAN', (0, 2), (3, 2)), ('SPAN', (4, 2), (7, 2)), ('SPAN', (8, 2), (9, 2)),
+            ('SPAN', (0, 3), (4, 3)), ('SPAN', (5, 3), (9, 3)),
+            ('SPAN', (0, 4), (9, 4)),
+            ('SPAN', (0, 5), (1, 5)), ('SPAN', (2, 5), (3, 5)), ('SPAN', (5, 5), (6, 5)), ('SPAN', (7, 5), (8, 5)),
+            ('SPAN', (0, 6), (9, 6)), ('SPAN', (0, 7), (9, 7)), ('SPAN', (0, 8), (9, 8)),
+            ('SPAN', (0, 9), (9, 9)), ('SPAN', (0, 10), (9, 10)), ('SPAN', (0, 11), (9, 11)),
+            ('SPAN', (0, 12), (3, 12)), ('SPAN', (4, 12), (9, 12)),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('VALIGN', (0, 0), (6, 0), 'MIDDLE'),
+        ]
+        return Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
+
+    def _create_sheet_ar_english(self):
+        """Arabic UI without Arabic support: the sheet with English labels."""
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -2449,7 +2610,43 @@ class generate_struttura_pdf(object):
         f.close()
 
     def build_index_Struttura_ar(self, records, sito):
-        """Arabic version of structure index - uses English labels"""
+        """Arabic structure list: Arabic labels, columns right to left
+        (English when Arabic cannot be drawn)."""
+        if not arabic_ready():
+            return self._build_index_Struttura_ar_english(records, sito)
+        home = os.environ['PYARCHINIT_HOME']
+        lo_path_str = Connection().logo_path()['logo']
+        if not bool(lo_path_str):
+            logo_path = '{}{}{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder', os.sep, 'logo.jpg')
+        else:
+            logo_path = lo_path_str
+        logo = Image(logo_path)
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+        logo.hAlign = "RIGHT"
+
+        styH1 = ar_style(getSampleStyleSheet()['Heading3'])
+        title = ar_markup('<b>%s</b><br/><b>%s</b>' % (
+            AR_STRUCT['list_title'], AR_STRUCT['site_date'] % (_ar_value(sito), self.datestrfdate())))
+        lst = [logo, Paragraph(title, styH1)]
+
+        table_data = []
+        exp_index = None
+        for record in records:
+            exp_index = Struttura_index_pdf_sheet(record)
+            table_data.append(exp_index.getTable_ar())
+        colWidths = [60, 60, 80, 80, 80, 50, 50, 50, 50, 100][::-1]
+        table_data_formatted = Table(table_data, colWidths, style=exp_index.makeStyles() if exp_index else None)
+        table_data_formatted.hAlign = "RIGHT"
+        lst.append(table_data_formatted)
+
+        filename = '{}{}{}'.format(self.PDF_path, os.sep, 'structure_list_ar.pdf')
+        with open(filename, "wb") as f:
+            doc = SimpleDocTemplate(f, pagesize=(29 * cm, 21 * cm), showBoundary=0)
+            doc.build(lst, canvasmaker=NumberedCanvas_STRUTTURAindex)
+
+    def _build_index_Struttura_ar_english(self, records, sito):
+        """Arabic UI without Arabic support: the list with English labels."""
         home = os.environ['PYARCHINIT_HOME']
         conn = Connection()
         lo_path = conn.logo_path()

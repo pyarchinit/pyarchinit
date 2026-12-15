@@ -45,6 +45,17 @@ registerFontFamily('Cambria',normal='Cambria')
 from ..db.pyarchinit_conn_strings import Connection
 from .pyarchinit_OS_utility import *
 from xml.sax.saxutils import escape as _xml_escape
+from .pdf_arabic_paragraph import is_arabic, label_lang, mirror_rows, paragraph_for
+
+
+def _val_for(lang):
+    """How a value goes into the markup: str() as always; in Arabic
+    escaped and without 'None' (the Arabic Paragraph reads markup)."""
+    return _ar_val if is_arabic(lang) else str
+
+
+def _ar_val(value):
+    return '' if value is None or str(value) == 'None' else _xml_escape(str(value))
 
 
 def _esc(value):
@@ -92,6 +103,21 @@ CAMP_LABELS = {
         'label_inv': 'Wykaz nr inw./rodzaj próbki', 'label_su': 'Wykaz JS/(struktura)',
         'file_sheet': 'Karta_probki.pdf', 'file_index': 'Wykaz_probek.pdf',
         'file_boxes': 'Wykaz_skrzynek_probek.pdf', 'file_labels': 'Etykiety_skrzynek_probek.pdf',
+    },
+    # Arabic (15 Dec 2026): right to left in DejaVu Sans; English when
+    # Arabic cannot be drawn (label_lang).
+    'ar': {
+        'sheet_title': 'بطاقة العينة', 'site': 'الموقع', 'sample_type': 'نوع العينة',
+        'sample_no': 'رقم العينة', 'area': 'المنطقة', 'su': 'الوحدة الطبقية', 'inv_no': 'رقم جرد المواد',
+        'description': 'الوصف', 'place': 'مكان الحفظ', 'box_no': 'رقم الصندوق',
+        'index_title': '<b>قائمة العينات</b><br/><b>الموقع: %s، التاريخ: %s</b>',
+        'index_inv': 'رقم جرد المواد',
+        'boxes_title': '<b>قائمة صناديق العينات</b><br/><b>الموقع: %s، التاريخ: %s</b>',
+        'boxes_no': 'رقم', 'boxes_inv': 'رقم الجرد / نوع العينة', 'boxes_su': 'الوحدة الطبقية / الهيكل',
+        'label_box': 'صندوق رقم ', 'label_site': 'الموقع: ',
+        'label_inv': 'قائمة أرقام الجرد / أنواع العينات', 'label_su': 'قائمة الوحدات الطبقية / الهياكل',
+        'file_sheet': 'Bitaqat_al_Ayyina.pdf', 'file_index': 'Qaimat_al_Ayyinat.pdf',
+        'file_boxes': 'Qaimat_Sanadiq_al_Ayyinat.pdf', 'file_labels': 'Mulsaqat_Sanadiq_al_Ayyinat.pdf',
     },
 }
 
@@ -403,8 +429,14 @@ class single_Campioni_pdf_sheet(object):
     def create_sheet_pl(self):
         return self._create_sheet_lang('pl')
 
+    def create_sheet_ar(self):
+        return self._create_sheet_lang('ar')
+
     def _create_sheet_lang(self, lang):
+        lang = label_lang(lang)
         T = CAMP_LABELS[lang]
+        P = paragraph_for(lang)
+        V = _val_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -423,7 +455,7 @@ class single_Campioni_pdf_sheet(object):
         # format labels
 
         # 0 row
-        intestazione = Paragraph("<b>" + T['sheet_title'] + "<br/>" + str(self.datestrfdate()) + "</b>", styNormal)
+        intestazione = P("<b>" + T['sheet_title'] + "<br/>" + V(self.datestrfdate()) + "</b>", styNormal)
 
         home = os.environ['PYARCHINIT_HOME']
 
@@ -444,21 +476,21 @@ class single_Campioni_pdf_sheet(object):
         logo.drawWidth = 1.5 * inch
 
         # 1 row
-        sito = Paragraph("<b>" + T['site'] + "</b><br/>" + str(self.sito), styNormal)
-        tipo_campione = Paragraph("<b>" + T['sample_type'] + "</b><br/>" + str(self.tipo_campione), styNormal)
-        nr_campione = Paragraph("<b>" + T['sample_no'] + "</b><br/>" + str(self.numero_campione), styNormal)
+        sito = P("<b>" + T['site'] + "</b><br/>" + V(self.sito), styNormal)
+        tipo_campione = P("<b>" + T['sample_type'] + "</b><br/>" + V(self.tipo_campione), styNormal)
+        nr_campione = P("<b>" + T['sample_no'] + "</b><br/>" + V(self.numero_campione), styNormal)
 
         # 2 row
-        area = Paragraph("<b>" + T['area'] + "</b><br/>" + str(self.area), styNormal)
-        us = Paragraph("<b>" + T['su'] + "</b><br/>" + str(self.us), styNormal)
-        nr_inventario = Paragraph("<b>" + T['inv_no'] + "</b><br/>" + str(self.numero_inventario), styNormal)
+        area = P("<b>" + T['area'] + "</b><br/>" + V(self.area), styNormal)
+        us = P("<b>" + T['su'] + "</b><br/>" + V(self.us), styNormal)
+        nr_inventario = P("<b>" + T['inv_no'] + "</b><br/>" + V(self.numero_inventario), styNormal)
 
         # 4 row
-        descrizione = Paragraph("<b>" + T['description'] + "</b><br/>" + str(self.descrizione), styDescrizione)
+        descrizione = P("<b>" + T['description'] + "</b><br/>" + V(self.descrizione), styDescrizione)
 
         # 4 row
-        luogo_conservazione = Paragraph("<b>" + T['place'] + "</b><br/>" + str(self.luogo_conservazione), styNormal)
-        nr_cassa = Paragraph("<b>" + T['box_no'] + "</b><br/>" + str(self.nr_cassa), styNormal)
+        luogo_conservazione = P("<b>" + T['place'] + "</b><br/>" + V(self.luogo_conservazione), styNormal)
+        nr_cassa = P("<b>" + T['box_no'] + "</b><br/>" + V(self.nr_cassa), styNormal)
 
         # schema
         cell_schema = [  # 00, 01, 02, 03, 04, 05, 06, 07, 08, 09 rows
@@ -729,8 +761,14 @@ class Box_labels_Campioni_pdf_sheet(object):
     def create_sheet_pl(self):
         return self._create_sheet_lang('pl')
 
+    def create_sheet_ar(self):
+        return self._create_sheet_lang('ar')
+
     def _create_sheet_lang(self, lang):
+        lang = label_lang(lang)
         T = CAMP_LABELS[lang]
+        P = paragraph_for(lang)
+        V = _val_for(lang)
         styleSheet = getSampleStyleSheet()
 
         styleSheet.add(ParagraphStyle(name='Cassa Label'))
@@ -778,19 +816,19 @@ class Box_labels_Campioni_pdf_sheet(object):
         logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
         logo.drawWidth = 1.5 * inch
 
-        num_cassa = Paragraph("<b>" + T['label_box'] + "</b>" + str(self.cassa), styCassaLabel)
-        sito = Paragraph("<b>" + T['label_site'] + "</b>" + str(self.sito), stySitoLabel)
+        num_cassa = P("<b>" + T['label_box'] + "</b>" + (_esc_box(self.cassa) if is_arabic(lang) else str(self.cassa)), styCassaLabel)
+        sito = P("<b>" + T['label_site'] + "</b>" + V(self.sito), stySitoLabel)
 
         if self.elenco_inv_tip_rep == None:
-            elenco_inv_tip_rep = Paragraph("<b>" + T['label_inv'] + "</b><br/>", styNormal)
+            elenco_inv_tip_rep = P("<b>" + T['label_inv'] + "</b><br/>", styNormal)
         else:
-            elenco_inv_tip_rep = Paragraph("<b>" + T['label_inv'] + "</b><br/>" + str(self.elenco_inv_tip_rep),
+            elenco_inv_tip_rep = P("<b>" + T['label_inv'] + "</b><br/>" + V(self.elenco_inv_tip_rep),
                                            styNormal)
 
         if self.elenco_us == None:
-            elenco_us = Paragraph("<b>" + T['label_su'] + "</b>", styNormal)
+            elenco_us = P("<b>" + T['label_su'] + "</b>", styNormal)
         else:
-            elenco_us = Paragraph("<b>" + T['label_su'] + "</b><br/>" + str(self.elenco_us), styNormal)
+            elenco_us = P("<b>" + T['label_su'] + "</b><br/>" + V(self.elenco_us), styNormal)
 
             # luogo_conservazione = Paragraph("<b>Luogo di conservazione</b><br/>" + str(self.luogo_conservazione),styNormal)
 
@@ -908,8 +946,14 @@ class CASSE_index_pdf_sheet(object):
     def getTable_pl(self):
         return self._getTable_lang('pl')
 
+    def getTable_ar(self):
+        return self._getTable_lang('ar')
+
     def _getTable_lang(self, lang):
+        lang = label_lang(lang)
         T = CAMP_LABELS[lang]
+        P = paragraph_for(lang)
+        V = _val_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -920,20 +964,20 @@ class CASSE_index_pdf_sheet(object):
 
         # self.unzip_rapporti_stratigrafici()
 
-        num_cassa = Paragraph("<b>" + T['boxes_no'] + "</b><br/>" + _esc_box(self.cassa), styNormal)
+        num_cassa = P("<b>" + T['boxes_no'] + "</b><br/>" + _esc_box(self.cassa), styNormal)
 
         if self.elenco_inv_tip_camp == None:
-            elenco_inv_tip_camp = Paragraph("<b>" + T['boxes_inv'] + "</b><br/>", styNormal)
+            elenco_inv_tip_camp = P("<b>" + T['boxes_inv'] + "</b><br/>", styNormal)
         else:
-            elenco_inv_tip_camp = Paragraph("<b>" + T['boxes_inv'] + "</b><br/>" + _esc(self.elenco_inv_tip_camp),
+            elenco_inv_tip_camp = P("<b>" + T['boxes_inv'] + "</b><br/>" + _esc(self.elenco_inv_tip_camp),
                                             styNormal)
 
         if self.elenco_us == None:
-            elenco_us = Paragraph("<b>" + T['boxes_su'] + "</b><br/>", styNormal)
+            elenco_us = P("<b>" + T['boxes_su'] + "</b><br/>", styNormal)
         else:
-            elenco_us = Paragraph("<b>" + T['boxes_su'] + "</b><br/>" + _esc(self.elenco_us), styNormal)
+            elenco_us = P("<b>" + T['boxes_su'] + "</b><br/>" + _esc(self.elenco_us), styNormal)
 
-        luogo_conservazione = Paragraph("<b>" + T['place'] + "</b><br/>" + _esc(self.luogo_conservazione), styNormal)
+        luogo_conservazione = P("<b>" + T['place'] + "</b><br/>" + _esc(self.luogo_conservazione), styNormal)
 
         data = [num_cassa,
                 elenco_inv_tip_camp,
@@ -1074,8 +1118,14 @@ class Campioni_index_pdf_sheet(object):
     def getTable_pl(self):
         return self._getTable_lang('pl')
 
+    def getTable_ar(self):
+        return self._getTable_lang('ar')
+
     def _getTable_lang(self, lang):
+        lang = label_lang(lang)
         T = CAMP_LABELS[lang]
+        P = paragraph_for(lang)
+        V = _val_for(lang)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -1086,39 +1136,39 @@ class Campioni_index_pdf_sheet(object):
 
         # self.unzip_rapporti_stratigrafici()
 
-        num_campione = Paragraph("<b>" + T['sample_no'] + "</b><br/>" + str(self.numero_campione), styNormal)
+        num_campione = P("<b>" + T['sample_no'] + "</b><br/>" + V(self.numero_campione), styNormal)
 
         if self.tipo_campione == None:
-            tipo_campione = Paragraph("<b>" + T['sample_type'] + "</b><br/>", styNormal)
+            tipo_campione = P("<b>" + T['sample_type'] + "</b><br/>", styNormal)
         else:
-            tipo_campione = Paragraph("<b>" + T['sample_type'] + "</b><br/>" + str(self.tipo_campione), styNormal)
+            tipo_campione = P("<b>" + T['sample_type'] + "</b><br/>" + V(self.tipo_campione), styNormal)
 
         if str(self.area) == "None":
-            area = Paragraph("<b>" + T['area'] + "</b><br/>", styNormal)
+            area = P("<b>" + T['area'] + "</b><br/>", styNormal)
         else:
-            area = Paragraph("<b>" + T['area'] + "</b><br/>" + str(self.area), styNormal)
+            area = P("<b>" + T['area'] + "</b><br/>" + V(self.area), styNormal)
 
         if str(self.us) == "None":
-            us = Paragraph("<b>" + T['su'] + "</b><br/>", styNormal)
+            us = P("<b>" + T['su'] + "</b><br/>", styNormal)
         else:
-            us = Paragraph("<b>" + T['su'] + "</b><br/>" + str(self.us), styNormal)
+            us = P("<b>" + T['su'] + "</b><br/>" + V(self.us), styNormal)
 
         if self.numero_inventario_materiale == None:
-            numero_inventario_materiale = Paragraph("<b>" + T['index_inv'] + "</b><br/>", styNormal)
+            numero_inventario_materiale = P("<b>" + T['index_inv'] + "</b><br/>", styNormal)
         else:
-            numero_inventario_materiale = Paragraph(
-                "<b>" + T['index_inv'] + "</b><br/>" + str(self.numero_inventario_materiale), styNormal)
+            numero_inventario_materiale = P(
+                "<b>" + T['index_inv'] + "</b><br/>" + V(self.numero_inventario_materiale), styNormal)
 
         if self.luogo_conservazione == None:
-            luogo_conservazione = Paragraph("<b>" + T['place'] + "</b><br/>", styNormal)
+            luogo_conservazione = P("<b>" + T['place'] + "</b><br/>", styNormal)
         else:
-            luogo_conservazione = Paragraph("<b>" + T['place'] + "</b><br/>" + str(self.luogo_conservazione),
+            luogo_conservazione = P("<b>" + T['place'] + "</b><br/>" + V(self.luogo_conservazione),
                                             styNormal)
 
         if self.nr_cassa == None:
-            nr_cassa = Paragraph("<b>" + T['box_no'] + "</b><br/>", styNormal)
+            nr_cassa = P("<b>" + T['box_no'] + "</b><br/>", styNormal)
         else:
-            nr_cassa = Paragraph("<b>" + T['box_no'] + "</b><br/>" + str(self.nr_cassa), styNormal)
+            nr_cassa = P("<b>" + T['box_no'] + "</b><br/>" + V(self.nr_cassa), styNormal)
 
         data = [num_campione,
                 tipo_campione,
@@ -1174,7 +1224,11 @@ class generate_campioni_pdf(object):
     def build_Champ_sheets_pl(self, records):
         self._build_Champ_sheets_lang(records, 'pl')
 
+    def build_Champ_sheets_ar(self, records):
+        self._build_Champ_sheets_lang(records, 'ar')
+
     def _build_Champ_sheets_lang(self, records, lang):
+        lang = label_lang(lang)
         T = CAMP_LABELS[lang]
         elements = []
         for i in range(len(records)):
@@ -1291,8 +1345,13 @@ class generate_campioni_pdf(object):
     def build_index_Campioni_pl(self, records, sito):
         self._build_index_Campioni_lang(records, sito, 'pl')
 
+    def build_index_Campioni_ar(self, records, sito):
+        self._build_index_Campioni_lang(records, sito, 'ar')
+
     def _build_index_Campioni_lang(self, records, sito, lang):
+        lang = label_lang(lang)
         T = CAMP_LABELS[lang]
+        P = paragraph_for(lang)
         home = os.environ['PYARCHINIT_HOME']
 
         conn = Connection()
@@ -1307,19 +1366,21 @@ class generate_campioni_pdf(object):
         logo = Image(logo_path)
         logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
         logo.drawWidth = 1.5 * inch
-        logo.hAlign = "LEFT"
+        logo.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
+        if is_arabic(lang):
+            sito = _esc(sito)
 
         data = self.datestrfdate()
 
         lst = []
         lst.append(logo)
-        lst.append(Paragraph(T['index_title'] % (sito, data), styH1))
+        lst.append(P(T['index_title'] % (sito, data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -1328,9 +1389,11 @@ class generate_campioni_pdf(object):
 
         styles = exp_index.makeStyles()
         colWidths = [60, 150, 60, 60, 60, 250, 60]
+        if is_arabic(lang):            # the first column on the right
+            table_data, colWidths = mirror_rows(table_data, colWidths)
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         lst.append(table_data_formatted)
         # lst.append(Spacer(0,2))
@@ -1451,8 +1514,13 @@ class generate_campioni_pdf(object):
     def build_index_Casse_pl(self, records, sito):
         self._build_index_Casse_lang(records, sito, 'pl')
 
+    def build_index_Casse_ar(self, records, sito):
+        self._build_index_Casse_lang(records, sito, 'ar')
+
     def _build_index_Casse_lang(self, records, sito, lang):
+        lang = label_lang(lang)
         T = CAMP_LABELS[lang]
+        P = paragraph_for(lang)
         home = os.environ['PYARCHINIT_HOME']
 
         conn = Connection()
@@ -1467,17 +1535,19 @@ class generate_campioni_pdf(object):
         logo = Image(logo_path)
         logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
         logo.drawWidth = 1.5 * inch
-        logo.hAlign = "LEFT"
+        logo.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styBackground = ParagraphStyle('background', parent=styNormal, backColor=colors.pink)
         styH1 = styleSheet['Heading3']
         styH1.fontName = 'Cambria'
+        if is_arabic(lang):
+            sito = _esc(sito)
 
         data = self.datestrfdate()
         lst = [logo]
-        lst.append(Paragraph(T['boxes_title'] % (sito, data), styH1))
+        lst.append(P(T['boxes_title'] % (sito, data), styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -1486,9 +1556,11 @@ class generate_campioni_pdf(object):
 
         styles = exp_index.makeStyles()
         colWidths = [45, 335, 240, 100]
+        if is_arabic(lang):            # the first column on the right
+            table_data, colWidths = mirror_rows(table_data, colWidths)
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if is_arabic(lang) else "LEFT"
 
         # table_data_formatted.setStyle(styles)
 
@@ -1534,7 +1606,11 @@ class generate_campioni_pdf(object):
     def build_box_labels_Campioni_pl(self, records, sito):
         self._build_box_labels_Campioni_lang(records, sito, 'pl')
 
+    def build_box_labels_Campioni_ar(self, records, sito):
+        self._build_box_labels_Campioni_lang(records, sito, 'ar')
+
     def _build_box_labels_Campioni_lang(self, records, sito, lang):
+        lang = label_lang(lang)
         T = CAMP_LABELS[lang]
         elements = []
         for i in range(len(records)):

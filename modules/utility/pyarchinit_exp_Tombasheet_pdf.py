@@ -46,6 +46,7 @@ from qgis.core import QgsSettings
 from .pyarchinit_OS_utility import *
 from ..db.pyarchinit_utility import Utility
 from ..db.pyarchinit_conn_strings import Connection
+from .pdf_arabic_paragraph import is_arabic, label_lang, mirror_rows, paragraph_for
 
 class NumberedCanvas_TOMBAsheet(canvas.Canvas):
     def __init__(self, *args, **kwargs):
@@ -162,13 +163,20 @@ INDEX_LABELS = {
            "Os. nr: %s - Odn. zabytku: %s - Materiał: %s", "Wyposażenie",
            "Odniesienia JS struktur", "Obszar: %s - JS: %s", "Rzędna min-maks",
            "Wykaz_grobow.pdf", "Wykaz_odniesien_stratygraficznych_grobow.pdf"),
+    'ar': ("قائمة القبور", "قائمة المراجع الطبقية للقبور", "الموقع", "التاريخ",
+           "رقم البطاقة", "رمز الهيكل", "رقم الفرد", "الطقس", "نوع الدفن",
+           "نوع الإيداع", "التأريخ", "الفرد والمرفقات",
+           "رقم الفرد: %s - مرجع القطعة: %s - المادة: %s", "المرفقات",
+           "مراجع الوحدات الطبقية للهياكل", "المنطقة: %s - الوحدة الطبقية: %s", "المنسوب الأدنى - الأعلى",
+           "Qaimat_al_Qubur.pdf", "Qaimat_al_Marajii_al_Tabaqiyya_lil_Qubur.pdf"),
 }
 
 
 def _index_labels(lang):
-    # Greek and Arabic: Cambria has the Greek letters but not the Arabic
-    # ones, and no Greek list was ever written — English for both
-    return dict(zip(INDEX_KEYS, INDEX_LABELS.get(lang, INDEX_LABELS['en'])))
+    # Greek: no Greek list was ever written — English. Arabic (15 Dec 2026)
+    # is drawn right to left in DejaVu Sans; English when Arabic cannot be
+    # drawn (label_lang).
+    return dict(zip(INDEX_KEYS, INDEX_LABELS.get(label_lang(lang), INDEX_LABELS['en'])))
 
 
 def _cell(value):
@@ -221,9 +229,10 @@ class Tomba_index_pdf_sheet(object):
     def getTable(self, lang='it'):
         lab = _index_labels(lang)
         sty = _index_style()
+        P = paragraph_for(lang)
 
         def field(key, value):
-            return Paragraph("<b>%s</b><br/>%s" % (lab[key], value), sty)
+            return P("<b>%s</b><br/>%s" % (lab[key], value), sty)
 
         materiali = ''
         for i in _as_list(self.materiali):
@@ -268,9 +277,10 @@ class Tomba_index_II_pdf_sheet(object):
     def getTable(self, lang='it'):
         lab = _index_labels(lang)
         sty = _index_style()
+        P = paragraph_for(lang)
 
         def field(key, value):
-            return Paragraph("<b>%s</b><br/>%s" % (lab[key], value), sty)
+            return P("<b>%s</b><br/>%s" % (lab[key], value), sty)
 
         refs = ',<br/>'.join(lab['str_item'] % (_cell(u[1]), _cell(u[2]))
                              for u in _as_list(self.us_str_list)
@@ -341,8 +351,8 @@ class single_Tomba_pdf_sheet(object):
     # The old German/English layouts (and fr/es/ar/ca/pl, which used the
     # English one) read twelve fields that moved to the Individui form
     # (orientamento_asse, posizione_cranio, lunghezza_scheletro …) and
-    # crashed with AttributeError. Arabic keeps the English labels: Cambria
-    # has no Arabic glyphs.
+    # crashed with AttributeError. Arabic (15 Dec 2026) is drawn right to
+    # left in DejaVu Sans; English when Arabic cannot be drawn (label_lang).
     LABELS = {
         'it': ("SCHEDA TOMBA", "Sito", "Sigla struttura", "N° individuo", "N° scheda",
                "PERIODIZZAZIONE DEL RITO DI SEPOLTURA", "Periodo iniziale", "Fase iniziale",
@@ -407,6 +417,15 @@ class single_Tomba_pdf_sheet(object):
                "Obecność", "Opis", "Elementy wyposażenia",
                "Zabytek nr %s, osobnik nr %s, materiał: %s, położenie wyposażenia: %s, położenie w wyposażeniu: %s",
                "RZĘDNE STRUKTURY", "Rzędna min. struktury", "Rzędna maks. struktury"),
+        'ar': ("بطاقة القبر", "الموقع", "رمز الهيكل", "رقم الفرد", "رقم البطاقة",
+               "التحقيب الزمني لطقس الدفن", "الفترة الابتدائية", "المرحلة الابتدائية",
+               "الفترة النهائية", "المرحلة النهائية", "التأريخ", "العناصر الإنشائية",
+               "نوع القبر", "نوع الغطاء", "علامات القبر", "قناة السكب",
+               "بيانات الإيداع", "نوع الطقس", "نوع الإيداع", "نوع الدفن",
+               "حالة الحفظ", "الوصف", "التفسير", "المرفقات الجنائزية",
+               "الوجود", "الوصف", "عناصر المرفقات",
+               "رقم القطعة %s، رقم الفرد %s، المادة: %s، موضع المرفقات: %s، الموضع داخل المرفقات: %s",
+               "مناسيب الهيكل", "أدنى منسوب للهيكل", "أعلى منسوب للهيكل"),
     }
     _LABEL_KEYS = ("title", "site", "structure", "individual", "sheet_no",
                    "periodization", "start_period", "start_phase", "end_period",
@@ -424,7 +443,9 @@ class single_Tomba_pdf_sheet(object):
         return str(value).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
     def create_sheet(self, lang='it'):
+        lang = label_lang(lang)
         lab = dict(zip(self._LABEL_KEYS, self.LABELS.get(lang, self.LABELS['en'])))
+        P = paragraph_for(lang)
         v = self._text
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
@@ -449,13 +470,13 @@ class single_Tomba_pdf_sheet(object):
         styTitoloComponenti.fontName = 'Cambria'
 
         def field(key, value, style=styNormal):
-            return Paragraph("<b>%s</b><br/>%s" % (lab[key], value), style)
+            return P("<b>%s</b><br/>%s" % (lab[key], value), style)
 
         def heading(key):
-            return Paragraph("<b>%s</b><br/>" % lab[key], styTitoloComponenti)
+            return P("<b>%s</b><br/>" % lab[key], styTitoloComponenti)
 
         # 0 row
-        intestazione = Paragraph("<b>%s<br/></b>" % lab['title'], styNormal)
+        intestazione = P("<b>%s<br/></b>" % lab['title'], styNormal)
         home = os.environ['PYARCHINIT_HOME']
         conn = Connection()
         lo_path = conn.logo_path()
@@ -578,7 +599,7 @@ class single_Tomba_pdf_sheet(object):
         return self.create_sheet('es')
 
     def create_sheet_ar(self):
-        return self.create_sheet('ar')   # English labels (no Arabic glyphs in Cambria)
+        return self.create_sheet('ar')   # English labels when Arabic cannot be drawn
 
     def create_sheet_ca(self):
         return self.create_sheet('ca')
@@ -711,23 +732,27 @@ class generate_tomba_pdf(object):
             logo = Image(logo_path)
             logo.drawHeight = 2.5 * inch * logo.drawHeight / logo.drawWidth
             logo.drawWidth = 2.5 * inch
-            logo.hAlign = "LEFT"
+            logo.hAlign = "RIGHT" if ar else "LEFT"
             return logo
 
         styH1 = getSampleStyleSheet()['Heading3']
         styH1.fontName = 'Cambria'
-        heading = "<b>%s</b><br/><b>%s: %s,  %s: %s</b>"
+        ar = is_arabic(lang)
+        P = paragraph_for(lang)
+        heading = "<b>%s</b><br/><b>%s: %s،  %s: %s</b>" if ar else "<b>%s</b><br/><b>%s: %s,  %s: %s</b>"
         data = self.datestrfdate()
 
         for title, row_class, widths, file_key in (
                 ('title1', Tomba_index_pdf_sheet, [80, 80, 100, 100, 100, 100, 200], 'file1'),
                 ('title2', Tomba_index_II_pdf_sheet, [100, 100, 100, 150, 100, 200], 'file2')):
             lst = [new_logo(),
-                   Paragraph(heading % (lab[title], lab['site'], _cell(sito), lab['date'], data), styH1)]
+                   P(heading % (lab[title], lab['site'], _cell(sito), lab['date'], data), styH1)]
             rows = [row_class(record) for record in records]
-            table = Table([row.getTable(lang) for row in rows], widths,
-                          style=row_class.makeStyles(None))
-            table.hAlign = "LEFT"
+            cells = [row.getTable(lang) for row in rows]
+            if ar:                  # the first column on the right
+                cells, widths = mirror_rows(cells, widths)
+            table = Table(cells, widths, style=row_class.makeStyles(None))
+            table.hAlign = "RIGHT" if ar else "LEFT"
             lst += [table, Spacer(0, 2)]
             filename = '{}{}{}'.format(self.PDF_path, os.sep, lab[file_key])
             with open(filename, "wb") as f:

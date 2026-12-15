@@ -47,6 +47,8 @@ FONT_BOLD = 'cambriab' if 'cambriab' in _REGISTERED else ('Cambria' if FONT == '
 
 from ..db.pyarchinit_conn_strings import Connection
 from .pyarchinit_OS_utility import *
+from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT, AR_FONT_BOLD
+from xml.sax.saxutils import unescape as _unescape
 
 
 # Labels of the AR sheet, per language.
@@ -224,6 +226,32 @@ AR_LABELS['pl'] = {
     'spatial_data': 'DANE PRZESTRZENNE', 'chronology': 'CHRONOLOGIA',
     'components': 'KOMPONENTY I MATERIAŁY', 'archaeological': 'DANE ARCHEOLOGICZNE',
 }
+# Arabic (15 Dec 2026): used only when pdf_arabic can draw Arabic
+# (arabic_ready()); otherwise the Arabic UI keeps the English sheet.
+AR_LABELS['ar'] = {
+    'title': 'بطاقة البنية',
+    'site': 'الموقع', 'code': 'الرمز/الرقم', 'category': 'الفئة',
+    'typology': 'النمط', 'definition': 'التعريف',
+    'description': 'الوصف', 'interpretation': 'التفسير',
+    'period_start': 'الفترة الابتدائية', 'phase_start': 'المرحلة الابتدائية',
+    'period_end': 'الفترة النهائية', 'phase_end': 'المرحلة النهائية',
+    'extended_dating': 'التأريخ الموسّع', 'materials': 'المواد المستخدمة',
+    'structural_elem': 'العناصر الإنشائية', 'relations': 'علاقات البنية',
+    'measurements': 'القياسات', 'elevation': 'المناسيب',
+    'elev_min': 'أدنى منسوب', 'elev_max': 'أعلى منسوب',
+    'compiler': 'المُعِدّ', 'date': 'تاريخ الإعداد',
+    'conservation': 'حالة الحفظ', 'topographic_rel': 'العلاقة الطبوغرافية',
+    'entrance_facade': 'واجهة المدخل', 'entrance_orient': 'اتجاه المدخل',
+    'articulation': 'التقسيم الداخلي', 'n_rooms': 'عدد الغرف',
+    'room_orient': 'اتجاه الغرف', 'planimetric_dev': 'تطور المخطط الأفقي',
+    'constituent_elem': 'العناصر المكوِّنة', 'decorative_motif': 'الموضوع الزخرفي',
+    'arch_potential': 'الإمكانات الأثرية', 'artifacts': 'المصنوعات الأثرية',
+    'dating_elements': 'العناصر المؤرِّخة', 'functional_phases': 'المراحل الوظيفية',
+    'periodization': 'التحقيب', 'initial': 'البداية', 'final': 'النهاية',
+    'identification': 'بيانات التعريف', 'classification': 'التصنيف',
+    'spatial_data': 'البيانات المكانية', 'chronology': 'التسلسل الزمني',
+    'components': 'المكونات والمواد', 'archaeological': 'البيانات الأثرية',
+}
 _AR_EXTRA = {   # m_type, m_unit, m_value, elev, notes, footer, no_image, file name
     'it': ('Tipo misura', 'Unità', 'Valore', 'Quota', 'NOTE', 'Scheda generata da PyArchInit',
            'Immagine<br/>non<br/>disponibile', 'Scheda_Struttura_AR.pdf'),
@@ -239,6 +267,8 @@ _AR_EXTRA = {   # m_type, m_unit, m_value, elev, notes, footer, no_image, file n
            'Imatge<br/>no<br/>disponible', 'Fitxa_Estructura_AR.pdf'),
     'pl': ('Rodzaj pomiaru', 'Jednostka', 'Wartość', 'Wysokość', 'UWAGI', 'Karta wygenerowana przez PyArchInit',
            'Brak<br/>zdjęcia', 'Karta_Struktury_AR.pdf'),
+    'ar': ('نوع القياس', 'الوحدة', 'القيمة', 'المنسوب', 'ملاحظات', 'بطاقة أنشأها PyArchInit',
+           'الصورة<br/>غير<br/>متوفرة', 'Bitaqa_Buniya_AR.pdf'),
 }
 for _lang, _extra in _AR_EXTRA.items():
     AR_LABELS[_lang].update(zip(('m_type', 'm_unit', 'm_value', 'elev', 'notes', 'footer',
@@ -246,9 +276,44 @@ for _lang, _extra in _AR_EXTRA.items():
 
 
 def _labels(lang):
-    """Labels of the AR sheet in *lang*; English for ro/pt/el/ar (no own
-    layout; Cambria has no Arabic letters)."""
-    return AR_LABELS.get(str(lang or 'en')[:2].lower(), AR_LABELS['en'])
+    """Labels of the AR sheet in *lang* drawn in Cambria; English for
+    ro/pt/el and for ar (the Arabic labels need pdf_arabic: see
+    ``_sheet_labels``)."""
+    lang = str(lang or 'en')[:2].lower()
+    return AR_LABELS['en'] if lang == 'ar' else AR_LABELS.get(lang, AR_LABELS['en'])
+
+
+def _sheet_lang(lang):
+    """Language of the sheet really drawn for the UI language *lang*:
+    'ar' only when Arabic can be drawn, else the language _labels gives."""
+    lang = str(lang or 'en')[:2].lower()
+    if lang == 'ar' and arabic_ready():
+        return 'ar'
+    L = _labels(lang)
+    return next(k for k, v in AR_LABELS.items() if v is L)
+
+
+def _sheet_labels(lang):
+    return AR_LABELS[_sheet_lang(lang)]
+
+
+def _mirror(data, widths, commands):
+    """The same table drawn right to left: cells and widths reversed, column
+    ranges of the style commands moved, LEFT/RIGHT swapped."""
+    n = len(widths)
+    swap = {'LEFT': 'RIGHT', 'RIGHT': 'LEFT', 'LEFTPADDING': 'RIGHTPADDING', 'RIGHTPADDING': 'LEFTPADDING'}
+    rows = [list(row)[::-1] for row in data]
+    out = []
+    for cmd in commands:
+        name, (c0, r0), (c1, r1) = cmd[0], cmd[1], cmd[2]
+        c0, c1 = (c0 + n if c0 < 0 else c0), (c1 + n if c1 < 0 else c1)
+        rest = tuple(swap.get(x, x) if isinstance(x, str) else x for x in cmd[3:])
+        out.append((swap.get(name, name), (n - 1 - c1, r0), (n - 1 - c0, r1)) + rest)
+        if name == 'SPAN' and c1 > c0:
+            # a spanned cell shows the content of its first cell: move it there
+            row = rows[r0 + len(rows) if r0 < 0 else r0]
+            row[n - 1 - c1], row[n - 1 - c0] = row[n - 1 - c0], row[n - 1 - c1]
+    return rows, list(widths)[::-1], out
 
 
 class NumberedCanvas_Struttura_AR(canvas.Canvas):
@@ -383,9 +448,14 @@ class single_Struttura_AR_pdf_sheet:
         return None
 
     def _create_placeholder_image(self, width=5*cm, height=5*cm):
+        if getattr(self, '_lang', 'it') == 'ar':
+            text = ar_markup(AR_LABELS['ar']['no_image'])
+            style = ParagraphStyle('placeholder_ar', fontName=AR_FONT, fontSize=9, alignment=TA_CENTER)
+        else:
+            text = "<i>%s</i>" % _labels(getattr(self, '_lang', 'it'))['no_image']
+            style = ParagraphStyle('placeholder', fontName=FONT, fontSize=9, alignment=TA_CENTER)
         placeholder = Table([
-            [Paragraph("<i>%s</i>" % _labels(getattr(self, '_lang', 'it'))['no_image'],
-                      ParagraphStyle('placeholder', fontName=FONT, fontSize=9, alignment=TA_CENTER))]
+            [Paragraph(text, style)]
         ], colWidths=[width], rowHeights=[height])
         placeholder.setStyle(TableStyle([
             ('BOX', (0, 0), (-1, -1), 0.5, colors.grey),
@@ -405,12 +475,14 @@ class single_Struttura_AR_pdf_sheet:
         return self._create_sheet_layout('de')
 
     def create_sheet_lang(self, lang):
-        """The sheet in *lang*: it/en/de/fr/es/ca/pl, English for the others."""
-        return self._create_sheet_layout(lang)
+        """The sheet in *lang*: it/en/de/fr/es/ca/pl, ar when Arabic can be
+        drawn, English for the others."""
+        return self._create_sheet_layout(_sheet_lang(lang))
 
     def _create_sheet_layout(self, lang='it'):
-        self._lang = lang
-        L = _labels(lang)
+        ar = lang == 'ar' and arabic_ready()
+        self._lang = 'ar' if ar else lang
+        L = AR_LABELS['ar'] if ar else _labels(lang)
 
         # Styles
         styTitle = ParagraphStyle('title', fontSize=14, fontName=FONT_BOLD, alignment=TA_CENTER, leading=16, spaceAfter=6)
@@ -418,6 +490,65 @@ class single_Struttura_AR_pdf_sheet:
         styLabel = ParagraphStyle('label', fontSize=7, fontName=FONT_BOLD, alignment=TA_LEFT, leading=9)
         styValue = ParagraphStyle('value', fontSize=8, fontName=FONT, alignment=TA_LEFT, wordWrap='CJK', leading=10)
         styDesc = ParagraphStyle('desc', fontSize=8, fontName=FONT, alignment=TA_JUSTIFY, wordWrap='CJK', leading=10)
+        if ar:
+            # Arabic: DejaVu, right-aligned, no CJK wrapping (it would split
+            # the shaped words); values are wrapped by pdf_arabic.ar_text.
+            styTitle = ar_style(styTitle, align_right=False)
+            stySection = ar_style(stySection)
+            styLabel = ar_style(styLabel)
+            styValue = ar_style(styValue)
+            styValue.wordWrap = None
+            styDesc = ar_style(styDesc)
+            styDesc.wordWrap = None
+
+        class _Cell:
+            """A label or value paragraph made once its column width is known."""
+            def __init__(self, text, style, label):
+                self.text, self.style, self.label = text, style, label
+
+            def make(self, width):
+                if not ar:
+                    return Paragraph(("<b>%s</b>" % self.text) if self.label else self.text, self.style)
+                size = self.style.fontSize
+                if self.label:
+                    return Paragraph("<b>%s</b>" % ar_text(self.text, width, size, font=AR_FONT_BOLD), self.style)
+                return Paragraph(ar_text(_unescape(self.text), width, size), self.style)
+
+        def lab(text):
+            return _Cell(text, styLabel, True)
+
+        def val(text, style=styValue):
+            return _Cell(text, style, False)
+
+        def section(text):
+            if ar:
+                return Paragraph(ar_text(text), stySection)
+            return Paragraph(f"  {text}", stySection)
+
+        def table(data, widths, commands, row_heights=None, pad=6):
+            """Table of label/value cells; right to left for Arabic."""
+            if ar:
+                data, widths, commands = _mirror(data, widths, commands)
+            spans = {}
+            for cmd in commands:
+                if cmd[0] == 'SPAN':
+                    (c0, r0), (c1, r1) = cmd[1], cmd[2]
+                    spans[(c0, r0)] = c1
+            rows = []
+            for r, row in enumerate(data):
+                cells = []
+                for c, cell in enumerate(row):
+                    if isinstance(cell, _Cell):
+                        width = sum(widths[c:spans.get((c, r), c) + 1]) - 2 * pad
+                        cell = cell.make(width)
+                    cells.append(cell)
+                rows.append(cells)
+            if row_heights is None:
+                t = Table(rows, colWidths=widths)
+            else:
+                t = Table(rows, colWidths=widths, rowHeights=row_heights)
+            t.setStyle(TableStyle(commands))
+            return t
 
         elements = []
 
@@ -440,51 +571,45 @@ class single_Struttura_AR_pdf_sheet:
 
         # =================== PAGE 1 ===================
         # Header
-        header_content = [[Paragraph(f"<b>{L['title']}</b>", styTitle), logo if logo else '']]
-        header = Table(header_content, colWidths=[14*cm, 4.5*cm])
-        header.setStyle(TableStyle([
+        title = ar_markup("<b>%s</b>" % L['title']) if ar else f"<b>{L['title']}</b>"
+        elements.append(table([[Paragraph(title, styTitle), logo if logo else '']], [14*cm, 4.5*cm], [
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
             ('BOX', (0, 0), (-1, -1), 1.5, colors.black),
             ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.95, 0.95, 0.95)),
         ]))
-        elements.append(header)
         elements.append(Spacer(0, 0.4*cm))
 
         # Section: IDENTIFICATION DATA
-        elements.append(Paragraph(f"  {L['identification']}", stySection))
+        elements.append(section(L['identification']))
         id_data = [
-            [Paragraph(f"<b>{L['site']}</b>", styLabel), Paragraph(self.safe_str(self.sito), styValue),
-             Paragraph(f"<b>{L['code']}</b>", styLabel), Paragraph(f"{self.safe_str(self.sigla_struttura)} {self.safe_str(self.numero_struttura)}", styValue)],
-            [Paragraph(f"<b>{L['compiler']}</b>", styLabel), Paragraph(self.safe_str(self.nome_compilatore), styValue),
-             Paragraph(f"<b>{L['date']}</b>", styLabel), Paragraph(self.safe_str(self.data_compilazione) or self.datestrfdate(), styValue)],
+            [lab(L['site']), val(self.safe_str(self.sito)),
+             lab(L['code']), val(f"{self.safe_str(self.sigla_struttura)} {self.safe_str(self.numero_struttura)}")],
+            [lab(L['compiler']), val(self.safe_str(self.nome_compilatore)),
+             lab(L['date']), val(self.safe_str(self.data_compilazione) or self.datestrfdate())],
         ]
-        id_table = Table(id_data, colWidths=[2.5*cm, 6.5*cm, 2.5*cm, 7*cm], rowHeights=[0.8*cm, 0.8*cm])
-        id_table.setStyle(TableStyle([
+        elements.append(table(id_data, [2.5*cm, 6.5*cm, 2.5*cm, 7*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.92, 0.92, 0.92)),
             ('BACKGROUND', (2, 0), (2, -1), colors.Color(0.92, 0.92, 0.92)),
-        ]))
-        elements.append(id_table)
+        ], [0.8*cm, 0.8*cm]))
         elements.append(Spacer(0, 0.4*cm))
 
         # Section: CLASSIFICATION
-        elements.append(Paragraph(f"  {L['classification']}", stySection))
+        elements.append(section(L['classification']))
         class_data = [
-            [Paragraph(f"<b>{L['category']}</b>", styLabel), Paragraph(self.safe_str(self.categoria_struttura), styValue),
-             Paragraph(f"<b>{L['typology']}</b>", styLabel), Paragraph(self.safe_str(self.tipologia_struttura), styValue)],
-            [Paragraph(f"<b>{L['definition']}</b>", styLabel), Paragraph(self.safe_str(self.definizione_struttura), styValue), '', ''],
+            [lab(L['category']), val(self.safe_str(self.categoria_struttura)),
+             lab(L['typology']), val(self.safe_str(self.tipologia_struttura))],
+            [lab(L['definition']), val(self.safe_str(self.definizione_struttura)), '', ''],
         ]
-        class_table = Table(class_data, colWidths=[2.5*cm, 6.5*cm, 2.5*cm, 7*cm], rowHeights=[0.8*cm, 0.8*cm])
-        class_table.setStyle(TableStyle([
+        elements.append(table(class_data, [2.5*cm, 6.5*cm, 2.5*cm, 7*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('SPAN', (1, 1), (3, 1)),
             ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.92, 0.92, 0.92)),
             ('BACKGROUND', (2, 0), (2, 0), colors.Color(0.92, 0.92, 0.92)),
-        ]))
-        elements.append(class_table)
+        ], [0.8*cm, 0.8*cm]))
         elements.append(Spacer(0, 0.4*cm))
 
         # Image and Conservation section
@@ -508,20 +633,18 @@ class single_Struttura_AR_pdf_sheet:
         stato_str = self._join([f"{s[0]}: {s[1]}" for s in stato_cons if isinstance(s, (list, tuple)) and len(s) >= 2]) if stato_cons else ''
 
         left_info = [
-            [Paragraph(f"<b>{L['conservation']}</b>", styLabel)],
-            [Paragraph(stato_str or '-', styValue)],
+            [lab(L['conservation'])],
+            [val(stato_str or '-')],
             [Spacer(0, 0.2*cm)],
-            [Paragraph(f"<b>{L['topographic_rel']}</b>", styLabel)],
-            [Paragraph(self.safe_str(self.relazione_topografica) or '-', styValue)],
+            [lab(L['topographic_rel'])],
+            [val(self.safe_str(self.relazione_topografica) or '-')],
             [Spacer(0, 0.2*cm)],
-            [Paragraph(f"<b>{L['arch_potential']}</b>", styLabel)],
-            [Paragraph(self.safe_str(self.potenzialita_archeologica) or '-', styValue)],
+            [lab(L['arch_potential'])],
+            [val(self.safe_str(self.potenzialita_archeologica) or '-')],
         ]
-        left_table = Table(left_info, colWidths=[12*cm])
-        left_table.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP')]))
+        left_table = table(left_info, [12*cm], [('VALIGN', (0, 0), (-1, -1), 'TOP')])
 
-        img_section = Table([[left_table, image_elem]], colWidths=[12*cm, 6.5*cm])
-        img_section.setStyle(TableStyle([
+        elements.append(table([[left_table, image_elem]], [12*cm, 6.5*cm], [
             ('BOX', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('ALIGN', (1, 0), (1, 0), 'CENTER'),
@@ -530,11 +653,10 @@ class single_Struttura_AR_pdf_sheet:
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
         ]))
-        elements.append(img_section)
         elements.append(Spacer(0, 0.3*cm))
 
         # Section: SPATIAL DATA
-        elements.append(Paragraph(f"  {L['spatial_data']}", stySection))
+        elements.append(section(L['spatial_data']))
 
         # Prospetto ingresso
         prosp_ing = self.parse_table_data(self.prospetto_ingresso)
@@ -545,97 +667,84 @@ class single_Struttura_AR_pdf_sheet:
         orient_str = self._join([f"{o[0]}: {o[1]}" for o in orient_amb if isinstance(o, (list, tuple)) and len(o) >= 2]) if orient_amb else ''
 
         spatial_data = [
-            [Paragraph(f"<b>{L['articulation']}</b>", styLabel), Paragraph(self.safe_str(self.articolazione), styValue),
-             Paragraph(f"<b>{L['n_rooms']}</b>", styLabel), Paragraph(self.safe_str(self.n_ambienti), styValue)],
-            [Paragraph(f"<b>{L['entrance_orient']}</b>", styLabel), Paragraph(self.safe_str(self.orientamento_ingresso), styValue),
-             Paragraph(f"<b>{L['planimetric_dev']}</b>", styLabel), Paragraph(self.safe_str(self.sviluppo_planimetrico), styValue)],
-            [Paragraph(f"<b>{L['entrance_facade']}</b>", styLabel), Paragraph(prosp_str or '-', styValue), '', ''],
-            [Paragraph(f"<b>{L['room_orient']}</b>", styLabel), Paragraph(orient_str or '-', styValue), '', ''],
+            [lab(L['articulation']), val(self.safe_str(self.articolazione)),
+             lab(L['n_rooms']), val(self.safe_str(self.n_ambienti))],
+            [lab(L['entrance_orient']), val(self.safe_str(self.orientamento_ingresso)),
+             lab(L['planimetric_dev']), val(self.safe_str(self.sviluppo_planimetrico))],
+            [lab(L['entrance_facade']), val(prosp_str or '-'), '', ''],
+            [lab(L['room_orient']), val(orient_str or '-'), '', ''],
         ]
-        spatial_table = Table(spatial_data, colWidths=[2.5*cm, 6.5*cm, 2.5*cm, 7*cm], rowHeights=[0.9*cm, 0.9*cm, 0.9*cm, 0.9*cm])
-        spatial_table.setStyle(TableStyle([
+        elements.append(table(spatial_data, [2.5*cm, 6.5*cm, 2.5*cm, 7*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('SPAN', (1, 2), (3, 2)),
             ('SPAN', (1, 3), (3, 3)),
             ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.92, 0.92, 0.92)),
             ('BACKGROUND', (2, 0), (2, 1), colors.Color(0.92, 0.92, 0.92)),
-        ]))
-        elements.append(spatial_table)
+        ], [0.9*cm, 0.9*cm, 0.9*cm, 0.9*cm]))
         elements.append(Spacer(0, 0.4*cm))
 
         # Elementi costitutivi
         elem_cost = self.parse_table_data(self.elementi_costitutivi)
         elem_str = self._join([f"{e[0]} ({e[1]})" for e in elem_cost if isinstance(e, (list, tuple)) and len(e) >= 2]) if elem_cost else ''
 
-        const_data = [[Paragraph(f"<b>{L['constituent_elem']}</b>", styLabel), Paragraph(elem_str or '-', styValue)]]
-        const_table = Table(const_data, colWidths=[3.5*cm, 15*cm], rowHeights=[1.5*cm])
-        const_table.setStyle(TableStyle([
+        elements.append(table([[lab(L['constituent_elem']), val(elem_str or '-')]], [3.5*cm, 15*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('BACKGROUND', (0, 0), (0, 0), colors.Color(0.92, 0.92, 0.92)),
-        ]))
-        elements.append(const_table)
+        ], [1.5*cm]))
 
         elements.append(PageBreak())
 
         # =================== PAGE 2 ===================
         # Section: DESCRIPTION
-        elements.append(Paragraph(f"  {L['description']}", stySection))
-        desc_table = Table([[Paragraph(self.safe_str(self.descrizione) or '-', styDesc)]],
-                          colWidths=[18.5*cm], rowHeights=[9*cm])
-        desc_table.setStyle(TableStyle([
+        elements.append(section(L['description']))
+        elements.append(table([[val(self.safe_str(self.descrizione) or '-', styDesc)]], [18.5*cm], [
             ('BOX', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
-        elements.append(desc_table)
+        ], [9*cm]))
         elements.append(Spacer(0, 0.4*cm))
 
         # Section: INTERPRETATION
-        elements.append(Paragraph(f"  {L['interpretation']}", stySection))
-        interp_table = Table([[Paragraph(self.safe_str(self.interpretazione) or '-', styDesc)]],
-                            colWidths=[18.5*cm], rowHeights=[8*cm])
-        interp_table.setStyle(TableStyle([
+        elements.append(section(L['interpretation']))
+        elements.append(table([[val(self.safe_str(self.interpretazione) or '-', styDesc)]], [18.5*cm], [
             ('BOX', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
-        elements.append(interp_table)
+        ], [8*cm]))
         elements.append(Spacer(0, 0.4*cm))
 
         # Section: CHRONOLOGY
-        elements.append(Paragraph(f"  {L['chronology']}", stySection))
+        elements.append(section(L['chronology']))
         per_init = self.safe_str(self.periodo_iniziale) if str(self.periodo_iniziale) != 'None' else ''
         fas_init = self.safe_str(self.fase_iniziale) if str(self.fase_iniziale) != 'None' else ''
         per_fin = self.safe_str(self.periodo_finale) if str(self.periodo_finale) != 'None' else ''
         fas_fin = self.safe_str(self.fase_finale) if str(self.fase_finale) != 'None' else ''
 
         period_data = [
-            [Paragraph(f"<b>{L['initial']}</b>", styLabel),
-             Paragraph(f"<b>{L['period_start']}</b>", styLabel), Paragraph(per_init or '-', styValue),
-             Paragraph(f"<b>{L['phase_start']}</b>", styLabel), Paragraph(fas_init or '-', styValue)],
-            [Paragraph(f"<b>{L['final']}</b>", styLabel),
-             Paragraph(f"<b>{L['period_end']}</b>", styLabel), Paragraph(per_fin or '-', styValue),
-             Paragraph(f"<b>{L['phase_end']}</b>", styLabel), Paragraph(fas_fin or '-', styValue)],
-            [Paragraph(f"<b>{L['extended_dating']}</b>", styLabel), Paragraph(self.safe_str(self.datazione_estesa) or '-', styValue), '', '', ''],
+            [lab(L['initial']),
+             lab(L['period_start']), val(per_init or '-'),
+             lab(L['phase_start']), val(fas_init or '-')],
+            [lab(L['final']),
+             lab(L['period_end']), val(per_fin or '-'),
+             lab(L['phase_end']), val(fas_fin or '-')],
+            [lab(L['extended_dating']), val(self.safe_str(self.datazione_estesa) or '-'), '', '', ''],
         ]
-        period_table = Table(period_data, colWidths=[2.5*cm, 2.5*cm, 5*cm, 2.5*cm, 6*cm], rowHeights=[0.9*cm, 0.9*cm, 0.9*cm])
-        period_table.setStyle(TableStyle([
+        elements.append(table(period_data, [2.5*cm, 2.5*cm, 5*cm, 2.5*cm, 6*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('SPAN', (1, 2), (4, 2)),
             ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.92, 0.92, 0.92)),
             ('BACKGROUND', (1, 0), (1, 1), colors.Color(0.95, 0.95, 0.95)),
             ('BACKGROUND', (3, 0), (3, 1), colors.Color(0.95, 0.95, 0.95)),
-        ]))
-        elements.append(period_table)
+        ], [0.9*cm, 0.9*cm, 0.9*cm]))
         elements.append(Spacer(0, 0.4*cm))
 
         # Section: COMPONENTS AND MATERIALS
-        elements.append(Paragraph(f"  {L['components']}", stySection))
+        elements.append(section(L['components']))
 
         mat_imp = self.parse_table_data(self.materiali_impiegati)
         mat_str = self._join([str(m[0]) if isinstance(m, (list, tuple)) else str(m) for m in mat_imp]) if mat_imp else ''
@@ -644,83 +753,56 @@ class single_Struttura_AR_pdf_sheet:
         elem_str_str = self._join([f"{e[0]}: {e[1]}" for e in elem_str_data if isinstance(e, (list, tuple)) and len(e) >= 2]) if elem_str_data else ''
 
         comp_data = [
-            [Paragraph(f"<b>{L['materials']}</b>", styLabel), Paragraph(mat_str or '-', styValue)],
-            [Paragraph(f"<b>{L['structural_elem']}</b>", styLabel), Paragraph(elem_str_str or '-', styValue)],
-            [Paragraph(f"<b>{L['decorative_motif']}</b>", styLabel), Paragraph(self.safe_str(self.motivo_decorativo) or '-', styValue)],
+            [lab(L['materials']), val(mat_str or '-')],
+            [lab(L['structural_elem']), val(elem_str_str or '-')],
+            [lab(L['decorative_motif']), val(self.safe_str(self.motivo_decorativo) or '-')],
         ]
-        comp_table = Table(comp_data, colWidths=[3.5*cm, 15*cm], rowHeights=[1.2*cm, 1.2*cm, 1.2*cm])
-        comp_table.setStyle(TableStyle([
+        elements.append(table(comp_data, [3.5*cm, 15*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.92, 0.92, 0.92)),
-        ]))
-        elements.append(comp_table)
+        ], [1.2*cm, 1.2*cm, 1.2*cm]))
 
         elements.append(PageBreak())
 
         # =================== PAGE 3 ===================
         # Section: MEASUREMENTS
-        elements.append(Paragraph(f"  {L['measurements']}", stySection))
+        elements.append(section(L['measurements']))
 
         mis_data = self.parse_table_data(self.misure_struttura)
-        if mis_data:
-            mis_table_data = [[Paragraph("<b>%s</b>" % L['m_type'], styLabel),
-                              Paragraph("<b>%s</b>" % L['m_unit'], styLabel),
-                              Paragraph("<b>%s</b>" % L['m_value'], styLabel)]]
-            for m in mis_data:
-                if isinstance(m, (list, tuple)) and len(m) >= 3:
-                    mis_table_data.append([
-                        Paragraph(self.safe_str(m[0]), styValue),
-                        Paragraph(self.safe_str(m[1]), styValue),
-                        Paragraph(self.safe_str(m[2]), styValue)
-                    ])
-            # Add empty rows to fill space if less than 5 measurements
-            while len(mis_table_data) < 6:
-                mis_table_data.append([Paragraph('', styValue), Paragraph('', styValue), Paragraph('', styValue)])
-            mis_table = Table(mis_table_data, colWidths=[6*cm, 4*cm, 8.5*cm], rowHeights=[0.8*cm] * len(mis_table_data))
-            mis_table.setStyle(TableStyle([
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.92, 0.92, 0.92)),
-            ]))
-            elements.append(mis_table)
-        else:
-            # Empty table for measurements
-            mis_table_data = [[Paragraph("<b>%s</b>" % L['m_type'], styLabel),
-                              Paragraph("<b>%s</b>" % L['m_unit'], styLabel),
-                              Paragraph("<b>%s</b>" % L['m_value'], styLabel)]]
-            for _ in range(5):
-                mis_table_data.append([Paragraph('', styValue), Paragraph('', styValue), Paragraph('', styValue)])
-            mis_table = Table(mis_table_data, colWidths=[6*cm, 4*cm, 8.5*cm], rowHeights=[0.8*cm] * len(mis_table_data))
-            mis_table.setStyle(TableStyle([
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.92, 0.92, 0.92)),
-            ]))
-            elements.append(mis_table)
+        mis_table_data = [[lab(L['m_type']), lab(L['m_unit']), lab(L['m_value'])]]
+        for m in mis_data:
+            if isinstance(m, (list, tuple)) and len(m) >= 3:
+                mis_table_data.append([val(self.safe_str(m[0])), val(self.safe_str(m[1])), val(self.safe_str(m[2]))])
+        # Add empty rows to fill space (at least 5 rows under the header)
+        while len(mis_table_data) < 6:
+            mis_table_data.append([val(''), val(''), val('')])
+        elements.append(table(mis_table_data, [6*cm, 4*cm, 8.5*cm], [
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.92, 0.92, 0.92)),
+        ], [0.8*cm] * len(mis_table_data)))
         elements.append(Spacer(0, 0.4*cm))
 
         # Elevations
         elev_data = [
-            [Paragraph(f"<b>{L['elevation']}</b>", styLabel),
-             Paragraph(f"<b>{L['elev_min']}</b>", styLabel), Paragraph(self.safe_str(self.quota_min) or '-', styValue),
-             Paragraph(f"<b>{L['elev_max']}</b>", styLabel), Paragraph(self.safe_str(self.quota_max) or '-', styValue),
-             Paragraph("<b>%s</b>" % L['elev'], styLabel), Paragraph(self.safe_str(self.quota) or '-', styValue)]
+            [lab(L['elevation']),
+             lab(L['elev_min']), val(self.safe_str(self.quota_min) or '-'),
+             lab(L['elev_max']), val(self.safe_str(self.quota_max) or '-'),
+             lab(L['elev']), val(self.safe_str(self.quota) or '-')]
         ]
-        elev_table = Table(elev_data, colWidths=[2*cm, 2*cm, 4*cm, 2*cm, 4*cm, 1.5*cm, 3*cm], rowHeights=[0.9*cm])
-        elev_table.setStyle(TableStyle([
+        elements.append(table(elev_data, [2*cm, 2*cm, 4*cm, 2*cm, 4*cm, 1.5*cm, 3*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('BACKGROUND', (0, 0), (0, 0), colors.Color(0.92, 0.92, 0.92)),
             ('BACKGROUND', (1, 0), (1, 0), colors.Color(0.95, 0.95, 0.95)),
             ('BACKGROUND', (3, 0), (3, 0), colors.Color(0.95, 0.95, 0.95)),
             ('BACKGROUND', (5, 0), (5, 0), colors.Color(0.95, 0.95, 0.95)),
-        ]))
-        elements.append(elev_table)
+        ], [0.9*cm]))
         elements.append(Spacer(0, 0.4*cm))
 
         # Section: ARCHAEOLOGICAL DATA
-        elements.append(Paragraph(f"  {L['archaeological']}", stySection))
+        elements.append(section(L['archaeological']))
 
         # Structure relations
         rapp_str = self.parse_table_data(self.rapporti_struttura)
@@ -735,33 +817,33 @@ class single_Struttura_AR_pdf_sheet:
         fasi_str = self._join([f"{f[0]}: {f[1]}" for f in fasi if isinstance(f, (list, tuple)) and len(f) >= 2]) if fasi else ''
 
         arch_data = [
-            [Paragraph(f"<b>{L['relations']}</b>", styLabel), Paragraph(rapp_str_str or '-', styValue)],
-            [Paragraph(f"<b>{L['artifacts']}</b>", styLabel), Paragraph(manuf_str or '-', styValue)],
-            [Paragraph(f"<b>{L['dating_elements']}</b>", styLabel), Paragraph(self.safe_str(self.elementi_datanti) or '-', styValue)],
-            [Paragraph(f"<b>{L['functional_phases']}</b>", styLabel), Paragraph(fasi_str or '-', styValue)],
+            [lab(L['relations']), val(rapp_str_str or '-')],
+            [lab(L['artifacts']), val(manuf_str or '-')],
+            [lab(L['dating_elements']), val(self.safe_str(self.elementi_datanti) or '-')],
+            [lab(L['functional_phases']), val(fasi_str or '-')],
         ]
-        arch_table = Table(arch_data, colWidths=[3.5*cm, 15*cm], rowHeights=[1.5*cm, 1.5*cm, 1.5*cm, 1.5*cm])
-        arch_table.setStyle(TableStyle([
+        elements.append(table(arch_data, [3.5*cm, 15*cm], [
             ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.92, 0.92, 0.92)),
-        ]))
-        elements.append(arch_table)
+        ], [1.5*cm, 1.5*cm, 1.5*cm, 1.5*cm]))
         elements.append(Spacer(0, 0.5*cm))
 
         # Notes section to fill page
-        elements.append(Paragraph(f"  {L['notes']}", stySection))
-        notes_table = Table([[Paragraph('', styDesc)]], colWidths=[18.5*cm], rowHeights=[5.5*cm])
-        notes_table.setStyle(TableStyle([
+        elements.append(section(L['notes']))
+        elements.append(table([[val('', styDesc)]], [18.5*cm], [
             ('BOX', (0, 0), (-1, -1), 0.5, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
-        elements.append(notes_table)
+        ], [5.5*cm]))
         elements.append(Spacer(0, 0.3*cm))
 
         # Footer note
         footer_text = f"{L['footer']} - {self.datestrfdate()}"
-        elements.append(Paragraph(f"<i>{footer_text}</i>", ParagraphStyle('footer', fontName=FONT, fontSize=7, alignment=TA_RIGHT)))
+        if ar:
+            elements.append(Paragraph(ar_text(footer_text),
+                                      ParagraphStyle('footer_ar', fontName=AR_FONT, fontSize=7, alignment=TA_LEFT)))
+        else:
+            elements.append(Paragraph(f"<i>{footer_text}</i>", ParagraphStyle('footer', fontName=FONT, fontSize=7, alignment=TA_RIGHT)))
 
         return elements
 
@@ -776,8 +858,8 @@ class generate_struttura_AR_pdf:
     def build_Struttura_AR_sheets_lang(self, records, lang):
         """The AR structure sheets in *lang* (it/en/de/fr/es/ca/pl; English
         for the other languages)."""
-        L = _labels(lang)
-        lang = next(k for k, v in AR_LABELS.items() if v is L)
+        lang = _sheet_lang(lang)
+        L = AR_LABELS[lang]
         elements = []
         for i in range(len(records)):
             single_sheet = single_Struttura_AR_pdf_sheet(records[i])

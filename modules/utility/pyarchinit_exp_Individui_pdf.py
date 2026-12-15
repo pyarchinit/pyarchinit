@@ -24,6 +24,7 @@ from datetime import date
 from html import escape
 
 from .pdf_page_label import page_label
+from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, AR_FONT_BOLD
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import (A4,A3)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -52,6 +53,23 @@ def _esc(value):
     lost its «<limo>» and an unbalanced «a<b» made the whole PDF fail
     (15 Dec 2026). Our own ``<b>…</b><br/>`` labels stay outside."""
     return '' if value is None else escape(str(value), quote=False)
+
+
+def _label_lang(lang):
+    """'ar' only when Arabic can be drawn (libraries + font), else 'en'
+    as before 15 Dec 2026."""
+    lang = str(lang or 'en')[:2].lower()
+    return 'en' if lang == 'ar' and not arabic_ready() else lang
+
+
+def _ar_cell(label, value, style, width):
+    """Arabic «<b>label</b><br/>value» cell: label (bold) and value are
+    broken into lines of the cell's text *width* before they are put in
+    visual order, so they read top to bottom; ``ar_text`` escapes."""
+    value = '' if value is None or str(value) == 'None' else value
+    size = style.fontSize
+    return Paragraph('<b>%s</b><br/>%s' % (ar_text(label, width=width, size=size, font=AR_FONT_BOLD),
+                                           ar_text(value, width=width, size=size)), style)
 
 
 class NumberedCanvas_Individuisheet(canvas.Canvas):
@@ -219,13 +237,30 @@ class Individui_index_pdf_sheet(object):
                "age_max": "Age max.", "age_class": "Class Age"},
         'pl': {"individual": "Nr osobnika", "area": "Obszar", "su": "JS", "age_min": "Wiek min.",
                "age_max": "Wiek maks.", "age_class": "Klasa wieku"},
+        'ar': {"individual": "رقم الفرد", "area": "المنطقة", "su": "الوحدة الطبقية", "age_min": "العمر الأدنى",
+               "age_max": "العمر الأقصى", "age_class": "الفئة العمرية"},
     }
+    #: column widths of the English/Polish list; Arabic uses them reversed
+    COL_WIDTHS = [60, 60, 60, 60, 60, 250]
 
     def getTable_pl(self):
         return self.getTable_en('pl')
 
+    def getTable_ar(self):
+        """Arabic columns (15 Dec 2026), right to left: the first column
+        (individual) is the last cell. English without Arabic support."""
+        return self.getTable_en('ar')
+
     def getTable_en(self, lang='en'):
+        lang = _label_lang(lang)
         L = self.TABLE_LABELS[lang]
+        if lang == 'ar':
+            style = ar_style(ParagraphStyle('ind_index_ar', fontName='Cambria', fontSize=7,
+                                            spaceBefore=20, spaceAfter=20))
+            values = (self.nr_individuo, self.area, self.us, self.eta_min, self.eta_max, self.classi_eta)
+            keys = ("individual", "area", "su", "age_min", "age_max", "age_class")
+            return [_ar_cell(L[k], v, style, w - 12)
+                    for k, v, w in zip(keys, values, self.COL_WIDTHS)][::-1]
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.spaceBefore = 20
@@ -644,13 +679,25 @@ class single_Individui_pdf_sheet(object):
                "individual": "Nr osobnika", "sex": "Płeć", "age_min": "Wiek min.",
                "age_max": "Wiek maks.", "age_class": "Klasa wieku", "notes": "Uwagi",
                "date": "Data", "filler": "Autor karty"},
+        'ar': {"title": "بطاقة الفرد", "site": "الموقع", "area": "المنطقة", "su": "الوحدة الطبقية",
+               "individual": "رقم الفرد", "sex": "الجنس", "age_min": "العمر الأدنى",
+               "age_max": "العمر الأقصى", "age_class": "الفئة العمرية", "notes": "ملاحظات",
+               "date": "التاريخ", "filler": "معد البطاقة"},
     }
 
     def create_sheet_pl(self):
         return self.create_sheet_en('pl')
 
+    def create_sheet_ar(self):
+        """Arabic sheet (15 Dec 2026): the English layout, text right to
+        left in DejaVu Sans. English without Arabic support."""
+        return self.create_sheet_en('ar')
+
     def create_sheet_en(self, lang='en'):
+        lang = _label_lang(lang)
         L = self.SHEET_LABELS[lang]
+        if lang == 'ar':
+            return self._create_sheet_ar(L)
         styleSheet = getSampleStyleSheet()
         styNormal = styleSheet['Normal']
         styNormal.fontName = 'Cambria'  # Helvetica has no ą ę ł ń ś ź ż
@@ -786,6 +833,47 @@ class single_Individui_pdf_sheet(object):
         t = Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
 
         return t    
+    def _create_sheet_ar(self, L):
+        """The English individual sheet (same grid) with Arabic text."""
+        styNormal = ar_style(ParagraphStyle('ind_sheet_ar', fontName='Cambria', fontSize=10, leading=12))
+        home = os.environ['PYARCHINIT_HOME']
+        lo_path_str = Connection().logo_path()['logo']
+        home_DB_path = '{}{}{}'.format(home, os.sep, 'pyarchinit_DB_folder')
+        logo = Image(lo_path_str if lo_path_str else '{}{}{}'.format(home_DB_path, os.sep, 'logo.jpg'))
+        logo.drawHeight = 1.5 * inch * logo.drawHeight / logo.drawWidth
+        logo.drawWidth = 1.5 * inch
+
+        def cell(key, value, width=None):
+            return _ar_cell(L[key], value, styNormal, width)
+
+        intestazione = Paragraph(ar_markup("<b>%s<br/>%s</b>" % (L["title"], self.datestrfdate())), styNormal)
+        # widths: the 10 columns are 50 pt (6 pt padding each side)
+        cell_schema = [
+            [intestazione, '01', '02', '03', '04', '05', '06', logo, '08', '09'],
+            [cell("site", self.sito, 488), '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [cell("area", self.area, 138), '01', '02', cell("su", self.us, 138), '04', '05',
+             cell("individual", self.nr_individuo, 188), '07', '08', '09'],
+            [cell("sex", self.sesso, 138), '01', '02', cell("age_min", self.eta_min, 138), '04', '05',
+             cell("age_max", self.eta_max, 188), '07', '08', '09'],
+            [cell("age_class", self.classi_eta, 488), '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [cell("notes", self.osservazioni, 488), '01', '02', '03', '04', '05', '06', '07', '08', '09'],
+            [cell("date", self.data_schedatura, 288), '01', '02', '03', '04', '05',
+             cell("filler", self.schedatore, 188), '07', '08', '09'],
+        ]
+        table_style = [
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+            ('SPAN', (0, 0), (6, 0)), ('SPAN', (7, 0), (9, 0)),
+            ('SPAN', (0, 1), (9, 1)),
+            ('SPAN', (0, 2), (2, 2)), ('SPAN', (3, 2), (5, 2)), ('SPAN', (6, 2), (9, 2)),
+            ('SPAN', (0, 3), (2, 3)), ('SPAN', (3, 3), (5, 3)), ('SPAN', (6, 3), (9, 3)),
+            ('SPAN', (0, 4), (9, 4)),
+            ('SPAN', (0, 5), (9, 5)),
+            ('SPAN', (0, 6), (5, 6)), ('SPAN', (6, 6), (9, 6)),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ]
+        return Table(cell_schema, colWidths=50, rowHeights=None, style=table_style)
+
+
 class generate_pdf(object):
     HOME = os.environ['PYARCHINIT_HOME']
 
@@ -821,13 +909,17 @@ class generate_pdf(object):
     def build_Individui_sheets_pl(self, records):
         return self.build_Individui_sheets_en(records, 'pl')
 
+    def build_Individui_sheets_ar(self, records):
+        return self.build_Individui_sheets_en(records, 'ar')
+
     def build_Individui_sheets_en(self, records, lang='en'):
+        lang = _label_lang(lang)
         elements = []
         for i in range(len(records)):
             single_individui_sheet = single_Individui_pdf_sheet(records[i])
             elements.append(single_individui_sheet.create_sheet_en(lang))
             elements.append(PageBreak())
-        name = {'en': 'Individual_form.pdf', 'pl': 'Karta_osobnika.pdf'}[lang]
+        name = {'en': 'Individual_form.pdf', 'pl': 'Karta_osobnika.pdf', 'ar': 'Individual_form_ar.pdf'}[lang]
         filename = '{}{}{}'.format(self.PDF_path, os.sep, name)
         f = open(filename, "wb")
         doc = SimpleDocTemplate(f)
@@ -939,12 +1031,18 @@ class generate_pdf(object):
     _INDEX_TEXT = {
         'en': ("<b>INDIVIDUAL LIST</b><br/><b>Site: %s, Date: %s</b>", 'individual_list.pdf'),
         'pl': ("<b>WYKAZ OSOBNIKÓW</b><br/><b>Stanowisko: %s, Data: %s</b>", 'Wykaz_osobnikow.pdf'),
+        'ar': ("<b>قائمة الأفراد</b><br/><b>الموقع: %s، التاريخ: %s</b>", 'Individual_list_ar.pdf'),
     }
 
     def build_index_individui_pl(self, records, sito):
         return self.build_index_individui_en(records, sito, 'pl')
 
+    def build_index_individui_ar(self, records, sito):
+        return self.build_index_individui_en(records, sito, 'ar')
+
     def build_index_individui_en(self, records, sito, lang='en'):
+        lang = _label_lang(lang)
+        arabic = lang == 'ar'
         heading, file_name = self._INDEX_TEXT[lang]
         home = os.environ['PYARCHINIT_HOME']
 
@@ -971,9 +1069,14 @@ class generate_pdf(object):
 
         data = self.datestrfdate()
 
+        heading = heading % (escape(str(sito), quote=False), data)
+        if arabic:                          # right to left: logo, heading, table on the right
+            logo.hAlign = "RIGHT"
+            styH1 = ar_style(styH1)
+            heading = ar_markup(heading)
         lst = []
         lst.append(logo)
-        lst.append(Paragraph(heading % (escape(str(sito), quote=False), data), styH1))
+        lst.append(Paragraph(heading, styH1))
 
         table_data = []
         for i in range(len(records)):
@@ -981,10 +1084,12 @@ class generate_pdf(object):
             table_data.append(exp_index.getTable_en(lang))
 
         styles = exp_index.makeStyles()
-        colWidths = [60, 60, 60, 60, 60, 250]
+        colWidths = list(Individui_index_pdf_sheet.COL_WIDTHS)
+        if arabic:
+            colWidths = colWidths[::-1]
 
         table_data_formatted = Table(table_data, colWidths, style=styles)
-        table_data_formatted.hAlign = "LEFT"
+        table_data_formatted.hAlign = "RIGHT" if arabic else "LEFT"
 
         lst.append(table_data_formatted)
         # lst.append(Spacer(0,2))
@@ -1001,7 +1106,7 @@ class generate_pdf(object):
     # before, only Italian worked (en/de called the SU export with the
     # wrong records, the others did nothing). it/de/en layouts, Polish
     # labels on the English one; English for the other languages.
-    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl'}
+    _LANG_SUFFIX = {'it': '', 'de': '_de', 'en': '_en', 'pl': '_pl', 'ar': '_ar'}
 
     def _suffix(self, lang):
         return self._LANG_SUFFIX.get(str(lang or 'en')[:2].lower(), '_en')

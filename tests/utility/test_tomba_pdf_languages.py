@@ -18,6 +18,10 @@ import pytest
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+# arabic-reshaper / python-bidi live in the plugin's ext_libs (on sys.path in
+# QGIS); tests/conftest.py is not read here (pyproject: --confcutdir=tests/sync)
+if (_ROOT / "ext_libs").is_dir() and str(_ROOT / "ext_libs") not in sys.path:
+    sys.path.append(str(_ROOT / "ext_libs"))
 
 RECORD = ['Stanowisko Łódź', '3', 'TB', '7', '2', 'Inhumacja', 'Opis & <grób>', 'Interpretacja',
           'Brak', 'No', 'None', 'Dobry', 'Dachówki', 'Jama', 'Pierwotna', 'Pojedynczy', 'Tak',
@@ -84,3 +88,87 @@ def test_page_numbers_follow_the_language():
     assert page_label(1, 2, "en") == "Page 1 of 2"
     assert page_label(3, 4, "pl") == "Str. 3 z 4"
     assert page_label(1, 2, "el") == "1 / 2" and page_label(1, 2, "ar") == "1 / 2"
+
+
+# --------------------------------------------------------------------------- Arabic (15 Dec 2026)
+# The Arabic sheet and lists used the English labels (Cambria has no Arabic
+# glyphs). Now: Arabic labels in DejaVu Sans, right to left, the lists read
+# from the right; English when arabic-reshaper/python-bidi or the font miss.
+AR_DESC = ("قبر فردي محفور في الصخر الطبيعي، وجد الهيكل العظمي ممددا على ظهره ورأسه نحو الغرب، "
+           "ومعه جرة صغيرة ومصباح زيت قرب القدمين. الغطاء من بلاطات حجرية كبيرة مثبتة بالطين، "
+           "وحالة الحفظ جيدة رغم بعض الاضطرابات في الجزء الشمالي من القبر بسبب جذور الأشجار "
+           "والحيوانات الحفارة في الطبقة العليا النهائية")
+AR_RECORD = list(RECORD)
+AR_RECORD[0], AR_RECORD[6], AR_RECORD[7] = "موقع تل الحصن", AR_DESC + " & <x>", "قبر فردي"
+
+
+def _arabic_ready():
+    try:
+        from modules.utility.pdf_arabic import arabic_ready
+        return arabic_ready()
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def _logical(path):
+    import re
+    import shutil
+    import subprocess
+    import unicodedata
+    if not shutil.which("pdftotext"):
+        return None
+    text = subprocess.run(["pdftotext", "-q", str(path), "-"], capture_output=True, text=True).stdout
+    text = re.sub("[‎‏‪-‮⁦-⁩]", "", unicodedata.normalize("NFKC", text))
+    return " ".join(text.split())
+
+
+@pytest.mark.parametrize("record", [RECORD, AR_RECORD], ids=["latin", "arabic"])
+def test_arabic_sheet_and_lists(tomba, tmp_path, record):
+    if not _arabic_ready():
+        pytest.skip("arabic-reshaper / python-bidi or DejaVu Sans missing")
+    out = tmp_path / "pyarchinit_PDF_folder"
+    g = tomba.generate_tomba_pdf()
+    g.PDF_path = str(out)
+    g.build_Tomba_sheets_ar([record, [None] * 28])
+    g.build_index_Tomba([record + LIST_RECORD[28:], [None] * 28], record[0], "ar")
+    labels = tomba._index_labels("ar")
+    assert labels["file1"] == "Qaimat_al_Qubur.pdf"
+    for name, word, english in (("Bitaqa_Tafonomia.pdf", "بطاقة القبر", "TOMB FORM"),
+                                (labels["file1"], "قائمة القبور", "LIST OF TOMBS"),
+                                (labels["file2"], "قائمة المراجع الطبقية للقبور", "STRATIGRAPHIC")):
+        pdf = out / name
+        assert b"DejaVu" in pdf.read_bytes(), name
+        text = _logical(pdf)
+        if text is None:
+            continue
+        assert word in text and english not in text, name
+        assert "&amp;" not in text and "<b>" not in text, name
+    text = _logical(out / "Bitaqa_Tafonomia.pdf")
+    if text is not None and record is AR_RECORD:
+        # the long description wraps top to bottom
+        assert text.index("قبر فردي محفور") < text.index("العليا النهائية")
+
+
+def test_arabic_tomb_list_cells(tomba):
+    if not _arabic_ready():
+        pytest.skip("arabic-reshaper / python-bidi or DejaVu Sans missing")
+    row = tomba.Tomba_index_pdf_sheet(LIST_RECORD)
+    ar, it = row.getTable("ar"), row.getTable("it")
+    assert len(ar) == len(it) == 7
+    assert ar[0].style.fontName == "DejaVuAr" and ar[0].style.alignment == 2
+
+
+def test_arabic_without_the_libraries_is_english(tomba, tmp_path, monkeypatch):
+    import modules.utility.pdf_arabic_paragraph as pap
+    monkeypatch.setattr(pap, "arabic_ready", lambda: False)
+    assert tomba._index_labels("ar")["file1"] == "List_tombs.pdf"
+    g = tomba.generate_tomba_pdf()
+    g.PDF_path = str(tmp_path / "pyarchinit_PDF_folder")
+    g.build_Tomba_sheets_ar([RECORD, [None] * 28])
+    g.build_index_Tomba([LIST_RECORD, [None] * 28], RECORD[0], "ar")
+    for name in ("Bitaqa_Tafonomia.pdf", "List_tombs.pdf", "List_tomb_stratigraphic_references.pdf"):
+        data = (tmp_path / "pyarchinit_PDF_folder" / name).read_bytes()
+        assert data.startswith(b"%PDF") and b"DejaVu" not in data, name
+    text = _logical(tmp_path / "pyarchinit_PDF_folder" / "Bitaqa_Tafonomia.pdf")
+    if text is not None:
+        assert "TOMB FORM" in text

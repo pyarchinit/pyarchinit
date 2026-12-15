@@ -5,6 +5,27 @@
 
 ---
 
+## [feat] - 2026-12-15 — Arabo vero in tutti i PDF, correzioni UT e TMA — 5.25.3-alpha
+
+#### Added / Aggiunto
+- **Nuove dipendenze** in `requirements.txt`: `arabic-reshaper>=3.0.0` (forme delle lettere e legature) e `python-bidi>=0.4.2` (ordine da destra a sinistra), installate dal plugin in `ext_libs` come le altre.
+- **`modules/utility/pdf_arabic.py`**: font DejaVu Sans (quello di matplotlib, con arabo, latino ąłș e greco; altrimenti dal sistema), `arabic_ready()`, `ar_markup` (solo il testo fuori dai tag), `ar_text` (valori del DB, a capo prima di girare le righe così un testo lungo si legge dall'alto in basso), `ar_style`, `ar_string`. Usa l'algoritmo Python di python-bidi, che specchia parentesi e «<»/«>» (quello compilato scriveva «)أ(» e cambiava «< 5» in «> 5»); tiene le harakat. Trova da solo `ext_libs` anche fuori da QGIS. `pdf_arabic_paragraph.py`: paragrafo che va a capo sulla larghezza vera della cella, righe specchiate per gli elenchi.
+- **Etichette arabe** in tutte le schede ed elenchi: US/USM (rapporti con i nomi di `RELATIONSHIPS['ar']`, allegato rapporti), elenco US, elenchi foto, Individui, Periodizzazione, Reperti (scheda, elenchi, casse, etichette casse, scheda A5), Campioni, Documentazione, Lapidei, Tombe (scheda ed elenchi), Struttura (scheda, elenco, scheda AR), Fauna, Ceramica, UT (scheda, elenco, report di analisi), TMA (scheda, elenco, etichette nei 4 stili). Gli elenchi sono specchiati (prima colonna a destra); le schede tengono la griglia con il testo allineato a destra. Nomi file arabi in ASCII (`Bitaqa_…`, `Qaimat_…`).
+
+#### Fixed / Corretto
+- Prima l'arabo usciva in inglese, oppure (Fauna, Ceramica, TMA) con lettere staccate, a rovescio o a quadratini.
+- **Elenco UT**: i valori erano tagliati a 10–25 caratteri (progetto, definizione, interpretazione, comune, coordinate, periodi); ora interi, vanno a capo nella cella. Intestazioni «Pot./Rischio» e totale nella lingua (prima «Risk» e «Total … TU» ovunque tranne l'italiano).
+- **Scheda UT**: la data dell'intestazione andava a capo («15/12/202 6»); numero di pagina sempre «Page x of y» (il `lang=None` di SimpleDocTemplate vinceva sulla lingua della scheda), ora «Pag. 1 di 4», «Seite 1 von 4»… come gli altri PDF; valori con «<» (es. «<muri>») sparivano.
+- **Elenco TMA**: una cella più alta di una pagina fermava l'esportazione (`LayoutError`); ora la cella continua nelle righe sotto (`_split_tall_rows`), l'intestazione si ripete su ogni pagina e va a capo invece di finire nella colonna accanto («Fascia cronologica»).
+
+#### Known / Noto
+- Senza le due librerie o senza un font arabo i PDF arabi tornano alle etichette inglesi, come prima.
+
+#### Verified / Verificato
+- Tutti i PDF arabi guardati come immagine (record latino e record arabo di ~400 caratteri con «<» e «&»): lettere unite, da destra a sinistra, niente quadratini, testo nelle caselle; DejaVu nei font (`pdffonts`). Testo dei PDF it/en/de/pl/fr identico prima/dopo; con le librerie assenti l'arabo è identico a prima. Scheda ed elenco UT (it/en/de/pl) ed elenco TMA (it/en/ar, cella di ~7000 caratteri) guardati come immagine. Test: `test_pdf_arabic.py` 21, `groupA` 105, `groupB` 111, `test_tomba_pdf_languages.py` 25, nuovo `test_pdf_ut_tma_layout.py` 9; suite 3040 passati.
+
+---
+
 ## [feat] - 2026-12-15 — Etichette polacche in tutti i PDF e correzioni d'impaginazione — 5.25.2-alpha
 
 #### Added / Aggiunto

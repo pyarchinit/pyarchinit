@@ -36,6 +36,12 @@ try:
 except ImportError:
     LABELS_AVAILABLE = False
 
+try:
+    from .pdf_arabic import arabic_ready, ar_markup, ar_text, ar_style, ar_string, AR_FONT, AR_FONT_BOLD
+except Exception:                                   # noqa: BLE001 — reportlab missing
+    def arabic_ready():
+        return False
+
 # Page constants
 PAGE_WIDTH, PAGE_HEIGHT = A4
 MARGIN_LEFT = 1.5 * cm
@@ -59,11 +65,27 @@ INFO_BG = colors.HexColor('#EBF5FB')  # Light blue
 # installed, Helvetica otherwise.
 _HELVETICA_FONTS = {'regular': 'Helvetica', 'bold': 'Helvetica-Bold'}
 _UNICODE_FONT_LANGS = ('IT', 'EN', 'DE', 'FR', 'ES', 'CA', 'RO', 'PT', 'EL', 'PL')
-# No font here draws Arabic (and reportlab does not shape it): the Arabic UI
-# gets the English report, as the other PDF sheets do.
+# Arabic (15 Dec 2026): with pdf_arabic (arabic_ready()) the Arabic UI gets
+# the Arabic report — text in DejaVu, shaped and right to left, figures in
+# Cambria like the other reports. Without it, the English report as before.
 _TEXT_LANG = {'AR': 'EN'}
 _unicode_fonts = None
 _report_fonts = dict(_HELVETICA_FONTS)
+_report_state = {'ar': False}
+
+
+def _ar():
+    """True while an Arabic report is being generated."""
+    return _report_state['ar']
+
+
+# Width of a paragraph placed straight in the page frame (6 pt padding each side).
+FRAME_WIDTH = USABLE_WIDTH - 12
+
+
+def _ar_para(text, style, width=None):
+    """Plain *text* as a right-to-left paragraph wrapped at *width*."""
+    return Paragraph(ar_text(text, width, style.fontSize), style)
 
 
 def _get_unicode_fonts():
@@ -610,9 +632,12 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
 
     # Get labels
     lang = lang.upper() if lang else 'IT'
-    lang = _TEXT_LANG.get(lang, lang)
+    ar = lang == 'AR' and arabic_ready()
+    _report_state['ar'] = ar
+    if not ar:
+        lang = _TEXT_LANG.get(lang, lang)
     labels = get_labels(lang)
-    _set_report_fonts(lang)
+    _set_report_fonts('EN' if ar else lang)        # Cambria for the figures
 
     # Create document
     doc = SimpleDocTemplate(
@@ -673,6 +698,11 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
         backColor=INFO_BG,
         borderPadding=10
     )
+    if ar:
+        title_style = ar_style(title_style, align_right=False)
+        section_style = ar_style(section_style)
+        body_style = ar_style(body_style)
+        narrative_style = ar_style(narrative_style)
 
     # Header
     story.append(_create_header(labels, record_data, title_style))
@@ -748,8 +778,9 @@ def generate_analysis_pdf(file_path, record_data, potential_result, risk_result,
 
 def _create_header(labels, record_data, title_style):
     """Create the report header."""
+    title = labels['pdf'].get('report_title', 'Archaeological Analysis Report')
     header_data = [[
-        Paragraph(labels['pdf'].get('report_title', 'Archaeological Analysis Report'), title_style)
+        Paragraph(ar_markup(title) if _ar() else title, title_style)
     ]]
 
     header_table = Table(header_data, colWidths=[USABLE_WIDTH])
@@ -788,6 +819,8 @@ def _create_identification_section(labels, record_data):
         ])
 
     col_widths = [USABLE_WIDTH * 0.15, USABLE_WIDTH * 0.35, USABLE_WIDTH * 0.15, USABLE_WIDTH * 0.35]
+    if _ar():
+        return _identification_ar(data, col_widths)
     table = Table(data, colWidths=col_widths)
     table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (0, -1), LABEL_BG),
@@ -808,13 +841,46 @@ def _create_identification_section(labels, record_data):
     return table
 
 
+def _identification_ar(data, col_widths):
+    """The identification table right to left: label, value, label, value
+    from the right; values wrapped in their cell."""
+    label_style = ParagraphStyle('IdLabelAr', fontName=AR_FONT_BOLD, fontSize=9, leading=12, alignment=TA_RIGHT)
+    value_style = ParagraphStyle('IdValueAr', fontName=AR_FONT, fontSize=9, leading=12, alignment=TA_RIGHT)
+    rows = []
+    for n, row in enumerate(data):
+        spanned = len(data) > 2 and n == len(data) - 1           # definition: value over 3 columns
+        cells = []
+        for i, (cell, width) in enumerate(zip(row, col_widths)):
+            if spanned and i == 1:
+                width = sum(col_widths[1:])
+            style = label_style if i % 2 == 0 else value_style
+            cells.append(_ar_para(cell, style, width - 12) if cell else '')
+        cells = cells[::-1]
+        if spanned:                                       # a span shows its first cell
+            cells[0], cells[2] = cells[2], cells[0]
+        rows.append(cells)
+    table = Table(rows, colWidths=col_widths[::-1])
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (3, 0), (3, -1), LABEL_BG),
+        ('BACKGROUND', (1, 0), (1, -1), LABEL_BG),
+        ('GRID', (0, 0), (-1, -1), 0.5, BORDER_COLOR),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('LEFTPADDING', (0, 0), (-1, -1), 6),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+        ('SPAN', (0, -1), (2, -1)) if len(data) > 2 else ('SPAN', (0, 0), (0, 0)),
+    ]))
+    return table
+
+
 def _create_score_section_enhanced(title, result, color, labels, score_type,
                                    section_style, body_style, narrative_style, lang):
     """Create an enhanced score section with narrative text."""
     elements = []
 
     # Section header
-    header_data = [[Paragraph(title, section_style)]]
+    header_data = [[Paragraph(ar_markup(title) if _ar() else title, section_style)]]
     header_table = Table(header_data, colWidths=[USABLE_WIDTH])
     header_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), color),
@@ -834,7 +900,12 @@ def _create_score_section_enhanced(title, result, color, labels, score_type,
     # Narrative text
     elements.append(Spacer(1, 0.3 * cm))
     narrative = _generate_narrative(result, labels, score_type, lang)
-    if narrative:
+    if narrative and _ar():
+        # Arabic: wrapped line by line by pdf_arabic, so plain text (no bold)
+        width = FRAME_WIDTH - narrative_style.leftIndent - narrative_style.rightIndent
+        elements.append(_ar_para(narrative.replace('**', ''), narrative_style, width))
+        elements.append(Spacer(1, 0.3 * cm))
+    elif narrative:
         # Convert markdown-style bold (**text**) to HTML <b>text</b>
         import re
         narrative = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', narrative)
@@ -871,6 +942,8 @@ def _create_score_section_enhanced(title, result, color, labels, score_type,
     ])
 
     col_widths = [USABLE_WIDTH * 0.40, USABLE_WIDTH * 0.20, USABLE_WIDTH * 0.20, USABLE_WIDTH * 0.20]
+    if _ar():
+        elements.append(_factor_table_ar(factor_data, col_widths))
     factor_table = Table(factor_data, colWidths=col_widths)
     factor_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), LABEL_BG),
@@ -885,16 +958,46 @@ def _create_score_section_enhanced(title, result, color, labels, score_type,
         ('TOPPADDING', (0, 0), (-1, -1), 5),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
     ]))
-    elements.append(factor_table)
+    if not _ar():
+        elements.append(factor_table)
 
     # Interpretation from result
     interpretation = result.get('interpretation', '')
-    if interpretation:
+    if interpretation and _ar():
+        elements.append(Spacer(1, 0.3 * cm))
+        interp_style = ar_style(ParagraphStyle('Interpretation', fontName=_rf('regular'), fontSize=9,
+                                               spaceAfter=6, leading=12))
+        elements.append(_ar_para(interpretation, interp_style, FRAME_WIDTH))
+    elif interpretation:
         elements.append(Spacer(1, 0.3 * cm))
         interp_style = ParagraphStyle('Interpretation', fontName=_rf('regular'), fontSize=9, spaceAfter=6, leading=12)
         elements.append(Paragraph(f"<i>{interpretation}</i>", interp_style))
 
     return KeepTogether(elements)
+
+
+def _factor_table_ar(factor_data, col_widths):
+    """Factor table right to left: names and headings in Arabic (DejaVu),
+    the figures in the report font."""
+    rows = [[ar_string(cell) for cell in row][::-1] for row in factor_data]
+    table = Table(rows, colWidths=col_widths[::-1])
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), LABEL_BG),
+        ('BACKGROUND', (0, -1), (-1, -1), LABEL_BG),
+        ('FONTNAME', (0, 0), (-1, -1), _rf('regular')),
+        ('FONTNAME', (-1, 0), (-1, -1), AR_FONT),
+        ('FONTNAME', (0, 0), (-1, 0), AR_FONT_BOLD),
+        ('FONTNAME', (0, -1), (-2, -1), _rf('bold')),
+        ('FONTNAME', (-1, -1), (-1, -1), AR_FONT_BOLD),
+        ('GRID', (0, 0), (-1, -1), 0.5, BORDER_COLOR),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('ALIGN', (0, 0), (-2, -1), 'CENTER'),
+        ('ALIGN', (-1, 0), (-1, -1), 'RIGHT'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('TOPPADDING', (0, 0), (-1, -1), 5),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+    ]))
+    return table
 
 
 def _generate_narrative(result, labels, score_type, lang):
@@ -943,7 +1046,7 @@ def _create_map_section(title, image_path, section_style, color):
     elements = []
 
     # Section header
-    header_data = [[Paragraph(title, section_style)]]
+    header_data = [[Paragraph(ar_markup(title) if _ar() else title, section_style)]]
     header_table = Table(header_data, colWidths=[USABLE_WIDTH])
     header_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), color),
@@ -998,7 +1101,8 @@ def _create_methodology_section(labels, section_style, body_style):
     methodology = labels.get('methodology', {})
 
     # Section header
-    header_data = [[Paragraph(labels['headers'].get('methodology', 'Methodology'), section_style)]]
+    heading = labels['headers'].get('methodology', 'Methodology')
+    header_data = [[Paragraph(ar_markup(heading) if _ar() else heading, section_style)]]
     header_table = Table(header_data, colWidths=[USABLE_WIDTH])
     header_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), SECTION_BG),
@@ -1012,6 +1116,19 @@ def _create_methodology_section(labels, section_style, body_style):
 
     # Methodology text
     elements.append(Spacer(1, 0.2 * cm))
+
+    if _ar():
+        for label_key, text_key in (('potential_label', 'potential_intro'), ('risk_label', 'risk_intro')):
+            if methodology.get(text_key):
+                elements.append(Paragraph('<b>%s</b><br/>%s' % (
+                    ar_text(methodology.get(label_key, '') + ':'),
+                    ar_text(methodology[text_key], FRAME_WIDTH, body_style.fontSize)), body_style))
+        if methodology.get('data_quality_note'):
+            elements.append(Spacer(1, 0.2 * cm))
+            note_style = ParagraphStyle('NoteAr', parent=body_style, fontSize=8, textColor=colors.grey)
+            elements.append(_ar_para('%s: %s' % (methodology.get('note_label', ''), methodology['data_quality_note']),
+                                     note_style, FRAME_WIDTH))
+        return KeepTogether(elements)
 
     potential_intro = methodology.get('potential_intro', '')
     if potential_intro:
@@ -1035,7 +1152,8 @@ def _create_recommendations_section(labels, recommendations, section_style):
     elements = []
 
     # Section header
-    header_data = [[Paragraph(labels['headers'].get('recommendations', 'Recommendations'), section_style)]]
+    heading = labels['headers'].get('recommendations', 'Recommendations')
+    header_data = [[Paragraph(ar_markup(heading) if _ar() else heading, section_style)]]
     header_table = Table(header_data, colWidths=[USABLE_WIDTH])
     header_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), SECTION_BG),
@@ -1049,6 +1167,12 @@ def _create_recommendations_section(labels, recommendations, section_style):
 
     # Recommendations list
     rec_style = ParagraphStyle('Recommendation', fontName=_rf('regular'), fontSize=9, spaceAfter=4, leftIndent=10)
+    if _ar():
+        rec_style = ar_style(rec_style)
+        rec_style.leftIndent, rec_style.rightIndent = 0, 10
+        for rec in recommendations:
+            elements.append(_ar_para('\u2022 %s' % rec, rec_style, FRAME_WIDTH - 10))
+        return KeepTogether(elements)
     for rec in recommendations:
         elements.append(Paragraph(f"<bullet>&bull;</bullet> {rec}", rec_style))
 
@@ -1061,6 +1185,18 @@ def _create_footer(labels):
     generated_text = f"{pdf_labels.get('generated_on', 'Generated on')}: {datetime.now().strftime('%Y-%m-%d %H:%M')}"
 
     footer_data = [[generated_text, pdf_labels.get('footer', 'PyArchInit - UT Analysis Module')]]
+    if _ar():
+        footer_table = Table([[ar_string(footer_data[0][1]), ar_string(generated_text)]],
+                             colWidths=[USABLE_WIDTH * 0.5, USABLE_WIDTH * 0.5])
+        footer_table.setStyle(TableStyle([
+            ('ALIGN', (0, 0), (0, 0), 'LEFT'),
+            ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
+            ('FONTNAME', (0, 0), (-1, -1), AR_FONT),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.grey),
+            ('TOPPADDING', (0, 0), (-1, -1), 10),
+        ]))
+        return footer_table
 
     footer_table = Table(footer_data, colWidths=[USABLE_WIDTH * 0.5, USABLE_WIDTH * 0.5])
     footer_table.setStyle(TableStyle([
