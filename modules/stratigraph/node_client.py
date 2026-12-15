@@ -140,6 +140,58 @@ def client_of(config: Dict[str, Any], preferred: Optional[str] = None) -> str:
     return str(config.get("native_client_id") or config.get("client_id") or "")
 
 
+def local_speaks() -> Dict[str, Any]:
+    """What this pyArchInit speaks: em.json, datamodel and connector API of
+    the s3dgraphy it carries (the same triple a node declares in ``speaks``)."""
+    try:
+        from s3dgraphy.contract.connector import current_versions
+        return current_versions().as_dict()
+    except Exception:                                    # an older s3dgraphy, or none
+        return {}
+
+
+def probe(node: str, *, client_id: Optional[str] = None, timeout: float = 10.0,
+          clock: Callable[[], float] = None) -> Dict[str, Any]:
+    """«Test the node» (Task 3.4), without signing in: is it there, what is
+    it, can one sign in, which client, what it offers, and whether it speaks
+    what this pyArchInit speaks. Raises :class:`NodeError` when the node does
+    not answer ``/v1/node`` (OFFLINE, REFUSED …: the caller says it as for any
+    other exchange). Sign-in problems are reported in the answer, not raised:
+    a node can be read before one can sign in to it."""
+    import time
+    clock = clock or time.monotonic
+    base = node_base(node)
+    started = clock()
+    info = _json(urllib.request.Request(base + "/v1/node",
+                                        headers={"Accept": "application/json"}), timeout)
+    out: Dict[str, Any] = {
+        "node": base,
+        "ms": int(round((clock() - started) * 1000)),
+        "service": info.get("service") or "?",
+        "version": info.get("version") or "?",
+        "name": info.get("name") or "",
+        "kind": info.get("kind") or "",
+        "auth": info.get("auth") or "",
+        "offers": [{"name": o.get("name"), "label": o.get("label") or o.get("name"),
+                    "state": o.get("state") or "?"} for o in info.get("offers") or []],
+    }
+    theirs, ours = info.get("speaks") or {}, local_speaks()
+    out["speaks"] = {key: {"node": theirs.get(key), "here": ours.get(key),
+                           "same": theirs.get(key) == ours.get(key)}
+                     for key in ("emjson", "datamodel", "connector_api")
+                     if theirs.get(key) or ours.get(key)}
+    try:
+        config = auth_config(base, timeout)
+        out["sign_in"] = True
+        out["client"] = client_of(config, client_id)
+        named = config.get("native_clients")
+        out["pyarchinit_client"] = bool(isinstance(named, dict) and named.get(PYARCHINIT_CLIENT))
+    except NodeError as exc:
+        out["sign_in"] = False
+        out["sign_in_why"] = str(exc)
+    return out
+
+
 def pkce_pair() -> tuple:
     """(verifier, S256 challenge) — never the ``plain`` method."""
     verifier = secrets.token_urlsafe(64)[:96]

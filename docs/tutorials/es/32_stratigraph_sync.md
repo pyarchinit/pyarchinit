@@ -231,7 +231,7 @@ Desde la version **5.14.0-alpha** el boton **Enviar el sitio a una sala...** lle
 ### Procedimiento paso a paso
 
 1. En el panel **StratiGraph Sync**, pulse **Enviar el sitio a una sala...**
-2. **Nodo**: la direccion del nodo, por ejemplo `https://nodo.example.org/em`. Se recuerda entre sesiones.
+2. **Nodo**: la direccion del nodo, por ejemplo `https://nodo.example.org/em`. Se recuerda entre sesiones. **Probar el nodo** comprueba la dirección antes de iniciar sesión: indica la versión y el tipo del nodo (de campo o institucional), si habla el mismo idioma que este pyArchInit (formato em.json y modelo de datos; si no, hay que actualizar al que va por detrás), si se puede iniciar sesión y qué servicios ofrece (Catálogo, imágenes…).
 3. **Sitio**: elija el sitio. **Id de la sala** y **Título de la sala** se rellenan con el nombre del sitio y se pueden cambiar; el id de la sala es una sola palabra, sin espacios.
 4. Pulse **Iniciar sesión...**: la pagina de acceso del nodo se abre en el navegador. Acceda con su cuenta y vuelva a QGIS: la linea **Identidad** muestra su nombre y si puede crear salas. Si el nodo tiene un cliente Keycloak dedicado a pyArchInit, su nombre va en el ajuste de QGIS `pyArchInit/stratigraph/client_id`; si no, se usa el cliente que indica el nodo.
 5. Opcional: **Solo plan** muestra lo que se enviaria sin escribir nada en el nodo.

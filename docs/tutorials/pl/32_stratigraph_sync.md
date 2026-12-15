@@ -231,7 +231,7 @@ Od wersji **5.14.0-alpha** przycisk **Wyślij stanowisko do pokoju...** przenosi
 ### Procedura krok po kroku
 
 1. W panelu **StratiGraph Sync** naciśnij **Wyślij stanowisko do pokoju...**
-2. **Węzeł**: adres węzła, na przykład `https://nodo.example.org/em`. Jest zapamiętywany między sesjami.
+2. **Węzeł**: adres węzła, na przykład `https://nodo.example.org/em`. Jest zapamiętywany między sesjami. **Sprawdź węzeł** sprawdza adres przed zalogowaniem: podaje wersję i rodzaj węzła (terenowy lub instytucjonalny), czy mówi tym samym językiem co ten pyArchInit (format em.json i model danych; jeśli nie, trzeba zaktualizować tego, kto jest w tyle), czy można się zalogować i jakie usługi oferuje (Katalog, obrazy…).
 3. **Stanowisko**: wybierz stanowisko. **Id pokoju** i **Tytuł pokoju** wypełniają się na podstawie nazwy stanowiska i można je zmienić; id pokoju to jedno słowo, bez spacji.
 4. Naciśnij **Zaloguj się...**: w przeglądarce otworzy się strona logowania węzła. Zaloguj się swoim kontem i wróć do QGIS: wiersz **Tożsamość** pokazuje Twoje imię i nazwisko oraz to, czy możesz tworzyć pokoje. Jeśli węzeł ma klienta Keycloak przeznaczonego dla pyArchInit, jego nazwę wpisz w ustawieniu QGIS `pyArchInit/stratigraph/client_id`; w przeciwnym razie używany jest klient wskazany przez węzeł.
 5. Opcjonalnie: **Tylko plan** pokazuje, co zostałoby wysłane, nie zapisując niczego na węźle.

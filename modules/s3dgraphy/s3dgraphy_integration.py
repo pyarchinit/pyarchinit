@@ -1204,7 +1204,17 @@ class S3DGraphyIntegration:
                 'site': self.graph.name if self.graph else 'Unknown',
                 'chronological_sequence': sequence,
                 'periods': {},
-                'phases_by_level': []
+                'phases_by_level': [],
+                # who each node_id is, with its stable id (StratiGraph task
+                # 1.1): the levels below name units by node_id only
+                'units': {
+                    node.node_id: {
+                        'us': str(getattr(node, 'us', '') or ''),
+                        'name': node.name or '',
+                        'entity_uuid': getattr(node, 'entity_uuid', '') or '',
+                    }
+                    for node in (self.graph.nodes if self.graph else [])
+                }
             }
 
             # Organize by archaeological periods

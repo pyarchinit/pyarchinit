@@ -5,6 +5,16 @@
 
 ---
 
+## [feat] - 2026-12-15 — Fase 3: «Prova il nodo» e matrice per fasi con gli UUID — 5.27.3-alpha
+
+#### Added / Aggiunto
+- **Prova il nodo** nella finestra della stanza (chiude il Task 3.4): senza accedere, chiede al nodo `/v1/node` e `/v1/auth-config` e scrive nel registro versione e tipo del nodo (di cantiere / istituzionale), tempo di risposta, se parla la stessa lingua di questo pyArchInit (formato em.json, datamodel, connector API: se no, dice cosa è diverso e che va aggiornato chi è indietro), se si può accedere e con quale client, i servizi offerti e se sono attivi. Un nodo che non risponde è «non in linea» come negli altri scambi, senza segnare stanze in attesa. `node_client.probe` / `local_speaks`; testi in 11 lingue; tutorial 32 in 11 lingue.
+- Matrice per fasi (`_phased.json`, export della scheda US): tabella `units` con US, nome ed `entity_uuid` di ogni `node_id` (i livelli nominano le unità solo per `node_id`). Struttura esistente invariata.
+
+#### Verified / Verificato
+- Nodo CNR (`strativerse-test`, dev150, istituzionale) e dev-stack (dev149, di cantiere): em.json 3 / datamodel 1.6.70 / connector API 1.1.0 uguali a quelli di pyArchInit, accesso disponibile; finestra fotografata in italiano e inglese. Nodo spento → «non in linea».
+- Test: `tests/sync/test_node_probe.py` (6, nodo finto), uno nuovo in `tests/sync/test_uuid_preservation.py`.
+
 ## [fix] - 2026-12-15 — Gli UUID viaggiano con le schede: sincronizzazione, migrazione, export — 5.27.2-alpha
 
 #### Fixed / Corretto

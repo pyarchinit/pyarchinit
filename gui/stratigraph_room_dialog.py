@@ -57,6 +57,32 @@ def room_id_for(site: str) -> str:
     return "site-" + hashlib.sha1(site.encode("utf-8")).hexdigest()[:8]
 
 
+def probe_lines(found) -> list:
+    """The answer of :func:`node_client.probe`, as lines for the log."""
+    kind = {"field": t("kind_field"), "institutional": t("kind_institutional")}.get(
+        found.get("kind"), (", " + found["kind"]) if found.get("kind") else "")
+    lines = [t("probe_head", node=found.get("name") or found.get("node"),
+               service=found.get("service"), version=found.get("version"),
+               kind=kind, ms=found.get("ms"))]
+    speaks = found.get("speaks") or {}
+    different = [k for k, v in speaks.items() if not v.get("same")]
+    if speaks and not different:
+        lines.append(t("probe_speaks_same", emjson=speaks.get("emjson", {}).get("here") or "?",
+                       datamodel=speaks.get("datamodel", {}).get("here") or "?"))
+    for key in different:
+        lines.append(t("probe_speaks_diff", what=key, node=speaks[key].get("node") or "?",
+                       here=speaks[key].get("here") or "?"))
+    if found.get("sign_in"):
+        lines.append(t("probe_signin", auth=found.get("auth") or "?", client=found.get("client") or "?"))
+    else:
+        lines.append(t("probe_no_signin", why=found.get("sign_in_why") or "?"))
+    if found.get("offers"):
+        lines.append(t("probe_offers", list=", ".join(
+            "%s (%s)" % (o.get("label"), t("state_ok") if o.get("state") == "ok" else t("state_off"))
+            for o in found["offers"])))
+    return lines
+
+
 class StratiGraphRoomDialog(QDialog):
 
     def __init__(self, connection_url: str, sites, parent=None):
@@ -75,6 +101,8 @@ class StratiGraphRoomDialog(QDialog):
         self.who = QLabel(t("not_signed_in"))
         self.log = QTextEdit()
         self.log.setReadOnly(True)
+        self.btn_test = QPushButton(t("test_node"))
+        self.btn_test.setToolTip(t("test_node_tip"))
         self.btn_sign = QPushButton(t("sign_in"))
         self.btn_send = QPushButton(t("send_site"))
         self.btn_send.setEnabled(False)
@@ -113,6 +141,7 @@ class StratiGraphRoomDialog(QDialog):
         form.addRow("", self.dry_run)
         form.addRow(t("f_identity"), self.who)
         buttons = QHBoxLayout()
+        buttons.addWidget(self.btn_test)
         buttons.addWidget(self.btn_sign)
         buttons.addWidget(self.btn_send)
         buttons.addWidget(self.btn_provenance)
@@ -135,6 +164,7 @@ class StratiGraphRoomDialog(QDialog):
         self.resize(560, 460)
 
         self.site.currentTextChanged.connect(self._site_changed)
+        self.btn_test.clicked.connect(self._test_node)
         self.btn_sign.clicked.connect(self._sign_in)
         self.btn_send.clicked.connect(self._send)
         self.btn_provenance.clicked.connect(self._provenance)
@@ -218,6 +248,7 @@ class StratiGraphRoomDialog(QDialog):
                         n=len(a["referenced_by"]), refs=", ".join(a["referenced_by"][:5])))
 
     def _busy(self, busy: bool):
+        self.btn_test.setEnabled(not busy)
         self.btn_sign.setEnabled(not busy)
         signed = not busy and self.session is not None
         self.btn_send.setEnabled(signed)
@@ -293,6 +324,18 @@ class StratiGraphRoomDialog(QDialog):
         dialog.setModal(False)
         dialog.show()
         self._outcome_dialog = dialog          # kept alive while open
+
+    def _test_node(self):
+        """Task 3.4: what the node is and whether one can sign in, before
+        signing in. Nothing is marked waiting: no room is involved."""
+        from ..modules.stratigraph import node_client as NC
+        node = self.node.text().strip()
+        QgsSettings().setValue(SETTINGS_NODE, node)
+
+        def work():
+            return NC.probe(node, client_id=(QgsSettings().value(SETTINGS_CLIENT, "") or None))
+
+        self._run(work, lambda found: [self._say(line) for line in probe_lines(found)])
 
     def _sign_in(self):
         from ..modules.stratigraph import node_client as NC

@@ -348,7 +348,7 @@ File: `modules/db/database_sync.py` (1290 righe)
 | Generazione UUID automatica | `[FATTO]` | 100% | Auto-generato in entity `__init__` + `uuid_manager.py` |
 | Mappatura UUID → URI | `[FATTO]` | 100% | `build_uri()` in uuid\_manager.py |
 | Preservazione UUID in sync | `[FATTO]` | 100% | Verificato il 15 dic 2026 (5.27.2-alpha) sul database d'esempio, SQLite→SQLite, nelle quattro modalità di `database_sync.py` (upload, download, differenziali): 11.308 UUID su 11.308 arrivati identici. Prima ne mancavano 600–800: le schede del cantiere (personale, presenze, attrezzature, budget, computo metrico) non erano nell'elenco delle tabelle e `tomba_table` era saltata perché nei file SQLite distribuiti non dichiara una chiave primaria (ora vale la colonna `id_…`). La migrazione fra database (`db_migrator.py`) portava gli `entity_uuid` ma perdeva il `node_uuid` di US, materiali e periodi (colonna fuori dal mapper: un database migrato non riconosceva più le sue US nella stanza): ora lo copia anche quando rinumera le righe |
-| Preservazione UUID in export/import | `[PARZIALE]` | 85% | Stanza (invio/pull, verificato su due «computer» col dev-stack): US 50/50 `node_uuid` ed `entity_uuid` uguali, sito 1/1, foto 150/150. File em.json: `node_uuid` delle US come id dei nodi (51/51); l'`entity_uuid` viaggia nella stanza, non nel file. Export della scheda US (JSON, GraphML, CIDOC-CRM JSON-LD e Turtle): dalla 5.27.2 portano l'`entity_uuid` (51/51) e in CIDOC l'unità è `urn:uuid:<entity_uuid>` con un E42 «UUID». **Manca**: i periodi tornano dalla stanza con UUID nuovi (id dell'epoca `epoch_<periodo>_<fase>`, scelto da s3dgraphy; domanda a E.D.); la matrice per fasi (`_phased.json`) non porta UUID |
+| Preservazione UUID in export/import | `[PARZIALE]` | 90% | Stanza (invio/pull, verificato su due «computer» col dev-stack): US 50/50 `node_uuid` ed `entity_uuid` uguali, sito 1/1, foto 150/150. File em.json: `node_uuid` delle US come id dei nodi (51/51); l'`entity_uuid` viaggia nella stanza, non nel file. Export della scheda US (JSON, GraphML, CIDOC-CRM JSON-LD e Turtle, matrice per fasi): dalla 5.27.2 (la matrice per fasi dalla 5.27.3, tabella `units`) portano l'`entity_uuid` (51/51) e in CIDOC l'unità è `urn:uuid:<entity_uuid>` con un E42 «UUID». **Manca**: i periodi tornano dalla stanza con UUID nuovi (id dell'epoca `epoch_<periodo>_<fase>`, scelto da s3dgraphy; domanda a E.D.) |
 | Migration dati esistenti | `[FATTO]` | 100% | `add_uuid_support.py` integrato nel flusso di connessione |
 | Schema SQL aggiornati | `[FATTO]` | 100% | entity\_uuid in schema PostgreSQL, SQLite, views, template DB |
 
@@ -628,7 +628,7 @@ scripts/
 **Obiettivo**: Client API, autenticazione StratiGraph, integrazione SDK.
 **Dipendenze esterne**: ~~CRITICA — richiede specifiche API e SDK da WP4~~ → sbloccata: lo StratiGraph Server e s3dgraphy forniscono API, identità e motore di importazione. Resta aperta la sincronizzazione campo ↔ cloud fra nodi (decisioni D1–D5 con PSNC).
 **Avviata**: 26 nov 2026, release 5.14.0-alpha. Il disegno dei task qui sotto (bundle, `api_client.py`, `auth_stratigraph.py`) è superato dal modello a stanze e operazioni: lo stato reale è nelle tabelle §3.5, §3.7, §3.8.
-**Stato al 15 dic 2026 (5.27.0-alpha)**: fatto tutto ciò che dipende solo da pyArchInit, compresa la query sul Catalogo (5.27.0-alpha). s3Dgraphy#46 unita e in uso dalla 5.27.1-alpha (s3dgraphy dev196). Restano: la sincronizzazione fra nodi (D1–D5, WP4/PSNC) e il nodo istituzionale PSNC (board #35/#36); il client Keycloak `pyarchinit` sul nodo CNR; la pubblicazione nel Catalogo, che oggi nessun client fa (il Catalogo del dev-stack e quello del CNR sono vuoti).
+**Stato al 15 dic 2026 (5.27.3-alpha)**: fatto tutto ciò che dipende solo da pyArchInit: stanze nei due sensi, query sul Catalogo (5.27.0), base della stanza da `s3dgraphy.room_base` (5.27.1, dev196), UUID verificati in sincronizzazione, migrazione ed export (5.27.2), «Prova il nodo» (5.27.3). Aspettano altri: la sincronizzazione fra nodi (D1–D5, WP4/PSNC) e il nodo istituzionale PSNC (board #35/#36); il client Keycloak `pyarchinit` sul nodo CNR (oggi si entra come `em-tools`); s3Dgraphy PR #48 (timbro delle operazioni inviate, #47), s3Dgraphy#49 (id delle epoche: i periodi perdono gli UUID passando dalla stanza), stratigraph-catalog#1 (chi pubblica nel Catalogo, oggi vuoto sul dev-stack e al CNR); `resolve_pid` del Task 3.3 non ha ancora un servizio di identificativi persistenti a cui chiedere.
 
 #### Task 3.1 — Client API StratiGraph
 
@@ -694,7 +694,7 @@ scripts/
   2. Integrato nel dialog user management esistente
 - **Dipendenza**: nessuna
 - **Impatto**: BASSO
-- **Stato**: `[FATTO]` | **90%** — finestra «Send site to a room…» dal pannello StratiGraph Sync (nodo, sito, stanza, accesso nel browser, invio); niente campi username/password, per scelta
+- **Stato**: `[FATTO]` | **100%** — finestra «Send site to a room…» dal pannello StratiGraph Sync: indirizzo del nodo ricordato, **Prova il nodo** (5.27.3: versione e tipo del nodo, stessa lingua di pyArchInit — em.json, datamodel, connector API —, accesso disponibile e con quale client, servizi offerti; senza accedere), accesso nel browser con l'identità mostrata e il token rinnovato da solo, invio. Niente campi username/password, per scelta (PKCE)
 
 ---
 
@@ -815,6 +815,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-12-15 | — | 5.27.0-alpha: Fase 3 — query sul Catalogo del nodo (`catalog_client.py`, finestra «Cerca nel Catalogo…» dalla finestra della stanza): studi pubblicati (testo, licenza, tipo, per gemello digitale), registro dei gemelli digitali, lettura nel browser, em.json scaricato o importato; dopo l'accesso, avviso se il Catalogo conosce già un gemello simile al sito. Verificato sul Catalogo del dev-stack (anonimo / con accesso / 401 / 403). s3Dgraphy#46 unita. |
 | 2026-12-15 | — | 5.27.1-alpha: s3dgraphy dev196; base, cursore, documento vivo e lettura incrementale della stanza da `s3dgraphy.room_base` (#46) al posto del codice di pyArchInit. Le modifiche inviate entrano nella base con l'orologio del campo + 1 ms (senza, un campo già modificato nella stanza le rifiutava come vecchie) e le relazioni tolte con l'orologio della relazione + 1 ms (senza, il segno di rimozione vuoto non le toglieva dal documento vivo). |
 | 2026-12-15 | — | 5.27.2-alpha: §3.6 verificata. La sincronizzazione fra database porta ora tutti gli UUID (aggiunte le schede del cantiere, `tomba_table` senza chiave dichiarata non più saltata); la migrazione copia il `node_uuid` di US, materiali e periodi; gli export della scheda US (JSON, GraphML, CIDOC-CRM) portano l'`entity_uuid`, e i due export CIDOC si leggono di nuovo come RDF (il JSON-LD non si scriveva, il Turtle aveva IRI con spazi). Resta aperta l'identità dei periodi nella stanza (domanda a E.D.). |
+| 2026-12-15 | — | 5.27.3-alpha: Task 3.4 chiuso — **Prova il nodo** nella finestra della stanza (`node_client.probe`: `/v1/node` e `/v1/auth-config` senza accedere; versione, tipo, lingua parlata confrontata con quella di questo pyArchInit, accesso e client, servizi), testi in 11 lingue, tutorial 32. Matrice per fasi con `entity_uuid`. Verificato sul nodo CNR (dev150, istituzionale) e sul dev-stack (dev149, di cantiere). PR s3Dgraphy #48 per #47; domande aperte s3Dgraphy#49 e stratigraph-catalog#1. |
 
 ---
 
@@ -824,10 +825,10 @@ Per i task `[BLOCCATO]`, la strategia è:
 |------|--------------|
 | Mappatura CIDOC-CRM | 80% |
 | Vocabolari controllati | 70% |
-| Export semantici (JSON-LD, RDF) | 75% |
+| Export semantici (JSON-LD, RDF) | 80% |
 | Sistema Bundle | 95% |
 | Validazione pre-export bundle | 95% |
-| UUID/PID stabili | 85% |
+| UUID/PID stabili | 95% |
 | Offline-first (state machine) | 100% |
 | Coda sync + orchestratore | 100% |
 | UI pannello sync | 100% |
@@ -836,4 +837,4 @@ Per i task `[BLOCCATO]`, la strategia è:
 | SDK WP4 (s3dgraphy + REST del nodo + Catalogo) | 85% |
 | Test conformità CIDOC-CRM | 0% |
 | Performance optimization | 50% |
-| **MEDIA COMPLESSIVA** | **~81%** |
+| **MEDIA COMPLESSIVA** | **~82%** |
