@@ -1449,9 +1449,9 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             info_layout = QVBoxLayout(info_group)
             info_text = QLabel(self.tr(
                 "Used by the plugin:\n"
-                "  - UT heatmap, IDW interpolation (about 35x faster)\n"
+                "  - UT heatmap, IDW interpolation (5 to 30 times faster)\n"
                 "  - Harris matrix export, transitive reduction in place of "
-                "Graphviz tred (no external process)\n\n"
+                "Graphviz tred (6 to 45 times faster, no external process)\n\n"
                 "The stratigraphic order stays in Python: there it is "
                 "faster than Rust. The binaries are in _rust_binaries and "
                 "are built by .github/workflows/build-rust.yml."

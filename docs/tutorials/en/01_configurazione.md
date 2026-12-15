@@ -354,7 +354,7 @@ Configuration for web publishing with Lizmap.
 
 pyArchInit contains a native module written in Rust (`pyarchinit_core`) that speeds up two computations:
 
-- **UT heatmaps**: the IDW interpolation is about 35 times faster;
+- **UT heatmaps**: the IDW interpolation is 5 to 30 times faster (more with few points);
 - **Harris matrix export**: the transitive reduction is done inside QGIS, without running Graphviz `tred` (10,000 SUs in a few hundredths of a second).
 
 The module is already included in the plugin for Windows, Linux (x86_64 and ARM) and macOS (Intel and Apple Silicon): there is nothing to install. The tab shows the status (**Installed**, with the file in use, or **Not installed** with the reason) and the platform. The **Enable Rust acceleration** box switches it on or off, with immediate effect.

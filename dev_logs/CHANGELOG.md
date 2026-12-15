@@ -25,6 +25,20 @@
 - Su questo Mac il linker di Xcode 27 produce librerie che dyld rifiuta («mis-aligned LINKEDIT string pool»): i binari si compilano su GitHub.
 - Misura ripetibile: `~/pyarchinit_dev/rust_bench/bench.py` (dalla cartella del plugin, con il Python di QGIS).
 
+#### Verified / Verificato
+Binari della CI (`build-rust.yml`, run 49525323231): prova di carico e chiamata superata su Linux x86_64 e aarch64, Windows, macOS arm64 in CI; a mano macOS x86_64 nel QGIS di questo Mac (Rosetta), macOS arm64 (Python 3.11), Linux x86_64 su Ubuntu 20.04 con Python 3.8 (il binario di marzo lì non partiva). glibc massima 2.17. Misura su questo Mac (QGIS x86_64), risultati identici in ogni caso:
+
+| Percorso | Prima | Rust | Guadagno |
+|---|---|---|---|
+| Riduzione transitiva matrix, 500 US | `tred` 0,017 s | 0,003 s | 6× |
+| idem, 2000 US | 0,126 s | 0,012 s | 11× |
+| idem, 10000 US | 2,95 s | 0,066 s | 45× |
+| Heatmap UT, IDW 200 punti / 10000 celle | 0,136 s | 0,004 s | 32× |
+| idem, 2000 punti / 40000 celle | 0,75 s | 0,135 s | 5,5× |
+| Ordine stratigrafico, 30000 US | 0,04 s (Python) | 0,10 s | resta Python |
+
+Test nuovi: `test_rust_bridge.py` 42.
+
 ## [fix] - 2026-12-15 — Ricerca immagini in 11 lingue, per codice, con le UT — 5.26.1-alpha
 
 #### Fixed / Corretto
