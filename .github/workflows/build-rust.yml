@@ -54,25 +54,27 @@ jobs:
           manylinux: ${{ matrix.manylinux || 'auto' }}
           args: --release --out dist --features pyo3/abi3-py38
 
-      - name: Extract .so/.pyd from wheel
-        shell: bash
-        run: |
-          mkdir -p extracted
-          cd _rust_core/dist
-          for whl in *.whl; do
-            unzip -o "$whl" "pyarchinit_core/*.so" "pyarchinit_core/*.pyd" "pyarchinit_core/*.dylib" -d ../../extracted/ || true
-          done
-          # Move the binary to a flat name with platform suffix
-          cd ../../extracted
-          find . -name "*.so" -o -name "*.pyd" -o -name "*.dylib" | while read f; do
-            cp "$f" "../_rust_binaries/$(basename $f)"
-          done
-
-      - name: Set up Python for the smoke test
-        if: matrix.smoke
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'   # any >= 3.8 reads the abi3 binary; 3.8 is missing on arm runners
+
+      - name: Extract .so/.pyd from wheel
+        shell: bash
+        # Python's zipfile: Windows runners have no unzip (15 Dec 2026)
+        run: |
+          python - <<'PY'
+          import glob, os, zipfile
+          os.makedirs('extracted/pyarchinit_core', exist_ok=True)
+          for whl in glob.glob('_rust_core/dist/*.whl'):
+              with zipfile.ZipFile(whl) as z:
+                  for name in z.namelist():
+                      if name.startswith('pyarchinit_core/') and name.endswith(('.so', '.pyd', '.dylib')):
+                          dest = os.path.join('extracted', name)
+                          with open(dest, 'wb') as f:
+                              f.write(z.read(name))
+                          print('extracted', dest)
+          PY
 
       - name: Smoke test (load the binary, call every function)
         if: matrix.smoke
