@@ -162,69 +162,98 @@ fn detect_and_remove_cycles(
     Ok((clean_edges, cycles))
 }
 
-/// Transitive reduction of a DAG (replaces `tred` subprocess)
+/// Transitive reduction of a DAG (replaces `tred` subprocess).
+///
+/// Nodes in topological order; each node's reachable set is a bitset built
+/// from its children nearest-first: a child already reachable through a
+/// nearer one is a transitive edge. O(V * E / 64) time, V * V / 8 bytes.
+/// (Until 15 Dec 2026 this was Warshall's closure, O(V^3): 3 s for 2000
+/// units, hours for 10000, while Graphviz `tred` took 0.1 s.)
+/// Duplicate edges are kept as given when not transitive. A graph with a
+/// cycle is refused with ValueError, so that the caller falls back to `tred`.
 #[pyfunction]
 fn transitive_reduction(edges: Vec<(String, String)>) -> PyResult<Vec<(String, String)>> {
-    // Build node index
-    let mut node_to_idx: HashMap<String, usize> = HashMap::new();
-    let mut idx_to_node: Vec<String> = Vec::new();
-
+    let mut node_to_idx: HashMap<&str, usize> = HashMap::new();
+    let mut n = 0usize;
+    let mut idx = Vec::with_capacity(edges.len());
     for (from, to) in &edges {
-        for node in [from, to] {
-            if !node_to_idx.contains_key(node) {
-                let idx = idx_to_node.len();
-                node_to_idx.insert(node.clone(), idx);
-                idx_to_node.push(node.clone());
-            }
+        let mut pair = [0usize; 2];
+        for (k, s) in [from, to].into_iter().enumerate() {
+            pair[k] = *node_to_idx.entry(s.as_str()).or_insert_with(|| {
+                n += 1;
+                n - 1
+            });
         }
+        idx.push((pair[0], pair[1]));
     }
-
-    let n = idx_to_node.len();
     if n == 0 {
         return Ok(vec![]);
     }
 
-    // Build adjacency matrix
-    let mut adj: Vec<Vec<bool>> = vec![vec![false; n]; n];
-    for (from, to) in &edges {
-        let i = node_to_idx[from];
-        let j = node_to_idx[to];
-        adj[i][j] = true;
+    let mut children: Vec<Vec<usize>> = vec![Vec::new(); n];
+    let mut indeg = vec![0usize; n];
+    for &(a, b) in &idx {
+        children[a].push(b);
+    }
+    for c in children.iter_mut() {
+        c.sort_unstable();
+        c.dedup();
+    }
+    for c in &children {
+        for &b in c {
+            indeg[b] += 1;
+        }
     }
 
-    // Compute transitive closure (Warshall's algorithm)
-    let mut reach = adj.clone();
-    for k in 0..n {
-        for i in 0..n {
-            for j in 0..n {
-                if reach[i][k] && reach[k][j] {
-                    reach[i][j] = true;
-                }
+    // Kahn: topological position of every node
+    let mut order = Vec::with_capacity(n);
+    let mut queue: VecDeque<usize> = (0..n).filter(|&v| indeg[v] == 0).collect();
+    while let Some(v) = queue.pop_front() {
+        order.push(v);
+        for &c in &children[v] {
+            indeg[c] -= 1;
+            if indeg[c] == 0 {
+                queue.push_back(c);
             }
         }
     }
-
-    // Remove transitive edges
-    let mut reduced: Vec<(String, String)> = Vec::new();
-    for (from, to) in &edges {
-        let i = node_to_idx[from];
-        let j = node_to_idx[to];
-
-        // Keep edge i->j only if there's no intermediate path
-        let mut is_transitive = false;
-        for k in 0..n {
-            if k != i && k != j && adj[i][k] && reach[k][j] {
-                is_transitive = true;
-                break;
-            }
-        }
-
-        if !is_transitive {
-            reduced.push((from.clone(), to.clone()));
-        }
+    if order.len() != n {
+        return Err(pyo3::exceptions::PyValueError::new_err(
+            "graph has a cycle: transitive reduction needs a DAG",
+        ));
+    }
+    let mut pos = vec![0usize; n];
+    for (p, &v) in order.iter().enumerate() {
+        pos[v] = p;
     }
 
-    Ok(reduced)
+    let words = (n + 63) / 64;
+    let mut reach = vec![0u64; n * words];
+    let mut keep: HashSet<(usize, usize)> = HashSet::new();
+    for &v in order.iter().rev() {
+        let mut kids = children[v].clone();
+        kids.sort_unstable_by_key(|&c| pos[c]); // nearest first
+        let mut acc = vec![0u64; words];
+        for c in kids {
+            if acc[c / 64] & (1u64 << (c % 64)) != 0 {
+                continue; // reachable through a nearer child
+            }
+            keep.insert((v, c));
+            acc[c / 64] |= 1u64 << (c % 64);
+            let row = &reach[c * words..(c + 1) * words];
+            for (w, r) in acc.iter_mut().zip(row) {
+                *w |= *r;
+            }
+        }
+        reach[v * words..(v + 1) * words].copy_from_slice(&acc);
+    }
+
+    Ok(edges
+        .iter()
+        .zip(&idx)
+        .filter(|(_, ab)| keep.contains(ab))
+        .map(|(e, _)| e.clone())
+        .collect())
 }
 
 pub fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {

@@ -349,6 +349,19 @@ Configurare pentru publicare web cu Lizmap.
 
 ---
 
+## Fila Rust Acceleration
+
+pyArchInit conține un modul nativ scris în Rust (`pyarchinit_core`) care accelerează două calcule:
+
+- **hărțile de căldură ale UT**: interpolarea IDW este de circa 35 de ori mai rapidă;
+- **exportul matricei Harris**: reducerea tranzitivă se face în QGIS, fără a rula `tred` din Graphviz (10.000 de US în câteva sutimi de secundă).
+
+Modulul este deja inclus în plugin pentru Windows, Linux (x86_64 și ARM) și macOS (Intel și Apple Silicon): nu trebuie instalat nimic. Fila arată starea (**Installed**, cu fișierul folosit, sau **Not installed** cu motivul) și platforma. Caseta **Enable Rust acceleration** îl pornește sau îl oprește, cu efect imediat.
+
+Fără Rust, pluginul folosește codul Python echivalent și dă aceleași rezultate, doar mai încet. Ordinea stratigrafică rămâne întotdeauna în Python: acolo este mai rapidă decât Rust.
+
+---
+
 ## Workspace Paradata (doar PostgreSQL)
 
 In **Fila DB Sync** a ferestrei de configurare se gaseste sectiunea **Paradata Workspace**, care permite personalizarea directorului in care sunt salvate fisierele `paradata_<sit>.graphml` si `groups_<sit>.graphml` cand se foloseste o baza de date PostgreSQL.

@@ -318,6 +318,19 @@ Permet de publier les données sur un serveur Lizmap pour la visualisation web.
 
 ---
 
+## Onglet Rust Acceleration
+
+pyArchInit contient un module natif écrit en Rust (`pyarchinit_core`) qui accélère deux calculs :
+
+- **cartes de chaleur des UT** : l'interpolation IDW est environ 35 fois plus rapide ;
+- **export du matrix de Harris** : la réduction transitive se fait dans QGIS, sans lancer `tred` de Graphviz (10 000 US en quelques centièmes de seconde).
+
+Le module est déjà inclus dans le plugin pour Windows, Linux (x86_64 et ARM) et macOS (Intel et Apple Silicon) : il n'y a rien à installer. L'onglet affiche l'état (**Installed**, avec le fichier utilisé, ou **Not installed** avec la raison) et la plateforme. La case **Enable Rust acceleration** l'active ou le désactive, avec effet immédiat.
+
+Sans Rust, le plugin exécute le code Python équivalent et donne les mêmes résultats, seulement plus lentement. L'ordre stratigraphique reste toujours en Python : il y est plus rapide que Rust.
+
+---
+
 ## Espace de travail Paradata (PostgreSQL uniquement)
 
 Dans l'**onglet DB Sync** de la fenêtre de configuration se trouve la section **Paradata Workspace**, qui permet de personnaliser le répertoire où sont enregistrés les fichiers `paradata_<site>.graphml` et `groups_<site>.graphml` lorsque l'on travaille avec une base de données PostgreSQL.

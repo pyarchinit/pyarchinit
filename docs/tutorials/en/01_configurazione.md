@@ -350,6 +350,19 @@ Configuration for web publishing with Lizmap.
 
 ---
 
+## Rust Acceleration Tab
+
+pyArchInit contains a native module written in Rust (`pyarchinit_core`) that speeds up two computations:
+
+- **UT heatmaps**: the IDW interpolation is about 35 times faster;
+- **Harris matrix export**: the transitive reduction is done inside QGIS, without running Graphviz `tred` (10,000 SUs in a few hundredths of a second).
+
+The module is already included in the plugin for Windows, Linux (x86_64 and ARM) and macOS (Intel and Apple Silicon): there is nothing to install. The tab shows the status (**Installed**, with the file in use, or **Not installed** with the reason) and the platform. The **Enable Rust acceleration** box switches it on or off, with immediate effect.
+
+Without Rust the plugin runs the equivalent Python code and gives the same results, only more slowly. The stratigraphic order always stays in Python: there it is faster than Rust.
+
+---
+
 ## Paradata Workspace (PostgreSQL only)
 
 The **DB Sync tab** of the configuration window exposes a **Paradata Workspace** section that lets you customise the directory where `paradata_<site>.graphml` and `groups_<site>.graphml` files are stored when working against a PostgreSQL database.

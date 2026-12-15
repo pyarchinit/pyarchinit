@@ -2721,16 +2721,18 @@ class PyArchInitPlugin(object):
                     "PyArchInit", Qgis.MessageLevel.Info)
                 return
 
-            from .scripts.rust_installer import check_rust_available
-            available, version = check_rust_available()
-            if available:
+            from .modules import _rust_bridge
+            module = _rust_bridge.load_core()
+            if module is not None:
                 QgsMessageLog.logMessage(
-                    f"Rust acceleration: active (v{version})",
+                    "Rust acceleration: active (v%s, %s)" % (
+                        getattr(module, '__version__', '?'),
+                        os.path.basename(str(_rust_bridge.loaded_from))),
                     "PyArchInit", Qgis.MessageLevel.Info)
             else:
                 QgsMessageLog.logMessage(
-                    "Rust acceleration: not installed "
-                    "(optional - install via Settings > Rust Acceleration)",
+                    "Rust acceleration: not available, Python code in use "
+                    "(%s)" % _rust_bridge.last_error,
                     "PyArchInit", Qgis.MessageLevel.Info)
         except Exception as e:
             QgsMessageLog.logMessage(

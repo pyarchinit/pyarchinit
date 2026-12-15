@@ -22,8 +22,10 @@ _log = logging.getLogger(__name__)
 # Rust acceleration (optional)
 _RUST_AVAILABLE = False
 try:
-    from modules._rust_bridge import rust_bridge
-    _RUST_AVAILABLE = rust_bridge.is_available()
+    # relative, like the rest of the plugin (the top-level «modules» works
+    # only because __init__.py puts the plugin folder on sys.path)
+    from .._rust_bridge import rust_bridge
+    _RUST_AVAILABLE = True   # bridge importable; is_available() decides at each call
 except Exception:
     _RUST_AVAILABLE = False
 
@@ -363,7 +365,7 @@ class UTHeatmapGenerator:
         yi_1d = np.linspace(ymin + cell_size/2, ymax - cell_size/2, ny)
 
         # --- Rust fast path for IDW ---
-        if _RUST_AVAILABLE:
+        if _RUST_AVAILABLE and rust_bridge.is_available():
             try:
                 sr = float(search_radius) if search_radius else None
                 pred_flat, r_ny, r_nx = rust_bridge.idw_interpolation(

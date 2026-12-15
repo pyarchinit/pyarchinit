@@ -802,6 +802,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-12-15 | — | 5.25.4-alpha: tutte le schede PDF ed elenchi con etichette proprie in francese, spagnolo, catalano, rumeno, portoghese e greco (Cambria, nomi di file nella lingua); scheda TMA in en/de/pl, Ceramica italiana e suoi elenchi in 11 lingue, valori con «<» protetti, report UT senza parole italiane. |
 | 2026-12-15 | — | 5.26.0-alpha: pulsante «Scheda vuota» in tutte le schede (PDF senza valori, campi allungati fino al fondo di ogni pagina, 11 lingue); numero di pagina nella lingua della scheda; rapporti es/ca corretti con i termini vecchi come alias; ΣΜ/ΤΣΜ in greco; 635 traduzioni rumene corrette; strumento d'importazione e impostazioni matrix non più rotti dalle traduzioni. |
 | 2026-12-15 | — | 5.26.1-alpha: ricerca immagini in 11 lingue, tipo di entità per codice (non rompibile dalle traduzioni), UT nel menu e «Vai al record» corretto per UT, Reperti e Ceramica. |
+| 2026-12-15 | — | 5.26.2-alpha: accelerazione Rust caricata davvero (binari inclusi per Windows, Linux x86_64/ARM con glibc 2.17, macOS Intel e Apple Silicon); riduzione transitiva del matrix riscritta (da O(V³) a 16 ms per 10000 US); ordine stratigrafico lasciato in Python, più veloce. |
 
 ---
 

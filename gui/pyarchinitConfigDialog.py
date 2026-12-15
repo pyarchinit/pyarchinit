@@ -1381,12 +1381,12 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
 
             # Description
             desc_label = QLabel(self.tr(
-                "PyArchInit can optionally use a native Rust module "
-                "(pyarchinit_core) to accelerate graph algorithms such as "
-                "topological sorting, cycle detection, and transitive "
-                "reduction. The plugin works without this module, but "
-                "installing it can significantly speed up Harris Matrix "
-                "computations on large datasets."
+                "PyArchInit ships a native Rust module (pyarchinit_core) "
+                "for Windows, Linux (x86_64 and ARM) and macOS (Intel and "
+                "Apple Silicon): nothing to install. It speeds up the IDW "
+                "interpolation of the UT heatmaps and the transitive "
+                "reduction of large Harris matrices. Without it the plugin "
+                "runs equivalent Python code and gives the same results."
             ))
             desc_label.setWordWrap(True)
             desc_label.setStyleSheet(
@@ -1428,51 +1428,11 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
 
             rust_layout.addWidget(status_group)
 
-            # ── Install / Update group ──
-            install_group = QGroupBox(self.tr("Install / Update"))
-            install_group.setStyleSheet("""
-                QGroupBox {
-                    font-weight: bold; border: 2px solid #4CAF50;
-                    border-radius: 5px; margin-top: 8px; padding-top: 8px;
-                }
-                QGroupBox::title {
-                    subcontrol-origin: margin; left: 10px;
-                    padding: 0 5px;
-                }
-            """)
-            install_layout = QVBoxLayout(install_group)
-
             platform_info = QLabel(self.tr(
                 "Platform: {} / {}").format(
                     platform.system(), platform.machine()))
             platform_info.setStyleSheet("font-size: 10px; color: #888;")
-            install_layout.addWidget(platform_info)
-
-            btn_layout = QHBoxLayout()
-            self.rust_install_btn = QPushButton(
-                self.tr("Install / Update Rust Module"))
-            self.rust_install_btn.setStyleSheet("""
-                QPushButton {
-                    background-color: #4CAF50; color: white;
-                    border: none; padding: 8px 16px;
-                    border-radius: 4px; font-weight: bold;
-                }
-                QPushButton:hover { background-color: #388E3C; }
-                QPushButton:disabled { background-color: #BDBDBD; }
-            """)
-            self.rust_install_btn.clicked.connect(
-                self._on_rust_install_clicked)
-            btn_layout.addWidget(self.rust_install_btn)
-            btn_layout.addStretch()
-            install_layout.addLayout(btn_layout)
-
-            self.rust_install_status_label = QLabel("")
-            self.rust_install_status_label.setWordWrap(True)
-            self.rust_install_status_label.setStyleSheet(
-                "font-size: 10px; padding: 4px;")
-            install_layout.addWidget(self.rust_install_status_label)
-
-            rust_layout.addWidget(install_group)
+            status_layout.addWidget(platform_info)
 
             # ── Info group ──
             info_group = QGroupBox(self.tr("Technical Details"))
@@ -1488,12 +1448,13 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
             """)
             info_layout = QVBoxLayout(info_group)
             info_text = QLabel(self.tr(
-                "The Rust module provides:\n"
-                "  - Topological sort with level grouping (Kahn's algorithm)\n"
-                "  - Cycle detection and removal (iterative DFS)\n"
-                "  - Transitive reduction (Warshall's algorithm)\n\n"
-                "When not installed, the plugin uses equivalent Python "
-                "implementations automatically."
+                "Used by the plugin:\n"
+                "  - UT heatmap, IDW interpolation (about 35x faster)\n"
+                "  - Harris matrix export, transitive reduction in place of "
+                "Graphviz tred (no external process)\n\n"
+                "The stratigraphic order stays in Python: there it is "
+                "faster than Rust. The binaries are in _rust_binaries and "
+                "are built by .github/workflows/build-rust.yml."
             ))
             info_text.setWordWrap(True)
             info_text.setStyleSheet("font-size: 10px; color: #555;")
@@ -1521,18 +1482,21 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
     def _refresh_rust_status(self):
         """Update the Rust module status display."""
         try:
-            from scripts.rust_installer import check_rust_available
-            available, version = check_rust_available()
-
-            if available:
+            from modules import _rust_bridge
+            module = _rust_bridge.load_core()
+            if module is not None:
+                where = _rust_bridge.loaded_from or ''
+                where = 'pip' if where == 'pip' else os.path.basename(where)
                 self.rust_status_label.setText(
-                    self.tr("Status: Installed (v{})").format(version))
+                    self.tr("Status: Installed (v{})").format(
+                        getattr(module, '__version__', '?')) + ' - ' + where)
                 self.rust_status_label.setStyleSheet(
                     "padding: 8px; color: #2E7D32; font-weight: bold; "
                     "background-color: #E8F5E9; border-radius: 4px;")
             else:
                 self.rust_status_label.setText(
-                    self.tr("Status: Not installed"))
+                    self.tr("Status: Not installed") + ' ({})'.format(
+                        _rust_bridge.last_error or _rust_bridge.platform_tag()))
                 self.rust_status_label.setStyleSheet(
                     "padding: 8px; color: #BF360C; font-weight: bold; "
                     "background-color: #FBE9E7; border-radius: 4px;")
@@ -1552,56 +1516,6 @@ class pyArchInitDialog_Config(QDialog, MAIN_DIALOG_CLASS):
         QgsMessageLog.logMessage(
             f"Rust acceleration {'enabled' if enabled else 'disabled'}",
             "PyArchInit", Qgis.MessageLevel.Info)
-
-    def _on_rust_install_clicked(self):
-        """Handle the Install/Update button click."""
-        self.rust_install_btn.setEnabled(False)
-        self.rust_install_btn.setText(self.tr("Installing..."))
-        self.rust_install_status_label.setText(
-            self.tr("Downloading and installing... please wait."))
-        self.rust_install_status_label.setStyleSheet(
-            "font-size: 10px; padding: 4px; color: #1565C0;")
-
-        # Process events to update UI
-        QApplication.processEvents()
-
-        try:
-            from scripts.rust_installer import install_rust_acceleration
-            success, message = install_rust_acceleration()
-
-            if success:
-                self.rust_install_status_label.setText(
-                    self.tr("Installation successful! Restart QGIS to "
-                            "activate."))
-                self.rust_install_status_label.setStyleSheet(
-                    "font-size: 10px; padding: 4px; color: #2E7D32; "
-                    "font-weight: bold;")
-                QgsMessageLog.logMessage(
-                    f"Rust acceleration installed: {message}",
-                    "PyArchInit", Qgis.MessageLevel.Info)
-            else:
-                self.rust_install_status_label.setText(
-                    self.tr("Installation failed: {}").format(message))
-                self.rust_install_status_label.setStyleSheet(
-                    "font-size: 10px; padding: 4px; color: #C62828; "
-                    "font-weight: bold;")
-                QgsMessageLog.logMessage(
-                    f"Rust acceleration install failed: {message}",
-                    "PyArchInit", Qgis.MessageLevel.Warning)
-        except Exception as e:
-            error_msg = str(e)
-            self.rust_install_status_label.setText(
-                self.tr("Error: {}").format(error_msg))
-            self.rust_install_status_label.setStyleSheet(
-                "font-size: 10px; padding: 4px; color: #C62828;")
-            QgsMessageLog.logMessage(
-                f"Rust acceleration install error: {error_msg}",
-                "PyArchInit", Qgis.MessageLevel.Critical)
-
-        self.rust_install_btn.setEnabled(True)
-        self.rust_install_btn.setText(
-            self.tr("Install / Update Rust Module"))
-        self._refresh_rust_status()
 
     def _on_local_db_type_changed(self, index):
         """Handle local database type change"""

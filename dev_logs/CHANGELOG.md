@@ -5,6 +5,26 @@
 
 ---
 
+## [fix] - 2026-12-15 — Rust funziona davvero, su Windows, Linux e macOS — 5.26.2-alpha
+
+#### Fixed / Corretto
+- **Nessuno caricava i binari inclusi**: `_rust_binaries/` c'era, ma `_rust_bridge` provava solo `import pyarchinit_core` (cioè un'installazione pip); `rust_helpers`, che sapeva cercarli, non lo importava nessuno. Ora un solo caricatore, `modules/_rust_bridge.load_core()`: prima il binario della piattaforma su cui gira QGIS (`platform_tag()`: macos-x86_64/arm64, linux-x86_64/aarch64, windows-x86_64), poi un eventuale modulo pip; un modulo senza tutte le funzioni usate (`REQUIRED`) è scartato. Lo usano il plugin all'avvio (il log dice quale file o perché no), la scheda Impostazioni > Rust Acceleration e `scripts/rust_installer.check_rust_available`.
+- **Mac Intel / QGIS sotto Rosetta**: mancava il binario x86_64 (c'era solo arm64), quindi su questi Mac Rust non partiva mai. Aggiunto.
+- **Linux**: il binario chiedeva glibc 2.34 (niente Ubuntu 20.04, Debian 11, RHEL 8). Ora manylinux2014 (glibc 2.17), e c'è anche Linux ARM (aarch64). Il modulo accetta Python ≥ 3.8 (abi3-py38) invece di ≥ 3.9.
+- **Riduzione transitiva del matrix**: in Rust era l'algoritmo di Warshall, O(V³), chiamato *prima* di Graphviz `tred`: 3 s per 2000 US, ore per 10000 (e V² byte di memoria). Riscritta (ordine topologico + insiemi di bit, O(V·E/64)): esatta su 300 grafi casuali, 10000 nodi in 16 ms. Un grafo con cicli è rifiutato e l'esportazione torna a `tred` come prima.
+- **L'interruttore «Enable Rust acceleration»** ha effetto subito (prima valeva solo per lo stato mostrato).
+
+#### Changed / Cambiato
+- **L'ordine stratigrafico resta in Python**: misurato, Rust era più lento (30000 US: cicli 0,10 s contro 0,04 s, livelli 0,09 contro 0,05 — il tempo va nel convertire le stringhe) e nei cicli poteva togliere un arco diverso da Python. Tolti i due percorsi Rust da `Order_layer_graph`, e la chiamata a `compute_style_categories` nel caricamento delle viste US, che calcolava categorie poi buttate.
+- **Scheda Rust Acceleration**: tolto «Install / Update» (scaricava con pip le ruote di febbraio, con la riduzione lenta); testo e dettagli tecnici corretti; lo stato dice quale file è in uso o il motivo per cui manca.
+- **Compilazione** (`.github/workflows/build-rust.yml`): manylinux2014, Linux aarch64, e una prova (`_rust_core/smoke_test.py`: carica il binario e chiama ogni funzione) dopo la compilazione su ogni piattaforma che la può eseguire.
+- Guida 01 (Configurazione), 11 lingue: sezione «Rust Acceleration».
+
+#### Known / Da sapere
+- Il layout Harris (`harris_matrix_layout`) e la geostatistica Rust (kriging, variogramma, maximin, validazione incrociata) esistono nel modulo ma nessuna parte del plugin li chiama.
+- Su questo Mac il linker di Xcode 27 produce librerie che dyld rifiuta («mis-aligned LINKEDIT string pool»): i binari si compilano su GitHub.
+- Misura ripetibile: `~/pyarchinit_dev/rust_bench/bench.py` (dalla cartella del plugin, con il Python di QGIS).
+
 ## [fix] - 2026-12-15 — Ricerca immagini in 11 lingue, per codice, con le UT — 5.26.1-alpha
 
 #### Fixed / Corretto

@@ -79,12 +79,26 @@ def check_rust_available():
     Returns:
         tuple: (available: bool, version: str or None)
     """
-    try:
-        import pyarchinit_core
-        version = getattr(pyarchinit_core, '__version__', 'unknown')
-        return True, version
-    except ImportError:
+    bridge = _bridge()
+    if bridge is None:
         return False, None
+    module = bridge.load_core()
+    if module is None or not bridge._enabled():
+        return False, None
+    return True, getattr(module, '__version__', 'unknown')
+
+
+def _bridge():
+    """modules._rust_bridge, inside QGIS (package) or from tests (top level)."""
+    try:
+        from ..modules import _rust_bridge
+        return _rust_bridge
+    except Exception:                               # noqa: BLE001
+        try:
+            from modules import _rust_bridge
+            return _rust_bridge
+        except Exception:                           # noqa: BLE001
+            return None
 
 
 def _get_platform_keywords():
@@ -208,13 +222,10 @@ def install_rust_acceleration(version=None):
             msg = f"v{version} installed from {wheel_url}"
             print(f"[PyArchInit] {msg}")
             # Reset the bridge so it re-checks on next use
-            try:
-                from modules._rust_bridge import rust_bridge
-                rust_bridge._checked = False
-                rust_bridge._available = False
-                rust_bridge._module = None
-            except Exception:
-                pass
+            bridge = _bridge()
+            if bridge is not None:
+                sys.modules.pop('pyarchinit_core', None)
+                bridge.rust_bridge.reset()
             return True, msg
         else:
             stderr = result.stderr.strip()

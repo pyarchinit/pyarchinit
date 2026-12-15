@@ -611,6 +611,19 @@ Pozwala publikować dane na serwerze Lizmap w celu wyświetlania w sieci.
 
 ---
 
+## Zakładka Rust Acceleration
+
+pyArchInit zawiera natywny moduł napisany w Rust (`pyarchinit_core`), który przyspiesza dwa obliczenia:
+
+- **mapy cieplne UT**: interpolacja IDW jest około 35 razy szybsza;
+- **eksport macierzy Harrisa**: redukcja przechodnia odbywa się w QGIS, bez uruchamiania `tred` z Graphviz (10 000 JS w kilka setnych sekundy).
+
+Moduł jest już dołączony do wtyczki dla Windows, Linux (x86_64 i ARM) oraz macOS (Intel i Apple Silicon): nie trzeba niczego instalować. Zakładka pokazuje stan (**Installed** z używanym plikiem albo **Not installed** z przyczyną) oraz platformę. Pole **Enable Rust acceleration** włącza go lub wyłącza, ze skutkiem natychmiastowym.
+
+Bez Rust wtyczka używa równoważnego kodu Python i daje te same wyniki, tylko wolniej. Kolejność stratygraficzna zawsze pozostaje w Pythonie: tam jest szybsza niż Rust.
+
+---
+
 ## Przestrzeń robocza paradanych (tylko PostgreSQL)
 
 W **zakładce DB Sync** okna konfiguracji dostępna jest sekcja **Paradata Workspace**, która pozwala wskazać własny katalog, w którym zapisywane są pliki `paradata_<sito>.graphml` i `groups_<sito>.graphml` podczas pracy z bazą danych PostgreSQL.
