@@ -14,72 +14,85 @@ Functia **Cautare imagini** va permite sa cautati rapid imagini in baza de date 
 ### Panoul de cautare
 
 ```
-+--------------------------------------------------+
-|           Cautare imagini                         |
-+--------------------------------------------------+
-| Filtre:                                           |
-|   Sit: [ComboBox]                                |
-|   Tip entitate: [-- Toate -- | US | Ceramica | ...]|
-|   [ ] Doar imagini neetichetate                  |
-+--------------------------------------------------+
-| [Cautare]  [Golire]                              |
-+--------------------------------------------------+
-| Rezultate:                                        |
-|  +------+  +------+  +------+                    |
-|  | img  |  | img  |  | img  |                    |
-|  | info |  | info |  | info |                    |
-|  +------+  +------+  +------+                    |
-+--------------------------------------------------+
-| [Deschide imaginea] [Export] [Salt la inregistrare]|
-+--------------------------------------------------+
++--------------------------------------------------------------+
+| Căutare imagini                                              |
++--------------------------------------------------------------+
+| Filtre de căutare                                            |
+|   Caută text: [..................]                           |
+|   Tip de entitate: [-- Toate -- | US | Ceramică | ... | UT]  |
+|   [ ] Doar neetichetate   [x] Căutare parțială               |
+|   Sit: [....]  Zonă: [....]                                  |
+|   US: [....]  Nr. inventar: [....]                           |
+|   [Caută]  [Golește filtrele]                                |
++--------------------------------------------------------------+
+| Rezultate: 3 imagini găsite                                  |
+|  +------+  +------+  +------+                                |
+|  | img  |  | img  |  | img  |                                |
+|  +------+  +------+  +------+                                |
++--------------------------------------------------------------+
+| Detaliile imaginii selectate                                 |
+|   Nume fișier: ...                                           |
+|   Entitate asociată: ...                                     |
+|   Sit: ...                                                   |
+|   Zonă/US: ...                                               |
+|   [Deschide fișa] [Deschide imaginea]                        |
+|   [Deschide în Media Manager] [Exportă imaginea]             |
++--------------------------------------------------------------+
 ```
+
+Fereastra folosește limba QGIS: etichetele, tipurile de entitate și mesajele urmează limba setată.
 
 ### Filtre disponibile
 
 | Filtru | Descriere |
 |--------|-----------|
-| Sit | Selectati un sit specific sau toate |
-| Tip entitate | US, Ceramica, Materiale, Mormant, Structura, UT |
-| Doar neetichetate | Afisare doar imagini fara legaturi |
+| Caută text | Parte din numele fișierului (cu "Doar neetichetate" și descrierea) |
+| Tip de entitate | Tipul fișei de care este legată imaginea |
+| Doar neetichetate | Doar imaginile care nu sunt legate de nicio înregistrare |
+| Căutare parțială | Potrivire parțială pentru sit, zonă, US și număr de inventar |
+| Sit | Sit (pentru UT: proiectul) |
+| Zonă | Zonă |
+| US | Numărul US |
+| Nr. inventar | Număr de inventar (doar pentru Materiale) |
 
 ### Tipuri de entitati
 
 | Tip | Descriere |
 |-----|-----------|
-| -- Toate -- | Toate entitatile |
-| US | Unitati Stratigrafice |
-| Ceramica | Ceramica |
-| Materiale | Descoperiri/Inventar |
-| Mormant | Inhumari |
-| Structura | Structuri |
-| UT | Unitati Topografice |
+| -- Toate -- | Toate entitățile |
+| US | Unități stratigrafice |
+| Ceramică | Fișa Ceramică (Pottery) |
+| Materiale | Inventarul materialelor |
+| Mormânt | Înmormântări |
+| Structură | Structuri |
+| UT | Unități topografice: filtrul "Sit" caută în proiectul UT |
 
 ## Functionalitati
 
 ### Cautare de baza
 
-1. Selectati filtrele dorite
-2. Faceti clic pe **"Cautare"**
-3. Vizualizati rezultatele in grila
+1. Selectați filtrele dorite
+2. Faceți clic pe **"Caută"**
+3. Vizualizați rezultatele în grilă
 
 ### Actiuni pe rezultate
 
 | Buton | Functie |
 |-------|---------|
-| Deschide imaginea | Vizualizare imagine la dimensiune originala |
-| Export | Exportul imaginii selectate |
-| Salt la inregistrare | Deschidere formular entitate legata |
-| Deschide Manager Media | Deschidere Manager Media cu imaginea selectata |
+| Deschide fișa | Deschide fișa înregistrării legate (cu "-- Toate --" alegeți mai întâi un tip) |
+| Deschide imaginea | Deschide imaginea (copia redimensionată sau, dacă lipsește, originalul) |
+| Deschide în Media Manager | Deschide Media Manager |
+| Exportă imaginea | Salvează o copie a imaginii |
 
 ### Meniu contextual (clic dreapta)
 
 - **Deschide imaginea**
-- **Exporta imaginea...**
-- **Salt la inregistrare**
+- **Exportă imaginea...**
+- **Deschide fișa**
 
 ### Cautarea imaginilor neetichetate
 
-Caseta de bifare **"Doar imagini neetichetate"**:
+Caseta **"Doar neetichetate"**:
 - Gaseste imaginile din baza de date fara legaturi
 - Utila pentru curatare si organizare
 - Permite identificarea imaginilor de catalogat
@@ -91,7 +104,7 @@ Caseta de bifare **"Doar imagini neetichetate"**:
 ```
 1. Selectati situl din ComboBox
 2. Lasati "-- Toate --" pentru tipul entitatii
-3. Faceti clic pe Cautare
+3. Faceți clic pe Caută
 4. Navigati prin rezultate
 ```
 
@@ -100,7 +113,7 @@ Caseta de bifare **"Doar imagini neetichetate"**:
 ```
 1. Selectati situl
 2. Selectati "US" ca tip de entitate
-3. Faceti clic pe Cautare
+3. Faceți clic pe Caută
 4. Dublu clic pentru deschiderea imaginii
 ```
 
@@ -108,8 +121,8 @@ Caseta de bifare **"Doar imagini neetichetate"**:
 
 ```
 1. Selectati situl (sau toate)
-2. Activati "Doar imagini neetichetate"
-3. Faceti clic pe Cautare
+2. Activati "Doar neetichetate"
+3. Faceți clic pe Caută
 4. Pentru fiecare rezultat:
    - Deschideti imaginea
    - Identificati continutul
@@ -121,7 +134,7 @@ Caseta de bifare **"Doar imagini neetichetate"**:
 ### Export imagine individuala
 
 1. Selectati imaginea in rezultate
-2. Faceti clic pe **"Export"** sau meniu contextual
+2. Faceti clic pe **"Exportă imaginea"** sau meniu contextual
 3. Selectati destinatia
 4. Salvati
 

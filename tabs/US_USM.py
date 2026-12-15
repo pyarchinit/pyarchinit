@@ -18744,7 +18744,7 @@ DATABASE SCHEMA KNOWLEDGE:
         dialog = pyarchinit_Image_Search(self.iface, self)
 
         # Set pre-filled filters
-        dialog.comboBox_entity_type.setCurrentText('US')
+        dialog.select_entity_type('US')
         if sito:
             index = dialog.comboBox_sito.findText(sito)
             if index >= 0:

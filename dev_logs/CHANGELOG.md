@@ -5,6 +5,22 @@
 
 ---
 
+## [fix] - 2026-12-15 — Ricerca immagini in 11 lingue, per codice, con le UT — 5.26.1-alpha
+
+#### Fixed / Corretto
+- **Tipo di entità per codice**: la ricerca usava il testo della voce («Materiali», «Pottery»…) come chiave, quindi una traduzione l'avrebbe rotta. Ora ogni voce porta il codice salvato in `media_to_entity_table` (US, CERAMICA, REPERTO, TOMBA, STRUTTURA, UT; `combo_codes.tag_combo`); le schede che aprono la ricerca la impostano con `select_entity_type(codice)` (prima la ricerca immagini della scheda UT ricadeva in silenzio su «Tutti»).
+- **UT**: voce aggiunta al menu; «Vai al record» passava un valore vuoto e ora apre la UT giusta; nei dettagli «UT n» invece di «- / n».
+- **Vai al record** di Reperti e Ceramica apriva il record col numero di US invece del numero d'inventario / `id_number` (ora letto dalla query); in «Tutti» spiega che serve scegliere un tipo invece di «Tipo entità non riconosciuto: None».
+- Il campo «Nr. Inventario» era visibile anche con «Tutti»: ora solo per i Reperti, in ogni lingua.
+- Il pulsante del tema copriva il pulsante Chiudi.
+
+#### Added / Aggiunto
+- **Finestra in 11 lingue** (prima solo italiano, nessun `.ts` la traduceva): etichette, pulsanti, messaggi, menu del tasto destro, nomi delle schede, conteggi con i plurali veri; sigla dell'unità da `UNIT_TYPE_ABBREV`. Testi in `gui/image_search_i18n.py`.
+- Guida 23 (Ricerca immagini) riscritta con le etichette della finestra in 11 lingue.
+
+#### Verified / Verificato
+Finestra guardata come immagine in it, el, ar, pl, fr; ricerca per ogni codice su una copia del DB d'esempio (30 UT trovate, scheda UT aperta sul record giusto). Test nuovi: `test_image_search_i18n.py` 64.
+
 ## [feat] - 2026-12-15 — Schede vuote da compilare a mano, termini corretti — 5.26.0-alpha
 
 #### Added / Aggiunto

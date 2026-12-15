@@ -14,33 +14,46 @@ Die Funktion **Bildersuche** ermöglicht das schnelle Auffinden von Bildern in d
 ### Suchpanel
 
 ```
-+--------------------------------------------------+
-|           Bildersuche                            |
-+--------------------------------------------------+
-| Filter:                                          |
-|   Fundort: [ComboBox]                            |
-|   Entitätstyp: [-- Alle -- | SE | Keramik | ...]|
-|   [ ] Nur nicht getaggte Bilder                 |
-+--------------------------------------------------+
-| [Suchen]  [Zurücksetzen]                         |
-+--------------------------------------------------+
-| Ergebnisse:                                      |
-|  +------+  +------+  +------+                   |
-|  | Bild |  | Bild |  | Bild |                   |
-|  | Info |  | Info |  | Info |                   |
-|  +------+  +------+  +------+                   |
-+--------------------------------------------------+
-| [Bild öffnen] [Exportieren] [Zum Datensatz]     |
-+--------------------------------------------------+
++--------------------------------------------------------+
+| Bildersuche                                            |
++--------------------------------------------------------+
+| Suchfilter                                             |
+|   Text suchen: [..................]                    |
+|   Entitätstyp: [-- Alle -- | SE | Keramik | ... | UT]  |
+|   [ ] Nur ohne Tags   [x] Teilsuche                    |
+|   Fundort: [....]  Areal: [....]                       |
+|   SE: [....]  Inventar-Nr.: [....]                     |
+|   [Suchen]  [Filter zurücksetzen]                      |
++--------------------------------------------------------+
+| Ergebnisse: 3 Bilder gefunden                          |
+|  +------+  +------+  +------+                          |
+|  | img  |  | img  |  | img  |                          |
+|  +------+  +------+  +------+                          |
++--------------------------------------------------------+
+| Details des ausgewählten Bildes                        |
+|   Dateiname: ...                                       |
+|   Verknüpfte Entität: ...                              |
+|   Fundort: ...                                         |
+|   Areal/SE: ...                                        |
+|   [Zum Datensatz] [Bild öffnen]                        |
+|   [Im Media Manager öffnen] [Bild exportieren]         |
++--------------------------------------------------------+
 ```
+
+Das Fenster verwendet die Sprache von QGIS: Beschriftungen, Entitätstypen und Meldungen folgen der eingestellten Sprache.
 
 ### Verfügbare Filter
 
 | Filter | Beschreibung |
 |--------|-------------|
-| Fundort | Spezifischen Fundort oder alle auswählen |
-| Entitätstyp | SE, Keramik, Materialien, Grab, Struktur, UT |
-| Nur nicht getaggte | Nur Bilder ohne Verknüpfungen anzeigen |
+| Text suchen | Teil des Dateinamens (mit "Nur ohne Tags" auch der Beschreibung) |
+| Entitätstyp | Art des Datensatzes, mit dem das Bild verknüpft ist |
+| Nur ohne Tags | Nur Bilder, die mit keinem Datensatz verknüpft sind |
+| Teilsuche | Teilübereinstimmung für Fundort, Areal, SE und Inventarnummer |
+| Fundort | Fundort (bei UT: das Projekt) |
+| Areal | Areal |
+| SE | SE-Nummer |
+| Inventar-Nr. | Inventarnummer (nur für Funde) |
 
 ### Entitätstypen
 
@@ -48,11 +61,11 @@ Die Funktion **Bildersuche** ermöglicht das schnelle Auffinden von Bildern in d
 |-----|-------------|
 | -- Alle -- | Alle Entitäten |
 | SE | Stratigraphische Einheiten |
-| Keramik | Keramik |
-| Materialien | Funde/Inventar |
-| Grab | Bestattungen |
+| Keramik | Pottery-Formular (Keramik) |
+| Funde | Fundinventar |
+| Grab | Gräber |
 | Struktur | Strukturen |
-| UT | Topographische Einheiten |
+| UT | Topographische Einheiten: der Filter "Fundort" sucht im Projekt der UT |
 
 ## Funktionen
 
@@ -60,16 +73,16 @@ Die Funktion **Bildersuche** ermöglicht das schnelle Auffinden von Bildern in d
 
 1. Gewünschte Filter auswählen
 2. Auf **"Suchen"** klicken
-3. Ergebnisse im Raster anzeigen
+3. Ergebnisse im Raster ansehen
 
 ### Aktionen auf Ergebnissen
 
 | Schaltfläche | Funktion |
 |--------------|----------|
-| Bild öffnen | Bild in Originalgröße anzeigen |
-| Exportieren | Ausgewähltes Bild exportieren |
-| Zum Datensatz | Formular der verknüpften Entität öffnen |
-| Medien-Manager öffnen | Medien-Manager mit ausgewähltem Bild öffnen |
+| Zum Datensatz | Öffnet das Formular des verknüpften Datensatzes (bei "-- Alle --" zuerst einen Typ wählen) |
+| Bild öffnen | Öffnet das Bild (verkleinerte Kopie oder, falls nicht vorhanden, das Original) |
+| Im Media Manager öffnen | Öffnet den Media Manager |
+| Bild exportieren | Speichert eine Kopie des Bildes |
 
 ### Kontextmenü (Rechtsklick)
 
@@ -79,7 +92,7 @@ Die Funktion **Bildersuche** ermöglicht das schnelle Auffinden von Bildern in d
 
 ### Nicht getaggte Bilder suchen
 
-Checkbox **"Nur nicht getaggte Bilder"**:
+Kontrollkästchen **"Nur ohne Tags"**:
 - Findet Bilder in der Datenbank ohne Verknüpfungen
 - Nützlich für Bereinigung und Organisation
 - Ermöglicht die Identifikation noch zu katalogisierender Bilder
@@ -91,7 +104,7 @@ Checkbox **"Nur nicht getaggte Bilder"**:
 ```
 1. Fundort aus ComboBox auswählen
 2. "-- Alle --" für Entitätstyp belassen
-3. Suchen klicken
+3. Auf Suchen klicken
 4. Ergebnisse durchsuchen
 ```
 
@@ -100,7 +113,7 @@ Checkbox **"Nur nicht getaggte Bilder"**:
 ```
 1. Fundort auswählen
 2. "SE" als Entitätstyp auswählen
-3. Suchen klicken
+3. Auf Suchen klicken
 4. Doppelklick zum Öffnen des Bildes
 ```
 
@@ -108,8 +121,8 @@ Checkbox **"Nur nicht getaggte Bilder"**:
 
 ```
 1. Fundort auswählen (oder alle)
-2. "Nur nicht getaggte Bilder" aktivieren
-3. Suchen klicken
+2. "Nur ohne Tags" aktivieren
+3. Auf Suchen klicken
 4. Für jedes Ergebnis:
    - Bild öffnen
    - Inhalt identifizieren
@@ -121,7 +134,7 @@ Checkbox **"Nur nicht getaggte Bilder"**:
 ### Einzelbild exportieren
 
 1. Bild in den Ergebnissen auswählen
-2. Auf **"Exportieren"** oder Kontextmenü klicken
+2. Auf **"Bild exportieren"** oder Kontextmenü klicken
 3. Ziel auswählen
 4. Speichern
 

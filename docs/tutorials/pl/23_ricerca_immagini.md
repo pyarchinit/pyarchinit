@@ -14,33 +14,46 @@ Funkcja **Wyszukiwanie obrazów** pozwala szybko wyszukiwać obrazy w bazie dany
 ### Panel wyszukiwania
 
 ```
-+--------------------------------------------------+
-|           Wyszukiwanie obrazów                    |
-+--------------------------------------------------+
-| Filtry:                                           |
-|   Stanowisko: [ComboBox]                         |
-|   Typ obiektu: [-- Wszystkie -- | JS | Ceramika |...]|
-|   [ ] Tylko obrazy bez tagów                     |
-+--------------------------------------------------+
-| [Szukaj]  [Wyczyść]                              |
-+--------------------------------------------------+
-| Wyniki:                                           |
-|  +------+  +------+  +------+                    |
-|  | img  |  | img  |  | img  |                    |
-|  | info |  | info |  | info |                    |
-|  +------+  +------+  +------+                    |
-+--------------------------------------------------+
-| [Otwórz obraz] [Eksportuj] [Przejdź do rekordu]  |
-+--------------------------------------------------+
++--------------------------------------------------------------+
+| Wyszukiwanie obrazów                                         |
++--------------------------------------------------------------+
+| Filtry wyszukiwania                                          |
+|   Szukaj tekstu: [..................]                        |
+|   Typ obiektu: [-- Wszystkie -- | JS | Ceramika | ... | UT]  |
+|   [ ] Tylko bez tagów   [x] Wyszukiwanie częściowe           |
+|   Stanowisko: [....]  Obszar: [....]                         |
+|   JS: [....]  Nr inwentarza: [....]                          |
+|   [Szukaj]  [Wyczyść filtry]                                 |
++--------------------------------------------------------------+
+| Wyniki: Znaleziono 3 obrazy                                  |
+|  +------+  +------+  +------+                                |
+|  | img  |  | img  |  | img  |                                |
+|  +------+  +------+  +------+                                |
++--------------------------------------------------------------+
+| Szczegóły zaznaczonego obrazu                                |
+|   Nazwa pliku: ...                                           |
+|   Powiązany obiekt: ...                                      |
+|   Stanowisko: ...                                            |
+|   Obszar/JS: ...                                             |
+|   [Przejdź do rekordu] [Otwórz obraz]                        |
+|   [Otwórz w Media Managerze] [Eksportuj obraz]               |
++--------------------------------------------------------------+
 ```
+
+Okno używa języka QGIS: etykiety, typy obiektów i komunikaty są w ustawionym języku.
 
 ### Dostępne filtry
 
 | Filtr | Opis |
 |--------|-------------|
-| Stanowisko | Wybiera konkretne stanowisko lub wszystkie |
-| Typ obiektu | JS, ceramika, materiały, grób, struktura, UT |
-| Tylko bez tagów | Pokazuje tylko obrazy bez powiązań |
+| Szukaj tekstu | Część nazwy pliku (przy „Tylko bez tagów” także opis) |
+| Typ obiektu | Rodzaj karty, z którą powiązany jest obraz |
+| Tylko bez tagów | Tylko obrazy niepowiązane z żadnym rekordem |
+| Wyszukiwanie częściowe | Dopasowanie częściowe dla stanowiska, obszaru, JS i numeru inwentarza |
+| Stanowisko | Stanowisko (dla UT: projekt) |
+| Obszar | Obszar |
+| JS | Numer JS |
+| Nr inwentarza | Numer inwentarza (tylko dla zabytków) |
 
 ### Typy obiektów
 
@@ -48,28 +61,28 @@ Funkcja **Wyszukiwanie obrazów** pozwala szybko wyszukiwać obrazy w bazie dany
 |------|-------------|
 | -- Wszystkie -- | Wszystkie obiekty |
 | JS | Jednostki stratygraficzne |
-| Ceramika | Ceramika |
-| Materiały | Zabytki/inwentarz |
-| Grób | Pochówki |
+| Ceramika | Karta Pottery (ceramika) |
+| Zabytki | Inwentarz zabytków |
+| Grób | Groby |
 | Struktura | Struktury |
-| UT | Jednostki topograficzne |
+| UT | Jednostki topograficzne: filtr „Stanowisko” przeszukuje projekt UT |
 
 ## Funkcje
 
 ### Wyszukiwanie podstawowe
 
-1. Wybierz odpowiednie filtry
+1. Wybierz potrzebne filtry
 2. Kliknij **„Szukaj”**
-3. Przejrzyj wyniki w siatce
+3. Przeglądaj wyniki w siatce
 
 ### Działania na wynikach
 
 | Przycisk | Funkcja |
 |----------|----------|
-| Otwórz obraz | Wyświetla obraz w oryginalnym rozmiarze |
-| Eksportuj | Eksportuje zaznaczony obraz |
-| Przejdź do rekordu | Otwiera kartę powiązanego obiektu |
-| Otwórz Media Manager | Otwiera Media Manager z zaznaczonym obrazem |
+| Przejdź do rekordu | Otwiera kartę powiązanego rekordu (przy „-- Wszystkie --” najpierw wybierz typ) |
+| Otwórz obraz | Otwiera obraz (pomniejszoną kopię lub, gdy jej brak, oryginał) |
+| Otwórz w Media Managerze | Otwiera Media Manager |
+| Eksportuj obraz | Zapisuje kopię obrazu |
 
 ### Menu kontekstowe (prawy przycisk myszy)
 
@@ -79,7 +92,7 @@ Funkcja **Wyszukiwanie obrazów** pozwala szybko wyszukiwać obrazy w bazie dany
 
 ### Wyszukiwanie obrazów bez tagów
 
-Pole wyboru **„Tylko obrazy bez tagów”**:
+Pole wyboru **„Tylko bez tagów”**:
 - Znajduje w bazie danych obrazy bez powiązań
 - Przydatne do porządkowania i organizacji
 - Pozwala zidentyfikować obrazy do skatalogowania
@@ -90,7 +103,7 @@ Pole wyboru **„Tylko obrazy bez tagów”**:
 
 ```
 1. Wybierz stanowisko z listy rozwijanej (ComboBox)
-2. Pozostaw "-- Wszystkie --" jako typ obiektu
+2. Pozostaw „-- Wszystkie --” jako typ obiektu
 3. Kliknij Szukaj
 4. Przeglądaj wyniki
 ```
@@ -99,7 +112,7 @@ Pole wyboru **„Tylko obrazy bez tagów”**:
 
 ```
 1. Wybierz stanowisko
-2. Wybierz "JS" jako typ obiektu
+2. Wybierz „JS” jako typ obiektu
 3. Kliknij Szukaj
 4. Kliknij dwukrotnie, aby otworzyć obraz
 ```
@@ -108,7 +121,7 @@ Pole wyboru **„Tylko obrazy bez tagów”**:
 
 ```
 1. Wybierz stanowisko (lub wszystkie)
-2. Zaznacz "Tylko obrazy bez tagów"
+2. Zaznacz „Tylko bez tagów”
 3. Kliknij Szukaj
 4. Dla każdego wyniku:
    - Otwórz obraz
@@ -121,7 +134,7 @@ Pole wyboru **„Tylko obrazy bez tagów”**:
 ### Eksport pojedynczego obrazu
 
 1. Zaznacz obraz w wynikach
-2. Kliknij **„Eksportuj”** lub użyj menu kontekstowego
+2. Kliknij **„Eksportuj obraz”** lub użyj menu kontekstowego
 3. Wybierz miejsce docelowe
 4. Zapisz
 

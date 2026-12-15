@@ -27,7 +27,7 @@ import sys
 from qgis.PyQt.QtCore import Qt, QSize
 from qgis.PyQt.QtGui import QIcon, QPixmap
 from qgis.PyQt.QtWidgets import (
-    QDialog, QMessageBox, QListWidgetItem, QApplication, QMenu, QFileDialog
+    QDialog, QDialogButtonBox, QMessageBox, QListWidgetItem, QApplication, QMenu, QFileDialog
 )
 from qgis.PyQt.uic import loadUiType
 
@@ -37,6 +37,8 @@ from ..modules.db.pyarchinit_utility import Utility
 from ..modules.utility.pyarchinit_OS_utility import Pyarchinit_OS_Utility
 from ..modules.utility.remote_image_loader import load_icon, get_image_path
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
+from ..modules.utility.combo_codes import CODE_ROLE, combo_code, select_code, tag_combo
+from ..gui import image_search_i18n as I18N
 
 # Load UI
 MAIN_DIALOG_CLASS, _ = loadUiType(
@@ -47,26 +49,35 @@ MAIN_DIALOG_CLASS, _ = loadUiType(
 class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
     """Dialog for global image search across all entity types."""
 
+    # Code of each item of comboBox_entity_type (its data, CODE_ROLE) -> the
+    # media_to_entity_table.entity_type the search filters on. The code is
+    # read from the item data, never from the visible (translated) text.
     ENTITY_TYPE_MAP = {
-        '-- Tutti --': None,
+        'ALL': None,
         'US': 'US',
-        'Pottery': 'CERAMICA',
-        'Materiali': 'REPERTO',
-        'Tomba': 'TOMBA',
-        'Struttura': 'STRUTTURA',
+        'CERAMICA': 'CERAMICA',
+        'REPERTO': 'REPERTO',
+        'TOMBA': 'TOMBA',
+        'STRUTTURA': 'STRUTTURA',
         'UT': 'UT'
     }
 
     def __init__(self, iface=None, parent=None):
         super().__init__(parent)
         self.iface = iface
+        self.L = I18N.lang_code()
         self.setupUi(self)
 
         # Apply theme
         ThemeManager.apply_theme(self)
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
+        # the toggle sits in the bottom-right corner, over the Close button:
+        # keep the button box clear of it (15 Dec 2026)
+        self.buttonBox.setContentsMargins(0, 0, self.theme_toggle_btn.width() + 16, 0)
 
-        self.setWindowTitle("pyArchInit - Ricerca Immagini")
+        # Entity-type codes in the combo items, then the texts of the language
+        tag_combo(self.comboBox_entity_type, I18N.ENTITY_CODES, show_codes=False)
+        self.apply_language()
 
         # Utilities
         self.UTILITY = Utility()
@@ -89,6 +100,64 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         # Load initial data
         self.load_sites()
 
+        # The inventory field only for finds, from the start
+        self.on_entity_type_changed()
+
+    def tr_text(self, key, **kw):
+        """Text of this window in the user's language."""
+        return I18N.t(self.L, key, **kw)
+
+    def apply_language(self):
+        """Put the texts of the user's language on the widgets made by setupUi."""
+        t = self.tr_text
+        self.setWindowTitle(t('window_title'))
+        self.groupBox_filters.setTitle(t('filters'))
+        self.label_text.setText(t('search_text'))
+        self.lineEdit_text_search.setPlaceholderText(t('search_text_hint'))
+        self.label_entity.setText(t('entity_type'))
+        self.checkBox_untagged.setText(t('untagged_only'))
+        self.checkBox_partial.setText(t('partial'))
+        self.label_sito.setText(t('site'))
+        self.label_area.setText(t('area'))
+        self.label_us.setText(t('unit'))
+        self.label_inventario.setText(t('inventory'))
+        self.lineEdit_inventario.setPlaceholderText(t('inventory_hint'))
+        self.pushButton_search.setText(t('search'))
+        self.pushButton_clear.setText(t('clear'))
+        self.groupBox_results.setTitle(t('results'))
+        self.label_results_count.setText(I18N.count_text(self.L, 'found', 0))
+        self.groupBox_details.setTitle(t('details'))
+        self.label_preview.setText(t('preview'))
+        self.label_preview.setWordWrap(True)
+        self.label_filename_title.setText(t('file_name'))
+        self.label_entity_title.setText(t('linked_entity'))
+        self.label_sito_title.setText(t('site'))
+        self.label_area_title.setText(t('area_unit'))
+        self.pushButton_goto_record.setText(t('goto_record'))
+        self.pushButton_open_image.setText(t('open_image'))
+        self.pushButton_open_media_manager.setText(t('open_media_manager'))
+        self.pushButton_export_image.setText(t('export_image'))
+        close_button = self.buttonBox.button(QDialogButtonBox.StandardButton.Close)
+        if close_button is not None:
+            close_button.setText(t('close'))
+        combo = self.comboBox_entity_type
+        for i in range(combo.count()):
+            code = combo.itemData(i, CODE_ROLE)
+            if code:
+                combo.setItemText(i, I18N.entity_name(self.L, code))
+
+    def entity_type_code(self):
+        """Code of the selected entity type ('ALL', 'US', 'REPERTO', …)."""
+        return combo_code(self.comboBox_entity_type)
+
+    def select_entity_type(self, code):
+        """Select the entity type by code (the forms open the window with their own)."""
+        return select_code(self.comboBox_entity_type, code)
+
+    def entity_label(self, code):
+        """What the user reads for an entity-type code."""
+        return I18N.entity_name(self.L, code)
+
     def connect_to_db(self):
         """Connect to the database."""
         conn = Connection()
@@ -104,7 +173,8 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         try:
             self.DB_MANAGER = get_db_manager(conn_str, use_singleton=True)
         except Exception as e:
-            QMessageBox.critical(self, "Errore", f"Connessione al database fallita:\n{str(e)}")
+            QMessageBox.critical(self, self.tr_text('title_error'),
+                                 self.tr_text('db_connect_failed', error=str(e)))
             self.DB_MANAGER = None
 
     def setup_connections(self):
@@ -120,7 +190,7 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         self.listWidget_results.itemDoubleClicked.connect(self.open_image)
 
         self.comboBox_sito.currentTextChanged.connect(self.on_sito_changed)
-        self.comboBox_entity_type.currentTextChanged.connect(self.on_entity_type_changed)
+        self.comboBox_entity_type.currentIndexChanged.connect(self.on_entity_type_changed)
         self.checkBox_untagged.toggled.connect(self.on_untagged_toggled)
 
     def setup_context_menu(self):
@@ -136,15 +206,15 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
 
         menu = QMenu(self)
 
-        action_open = menu.addAction("Apri immagine")
+        action_open = menu.addAction(self.tr_text('open_image'))
         action_open.triggered.connect(self.open_image)
 
-        action_export = menu.addAction("Esporta immagine...")
+        action_export = menu.addAction(self.tr_text('export_image') + "...")
         action_export.triggered.connect(self.export_image)
 
         menu.addSeparator()
 
-        action_goto = menu.addAction("Vai al record")
+        action_goto = menu.addAction(self.tr_text('goto_record'))
         action_goto.triggered.connect(self.goto_record)
 
         menu.exec(self.listWidget_results.mapToGlobal(pos))
@@ -203,9 +273,9 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         except Exception as e:
             print(f"Error loading areas/US: {e}")
 
-    def on_entity_type_changed(self, entity_type):
-        """Show/hide inventory number field based on entity type."""
-        show_inv = entity_type == 'Materiali'
+    def on_entity_type_changed(self, *args):
+        """Show/hide inventory number field based on entity type (finds only)."""
+        show_inv = self.entity_type_code() == 'REPERTO'
         self.label_inventario.setVisible(show_inv)
         self.lineEdit_inventario.setVisible(show_inv)
 
@@ -234,7 +304,7 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
     def perform_search(self):
         """Execute the search based on current filters."""
         if not self.DB_MANAGER:
-            QMessageBox.warning(self, "Attenzione", "Database non connesso.\nVerificare la connessione al database.")
+            QMessageBox.warning(self, self.tr_text('title_warning'), self.tr_text('db_not_connected'))
             return
 
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -249,8 +319,7 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
                 self.display_untagged_results(results)
             else:
                 # Search tagged images
-                entity_type_text = self.comboBox_entity_type.currentText()
-                entity_type = self.ENTITY_TYPE_MAP.get(entity_type_text)
+                entity_type = self.ENTITY_TYPE_MAP.get(self.entity_type_code())
 
                 sito = self.comboBox_sito.currentText().strip() or None
                 area = self.comboBox_area.currentText().strip() or None
@@ -270,7 +339,8 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
 
         except Exception as e:
             import traceback
-            QMessageBox.critical(self, "Errore", f"Errore durante la ricerca:\n{str(e)}\n\n{traceback.format_exc()}")
+            QMessageBox.critical(self, self.tr_text('title_error'),
+                                 self.tr_text('search_failed', error=str(e), trace=traceback.format_exc()))
         finally:
             QApplication.restoreOverrideCursor()
 
@@ -280,7 +350,7 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         self.search_results = []
 
         if not results:
-            self.label_results_count.setText("0 immagini trovate")
+            self.label_results_count.setText(I18N.count_text(self.L, 'found', 0))
             return
 
         # Convert to list if needed
@@ -320,7 +390,7 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             self.listWidget_results.addItem(item)
             self.search_results.append(row)
 
-        self.label_results_count.setText(f"{len(results)} immagini non taggate trovate")
+        self.label_results_count.setText(I18N.count_text(self.L, 'found_untagged', len(results)))
 
     def display_tagged_results(self, results, entity_type):
         """Display tagged search results."""
@@ -328,7 +398,7 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         self.search_results = []
 
         if not results:
-            self.label_results_count.setText("0 immagini trovate")
+            self.label_results_count.setText(I18N.count_text(self.L, 'found', 0))
             return
 
         # Convert to list if needed
@@ -340,12 +410,29 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         thumb_path_str = thumb_path_config.get('thumb_path', '')
 
         for row in results:
-            # Tagged: filepath, media_name, sito, area, us/other
+            # Tagged: filepath, media_name, then by entity type
+            #   US / CERAMICA / REPERTO: sito, area, us (+ id_number / numero_inventario)
+            #   TOMBA: sito, area, nr_scheda_taf     STRUTTURA: sito, sigla, numero
+            #   UT: progetto, nr_ut                  all types: entity_type
             thumb_path = str(row[0]) if len(row) > 0 else ''
             filename = str(row[1]) if len(row) > 1 else ''
-            sito = str(row[2]) if len(row) > 2 else ''
-            area_or_other = str(row[3]) if len(row) > 3 else ''
-            us_or_other = str(row[4]) if len(row) > 4 else ''
+            row_entity_type = entity_type
+            record_key = None
+            if entity_type is None:
+                # «All types»: the third column is the entity type, not a site
+                row_entity_type = str(row[2]) if len(row) > 2 and row[2] is not None else None
+                sito = area_or_other = us_or_other = ''
+            elif entity_type == 'UT':
+                sito = str(row[2]) if len(row) > 2 else ''
+                area_or_other = ''
+                us_or_other = str(row[3]) if len(row) > 3 else ''
+                record_key = us_or_other
+            else:
+                sito = str(row[2]) if len(row) > 2 else ''
+                area_or_other = str(row[3]) if len(row) > 3 else ''
+                us_or_other = str(row[4]) if len(row) > 4 else ''
+                if entity_type in ('CERAMICA', 'REPERTO') and len(row) > 5 and row[5] is not None:
+                    record_key = str(row[5])  # id_number / numero_inventario
 
             # Try to get the full file path from the database
             filepath = ''
@@ -364,6 +451,8 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
                 'filepath': filepath,
                 'thumb_path': thumb_path,
                 'entity_type': entity_type,
+                'row_entity_type': row_entity_type,
+                'record_key': record_key,
                 'sito': sito,
                 'area': area_or_other,
                 'us': us_or_other,
@@ -377,7 +466,7 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             self.listWidget_results.addItem(item)
             self.search_results.append(row)
 
-        self.label_results_count.setText(f"{len(results)} immagini trovate")
+        self.label_results_count.setText(I18N.count_text(self.L, 'found', len(results)))
 
     def on_selection_changed(self):
         """Update details panel when selection changes."""
@@ -394,12 +483,17 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         self.label_filename.setText(data.get('filename', '-'))
 
         if data.get('tagged'):
-            entity_type = data.get('entity_type', '-')
-            self.label_entity_info.setText(entity_type if entity_type else 'Varie entità')
-            self.label_sito_info.setText(data.get('sito', '-'))
-            self.label_area_info.setText(f"{data.get('area', '-')} / {data.get('us', '-')}")
+            entity_type = data.get('entity_type') or data.get('row_entity_type')
+            self.label_entity_info.setText(
+                self.entity_label(entity_type) if entity_type else self.tr_text('various_entities'))
+            self.label_sito_info.setText(data.get('sito') or '-')
+            if entity_type == 'UT':
+                # a UT has no area: the column holds the UT number
+                self.label_area_info.setText(f"UT {data.get('us') or '-'}")
+            else:
+                self.label_area_info.setText(f"{data.get('area') or '-'} / {data.get('us') or '-'}")
         else:
-            self.label_entity_info.setText('Non taggata')
+            self.label_entity_info.setText(self.tr_text('untagged'))
             self.label_sito_info.setText('-')
             self.label_area_info.setText('-')
 
@@ -416,9 +510,9 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
                 scaled = pixmap.scaled(150, 150, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
                 self.label_preview.setPixmap(scaled)
             else:
-                self.label_preview.setText('Anteprima\nnon disponibile')
+                self.label_preview.setText(self.tr_text('preview_missing'))
         else:
-            self.label_preview.setText('Anteprima\nnon disponibile')
+            self.label_preview.setText(self.tr_text('preview_missing'))
 
     def clear_details(self):
         """Clear the details panel."""
@@ -426,7 +520,7 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         self.label_entity_info.setText('-')
         self.label_sito_info.setText('-')
         self.label_area_info.setText('-')
-        self.label_preview.setText('Anteprima')
+        self.label_preview.setText(self.tr_text('preview'))
         self.current_selection = None
 
     def get_original_filepath(self):
@@ -494,36 +588,42 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
     def goto_record(self):
         """Open the form for the associated record."""
         if not self.current_selection:
-            QMessageBox.information(self, "Info", "Seleziona un'immagine prima")
+            QMessageBox.information(self, self.tr_text('title_info'), self.tr_text('select_image_first'))
             return
 
         if not self.current_selection.get('tagged'):
-            QMessageBox.information(self, "Info", "L'immagine non è associata a nessun record.\nUsa il Media Manager per taggarla.")
+            QMessageBox.information(self, self.tr_text('title_info'), self.tr_text('not_linked'))
             return
 
         entity_type = self.current_selection.get('entity_type')
         sito = self.current_selection.get('sito')
         area = self.current_selection.get('area')
         us = self.current_selection.get('us')
+        record_key = self.current_selection.get('record_key')
 
         try:
             if entity_type == 'US':
                 self._open_us_form(sito, area, us)
             elif entity_type == 'CERAMICA':
-                self._open_pottery_form(sito, us)  # us contains id_number for pottery
+                self._open_pottery_form(sito, record_key or us)  # id_number
             elif entity_type == 'REPERTO':
-                self._open_inventario_form(sito, us)  # us contains numero_inventario
+                self._open_inventario_form(sito, record_key or us)  # numero_inventario
             elif entity_type == 'TOMBA':
                 self._open_tomba_form(sito, us)  # us contains nr_scheda_taf
             elif entity_type == 'STRUTTURA':
                 self._open_struttura_form(sito, area, us)  # area=sigla, us=numero
             elif entity_type == 'UT':
-                self._open_ut_form(sito, us)  # sito=progetto, us=nr_ut
+                self._open_ut_form(sito, record_key or us)  # sito=progetto, nr_ut
+            elif entity_type is None:
+                # «All types» rows carry no record key: search again by type
+                QMessageBox.information(self, self.tr_text('title_info'),
+                                        self.tr_text('choose_entity_type'))
             else:
-                QMessageBox.information(self, "Info",
-                    f"Tipo entità non riconosciuto: {entity_type}")
+                QMessageBox.information(self, self.tr_text('title_info'),
+                                        self.tr_text('unknown_entity', entity=entity_type))
         except Exception as e:
-            QMessageBox.warning(self, "Errore", f"Impossibile aprire la scheda:\n{str(e)}")
+            QMessageBox.warning(self, self.tr_text('title_error'),
+                                self.tr_text('open_form_failed', error=str(e)))
 
     def _open_us_form(self, sito, area, us):
         """Open US form and navigate to record."""
@@ -546,9 +646,10 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             us_form.BROWSE_STATUS = "b"
             us_form.fill_fields(0)
             us_form.set_rec_counter(len(res), 1)
-            us_form.label_status.setText("Aperto da Ricerca Immagini")
+            us_form.label_status.setText(self.tr_text('opened_from_search'))
         else:
-            QMessageBox.information(self, "Info", f"US {us} non trovata nel sito {sito}")
+            QMessageBox.information(self, self.tr_text('title_info'),
+                                    self.tr_text('unit_not_found', us=us, sito=sito))
 
     def _open_pottery_form(self, sito, id_number):
         """Open Pottery form and navigate to record."""
@@ -570,9 +671,10 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             pottery_form.BROWSE_STATUS = "b"
             pottery_form.fill_fields(0)
             pottery_form.set_rec_counter(len(res), 1)
-            pottery_form.label_status.setText("Aperto da Ricerca Immagini")
+            pottery_form.label_status.setText(self.tr_text('opened_from_search'))
         else:
-            QMessageBox.information(self, "Info", f"Ceramica {id_number} non trovata nel sito {sito}")
+            QMessageBox.information(self, self.tr_text('title_info'),
+                                    self.tr_text('pottery_not_found', id=id_number, sito=sito))
 
     def _open_inventario_form(self, sito, numero_inventario):
         """Open Inventario Materiali form and navigate to record."""
@@ -594,9 +696,10 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             inv_form.BROWSE_STATUS = "b"
             inv_form.fill_fields(0)
             inv_form.set_rec_counter(len(res), 1)
-            inv_form.label_status.setText("Aperto da Ricerca Immagini")
+            inv_form.label_status.setText(self.tr_text('opened_from_search'))
         else:
-            QMessageBox.information(self, "Info", f"Reperto {numero_inventario} non trovato nel sito {sito}")
+            QMessageBox.information(self, self.tr_text('title_info'),
+                                    self.tr_text('find_not_found', inv=numero_inventario, sito=sito))
 
     def _open_tomba_form(self, sito, nr_scheda_taf):
         """Open Tomba form and navigate to record."""
@@ -618,9 +721,10 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             tomba_form.BROWSE_STATUS = "b"
             tomba_form.fill_fields(0)
             tomba_form.set_rec_counter(len(res), 1)
-            tomba_form.label_status.setText("Aperto da Ricerca Immagini")
+            tomba_form.label_status.setText(self.tr_text('opened_from_search'))
         else:
-            QMessageBox.information(self, "Info", f"Tomba {nr_scheda_taf} non trovata nel sito {sito}")
+            QMessageBox.information(self, self.tr_text('title_info'),
+                                    self.tr_text('grave_not_found', nr=nr_scheda_taf, sito=sito))
 
     def _open_struttura_form(self, sito, sigla, numero):
         """Open Struttura form and navigate to record."""
@@ -643,9 +747,10 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             struttura_form.BROWSE_STATUS = "b"
             struttura_form.fill_fields(0)
             struttura_form.set_rec_counter(len(res), 1)
-            struttura_form.label_status.setText("Aperto da Ricerca Immagini")
+            struttura_form.label_status.setText(self.tr_text('opened_from_search'))
         else:
-            QMessageBox.information(self, "Info", f"Struttura {sigla} {numero} non trovata nel sito {sito}")
+            QMessageBox.information(self, self.tr_text('title_info'),
+                                    self.tr_text('structure_not_found', sigla=sigla, nr=numero, sito=sito))
 
     def _open_ut_form(self, progetto, nr_ut):
         """Open UT form and navigate to record."""
@@ -667,14 +772,15 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             ut_form.BROWSE_STATUS = "b"
             ut_form.fill_fields(0)
             ut_form.set_rec_counter(len(res), 1)
-            ut_form.label_status.setText("Aperto da Ricerca Immagini")
+            ut_form.label_status.setText(self.tr_text('opened_from_search'))
         else:
-            QMessageBox.information(self, "Info", f"UT {nr_ut} non trovata nel progetto {progetto}")
+            QMessageBox.information(self, self.tr_text('title_info'),
+                                    self.tr_text('ut_not_found', nr=nr_ut, progetto=progetto))
 
     def open_image(self):
         """Open the selected image in the ImageViewer dialog."""
         if not self.current_selection:
-            QMessageBox.information(self, "Info", "Seleziona un'immagine prima")
+            QMessageBox.information(self, self.tr_text('title_info'), self.tr_text('select_image_first'))
             return
 
         # Use resize filepath (thumb_resize_str + path_resize from MEDIA_THUMB)
@@ -696,12 +802,13 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
                 else:
                     subprocess.call(['xdg-open', filepath])
             else:
-                QMessageBox.warning(self, "Attenzione", f"File non trovato:\n{filepath}")
+                QMessageBox.warning(self, self.tr_text('title_warning'),
+                                    self.tr_text('file_not_found', path=filepath))
 
     def export_image(self):
         """Export the selected image to a user-chosen location."""
         if not self.current_selection:
-            QMessageBox.information(self, "Info", "Seleziona un'immagine prima")
+            QMessageBox.information(self, self.tr_text('title_info'), self.tr_text('select_image_first'))
             return
 
         # Try original filepath first, then resize filepath
@@ -710,7 +817,7 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             filepath = self.get_resize_filepath()
 
         if not filepath or not os.path.exists(filepath):
-            QMessageBox.warning(self, "Attenzione", "File sorgente non trovato")
+            QMessageBox.warning(self, self.tr_text('title_warning'), self.tr_text('source_not_found'))
             return
 
         # Get original filename
@@ -719,17 +826,19 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
         # Ask user for save location
         save_path, _ = QFileDialog.getSaveFileName(
             self,
-            "Esporta immagine",
+            self.tr_text('export_image'),
             os.path.join(os.path.expanduser("~"), "Desktop", filename),
-            "Tutti i file (*.*)"
+            self.tr_text('all_files')
         )
 
         if save_path:
             try:
                 shutil.copy2(filepath, save_path)
-                QMessageBox.information(self, "Successo", f"Immagine esportata con successo:\n{save_path}")
+                QMessageBox.information(self, self.tr_text('title_success'),
+                                        self.tr_text('export_done', path=save_path))
             except Exception as e:
-                QMessageBox.critical(self, "Errore", f"Errore durante l'esportazione:\n{str(e)}")
+                QMessageBox.critical(self, self.tr_text('title_error'),
+                                     self.tr_text('export_failed', error=str(e)))
 
     def open_media_manager(self):
         """Open the Media Manager dialog."""
@@ -738,4 +847,5 @@ class pyarchinit_Image_Search(QDialog, MAIN_DIALOG_CLASS):
             dialog = Main(self.iface)
             dialog.show()
         except Exception as e:
-            QMessageBox.warning(self, "Errore", f"Impossibile aprire Media Manager:\n{str(e)}")
+            QMessageBox.warning(self, self.tr_text('title_error'),
+                                self.tr_text('media_manager_failed', error=str(e)))

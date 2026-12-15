@@ -3502,7 +3502,7 @@ class pyarchinit_UT(QDialog, MAIN_DIALOG_CLASS):
         dialog = pyarchinit_Image_Search(self.iface, self)
 
         # Set pre-filled filters for UT
-        dialog.comboBox_entity_type.setCurrentText('UT')
+        dialog.select_entity_type('UT')
         if progetto:
             index = dialog.comboBox_sito.findText(progetto)
             if index >= 0:

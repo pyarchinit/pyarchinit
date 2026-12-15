@@ -14,72 +14,85 @@ A funcao de **Pesquisa de Imagens** permite pesquisar rapidamente imagens na bas
 ### Painel de Pesquisa
 
 ```
-+--------------------------------------------------+
-|           Pesquisa de Imagens                     |
-+--------------------------------------------------+
-| Filtros:                                          |
-|   Sitio: [ComboBox]                              |
-|   Tipo de Entidade: [-- Todos -- | UE | Ceramica | ...]  |
-|   [ ] Apenas imagens sem etiqueta                |
-+--------------------------------------------------+
-| [Pesquisar]  [Limpar]                            |
-+--------------------------------------------------+
-| Resultados:                                       |
-|  +------+  +------+  +------+                    |
-|  | img  |  | img  |  | img  |                    |
-|  | info |  | info |  | info |                    |
-|  +------+  +------+  +------+                    |
-+--------------------------------------------------+
-| [Abrir Imagem] [Exportar] [Ir para Registo]      |
-+--------------------------------------------------+
++---------------------------------------------------------------+
+| Pesquisa de imagens                                           |
++---------------------------------------------------------------+
+| Filtros de pesquisa                                           |
+|   Pesquisar texto: [..................]                       |
+|   Tipo de entidade: [-- Todos -- | UE | Cerâmica | ... | UT]  |
+|   [ ] Apenas sem etiqueta   [x] Pesquisa parcial              |
+|   Sítio: [....]  Área: [....]                                 |
+|   UE: [....]  N.º de inventário: [....]                       |
+|   [Pesquisar]  [Limpar filtros]                               |
++---------------------------------------------------------------+
+| Resultados: 3 imagens encontradas                             |
+|  +------+  +------+  +------+                                 |
+|  | img  |  | img  |  | img  |                                 |
+|  +------+  +------+  +------+                                 |
++---------------------------------------------------------------+
+| Detalhes da imagem selecionada                                |
+|   Nome do ficheiro: ...                                       |
+|   Entidade associada: ...                                     |
+|   Sítio: ...                                                  |
+|   Área/UE: ...                                                |
+|   [Ir para a ficha] [Abrir imagem]                            |
+|   [Abrir no Media Manager] [Exportar imagem]                  |
++---------------------------------------------------------------+
 ```
+
+A janela usa a língua do QGIS: etiquetas, tipos de entidade e mensagens seguem a língua definida.
 
 ### Filtros Disponiveis
 
 | Filtro | Descricao |
 |--------|-----------|
-| Sitio | Selecionar sitio especifico ou todos |
-| Tipo de Entidade | UE, Ceramica, Materiais, Sepultura, Estrutura, UT |
-| Apenas sem etiqueta | Mostrar apenas imagens sem associacoes |
+| Pesquisar texto | Parte do nome do ficheiro (com "Apenas sem etiqueta" também a descrição) |
+| Tipo de entidade | Tipo de ficha a que a imagem está associada |
+| Apenas sem etiqueta | Apenas imagens não associadas a nenhum registo |
+| Pesquisa parcial | Correspondência parcial para sítio, área, UE e número de inventário |
+| Sítio | Sítio (para UT: o projeto) |
+| Área | Área |
+| UE | Número da UE |
+| N.º de inventário | Número de inventário (apenas para Materiais) |
 
 ### Tipos de Entidade
 
 | Tipo | Descricao |
 |------|-----------|
 | -- Todos -- | Todas as entidades |
-| UE | Unidades Estratigraficas |
-| Ceramica | Ceramica |
-| Materiais | Achados/Inventario |
+| UE | Unidades estratigráficas |
+| Cerâmica | Ficha de Cerâmica (Pottery) |
+| Materiais | Inventário de materiais |
 | Sepultura | Sepulturas |
 | Estrutura | Estruturas |
-| UT | Unidades Topograficas |
+| UT | Unidades topográficas: o filtro "Sítio" pesquisa no projeto da UT |
 
 ## Funcionalidades
 
 ### Pesquisa Basica
 
-1. Selecionar filtros pretendidos
+1. Selecionar os filtros pretendidos
 2. Clicar em **"Pesquisar"**
-3. Ver resultados na grelha
+3. Ver os resultados na grelha
 
 ### Acoes sobre os Resultados
 
 | Botao | Funcao |
 |-------|--------|
-| Abrir Imagem | Ver imagem no tamanho original |
-| Exportar | Exportar imagem selecionada |
-| Ir para Registo | Abrir formulario da entidade associada |
-| Abrir Gestor de Media | Abrir Gestor de Media com a imagem selecionada |
+| Ir para a ficha | Abre a ficha do registo associado (com "-- Todos --" escolher primeiro um tipo) |
+| Abrir imagem | Abre a imagem (cópia redimensionada ou, se faltar, o original) |
+| Abrir no Media Manager | Abre o Media Manager |
+| Exportar imagem | Guarda uma cópia da imagem |
 
 ### Menu de Contexto (Clique direito)
 
 - **Abrir imagem**
 - **Exportar imagem...**
-- **Ir para registo**
+- **Ir para a ficha**
 
 ### Pesquisa de Imagens Sem Etiqueta
 
-Caixa de selecao **"Apenas imagens sem etiqueta"**:
+Caixa de seleção **"Apenas sem etiqueta"**:
 - Encontra imagens na base de dados sem associacoes
 - Util para limpeza e organizacao
 - Permite identificar imagens a catalogar
@@ -108,7 +121,7 @@ Caixa de selecao **"Apenas imagens sem etiqueta"**:
 
 ```
 1. Selecionar sitio (ou todos)
-2. Ativar "Apenas imagens sem etiqueta"
+2. Ativar "Apenas sem etiqueta"
 3. Clicar em Pesquisar
 4. Para cada resultado:
    - Abrir imagem
@@ -121,7 +134,7 @@ Caixa de selecao **"Apenas imagens sem etiqueta"**:
 ### Exportacao de Imagem Individual
 
 1. Selecionar imagem nos resultados
-2. Clicar em **"Exportar"** ou menu de contexto
+2. Clicar em **"Exportar imagem"** ou menu de contexto
 3. Selecionar destino
 4. Guardar
 

@@ -14,62 +14,75 @@ The **Image Search** function allows you to quickly search for images in the PyA
 ### Search Panel
 
 ```
-+--------------------------------------------------+
-|           Image Search                            |
-+--------------------------------------------------+
-| Filters:                                          |
-|   Site: [ComboBox]                               |
-|   Entity Type: [-- All -- | SU | Pottery | ...]  |
-|   [ ] Only untagged images                       |
-+--------------------------------------------------+
-| [Search]  [Clear]                                |
-+--------------------------------------------------+
-| Results:                                          |
-|  +------+  +------+  +------+                    |
-|  | img  |  | img  |  | img  |                    |
-|  | info |  | info |  | info |                    |
-|  +------+  +------+  +------+                    |
-+--------------------------------------------------+
-| [Open Image] [Export] [Go to Record]             |
-+--------------------------------------------------+
++-------------------------------------------------------+
+| Image Search                                          |
++-------------------------------------------------------+
+| Search filters                                        |
+|   Search text: [..................]                   |
+|   Entity type: [-- All -- | SU | Pottery | ... | UT]  |
+|   [ ] Untagged only   [x] Partial match               |
+|   Site: [....]  Area: [....]                          |
+|   SU: [....]  Inventory no.: [....]                   |
+|   [Search]  [Clear filters]                           |
++-------------------------------------------------------+
+| Results: 3 images found                               |
+|  +------+  +------+  +------+                         |
+|  | img  |  | img  |  | img  |                         |
+|  +------+  +------+  +------+                         |
++-------------------------------------------------------+
+| Selected image details                                |
+|   File name: ...                                      |
+|   Linked entity: ...                                  |
+|   Site: ...                                           |
+|   Area/SU: ...                                        |
+|   [Go to record] [Open image]                         |
+|   [Open in Media Manager] [Export image]              |
++-------------------------------------------------------+
 ```
+
+The window uses the QGIS language: labels, entity types and messages follow the language set in QGIS.
 
 ### Available Filters
 
 | Filter | Description |
 |--------|-------------|
-| Site | Select specific site or all |
-| Entity Type | SU, Pottery, Materials, Grave, Structure, TU |
-| Only untagged | Show only images without links |
+| Search text | Part of the file name (with "Untagged only" also the description) |
+| Entity type | Type of record the image is linked to |
+| Untagged only | Only images not linked to any record |
+| Partial match | Partial match for site, area, SU and inventory number |
+| Site | Site (for UT: the project) |
+| Area | Area |
+| SU | SU number |
+| Inventory no. | Inventory number (Artefacts only) |
 
 ### Entity Types
 
 | Type | Description |
 |------|-------------|
 | -- All -- | All entities |
-| SU | Stratigraphic Units |
-| Pottery | Pottery |
-| Materials | Finds/Inventory |
-| Grave | Burials |
+| SU | Stratigraphic units |
+| Pottery | Pottery form |
+| Artefacts | Artefacts inventory |
+| Grave | Graves |
 | Structure | Structures |
-| TU | Topographic Units |
+| UT | Topographic units: the "Site" filter searches the UT project |
 
 ## Features
 
 ### Basic Search
 
-1. Select desired filters
+1. Select the filters
 2. Click **"Search"**
-3. View results in grid
+3. View the results in the grid
 
 ### Actions on Results
 
 | Button | Function |
 |--------|----------|
-| Open Image | View image at original size |
-| Export | Export selected image |
-| Go to Record | Open linked entity form |
-| Open Media Manager | Open Media Manager with selected image |
+| Go to record | Opens the form of the linked record (with "-- All --" choose a type first) |
+| Open image | Opens the image (resized copy or, if missing, the original) |
+| Open in Media Manager | Opens the Media Manager |
+| Export image | Saves a copy of the image |
 
 ### Context Menu (Right-click)
 
@@ -79,7 +92,7 @@ The **Image Search** function allows you to quickly search for images in the PyA
 
 ### Untagged Image Search
 
-**"Only untagged images"** checkbox:
+**"Untagged only"** checkbox:
 - Finds images in database without links
 - Useful for cleanup and organization
 - Allows identifying images to catalog
@@ -108,7 +121,7 @@ The **Image Search** function allows you to quickly search for images in the PyA
 
 ```
 1. Select site (or all)
-2. Enable "Only untagged images"
+2. Enable "Untagged only"
 3. Click Search
 4. For each result:
    - Open image
@@ -121,7 +134,7 @@ The **Image Search** function allows you to quickly search for images in the PyA
 ### Single Image Export
 
 1. Select image in results
-2. Click **"Export"** or context menu
+2. Click **"Export image"** or context menu
 3. Select destination
 4. Save
 

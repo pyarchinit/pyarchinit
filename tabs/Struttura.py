@@ -1266,7 +1266,7 @@ class pyarchinit_Struttura(QDialog, MAIN_DIALOG_CLASS):
         dialog = pyarchinit_Image_Search(self.iface, self)
 
         # Set pre-filled filters
-        dialog.comboBox_entity_type.setCurrentText('Struttura')
+        dialog.select_entity_type('STRUTTURA')
         if sito:
             index = dialog.comboBox_sito.findText(sito)
             if index >= 0:

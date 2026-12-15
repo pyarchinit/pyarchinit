@@ -14,45 +14,58 @@ La fonction **Recherche d'Images** permet de rechercher rapidement des images da
 ### Panneau de Recherche
 
 ```
-+--------------------------------------------------+
-|           Recherche d'Images                      |
-+--------------------------------------------------+
-| Filtres :                                         |
-|   Site : [ComboBox]                              |
-|   Type Entité : [-- Tous -- | US | Pottery | ...]|
-|   [ ] Uniquement images non taguées              |
-+--------------------------------------------------+
-| [Rechercher]  [Effacer]                          |
-+--------------------------------------------------+
-| Résultats :                                       |
-|  +------+  +------+  +------+                    |
-|  | img  |  | img  |  | img  |                    |
-|  | info |  | info |  | info |                    |
-|  +------+  +------+  +------+                    |
-+--------------------------------------------------+
-| [Ouvrir Image] [Exporter] [Aller à l'Enregistrement]|
-+--------------------------------------------------+
++-------------------------------------------------------------+
+| Recherche d'images                                          |
++-------------------------------------------------------------+
+| Filtres de recherche                                        |
+|   Texte à chercher : [..................]                   |
+|   Type d'entité : [-- Tous -- | US | Céramique | ... | UT]  |
+|   [ ] Non étiquetées uniquement   [x] Recherche partielle   |
+|   Site : [....]  Zone : [....]                              |
+|   US: [....]  N° d'inventaire : [....]                      |
+|   [Rechercher]  [Effacer les filtres]                       |
++-------------------------------------------------------------+
+| Résultats: 3 images trouvées                                |
+|  +------+  +------+  +------+                               |
+|  | img  |  | img  |  | img  |                               |
+|  +------+  +------+  +------+                               |
++-------------------------------------------------------------+
+| Détails de l'image sélectionnée                             |
+|   Nom du fichier : ...                                      |
+|   Entité liée : ...                                         |
+|   Site : ...                                                |
+|   Zone/US : ...                                             |
+|   [Aller à la fiche] [Ouvrir l'image]                       |
+|   [Ouvrir dans le Media Manager] [Exporter l'image]         |
++-------------------------------------------------------------+
 ```
+
+La fenêtre utilise la langue de QGIS : libellés, types d'entité et messages suivent la langue définie.
 
 ### Filtres Disponibles
 
 | Filtre | Description |
 |--------|-------------|
-| Site | Sélectionner un site spécifique ou tous |
-| Type Entité | US, Pottery, Matériaux, Tombe, Structure, UT |
-| Uniquement non taguées | Afficher uniquement les images sans liaisons |
+| Texte à chercher | Partie du nom de fichier (avec "Non étiquetées uniquement" aussi la description) |
+| Type d'entité | Type de fiche à laquelle l'image est liée |
+| Non étiquetées uniquement | Uniquement les images liées à aucune fiche |
+| Recherche partielle | Correspondance partielle pour site, zone, US et numéro d'inventaire |
+| Site | Site (pour les UT : le projet) |
+| Zone | Zone |
+| US | Numéro d'US |
+| N° d'inventaire | Numéro d'inventaire (uniquement pour Matériaux) |
 
 ### Types d'Entités
 
 | Type | Description |
 |------|-------------|
 | -- Tous -- | Toutes les entités |
-| US | Unités Stratigraphiques |
-| Pottery | Céramique |
-| Matériaux | Objets/Inventaire |
+| US | Unités stratigraphiques |
+| Céramique | Fiche Pottery (céramique) |
+| Matériaux | Inventaire des matériaux |
 | Tombe | Sépultures |
 | Structure | Structures |
-| UT | Unités Topographiques |
+| UT | Unités topographiques : le filtre "Site" cherche dans le projet de l'UT |
 
 ## Fonctionnalités
 
@@ -60,26 +73,26 @@ La fonction **Recherche d'Images** permet de rechercher rapidement des images da
 
 1. Sélectionner les filtres souhaités
 2. Cliquer sur **"Rechercher"**
-3. Visualiser les résultats dans la grille
+3. Consulter les résultats dans la grille
 
 ### Actions sur les Résultats
 
 | Bouton | Fonction |
 |--------|----------|
-| Ouvrir Image | Visualise l'image en taille originale |
-| Exporter | Exporte l'image sélectionnée |
-| Aller à l'Enregistrement | Ouvre la fiche de l'entité liée |
-| Ouvrir Gestionnaire Médias | Ouvre le Gestionnaire de Médias avec l'image sélectionnée |
+| Aller à la fiche | Ouvre la fiche liée (avec "-- Tous --", choisir d'abord un type) |
+| Ouvrir l'image | Ouvre l'image (copie redimensionnée ou, à défaut, l'original) |
+| Ouvrir dans le Media Manager | Ouvre le Media Manager |
+| Exporter l'image | Enregistre une copie de l'image |
 
 ### Menu Contextuel (Clic droit)
 
-- **Ouvrir image**
-- **Exporter image...**
-- **Aller à l'enregistrement**
+- **Ouvrir l'image**
+- **Exporter l'image...**
+- **Aller à la fiche**
 
 ### Recherche d'Images Non Taguées
 
-Case à cocher **"Uniquement images non taguées"** :
+Case à cocher **"Non étiquetées uniquement"** :
 - Trouve les images dans la base de données sans liaisons
 - Utile pour le nettoyage et l'organisation
 - Permet d'identifier les images à cataloguer
@@ -108,7 +121,7 @@ Case à cocher **"Uniquement images non taguées"** :
 
 ```
 1. Sélectionner le site (ou tous)
-2. Activer "Uniquement images non taguées"
+2. Activer "Non étiquetées uniquement"
 3. Cliquer sur Rechercher
 4. Pour chaque résultat :
    - Ouvrir l'image
@@ -121,7 +134,7 @@ Case à cocher **"Uniquement images non taguées"** :
 ### Export d'une Image Unique
 
 1. Sélectionner l'image dans les résultats
-2. Cliquer sur **"Exporter"** ou menu contextuel
+2. Cliquer sur **"Exporter l'image"** ou menu contextuel
 3. Sélectionner la destination
 4. Enregistrer
 

@@ -4296,7 +4296,7 @@ class Pyarchinit_db_management(object):
 
         elif entity_type == 'CERAMICA':
             base_query = """
-                SELECT DISTINCT c.filepath, a.media_name, b.sito, b.area, b.us
+                SELECT DISTINCT c.filepath, a.media_name, b.sito, b.area, b.us, b.id_number
                 FROM media_to_entity_table a
                 JOIN pottery_table b ON b.id_rep = a.id_entity
                 JOIN media_thumb_table c ON c.id_media = a.id_media

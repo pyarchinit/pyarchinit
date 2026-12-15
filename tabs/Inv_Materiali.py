@@ -2796,7 +2796,7 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
         dialog = pyarchinit_Image_Search(self.iface, self)
 
         # Set pre-filled filters
-        dialog.comboBox_entity_type.setCurrentText('Materiali')
+        dialog.select_entity_type('REPERTO')
         if sito:
             index = dialog.comboBox_sito.findText(sito)
             if index >= 0:

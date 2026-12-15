@@ -14,72 +14,85 @@ La funció **Cerca Imatges** permet cercar ràpidament imatges a la base de dade
 ### Panell de Cerca
 
 ```
-+--------------------------------------------------+
-|           Cerca Imatges                           |
-+--------------------------------------------------+
-| Filtres:                                          |
-|   Lloc: [ComboBox]                               |
-|   Tipus Entitat: [-- Tots -- | US | Pottery | ...]|
-|   [ ] Només imatges no etiquetades               |
-+--------------------------------------------------+
-| [Cerca]  [Neteja]                                |
-+--------------------------------------------------+
-| Resultats:                                        |
-|  +------+  +------+  +------+                    |
-|  | img  |  | img  |  | img  |                    |
-|  | info |  | info |  | info |                    |
-|  +------+  +------+  +------+                    |
-+--------------------------------------------------+
-| [Obre Imatge] [Exporta] [Anar al Registre]       |
-+--------------------------------------------------+
++-------------------------------------------------------------+
+| Cerca d'imatges                                             |
++-------------------------------------------------------------+
+| Filtres de cerca                                            |
+|   Cerca text: [..................]                          |
+|   Tipus d'entitat: [-- Tots -- | UE | Ceràmica | ... | UT]  |
+|   [ ] Només sense etiquetar   [x] Cerca parcial             |
+|   Jaciment: [....]  Àrea: [....]                            |
+|   UE: [....]  Núm. d'inventari: [....]                      |
+|   [Cerca]  [Neteja els filtres]                             |
++-------------------------------------------------------------+
+| Resultats: 3 imatges trobades                               |
+|  +------+  +------+  +------+                               |
+|  | img  |  | img  |  | img  |                               |
+|  +------+  +------+  +------+                               |
++-------------------------------------------------------------+
+| Detalls de la imatge seleccionada                           |
+|   Nom del fitxer: ...                                       |
+|   Entitat associada: ...                                    |
+|   Jaciment: ...                                             |
+|   Àrea/UE: ...                                              |
+|   [Vés a la fitxa] [Obre la imatge]                         |
+|   [Obre al Media Manager] [Exporta la imatge]               |
++-------------------------------------------------------------+
 ```
+
+La finestra fa servir la llengua de QGIS: etiquetes, tipus d'entitat i missatges segueixen la llengua configurada.
 
 ### Filtres Disponibles
 
 | Filtre | Descripció |
 |--------|------------|
-| Lloc | Selecciona lloc específic o tots |
-| Tipus Entitat | US, Pottery, Materials, Tomba, Estructura, UT |
-| Només no etiquetades | Mostra només imatges sense connexions |
+| Cerca text | Part del nom del fitxer (amb "Només sense etiquetar" també la descripció) |
+| Tipus d'entitat | Tipus de fitxa a la qual està associada la imatge |
+| Només sense etiquetar | Només imatges no associades a cap registre |
+| Cerca parcial | Coincidència parcial per a jaciment, àrea, UE i número d'inventari |
+| Jaciment | Jaciment (per a UT: el projecte) |
+| Àrea | Àrea |
+| UE | Número d'UE |
+| Núm. d'inventari | Número d'inventari (només per a Materials) |
 
 ### Tipus d'Entitat
 
 | Tipus | Descripció |
 |-------|------------|
 | -- Tots -- | Totes les entitats |
-| US | Unitats Estratigràfiques |
-| Pottery | Ceràmica |
-| Materials | Troballes/Inventari |
+| UE | Unitats estratigràfiques |
+| Ceràmica | Fitxa Pottery (ceràmica) |
+| Materials | Inventari de materials |
 | Tomba | Sepultures |
 | Estructura | Estructures |
-| UT | Unitats Topogràfiques |
+| UT | Unitats topogràfiques: el filtre "Jaciment" cerca en el projecte de la UT |
 
 ## Funcionalitats
 
 ### Cerca Bàsica
 
 1. Seleccionar els filtres desitjats
-2. Fer clic **"Cerca"**
-3. Visualitzar els resultats a la graella
+2. Fer clic a **"Cerca"**
+3. Veure els resultats a la graella
 
 ### Accions sobre els Resultats
 
 | Botó | Funció |
 |------|--------|
-| Obre Imatge | Visualitza imatge a mida original |
-| Exporta | Exporta imatge seleccionada |
-| Anar al Registre | Obre la fitxa de l'entitat connectada |
-| Obre Gestor Media | Obre el Gestor Media amb la imatge seleccionada |
+| Vés a la fitxa | Obre la fitxa del registre associat (amb "-- Tots --" cal triar abans un tipus) |
+| Obre la imatge | Obre la imatge (còpia redimensionada o, si no n'hi ha, l'original) |
+| Obre al Media Manager | Obre el Media Manager |
+| Exporta la imatge | Desa una còpia de la imatge |
 
 ### Menú Contextual (Botó dret)
 
-- **Obre imatge**
-- **Exporta imatge...**
-- **Anar al registre**
+- **Obre la imatge**
+- **Exporta la imatge...**
+- **Vés a la fitxa**
 
 ### Cerca Imatges No Etiquetades
 
-Checkbox **"Només imatges no etiquetades"**:
+Casella **"Només sense etiquetar"**:
 - Troba imatges a la base de dades sense connexions
 - Útil per neteja i organització
 - Permet identificar imatges a catalogar
@@ -91,7 +104,7 @@ Checkbox **"Només imatges no etiquetades"**:
 ```
 1. Seleccionar lloc del ComboBox
 2. Deixar "-- Tots --" per tipus entitat
-3. Fer clic Cerca
+3. Fer clic a Cerca
 4. Explorar resultats
 ```
 
@@ -99,8 +112,8 @@ Checkbox **"Només imatges no etiquetades"**:
 
 ```
 1. Seleccionar lloc
-2. Seleccionar "US" com a tipus entitat
-3. Fer clic Cerca
+2. Seleccionar "UE" com a tipus entitat
+3. Fer clic a Cerca
 4. Doble-clic per obrir imatge
 ```
 
@@ -108,8 +121,8 @@ Checkbox **"Només imatges no etiquetades"**:
 
 ```
 1. Seleccionar lloc (o tots)
-2. Activar "Només imatges no etiquetades"
-3. Fer clic Cerca
+2. Activar "Només sense etiquetar"
+3. Fer clic a Cerca
 4. Per a cada resultat:
    - Obrir imatge
    - Identificar contingut
@@ -121,7 +134,7 @@ Checkbox **"Només imatges no etiquetades"**:
 ### Export Imatge Individual
 
 1. Seleccionar imatge als resultats
-2. Fer clic **"Exporta"** o menú contextual
+2. Fer clic **"Exporta la imatge"** o menú contextual
 3. Seleccionar destinació
 4. Desar
 

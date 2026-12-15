@@ -1589,7 +1589,7 @@ class pyarchinit_Pottery(QDialog, MAIN_DIALOG_CLASS):
         dialog = pyarchinit_Image_Search(self.iface, self)
 
         # Set pre-filled filters
-        dialog.comboBox_entity_type.setCurrentText('Pottery')
+        dialog.select_entity_type('CERAMICA')
         if sito:
             index = dialog.comboBox_sito.findText(sito)
             if index >= 0:

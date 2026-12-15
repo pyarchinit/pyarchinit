@@ -14,45 +14,58 @@ La funzione **Ricerca Immagini** permette di cercare rapidamente immagini nel da
 ### Pannello di Ricerca
 
 ```
-+--------------------------------------------------+
-|           Ricerca Immagini                        |
-+--------------------------------------------------+
-| Filtri:                                           |
-|   Sito: [ComboBox]                               |
-|   Tipo Entita: [-- Tutti -- | US | Pottery | ...]|
-|   [ ] Solo immagini non taggate                  |
-+--------------------------------------------------+
-| [Cerca]  [Pulisci]                               |
-+--------------------------------------------------+
-| Risultati:                                        |
-|  +------+  +------+  +------+                    |
-|  | img  |  | img  |  | img  |                    |
-|  | info |  | info |  | info |                    |
-|  +------+  +------+  +------+                    |
-+--------------------------------------------------+
-| [Apri Immagine] [Esporta] [Vai al Record]        |
-+--------------------------------------------------+
++---------------------------------------------------------+
+| Ricerca Immagini                                        |
++---------------------------------------------------------+
+| Filtri di ricerca                                       |
+|   Cerca testo: [..................]                     |
+|   Tipo entità: [-- Tutti -- | US | Pottery | ... | UT]  |
+|   [ ] Solo non taggate   [x] Ricerca parziale           |
+|   Sito: [....]  Area: [....]                            |
+|   US: [....]  Nr. Inventario: [....]                    |
+|   [Cerca]  [Pulisci filtri]                             |
++---------------------------------------------------------+
+| Risultati: 3 immagini trovate                           |
+|  +------+  +------+  +------+                           |
+|  | img  |  | img  |  | img  |                           |
+|  +------+  +------+  +------+                           |
++---------------------------------------------------------+
+| Dettagli immagine selezionata                           |
+|   Nome file: ...                                        |
+|   Entità associata: ...                                 |
+|   Sito: ...                                             |
+|   Area/US: ...                                          |
+|   [Vai al record] [Apri immagine]                       |
+|   [Apri in Media Manager] [Esporta immagine]            |
++---------------------------------------------------------+
 ```
+
+La finestra usa la lingua di QGIS: etichette, tipi di entità e messaggi seguono la lingua impostata.
 
 ### Filtri Disponibili
 
 | Filtro | Descrizione |
 |--------|-------------|
-| Sito | Seleziona sito specifico o tutti |
-| Tipo Entita | US, Pottery, Materiali, Tomba, Struttura, UT |
-| Solo non taggate | Mostra solo immagini senza collegamenti |
+| Cerca testo | Parte del nome del file (con "Solo non taggate" anche la descrizione) |
+| Tipo entità | Tipo di scheda a cui l'immagine è collegata |
+| Solo non taggate | Solo immagini non collegate ad alcun record |
+| Ricerca parziale | Corrispondenza parziale per sito, area, US e numero d'inventario |
+| Sito | Sito (per UT: il progetto) |
+| Area | Area |
+| US | Numero di US |
+| Nr. Inventario | Numero d'inventario (solo per Materiali) |
 
 ### Tipi di Entita
 
 | Tipo | Descrizione |
 |------|-------------|
-| -- Tutti -- | Tutte le entita |
-| US | Unita Stratigrafiche |
-| Pottery | Ceramica |
-| Materiali | Reperti/Inventario |
+| -- Tutti -- | Tutte le entità |
+| US | Unità Stratigrafiche |
+| Pottery | Scheda Pottery (ceramica) |
+| Materiali | Inventario materiali |
 | Tomba | Sepolture |
 | Struttura | Strutture |
-| UT | Unita Topografiche |
+| UT | Unità Topografiche: il filtro "Sito" cerca nel progetto della UT |
 
 ## Funzionalita
 
@@ -66,10 +79,10 @@ La funzione **Ricerca Immagini** permette di cercare rapidamente immagini nel da
 
 | Pulsante | Funzione |
 |----------|----------|
-| Apri Immagine | Visualizza immagine a dimensione originale |
-| Esporta | Esporta immagine selezionata |
-| Vai al Record | Apre la scheda dell'entita collegata |
-| Apri Media Manager | Apre il Media Manager con l'immagine selezionata |
+| Vai al record | Apre la scheda del record collegato (con "-- Tutti --" scegliere prima un tipo) |
+| Apri immagine | Apre l'immagine (copia ridimensionata o, se manca, l'originale) |
+| Apri in Media Manager | Apre il Media Manager |
+| Esporta immagine | Salva una copia dell'immagine |
 
 ### Menu Contestuale (Right-click)
 
@@ -79,7 +92,7 @@ La funzione **Ricerca Immagini** permette di cercare rapidamente immagini nel da
 
 ### Ricerca Immagini Non Taggate
 
-Checkbox **"Solo immagini non taggate"**:
+Checkbox **"Solo non taggate"**:
 - Trova immagini nel database senza collegamenti
 - Utile per pulizia e organizzazione
 - Permette di identificare immagini da catalogare
@@ -108,7 +121,7 @@ Checkbox **"Solo immagini non taggate"**:
 
 ```
 1. Selezionare sito (o tutti)
-2. Attivare "Solo immagini non taggate"
+2. Attivare "Solo non taggate"
 3. Cliccare Cerca
 4. Per ogni risultato:
    - Aprire immagine
@@ -121,7 +134,7 @@ Checkbox **"Solo immagini non taggate"**:
 ### Export Singola Immagine
 
 1. Selezionare immagine nei risultati
-2. Cliccare **"Esporta"** o menu contestuale
+2. Cliccare **"Esporta immagine"** o menu contestuale
 3. Selezionare destinazione
 4. Salvare
 
