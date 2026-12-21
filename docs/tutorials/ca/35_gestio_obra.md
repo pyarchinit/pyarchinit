@@ -387,7 +387,7 @@ i tres resultats calculats sobre el volum actual: **Cost total** (volum × cost 
 ### Què passa quan prems «Calcular»
 
 1. El ràster de diferència es desa com a GeoTIFF a `<PYARCHINIT_HOME>/site_dashboard/<nom del lloc>/`, on també queden els retalls, el polígon de l'àrea i els fitxers 2DM
-2. S'afegeix al projecte dins del grup **«Site Dashboard - Computi»**
+2. S'afegeix al projecte dins del grup **«Tauler d'Obra - Amidament»**
 3. Rep una rampa de colors divergent centrada en el zero: **vermell** per a l'excavació (valors positius), **blau** per al reompliment (valors negatius), gairebé blanc al voltant del zero
 4. Les cel·les amb una variació superior a 1 cm es converteixen en una capa poligonal **«Cut area - <lloc>»** (GeoPackage), amb farciment vermell semitransparent, al mateix grup
 5. El mapa s'enquadra sobre l'extensió del càlcul
@@ -568,5 +568,5 @@ No des del Tauler. Els amidaments són files de la taula `computo_metrico_table`
 ---
 
 *Documentació PyArchInit - Gestió d'Obra*
-*Versió: 5.30*
+*Versió: 5.31*
 *Última actualització: Desembre 2026*

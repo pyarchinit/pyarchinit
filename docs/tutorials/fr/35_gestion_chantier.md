@@ -387,7 +387,7 @@ et trois résultats calculés sur le volume courant : **Coût total** (volume ×
 ### Ce qui se passe quand on clique sur « Calculer »
 
 1. Le raster de différence est enregistré en GeoTIFF dans `<PYARCHINIT_HOME>/site_dashboard/<nom du site>/`, où se trouvent aussi les découpages, le polygone de la zone et les fichiers 2DM
-2. Il est ajouté au projet dans le groupe **« Site Dashboard - Computi »**
+2. Il est ajouté au projet dans le groupe **« Tableau de Bord - Métré »**
 3. Il reçoit une rampe de couleurs divergente centrée sur zéro : **rouge** pour le déblai (valeurs positives), **bleu** pour le remblai (valeurs négatives), presque blanc autour de zéro
 4. Les cellules dont la variation dépasse 1 cm deviennent une couche polygonale **« Cut area »** (GeoPackage, nommée « Cut area - <site> »), avec un remplissage rouge semi-transparent, dans le même groupe
 5. La carte se cadre sur l'emprise du calcul
@@ -568,5 +568,5 @@ Pas depuis le tableau de bord. Les métrés sont des lignes de la table `computo
 ---
 
 *Documentation PyArchInit - Gestion de Chantier*
-*Version : 5.30*
+*Version : 5.31*
 *Dernière mise à jour : Décembre 2026*

@@ -387,7 +387,7 @@ Caseta **Analiza costurilor**, sub **Salvează**, are două valori de setat:
 ### Ce se întâmplă când apăsați „Calculează”
 
 1. Rasterul diferenței este salvat ca GeoTIFF în `<PYARCHINIT_HOME>/site_dashboard/<nume sit>/`, unde rămân și decupajele, poligonul zonei și fișierele 2DM
-2. Este adăugat în proiect în grupul **„Site Dashboard - Computi”**
+2. Este adăugat în proiect în grupul **„Panou Șantier - Măsurători”**
 3. Primește o rampă de culori divergentă centrată pe zero: **roșu** pentru săpătură (valori pozitive), **albastru** pentru umplutură (valori negative), aproape alb în jurul lui zero
 4. Celulele cu variație peste 1 cm devin un strat poligonal **„Cut area - <sit>”** (GeoPackage), cu umplere roșie semitransparentă, în același grup
 5. Harta se încadrează pe extinderea calculului
@@ -568,5 +568,5 @@ Nu din Panou. Măsurătorile sunt rânduri ale tabelului `computo_metrico_table`
 ---
 
 *Documentatie PyArchInit - Gestiune Santier*
-*Versiune: 5.30*
+*Versiune: 5.31*
 *Ultima actualizare: decembrie 2026*

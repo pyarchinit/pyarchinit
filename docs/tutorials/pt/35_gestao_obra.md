@@ -387,7 +387,7 @@ e três resultados calculados sobre o volume atual: **Custo total** (volume × c
 ### O que acontece quando prime «Calcular»
 
 1. O raster de diferença é guardado como GeoTIFF em `<PYARCHINIT_HOME>/site_dashboard/<nome do sítio>/`, onde ficam também os recortes, o polígono da área e os ficheiros 2DM
-2. É adicionado ao projeto no grupo **«Site Dashboard - Computi»**
+2. É adicionado ao projeto no grupo **«Painel de Obra - Medição»**
 3. Recebe uma rampa de cores divergente centrada no zero: **vermelho** para a escavação (valores positivos), **azul** para o aterro (valores negativos), quase branco em torno do zero
 4. As células com variação superior a 1 cm tornam-se uma camada poligonal **«Cut area - <sítio>»** (GeoPackage), com preenchimento vermelho semitransparente, no mesmo grupo
 5. O mapa enquadra-se na extensão do cálculo
@@ -568,5 +568,5 @@ Não a partir do Painel. As medições são linhas da tabela `computo_metrico_ta
 ---
 
 *Documentação PyArchInit - Gestão de Obra*
-*Versão: 5.30*
+*Versão: 5.31*
 *Última atualização: Dezembro 2026*

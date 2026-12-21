@@ -37,6 +37,7 @@ from ..modules.utility import pyarchinit_dem_visualizer as dem_viz
 from ..modules.db.pyarchinit_conn_strings import Connection
 from ..modules.db.pyarchinit_db_manager import get_db_manager
 from ..modules.db.pyarchinit_utility import Utility
+from ..modules.utility.site_management_messages import sm_text
 
 MAIN_DIALOG_CLASS, _ = loadUiType(
     os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Cantiere.ui'))
@@ -879,7 +880,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         try:
             self.DB_MANAGER = get_db_manager(conn_str, use_singleton=True)
         except Exception as e:
-            QMessageBox.warning(self, "Connection Error", str(e))
+            QMessageBox.warning(self, sm_text(self.L, 't_connection'), str(e))
 
     def charge_list(self):
         """Populate site and year dropdowns"""
@@ -1524,7 +1525,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         — when the user picks a polygon in "Layer Poligono" it is used
         as a clip mask, not as a selector for a different calculation.
         """
-        self._notify_info('Calcola', 'running differenza_dem')
+        self._notify_info(self.pushButton_calcola.text(), sm_text(self.L, 'n_computing'))
         self.calculate_dem_difference()
 
     def calculate_dem_difference(self):
@@ -1550,7 +1551,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
 
             if not layer_pre_id or not layer_post_id:
                 QMessageBox.warning(self, self.MSG_BOX_TITLE,
-                                    "Select both DEM layers")
+                                    sm_text(self.L, 'dem_select_both'))
                 return
 
             # Explicit check: the user may have picked the SAME layer
@@ -1560,10 +1561,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             if layer_pre_id == layer_post_id:
                 QMessageBox.warning(
                     self, self.MSG_BOX_TITLE,
-                    "DEM pre and DEM post are the SAME layer.\n\n"
-                    "Please pick two DIFFERENT DEM rasters in the two "
-                    "combo boxes (one for the pre-excavation surface, "
-                    "one for the post-excavation surface)."
+                    sm_text(self.L, 'dem_same_layer')
                 )
                 return
 
@@ -1571,7 +1569,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             layer_post = QgsProject.instance().mapLayer(layer_post_id)
             if not layer_pre or not layer_post:
                 QMessageBox.warning(self, self.MSG_BOX_TITLE,
-                                    "Could not load DEM layers")
+                                    sm_text(self.L, 'dem_not_loaded'))
                 return
 
             # Same check on the underlying source file — catches
@@ -1587,11 +1585,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                         == os.path.normcase(os.path.realpath(post_src_clean))):
                     QMessageBox.warning(
                         self, self.MSG_BOX_TITLE,
-                        "DEM pre and DEM post are two QGIS layers but "
-                        "point to the SAME raster file on disk:\n"
-                        f"{pre_src_clean}\n\n"
-                        "The difference between them would be zero.\n"
-                        "Please load and select TWO different DEM files."
+                        sm_text(self.L, 'dem_same_file', path=pre_src_clean)
                     )
                     return
             except Exception:
@@ -1599,9 +1593,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
 
             sito = self.comboBox_sito.currentText() or 'site'
             out_dir = dem_viz.ensure_output_dir(sito)
-            group_name = (
-                dem_viz.GROUP_NAME_IT if self.L == 'it' else dem_viz.GROUP_NAME_EN
-            )
+            group_name = dem_viz.group_name_for(self.L)
 
             # ---- Optional clipping by polygon ----
             # If the user also picked a polygon layer in the "Layer Poligono"
@@ -1611,12 +1603,14 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             # see why clipping did not kick in.
             clip_poly_layer = None
             clip_messages = []
+            _nomi = self.COMPUTO_LABELS.get(self.L, self.COMPUTO_LABELS['en'])
+            dem_pre_name, dem_post_name = _nomi['dem_pre'], _nomi['dem_post']
             layer_poly_id = self.comboBox_layer_poligono.currentData()
             if layer_poly_id:
                 clip_poly_layer = QgsProject.instance().mapLayer(layer_poly_id)
                 if clip_poly_layer is None:
                     clip_messages.append(
-                        f"Polygon layer id {layer_poly_id} not found in project")
+                        sm_text(self.L, 'n_poly_missing', id=layer_poly_id))
 
             if clip_poly_layer is not None:
                 # Use the pre-DEM native pixel grid as the reference so
@@ -1641,9 +1635,9 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 post_source_before = dem_viz._clean_raster_path(
                     layer_post.source() or '')
                 clip_messages.append(
-                    f"pre source: {os.path.basename(pre_source_before)}")
+                    sm_text(self.L, 'n_source', dem=dem_pre_name, file=os.path.basename(pre_source_before)))
                 clip_messages.append(
-                    f"post source: {os.path.basename(post_source_before)}")
+                    sm_text(self.L, 'n_source', dem=dem_post_name, file=os.path.basename(post_source_before)))
 
                 pre_clipped_path = os.path.join(
                     out_dir, f'dem_pre_clipped_{_ts}.tif')
@@ -1653,7 +1647,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 )
                 if pre_clipped_path:
                     clipped_pre = QgsRasterLayer(
-                        pre_clipped_path, f"DEM pre clipped - {sito}")
+                        pre_clipped_path, f"{sm_text(self.L, 'l_clipped', dem=dem_pre_name)} - {sito}")
                     if clipped_pre.isValid():
                         dem_viz.add_layer_to_group(
                             clipped_pre, group_name=group_name)
@@ -1663,14 +1657,12 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                         except Exception:
                             sz = 0
                         clip_messages.append(
-                            f"pre clipped: "
-                            f"{os.path.basename(pre_clipped_path)} "
-                            f"({sz // 1024} KB)")
+                            sm_text(self.L, 'n_clipped', dem=dem_pre_name, file=f"{os.path.basename(pre_clipped_path)} ({sz // 1024} KB)"))
                     else:
                         clip_messages.append(
-                            'pre DEM clipped file is not a valid raster')
+                            sm_text(self.L, 'n_clip_invalid', dem=dem_pre_name))
                 else:
-                    clip_messages.append(f'pre DEM clip failed: {pre_err}')
+                    clip_messages.append(sm_text(self.L, 'n_clip_failed', dem=dem_pre_name, err=pre_err))
 
                 post_clipped_path = os.path.join(
                     out_dir, f'dem_post_clipped_{_ts}.tif')
@@ -1680,7 +1672,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 )
                 if post_clipped_path:
                     clipped_post = QgsRasterLayer(
-                        post_clipped_path, f"DEM post clipped - {sito}")
+                        post_clipped_path, f"{sm_text(self.L, 'l_clipped', dem=dem_post_name)} - {sito}")
                     if clipped_post.isValid():
                         dem_viz.add_layer_to_group(
                             clipped_post, group_name=group_name)
@@ -1690,20 +1682,18 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                         except Exception:
                             sz = 0
                         clip_messages.append(
-                            f"post clipped: "
-                            f"{os.path.basename(post_clipped_path)} "
-                            f"({sz // 1024} KB)")
+                            sm_text(self.L, 'n_clipped', dem=dem_post_name, file=f"{os.path.basename(post_clipped_path)} ({sz // 1024} KB)"))
                     else:
                         clip_messages.append(
-                            'post DEM clipped file is not a valid raster')
+                            sm_text(self.L, 'n_clip_invalid', dem=dem_post_name))
                 else:
-                    clip_messages.append(f'post DEM clip failed: {post_err}')
+                    clip_messages.append(sm_text(self.L, 'n_clip_failed', dem=dem_post_name, err=post_err))
 
             # Log clip diagnostics to the QGIS message bar so the user
             # can see at a glance what happened
             if clip_messages:
                 self._notify_info(
-                    'Clip polygon', ' | '.join(clip_messages))
+                    sm_text(self.L, 'n_clip_title'), ' | '.join(clip_messages))
 
             diff_name = dem_viz.timestamped_name('dem_diff', 'tif')
             diff_path = os.path.join(out_dir, diff_name)
@@ -1711,7 +1701,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             result = dem_viz.compute_dem_difference(layer_pre, layer_post, diff_path)
             if result != 0 or not os.path.exists(diff_path):
                 QMessageBox.warning(self, self.MSG_BOX_TITLE,
-                                    "Raster calculation failed")
+                                    sm_text(self.L, 'raster_failed'))
                 return
 
             # ---- Optional walls / structures exclusion ----
@@ -1730,19 +1720,19 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                     diff_path, walls_layer)
                 if ok:
                     clip_messages.append(
-                        f"walls masked: {walls_layer.name()}")
+                        sm_text(self.L, 'n_walls_masked', name=walls_layer.name()))
                 else:
                     clip_messages.append(
-                        f"walls masking failed: {w_err}")
+                        sm_text(self.L, 'n_walls_failed', err=w_err))
                 if clip_messages:
                     self._notify_info(
-                        'Clip polygon', ' | '.join(clip_messages))
+                        sm_text(self.L, 'n_clip_title'), ' | '.join(clip_messages))
 
             diff_layer = QgsRasterLayer(
-                diff_path, f"DEM diff - {sito} - {datetime.now().strftime('%H:%M:%S')}")
+                diff_path, f"{sm_text(self.L, 'l_diff')} - {sito} - {datetime.now().strftime('%H:%M:%S')}")
             if not diff_layer.isValid():
                 QMessageBox.warning(self, self.MSG_BOX_TITLE,
-                                    "Could not open the computed difference raster")
+                                    sm_text(self.L, 'diff_not_opened'))
                 return
 
             # Compute stats from persisted raster (after walls masking)
@@ -1764,7 +1754,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             poly_layer = None
             if dem_viz.polygonize_cut_area(diff_path, poly_path, threshold=0.01):
                 poly_layer = QgsVectorLayer(
-                    poly_path, f"Cut area - {sito}", 'ogr')
+                    poly_path, f"{sm_text(self.L, 'l_cut')} - {sito}", 'ogr')
                 if poly_layer.isValid():
                     dem_viz.style_cut_polygon(poly_layer)
                     dem_viz.add_layer_to_group(poly_layer, group_name=group_name)
@@ -1791,7 +1781,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             self._enable_viz_buttons(True, mesh_ready=False)
 
         except Exception as e:
-            QMessageBox.warning(self, self.MSG_BOX_TITLE, f"Error: {str(e)}")
+            QMessageBox.warning(self, self.MSG_BOX_TITLE, sm_text(self.L, 'generic_error', err=e))
 
     def calculate_dem_polygon(self):
         """
@@ -1812,21 +1802,19 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
 
             if not layer_dem_id or not layer_poly_id:
                 QMessageBox.warning(self, self.MSG_BOX_TITLE,
-                                    "Select DEM and polygon layers")
+                                    sm_text(self.L, 'dem_select_poly'))
                 return
 
             layer_dem = QgsProject.instance().mapLayer(layer_dem_id)
             layer_poly = QgsProject.instance().mapLayer(layer_poly_id)
             if not layer_dem or not layer_poly:
                 QMessageBox.warning(self, self.MSG_BOX_TITLE,
-                                    "Could not load layers")
+                                    sm_text(self.L, 'layers_not_loaded'))
                 return
 
             sito = self.comboBox_sito.currentText() or 'site'
             out_dir = dem_viz.ensure_output_dir(sito)
-            group_name = (
-                dem_viz.GROUP_NAME_IT if self.L == 'it' else dem_viz.GROUP_NAME_EN
-            )
+            group_name = dem_viz.group_name_for(self.L)
 
             # ---- Clip the DEM to the polygon ----
             # This is what makes the section / 3D viewers show only the
@@ -1842,20 +1830,20 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 layer_dem.source(), layer_poly, clipped_dem_path_out)
             if clipped_dem_path:
                 clipped_dem_layer = QgsRasterLayer(
-                    clipped_dem_path, f"DEM clipped - {sito}")
+                    clipped_dem_path, f"{sm_text(self.L, 'l_clipped', dem='DEM')} - {sito}")
                 if clipped_dem_layer.isValid():
                     dem_viz.add_layer_to_group(
                         clipped_dem_layer, group_name=group_name)
                     clip_messages.append(
-                        f"DEM clipped: {os.path.basename(clipped_dem_path)}")
+                        sm_text(self.L, 'n_clipped', dem='DEM', file=os.path.basename(clipped_dem_path)))
                 else:
                     clipped_dem_layer = None
-                    clip_messages.append('clipped DEM file is not a valid raster')
+                    clip_messages.append(sm_text(self.L, 'n_clip_invalid', dem='DEM'))
             else:
-                clip_messages.append(f'DEM clip failed: {clip_err}')
+                clip_messages.append(sm_text(self.L, 'n_clip_failed', dem='DEM', err=clip_err))
 
             if clip_messages:
-                self._notify_info('Clip polygon', ' | '.join(clip_messages))
+                self._notify_info(sm_text(self.L, 'n_clip_title'), ' | '.join(clip_messages))
 
             # Zonal statistics on the ORIGINAL DEM (accurate figures)
             def _zstat(name):
@@ -1960,7 +1948,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             self._enable_viz_buttons(True, mesh_ready=False)
 
         except Exception as e:
-            QMessageBox.warning(self, self.MSG_BOX_TITLE, f"Error: {str(e)}")
+            QMessageBox.warning(self, self.MSG_BOX_TITLE, sm_text(self.L, 'generic_error', err=e))
 
     # -------------------------------------------------------------- 2D / 3D --
 
@@ -2008,7 +1996,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         diff_path = self._last_calc.get('diff_raster_path')
         if terrain is None and diff_path is None:
             QMessageBox.information(self, self.MSG_BOX_TITLE,
-                                    "Run 'Calcola' first.")
+                                    sm_text(self.L, 'run_first', button=self.pushButton_calcola.text()))
             return
         try:
             from .DemPlotDialogs import DemSectionViewerDialog
@@ -2034,7 +2022,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 except Exception:
                     pass
             QMessageBox.warning(self, self.MSG_BOX_TITLE,
-                                f"Section viewer failed: {e}")
+                                sm_text(self.L, 'section_failed', err=e))
 
     def _on_show_3d(self):
         """
@@ -2057,7 +2045,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         post = self._last_calc.get('layer_post')
         if terrain is None:
             QMessageBox.information(self, self.MSG_BOX_TITLE,
-                                    "Run 'Calcola' first.")
+                                    sm_text(self.L, 'run_first', button=self.pushButton_calcola.text()))
             return
 
         # Pick a 3D backend. Each attempt logs the outcome so the user
@@ -2077,7 +2065,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         if pyvista_err is None:
             try:
                 from .DemPlotDialogs import DemPyVista3dDialog
-                self._notify_info('3D', 'using PyVista (VTK)')
+                self._notify_info('3D', sm_text(self.L, 'n_3d_using', name='PyVista (VTK)'))
                 dlg = DemPyVista3dDialog(
                     self,
                     dem_pre_layer=terrain,
@@ -2089,9 +2077,9 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 return
             except Exception as e:
                 self._notify_info(
-                    '3D', f'PyVista dialog crashed: {e} - falling back')
+                    '3D', sm_text(self.L, 'n_3d_crashed', name='PyVista', err=e))
         else:
-            self._notify_info('3D', f'PyVista not used: {pyvista_err}')
+            self._notify_info('3D', sm_text(self.L, 'n_3d_unused', name='PyVista', reason=pyvista_err))
 
         # 2. Plotly (when QWebEngine is available)
         plotly_err = None
@@ -2118,7 +2106,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
 
         if plotly_err is None and webview_err is None:
             try:
-                self._notify_info('3D', 'using Plotly (QWebEngineView)')
+                self._notify_info('3D', sm_text(self.L, 'n_3d_using', name='Plotly (QWebEngineView)'))
                 dlg = DemPlotly3dDialog(
                     self,
                     dem_pre_layer=terrain,
@@ -2130,16 +2118,16 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 return
             except Exception as e:
                 self._notify_info(
-                    '3D', f'Plotly dialog crashed: {e} - falling back')
+                    '3D', sm_text(self.L, 'n_3d_crashed', name='Plotly', err=e))
         else:
             reason = plotly_err or webview_err
-            self._notify_info('3D', f'Plotly not used: {reason}')
+            self._notify_info('3D', sm_text(self.L, 'n_3d_unused', name='Plotly', reason=reason))
 
         # 3. Qgs3DMapCanvas (when available)
         try:
             from .Dem3dViewerDialog import Dem3dViewerDialog, _HAS_3D
             if _HAS_3D:
-                self._notify_info('3D', 'using Qgs3DMapCanvas')
+                self._notify_info('3D', sm_text(self.L, 'n_3d_using', name='Qgs3DMapCanvas'))
                 dlg = Dem3dViewerDialog(
                     self,
                     terrain_layer=terrain,
@@ -2151,14 +2139,14 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 dlg.exec()
                 return
             else:
-                self._notify_info('3D', 'qgis._3d not available - trying matplotlib')
+                self._notify_info('3D', sm_text(self.L, 'n_3d_unused', name='Qgs3DMapCanvas', reason='qgis._3d'))
         except Exception as e:
-            self._notify_info('3D', f'Qgs3DMapCanvas error: {e}')
+            self._notify_info('3D', sm_text(self.L, 'n_3d_crashed', name='Qgs3DMapCanvas', err=e))
 
         # 3. Matplotlib fallback
         try:
             from .DemPlotDialogs import DemMatplotlib3dDialog
-            self._notify_info('3D', 'using matplotlib (spike artefacts expected at clip edges)')
+            self._notify_info('3D', sm_text(self.L, 'n_3d_mpl_note'))
             dlg = DemMatplotlib3dDialog(
                 self,
                 dem_pre_layer=terrain,
@@ -2170,7 +2158,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         except Exception as e:
             QMessageBox.warning(
                 self, self.MSG_BOX_TITLE,
-                f"3D viewer unavailable: {e}")
+                sm_text(self.L, 'view3d_failed', err=e))
 
     def _on_build_mesh(self):
         """
@@ -2195,7 +2183,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         clip_poly = self._last_calc.get('clip_poly_layer')
         if terrain is None:
             QMessageBox.information(self, self.MSG_BOX_TITLE,
-                                    "Run 'Calcola' first.")
+                                    sm_text(self.L, 'run_first', button=self.pushButton_calcola.text()))
             return
         sito = self._last_calc.get('sito') or 'site'
         out_dir = dem_viz.ensure_output_dir(sito)
@@ -2366,8 +2354,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             elif errors:
                 QMessageBox.warning(
                     self, self.MSG_BOX_TITLE,
-                    "Mesh build finished with issues:\n- "
-                    + '\n- '.join(errors)
+                    sm_text(self.L, 'mesh_issues', list='\n- '.join(errors))
                 )
         finally:
             try:
@@ -2389,7 +2376,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                 area_val = float(area_text)
                 volume_val = float(volume_text)
             except ValueError:
-                QMessageBox.warning(self, self.MSG_BOX_TITLE, "No calculation results to save")
+                QMessageBox.warning(self, self.MSG_BOX_TITLE, sm_text(self.L, 'nothing_to_save'))
                 return
 
             tipo = 'differenza_dem' if self.radioButton_diff_dem.isChecked() else 'dem_poligono'
@@ -2417,9 +2404,9 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             )
             self.DB_MANAGER.insert_data_session(data)
             self.refresh_computo_history(sito)
-            QMessageBox.information(self, self.MSG_BOX_TITLE, "Computo saved!")
+            QMessageBox.information(self, self.MSG_BOX_TITLE, sm_text(self.L, 'computo_saved'))
         except Exception as e:
-            QMessageBox.warning(self, self.MSG_BOX_TITLE, f"Error saving: {str(e)}")
+            QMessageBox.warning(self, self.MSG_BOX_TITLE, sm_text(self.L, 'save_error', err=e))
 
     def _clear_chart_layout(self):
         """Clear existing widgets from widget_chart layout, creating one if needed."""
@@ -2438,7 +2425,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
     def _aggregate_budget_by_category(self, records):
         """Aggregate budget records by category, returning dict of {category: total}."""
         cat_totals = {}
-        default_label = 'Altro' if self.L == 'it' else 'Other'
+        default_label = sm_text(self.L, 'cat_other')
         for r in records:
             cat = r.categoria or default_label
             cat_totals[cat] = cat_totals.get(cat, 0) + (r.importo_effettivo or 0)
@@ -2693,14 +2680,14 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         sito = self.comboBox_sito.currentText()
         anno = self.comboBox_anno.currentText()
         if not sito:
-            QMessageBox.warning(self, "Warning", "Select a site first.", QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_warning'), sm_text(self.L, 'select_site'), QMessageBox.StandardButton.Ok)
             return
 
         home = os.environ.get('PYARCHINIT_HOME', os.path.expanduser('~'))
         # Sanitize filename for cross-OS safety but keep Unicode site name
         safe_sito = ''.join(c if c not in '\\/:*?"<>|' else '_' for c in sito)
         file_path, _ = QFileDialog.getSaveFileName(
-            self, "Export PDF",
+            self, sm_text(self.L, 'dlg_pdf'),
             os.path.join(home, f"site_dashboard_{safe_sito}_{anno}.pdf"),
             "PDF (*.pdf)")
         if not file_path:
@@ -3785,9 +3772,9 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             # Build with header/footer
             doc.build(elements, onFirstPage=header_footer, onLaterPages=header_footer)
 
-            QMessageBox.information(self, "OK", f"PDF exported: {file_path}", QMessageBox.StandardButton.Ok)
+            QMessageBox.information(self, "OK", sm_text(self.L, 'pdf_exported', path=file_path), QMessageBox.StandardButton.Ok)
         except Exception as e:
-            QMessageBox.warning(self, "Error", f"PDF export failed: {str(e)}", QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_error'), sm_text(self.L, 'pdf_failed', err=e), QMessageBox.StandardButton.Ok)
 
     def on_pushButton_export_excel_pressed(self):
         """
@@ -3805,14 +3792,14 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         sito = self.comboBox_sito.currentText()
         anno = self.comboBox_anno.currentText()
         if not sito:
-            QMessageBox.warning(self, "Warning", "Select a site first.",
+            QMessageBox.warning(self, sm_text(self.L, 't_warning'), sm_text(self.L, 'select_site'),
                                 QMessageBox.StandardButton.Ok)
             return
 
         home = os.environ.get('PYARCHINIT_HOME', os.path.expanduser('~'))
         safe_sito = ''.join(c if c not in '\\/:*?"<>|' else '_' for c in sito)
         file_path, _ = QFileDialog.getSaveFileName(
-            self, "Export CSV",
+            self, sm_text(self.L, 'dlg_csv'),
             os.path.join(home, f"site_dashboard_{safe_sito}_{anno}.csv"),
             "CSV (*.csv)")
         if not file_path:
@@ -4125,11 +4112,11 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                     writer.writerow([label, value])
 
             QMessageBox.information(
-                self, "OK", f"Export completed: {file_path}",
+                self, "OK", sm_text(self.L, 'export_done', path=file_path),
                 QMessageBox.StandardButton.Ok)
         except Exception as e:
             QMessageBox.warning(
-                self, "Error", f"Export failed: {str(e)}",
+                self, sm_text(self.L, 't_error'), sm_text(self.L, 'export_failed', err=e),
                 QMessageBox.StandardButton.Ok)
 
 

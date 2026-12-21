@@ -387,7 +387,7 @@ oraz trzy wyniki obliczane dla bieżącej objętości: **Koszt całkowity** (obj
 ### Co się dzieje po naciśnięciu „Oblicz”
 
 1. Raster różnicy jest zapisywany jako GeoTIFF w `<PYARCHINIT_HOME>/site_dashboard/<nazwa stanowiska>/`, gdzie pozostają też wycinki, poligon obszaru i pliki 2DM
-2. Jest dodawany do projektu w grupie **„Site Dashboard - Computi”**
+2. Jest dodawany do projektu w grupie **„Panel wykopalisk - Obmiar”**
 3. Otrzymuje rozbieżną rampę kolorów wyśrodkowaną na zerze: **czerwony** dla wykopu (wartości dodatnie), **niebieski** dla nasypu (wartości ujemne), prawie biały wokół zera
 4. Komórki ze zmianą powyżej 1 cm stają się warstwą poligonową **„Cut area - <stanowisko>”** (GeoPackage) z półprzezroczystym czerwonym wypełnieniem, w tej samej grupie
 5. Mapa przybliża się do zasięgu obliczenia
@@ -568,5 +568,5 @@ Nie z poziomu Panelu. Obmiary to wiersze tabeli `computo_metrico_table` i można
 ---
 
 *Dokumentacja PyArchInit - Zarządzanie wykopaliskami*
-*Wersja: 5.30*
+*Wersja: 5.31*
 *Ostatnia aktualizacja: grudzień 2026*

@@ -311,19 +311,51 @@ def polygonize_cut_area(diff_raster_path, out_vector_path, threshold=0.01):
 #                       QGIS project / layer tree helpers                     #
 # --------------------------------------------------------------------------- #
 
-GROUP_NAME_IT = 'Cruscotto Cantiere - Computi'
-GROUP_NAME_EN = 'Site Dashboard - Computi'
+#: nome del gruppo dei layer del computo metrico, 11 lingue (5.31.0; prima
+#: solo italiano e inglese): nomi della Dashboard e del riquadro del computo
+GROUP_NAMES = {
+    'it': 'Cruscotto Cantiere - Computi',
+    'en': 'Site Dashboard - Quantity Surveying',
+    'de': 'Baustellen-Dashboard - Mengenermittlung',
+    'es': 'Panel de Obra - Mediciones',
+    'fr': 'Tableau de Bord - Métré',
+    'ar': 'لوحة الموقع - حساب الكميات',
+    'ca': "Tauler d'Obra - Amidament",
+    'ro': 'Panou Șantier - Măsurători',
+    'pt': 'Painel de Obra - Medição',
+    'el': 'Πίνακας Εργοταξίου - Επιμετρήσεις',
+    'pl': 'Panel wykopalisk - Obmiar',
+}
+#: il nome che il plugin dava fuori dall'italiano fino alla 5.30.0
+_OLD_GROUP_NAME = 'Site Dashboard - Computi'
+
+
+def group_name_for(lang):
+    """Il nome del gruppo nella lingua di QGIS (inglese se non c'è)."""
+    return GROUP_NAMES.get(str(lang or '')[:2].lower(), GROUP_NAMES['en'])
+
+
+def find_computo_group(root, name):
+    """Il gruppo ``name`` nell'albero dei layer; se non c'è, quello che il
+    progetto ha già con il nome vecchio o in un'altra lingua: un progetto
+    salvato prima non deve ritrovarsi i layer divisi in due gruppi."""
+    known = list(GROUP_NAMES.values()) + [_OLD_GROUP_NAME]
+    for candidate in [name] + (known if name in known else []):
+        group = root.findGroup(candidate)
+        if group:
+            return group
+    return None
 
 
 def add_layer_to_group(layer, group_name=None, expanded=True):
     """Insert ``layer`` into ``QgsProject`` under a dedicated layer-tree group."""
     if layer is None or not layer.isValid():
         return None
-    name = group_name or GROUP_NAME_EN
+    name = group_name or GROUP_NAMES['en']
     QgsProject.instance().addMapLayer(layer, False)
     root = QgsProject.instance().layerTreeRoot()
-    group = root.findGroup(name)
-    if not group:
+    group = find_computo_group(root, name)
+    if group is None:
         group = root.insertGroup(0, name)
         group.setExpanded(expanded)
     group.insertLayer(0, layer)

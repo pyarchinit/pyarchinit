@@ -386,7 +386,7 @@ und drei Ergebnisse, berechnet auf dem aktuellen Volumen: **Gesamtkosten** (Volu
 ### Was beim Drücken von „Berechnen“ geschieht
 
 1. Das Differenzraster wird als GeoTIFF in `<PYARCHINIT_HOME>/site_dashboard/<Name der Fundstelle>/` gespeichert, wo auch die Zuschnitte, das Polygon der Fläche und die 2DM-Dateien liegen
-2. Es wird dem Projekt in der Gruppe **„Site Dashboard - Computi“** hinzugefügt
+2. Es wird dem Projekt in der Gruppe **„Baustellen-Dashboard - Mengenermittlung“** hinzugefügt
 3. Es erhält eine divergierende, auf null zentrierte Farbskala: **Rot** für den Abtrag (positive Werte), **Blau** für den Auftrag (negative Werte), fast Weiß um null
 4. Die Zellen mit einer Veränderung über 1 cm werden zu einem Polygonlayer **„Cut area - <Fundstelle>“** (GeoPackage) mit halbtransparenter roter Füllung, in derselben Gruppe
 5. Die Karte zoomt auf die Ausdehnung der Berechnung
@@ -567,5 +567,5 @@ Nicht über das Dashboard. Die Mengenermittlungen sind Zeilen der Tabelle `compu
 ---
 
 *PyArchInit-Dokumentation - Baustellenverwaltung*
-*Version: 5.30*
+*Version: 5.31*
 *Letzte Aktualisierung: Dezember 2026*

@@ -386,7 +386,7 @@ and three results computed on the current volume: **Total cost** (volume × unit
 ### What happens when you press "Calculate"
 
 1. The difference raster is saved as a GeoTIFF in `<PYARCHINIT_HOME>/site_dashboard/<site name>/`, where the clips, the area polygon and the 2DM files are also kept
-2. It is added to the project in the **"Site Dashboard - Computi"** group
+2. It is added to the project in the **"Site Dashboard - Quantity Surveying"** group
 3. It gets a diverging colour ramp centred on zero: **red** for cut (positive values), **blue** for fill (negative values), almost white around zero
 4. The cells with a change above 1 cm become a polygon layer **"Cut area - <site>"** (GeoPackage), with a semi-transparent red fill, in the same group
 5. The map zooms to the extent of the calculation
@@ -567,5 +567,5 @@ Not from the Dashboard. Surveys are rows of the `computo_metrico_table` table an
 ---
 
 *PyArchInit Documentation - Site Management*
-*Version: 5.30*
+*Version: 5.31*
 *Last updated: December 2026*

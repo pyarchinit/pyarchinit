@@ -568,5 +568,5 @@ Non dalla Dashboard. I computi sono righe della tabella `computo_metrico_table` 
 ---
 
 *Documentazione PyArchInit - Gestione Cantiere*
-*Versione: 5.30*
+*Versione: 5.31*
 *Ultimo aggiornamento: Dicembre 2026*

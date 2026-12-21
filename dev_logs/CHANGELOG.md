@@ -5,6 +5,24 @@
 
 ---
 
+## [feat] - 2026-12-21 — I messaggi della gestione cantiere in 11 lingue — 5.31.0-alpha
+
+#### Changed / Modificato
+- **IT — Un catalogo solo per i messaggi a finestra** (`modules/utility/site_management_messages.py`, `sm_text(lang, key, **values)`): 81 voci in 11 lingue per Presenze, Personale, Budget, Attrezzature e Dashboard Cantiere. Prima ogni scheda aveva rami `it` / `de` / «altrimenti inglese» (72 in tutto) e la Dashboard messaggi solo in inglese. Compresi i titoli delle finestre di salvataggio, gli avvisi nella barra di QGIS (ritaglio dei DEM, viste 3D) e la categoria «Altro» del grafico. I nomi di campi e pulsanti sono quelli delle schede.
+- **IT — Gruppo dei layer del computo metrico in 11 lingue** (`GROUP_NAMES`, `group_name_for`, `find_computo_group` in `pyarchinit_dem_visualizer.py`; prima solo italiano e inglese), e così i nomi dei layer che ci finiscono dentro. Un progetto che ha già il gruppo col nome vecchio o in un'altra lingua continua a usare quello: i layer non si dividono in due gruppi.
+- **EN** — One 11-language message catalogue for the five site-management forms (dialogs, save-file titles, message-bar notices); the DEM layer group and its layers are named in the user's language, reusing a group already present in the project.
+
+#### Fixed / Corretto
+- **IT —** Se il caricamento di una scheda fallisce il motivo ora si vede: il messaggio si componeva in tre lingue ma non si mostrava mai. In un ramo l'errore si perdeva del tutto (`"… Errore: ".format(e)` senza segnaposto).
+- **IT —** «Record trovati» era in italiano fisso in Presenze e Personale e in inglese fisso in Budget e Attrezzature. In Budget e Attrezzature la conferma di eliminazione ora dice, come nelle altre, che l'azione è irreversibile. Il blocco «Elimina» di Presenze e Personale, triplicato per lingua, è uno solo.
+- **EN** — Load failures are now shown (the message was built and never displayed); fixed-language search-result messages; the delete block is no longer triplicated per language.
+
+#### Docs / Test
+- Tutorial 35 in 11 lingue: nome del gruppo di layer. Nuovo `test_site_management_messages.py` (60): catalogo completo, valori di ogni chiamata, nessun testo fisso nelle finestre, «Elimina» in 11 lingue sulle quattro schede, gruppo dei layer su un albero QGIS vero. Le cinque finestre aperte in polacco e tedesco su un database vuoto. Suite: 3964 passati, nessun fallimento nuovo. `test_us_styler.py`: il test della legenda per periodo falliva a tratti nella suite lunga (teneva le regole di un renderer già sostituito); ora legge solo testo, 0 fallimenti in 12 giri.
+- Database: nessun effetto, né su SQLite né su PostgreSQL.
+
+---
+
 ## [feat] - 2026-12-21 — Il thesaurus delle schede in 11 lingue, ore e costo in Presenze, etichette del cantiere — 5.30.0-alpha
 
 #### Added / Aggiunto

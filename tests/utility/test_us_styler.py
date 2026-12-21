@@ -205,20 +205,24 @@ def test_la_legenda_per_periodo_va_dal_piu_recente_al_piu_antico(qgs):
     styler.periodization = [("Scavo", "1", "1", 1500, "1/1", "XVI secolo"),
                             ("Scavo", "2", "1", 1400, "2/1", "XV secolo"),
                             ("Scavo", "3", "1", 1200, "3/1", "XIII secolo")]
+
+    def voci():
+        # solo testo: tenere le regole di un renderer già sostituito (QGIS le
+        # distrugge) faceva fallire il test a tratti nella suite lunga
+        renderer = layer.renderer()
+        return [(r.label().split(" ")[0], 2 if '"stratigraph_index_us" = 2' in r.filterExpression() else 1)
+                for r in renderer.rootRule().children()]
+
     styler._apply_temp_style(layer, "cont_per")
-    regole = layer.renderer().rootRule().children()
-    etichette = [r.label().split(" ")[0] for r in regole]
-    indici = [2 if '"stratigraph_index_us" = 2' in r.filterExpression() else 1 for r in regole]
+    etichette, indici = map(list, zip(*voci()))
     # in TOC come la matrice: cronologia dal più recente, poi order_layer; a parità, l'oggetto (1) sopra lo strato (2)
     assert etichette == ["1/1", "1/1", "2/1", "3/1"] and indici == [1, 2, 1, 1], (etichette, indici)
     # senza periodizzazione: order_layer decrescente (9 = più recente in cima), l'indice solo a parità
     styler.periodization = []
     styler._apply_temp_style(layer, "d_stratigrafica")
-    assert len(layer.renderer().rootRule().children()) == 2            # Strato: indice 1 e indice 2
+    assert len(voci()) == 2            # Strato: indice 1 e indice 2
     styler._apply_temp_style(layer, "cont_per")
-    regole = layer.renderer().rootRule().children()
-    assert [r.label().split(" ")[0] for r in regole] == ["2/1", "3/1", "1/1", "1/1"]
-    assert [2 if '"stratigraph_index_us" = 2' in r.filterExpression() else 1 for r in regole] == [1, 1, 1, 2]
+    assert voci() == [("2/1", 1), ("3/1", 1), ("1/1", 1), ("1/1", 2)]
 
 
 def test_la_categorizzazione_per_us(qgs):

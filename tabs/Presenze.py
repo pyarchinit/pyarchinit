@@ -37,6 +37,7 @@ from ..modules.db.pyarchinit_utility import Utility
 from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
 from ..modules.utility.record_compare import records_equal
+from ..modules.utility.site_management_messages import sm_text
 
 MAIN_DIALOG_CLASS, _ = loadUiType(
     os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Presenze.ui'))
@@ -895,40 +896,16 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                 self.charge_list()
                 self.fill_fields()
             else:
-                if self.L == 'it':
-                    QMessageBox.warning(self, "BENVENUTO",
-                                        "Benvenuto in pyArchInit " + self.NOME_SCHEDA + ". Il database e' vuoto. Premi 'Ok' e buon lavoro!",
-                                        QMessageBox.StandardButton.Ok)
-                elif self.L == 'de':
-                    QMessageBox.warning(self, "WILLKOMMEN",
-                                        "WILLKOMMEN in pyArchInit " + self.NOME_SCHEDA + ". Die Datenbank ist leer. Tippe 'Ok' und aufgehts!",
-                                        QMessageBox.StandardButton.Ok)
-                else:
-                    QMessageBox.warning(self, "WELCOME",
-                                        "Welcome in pyArchInit " + self.NOME_SCHEDA + ". The DB is empty. Push 'Ok' and Good Work!",
-                                        QMessageBox.StandardButton.Ok)
+                QMessageBox.warning(self, sm_text(self.L, 't_welcome'),
+                    sm_text(self.L, 'welcome', form=self.MSG_BOX_TITLE.split(' - ', 1)[-1]),
+                    QMessageBox.StandardButton.Ok)
                 self.charge_list()
                 self.BROWSE_STATUS = 'x'
                 self.on_pushButton_new_rec_pressed()
         except Exception as e:
-            e = str(e)
-            if e.find("no such table"):
-                if self.L == 'it':
-                    msg = "La connessione e' fallita {}. " \
-                          "E' NECESSARIO RIAVVIARE QGIS oppure rilevato bug! Segnalarlo allo sviluppatore".format(str(e))
-                elif self.L == 'de':
-                    msg = "Verbindungsfehler {}. " \
-                          " QGIS neustarten oder es wurde ein bug gefunden! Fehler einsenden".format(str(e))
-                else:
-                    msg = "The connection failed {}. " \
-                          "You MUST RESTART QGIS or bug detected! Report it to the developer".format(str(e))
-            else:
-                if self.L == 'it':
-                    msg = "Attenzione rilevato bug! Segnalarlo allo sviluppatore. Errore: ".format(str(e))
-                elif self.L == 'de':
-                    msg = "ACHTUNG. Es wurde ein bug gefunden! Fehler einsenden: ".format(str(e))
-                else:
-                    msg = "Warning bug detected! Report it to the developer. Error: ".format(str(e))
+            # prima il messaggio si componeva e non si mostrava
+            QMessageBox.warning(self, sm_text(self.L, 't_connection'), sm_text(self.L, 'conn_failed', err=e),
+                                QMessageBox.StandardButton.Ok)
 
     def charge_list(self):
         sito_vl = self.UTILITY.tup_2_list_III(self.DB_MANAGER.group_by('site_table', 'sito', 'SITE'))
@@ -982,29 +959,13 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         sito_set = conn.sito_set()
         sito_set_str = sito_set['sito_set']
         if bool(self.comboBox_sito.currentText()) and self.comboBox_sito.currentText() == sito_set_str:
-            if self.L == 'it':
-                QMessageBox.information(self, "OK", "Sei connesso al sito: %s" % str(sito_set_str),
-                                        QMessageBox.StandardButton.Ok)
-            elif self.L == 'de':
-                QMessageBox.information(self, "OK",
-                                        "Sie sind mit der archäologischen Stätte verbunden: %s" % str(sito_set_str),
-                                        QMessageBox.StandardButton.Ok)
-            else:
-                QMessageBox.information(self, "OK", "You are connected to the site: %s" % str(sito_set_str),
-                                        QMessageBox.StandardButton.Ok)
+            QMessageBox.information(self, "OK",
+                sm_text(self.L, 'connected', site=sito_set_str),
+                QMessageBox.StandardButton.Ok)
         elif sito_set_str == '':
-            if self.L == 'it':
-                msg = QMessageBox.information(self, "Attenzione",
-                                              "Non hai settato alcun sito. Vuoi settarne uno?",
-                                              QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
-            elif self.L == 'de':
-                msg = QMessageBox.information(self, "Achtung",
-                                              "Sie haben keine archäologischen Stätten eingerichtet.",
-                                              QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
-            else:
-                msg = QMessageBox.information(self, "Warning",
-                                              "You have not set up any archaeological site.",
-                                              QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
+            msg = QMessageBox.information(self, sm_text(self.L, 't_warning'),
+                sm_text(self.L, 'no_site_set'),
+                QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
             if msg == QMessageBox.StandardButton.Cancel:
                 pass
             else:
@@ -1040,10 +1001,9 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
             else:
                 pass
         except Exception as e:
-            if self.L == 'it':
-                QMessageBox.warning(self, "Errore", "Errore: %s" % str(e), QMessageBox.StandardButton.Ok)
-            else:
-                QMessageBox.warning(self, "Error", "Error: %s" % str(e), QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_error'),
+                sm_text(self.L, 'generic_error', err=e),
+                QMessageBox.StandardButton.Ok)
 
     # Giornata ordinaria e maggiorazione dello straordinario (come prima, quando
     # calculate_cost esisteva ma non era collegato a nulla).
@@ -1179,18 +1139,9 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                 if self.BROWSE_STATUS == "b":
                     if bool(self.DATA_LIST):
                         if self.records_equal_check() == 1:
-                            if self.L == 'it':
-                                self.update_if(QMessageBox.warning(self, 'Errore',
-                                    "Il record e' stato modificato. Vuoi salvare le modifiche?",
-                                    QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
-                            elif self.L == 'de':
-                                self.update_if(QMessageBox.warning(self, 'Error',
-                                    "Der Record wurde geändert. Möchtest du die Änderungen speichern?",
-                                    QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
-                            else:
-                                self.update_if(QMessageBox.warning(self, 'Error',
-                                    "The record has been changed. Do you want to save the changes?",
-                                    QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
+                            self.update_if(QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                                sm_text(self.L, 'save_changes'),
+                                QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
 
         if self.BROWSE_STATUS != "n":
             if bool(self.comboBox_sito.currentText()) and self.comboBox_sito.currentText() == sito_set_str:
@@ -1214,32 +1165,17 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         if self.BROWSE_STATUS == "b":
             if self.data_error_check() == 0:
                 if self.records_equal_check() == 1:
-                    if self.L == 'it':
-                        self.update_if(QMessageBox.warning(self, 'Errore',
-                            "Il record e' stato modificato. Vuoi salvare le modifiche?",
-                            QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
-                    elif self.L == 'de':
-                        self.update_if(QMessageBox.warning(self, 'Error',
-                            "Der Record wurde geändert. Möchtest du die Änderungen speichern?",
-                            QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
-                    else:
-                        self.update_if(QMessageBox.warning(self, 'Error',
-                            "The record has been changed. Do you want to save the changes?",
-                            QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
+                    self.update_if(QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                        sm_text(self.L, 'save_changes'),
+                        QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
                     self.SORT_STATUS = "n"
                     self.label_sort.setText(self.SORTED_ITEMS[self.SORT_STATUS])
                     self.enable_button(1)
                     self.fill_fields(self.REC_CORR)
                 else:
-                    if self.L == 'it':
-                        QMessageBox.warning(self, "ATTENZIONE", "Non è stata realizzata alcuna modifica.",
-                                            QMessageBox.StandardButton.Ok)
-                    elif self.L == 'de':
-                        QMessageBox.warning(self, "ACHTUNG", "Keine Änderung vorgenommen",
-                                            QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, "Warning", "No changes have been made",
-                                            QMessageBox.StandardButton.Ok)
+                    QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                        sm_text(self.L, 'no_changes'),
+                        QMessageBox.StandardButton.Ok)
         else:
             if self.data_error_check() == 0:
                 test_insert = self.insert_new_rec()
@@ -1262,27 +1198,14 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         test = 0
         EC = Error_check()
 
-        if self.L == 'it':
-            if self.comboBox_sito.currentText() == "":
-                QMessageBox.warning(self, "ATTENZIONE", "Campo Sito obbligatorio!", QMessageBox.StandardButton.Ok)
-                test = 1
-            if self.lineEdit_data.date() == QDate(2000, 1, 1):
-                QMessageBox.warning(self, "ATTENZIONE", "Campo Data obbligatorio!", QMessageBox.StandardButton.Ok)
-                test = 1
-        elif self.L == 'de':
-            if self.comboBox_sito.currentText() == "":
-                QMessageBox.warning(self, "ACHTUNG", "Feld Fundort erforderlich!", QMessageBox.StandardButton.Ok)
-                test = 1
-            if self.lineEdit_data.date() == QDate(2000, 1, 1):
-                QMessageBox.warning(self, "ACHTUNG", "Feld Datum erforderlich!", QMessageBox.StandardButton.Ok)
-                test = 1
-        else:
-            if self.comboBox_sito.currentText() == "":
-                QMessageBox.warning(self, "WARNING", "Site field required!", QMessageBox.StandardButton.Ok)
-                test = 1
-            if self.lineEdit_data.date() == QDate(2000, 1, 1):
-                QMessageBox.warning(self, "WARNING", "Date field required!", QMessageBox.StandardButton.Ok)
-                test = 1
+        if self.comboBox_sito.currentText() == "":
+            QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                sm_text(self.L, 'field_required', field=sm_text(self.L, 'f_site')), QMessageBox.StandardButton.Ok)
+            test = 1
+        if self.lineEdit_data.date() == QDate(2000, 1, 1):
+            QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                sm_text(self.L, 'field_required', field=sm_text(self.L, 'f_date')), QMessageBox.StandardButton.Ok)
+            test = 1
 
         return test
 
@@ -1337,18 +1260,13 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
             except Exception as e:
                 e_str = str(e)
                 if e_str.__contains__("IntegrityError"):
-                    if self.L == 'it':
-                        msg = self.ID_TABLE + " gia' presente nel database"
-                    elif self.L == 'de':
-                        msg = self.ID_TABLE + " bereits in der Datenbank"
-                    else:
-                        msg = self.ID_TABLE + " exist in db"
-                    QMessageBox.warning(self, "Error", "Error" + str(msg), QMessageBox.StandardButton.Ok)
+                    msg = sm_text(self.L, 'already_in_db', field=self.ID_TABLE)
+                    QMessageBox.warning(self, sm_text(self.L, 't_error'), msg, QMessageBox.StandardButton.Ok)
                 else:
-                    QMessageBox.warning(self, "Error", "Error 1 \n" + str(e), QMessageBox.StandardButton.Ok)
+                    QMessageBox.warning(self, sm_text(self.L, 't_error'), sm_text(self.L, 'generic_error', err=e), QMessageBox.StandardButton.Ok)
                 return 0
         except Exception as e:
-            QMessageBox.warning(self, "Error", "Error 2 \n" + str(e), QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_error'), sm_text(self.L, 'generic_error', err=e), QMessageBox.StandardButton.Ok)
             return 0
 
     def check_record_state(self):
@@ -1356,18 +1274,9 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         if ec == 1:
             return 1
         elif self.records_equal_check() == 1 and ec == 0:
-            if self.L == 'it':
-                self.update_if(QMessageBox.warning(self, 'Errore',
-                    "Il record e' stato modificato. Vuoi salvare le modifiche?",
-                    QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
-            elif self.L == 'de':
-                self.update_if(QMessageBox.warning(self, 'Errore',
-                    "Der Record wurde geändert. Möchtest du die Änderungen speichern?",
-                    QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
-            else:
-                self.update_if(QMessageBox.warning(self, "Error",
-                    "The record has been changed. You want to save the changes?",
-                    QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
+            self.update_if(QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                sm_text(self.L, 'save_changes'),
+                QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel))
             return 0
 
     def on_pushButton_view_all_pressed(self):
@@ -1406,7 +1315,7 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                 self.fill_fields(0)
                 self.set_rec_counter(self.REC_TOT, self.REC_CORR + 1)
             except Exception as e:
-                QMessageBox.warning(self, "Error", str(e), QMessageBox.StandardButton.Ok)
+                QMessageBox.warning(self, sm_text(self.L, 't_error'), str(e), QMessageBox.StandardButton.Ok)
 
     def on_pushButton_last_rec_pressed(self):
         if self.check_record_state() == 1:
@@ -1418,7 +1327,7 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                 self.fill_fields(self.REC_CORR)
                 self.set_rec_counter(self.REC_TOT, self.REC_CORR + 1)
             except Exception as e:
-                QMessageBox.warning(self, "Error", str(e), QMessageBox.StandardButton.Ok)
+                QMessageBox.warning(self, sm_text(self.L, 't_error'), str(e), QMessageBox.StandardButton.Ok)
 
     def on_pushButton_prev_rec_pressed(self):
         if self.check_record_state() == 1:
@@ -1427,19 +1336,16 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
             self.REC_CORR = self.REC_CORR - 1
             if self.REC_CORR == -1:
                 self.REC_CORR = 0
-                if self.L == 'it':
-                    QMessageBox.warning(self, "Attenzione", "Sei al primo record!", QMessageBox.StandardButton.Ok)
-                elif self.L == 'de':
-                    QMessageBox.warning(self, "Achtung", "du befindest dich im ersten Datensatz!", QMessageBox.StandardButton.Ok)
-                else:
-                    QMessageBox.warning(self, "Warning", "You are at the first record!", QMessageBox.StandardButton.Ok)
+                QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                    sm_text(self.L, 'first_record'),
+                    QMessageBox.StandardButton.Ok)
             else:
                 try:
                     self.empty_fields()
                     self.fill_fields(self.REC_CORR)
                     self.set_rec_counter(self.REC_TOT, self.REC_CORR + 1)
                 except Exception as e:
-                    QMessageBox.warning(self, "Error", str(e), QMessageBox.StandardButton.Ok)
+                    QMessageBox.warning(self, sm_text(self.L, 't_error'), str(e), QMessageBox.StandardButton.Ok)
 
     def on_pushButton_next_rec_pressed(self):
         if self.check_record_state() == 1:
@@ -1448,117 +1354,49 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
             self.REC_CORR = self.REC_CORR + 1
             if self.REC_CORR >= self.REC_TOT:
                 self.REC_CORR = self.REC_CORR - 1
-                if self.L == 'it':
-                    QMessageBox.warning(self, "Attenzione", "Sei all'ultimo record!", QMessageBox.StandardButton.Ok)
-                elif self.L == 'de':
-                    QMessageBox.warning(self, "Achtung", "du befindest dich im letzten Datensatz!", QMessageBox.StandardButton.Ok)
-                else:
-                    QMessageBox.warning(self, "Warning", "You are at the last record!", QMessageBox.StandardButton.Ok)
+                QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                    sm_text(self.L, 'last_record'),
+                    QMessageBox.StandardButton.Ok)
             else:
                 try:
                     self.empty_fields()
                     self.fill_fields(self.REC_CORR)
                     self.set_rec_counter(self.REC_TOT, self.REC_CORR + 1)
                 except Exception as e:
-                    QMessageBox.warning(self, "Error", str(e), QMessageBox.StandardButton.Ok)
+                    QMessageBox.warning(self, sm_text(self.L, 't_error'), str(e), QMessageBox.StandardButton.Ok)
 
     def on_pushButton_delete_pressed(self):
-        if self.L == 'it':
-            msg = QMessageBox.warning(self, "Attenzione!!!",
-                "Vuoi veramente eliminare il record? \n L'azione è irreversibile",
-                QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
-            if msg == QMessageBox.StandardButton.Cancel:
-                QMessageBox.warning(self, "Messaggio!!!", "Azione Annullata!")
-            else:
-                try:
-                    id_to_delete = getattr(self.DATA_LIST[self.REC_CORR], self.ID_TABLE)
-                    self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
-                    self.charge_records()
-                    QMessageBox.warning(self, "Messaggio!!!", "Record eliminato!")
-                except Exception as e:
-                    QMessageBox.warning(self, "Messaggio!!!", "Tipo di errore: " + str(e))
-                if not bool(self.DATA_LIST):
-                    QMessageBox.warning(self, "Attenzione", "Il database è vuoto!", QMessageBox.StandardButton.Ok)
-                    self.DATA_LIST = []
-                    self.DATA_LIST_REC_CORR = []
-                    self.DATA_LIST_REC_TEMP = []
-                    self.REC_CORR = 0
-                    self.REC_TOT = 0
-                    self.empty_fields()
-                    self.set_rec_counter(0, 0)
-                if bool(self.DATA_LIST):
-                    self.REC_TOT, self.REC_CORR = len(self.DATA_LIST), 0
-                    self.DATA_LIST_REC_TEMP = self.DATA_LIST_REC_CORR = self.DATA_LIST[0]
-                    self.BROWSE_STATUS = "b"
-                    self.label_status.setText(self.STATUS_ITEMS[self.BROWSE_STATUS])
-                    self.set_rec_counter(len(self.DATA_LIST), self.REC_CORR + 1)
-                    self.charge_list()
-                    self.fill_fields()
-                    self.set_sito()
-        elif self.L == 'de':
-            msg = QMessageBox.warning(self, "Achtung!!!",
-                "Willst du wirklich diesen Eintrag löschen? \n Der Vorgang ist unumkehrbar",
-                QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
-            if msg == QMessageBox.StandardButton.Cancel:
-                QMessageBox.warning(self, "Message!!!", "Aktion annulliert!")
-            else:
-                try:
-                    id_to_delete = getattr(self.DATA_LIST[self.REC_CORR], self.ID_TABLE)
-                    self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
-                    self.charge_records()
-                    QMessageBox.warning(self, "Message!!!", "Record gelöscht!")
-                except Exception as e:
-                    QMessageBox.warning(self, "Message!!!", "Errortyp: " + str(e))
-                if not bool(self.DATA_LIST):
-                    QMessageBox.warning(self, "Warning", "Die Datenbank ist leer!", QMessageBox.StandardButton.Ok)
-                    self.DATA_LIST = []
-                    self.DATA_LIST_REC_CORR = []
-                    self.DATA_LIST_REC_TEMP = []
-                    self.REC_CORR = 0
-                    self.REC_TOT = 0
-                    self.empty_fields()
-                    self.set_rec_counter(0, 0)
-                if bool(self.DATA_LIST):
-                    self.REC_TOT, self.REC_CORR = len(self.DATA_LIST), 0
-                    self.DATA_LIST_REC_TEMP = self.DATA_LIST_REC_CORR = self.DATA_LIST[0]
-                    self.BROWSE_STATUS = "b"
-                    self.label_status.setText(self.STATUS_ITEMS[self.BROWSE_STATUS])
-                    self.set_rec_counter(len(self.DATA_LIST), self.REC_CORR + 1)
-                    self.charge_list()
-                    self.fill_fields()
-                    self.set_sito()
+        msg = QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+            sm_text(self.L, 'delete_confirm'),
+            QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
+        if msg == QMessageBox.StandardButton.Cancel:
+            QMessageBox.warning(self, sm_text(self.L, 't_message'), sm_text(self.L, 'delete_cancelled'))
         else:
-            msg = QMessageBox.warning(self, "Warning!!!",
-                "Do you really want to delete the record? \n Action is irreversible.",
-                QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
-            if msg == QMessageBox.StandardButton.Cancel:
-                QMessageBox.warning(self, "Message!!!", "Action deleted!")
-            else:
-                try:
-                    id_to_delete = getattr(self.DATA_LIST[self.REC_CORR], self.ID_TABLE)
-                    self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
-                    self.charge_records()
-                    QMessageBox.warning(self, "Message!!!", "Record deleted!")
-                except Exception as e:
-                    QMessageBox.warning(self, "Message!!!", "error type: " + str(e))
-                if not bool(self.DATA_LIST):
-                    QMessageBox.warning(self, "Warning", "the db is empty!", QMessageBox.StandardButton.Ok)
-                    self.DATA_LIST = []
-                    self.DATA_LIST_REC_CORR = []
-                    self.DATA_LIST_REC_TEMP = []
-                    self.REC_CORR = 0
-                    self.REC_TOT = 0
-                    self.empty_fields()
-                    self.set_rec_counter(0, 0)
-                if bool(self.DATA_LIST):
-                    self.REC_TOT, self.REC_CORR = len(self.DATA_LIST), 0
-                    self.DATA_LIST_REC_TEMP = self.DATA_LIST_REC_CORR = self.DATA_LIST[0]
-                    self.BROWSE_STATUS = "b"
-                    self.label_status.setText(self.STATUS_ITEMS[self.BROWSE_STATUS])
-                    self.set_rec_counter(len(self.DATA_LIST), self.REC_CORR + 1)
-                    self.charge_list()
-                    self.fill_fields()
-                    self.set_sito()
+            try:
+                id_to_delete = getattr(self.DATA_LIST[self.REC_CORR], self.ID_TABLE)
+                self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
+                self.charge_records()
+                QMessageBox.warning(self, sm_text(self.L, 't_message'), sm_text(self.L, 'deleted'))
+            except Exception as e:
+                QMessageBox.warning(self, sm_text(self.L, 't_error'), sm_text(self.L, 'delete_error', err=e))
+            if not bool(self.DATA_LIST):
+                QMessageBox.warning(self, sm_text(self.L, 't_warning'), sm_text(self.L, 'db_empty'), QMessageBox.StandardButton.Ok)
+                self.DATA_LIST = []
+                self.DATA_LIST_REC_CORR = []
+                self.DATA_LIST_REC_TEMP = []
+                self.REC_CORR = 0
+                self.REC_TOT = 0
+                self.empty_fields()
+                self.set_rec_counter(0, 0)
+            if bool(self.DATA_LIST):
+                self.REC_TOT, self.REC_CORR = len(self.DATA_LIST), 0
+                self.DATA_LIST_REC_TEMP = self.DATA_LIST_REC_CORR = self.DATA_LIST[0]
+                self.BROWSE_STATUS = "b"
+                self.label_status.setText(self.STATUS_ITEMS[self.BROWSE_STATUS])
+                self.set_rec_counter(len(self.DATA_LIST), self.REC_CORR + 1)
+                self.charge_list()
+                self.fill_fields()
+                self.set_sito()
 
         self.SORT_STATUS = "n"
         self.label_sort.setText(self.SORTED_ITEMS[self.SORT_STATUS])
@@ -1591,15 +1429,9 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
 
     def on_pushButton_search_go_pressed(self):
         if self.BROWSE_STATUS != "f":
-            if self.L == 'it':
-                QMessageBox.warning(self, "ATTENZIONE", "Per eseguire una nuova ricerca clicca sul pulsante 'new search' ",
-                                    QMessageBox.StandardButton.Ok)
-            elif self.L == 'de':
-                QMessageBox.warning(self, "ACHTUNG", "Um eine neue Abfrage zu starten drücke 'new search' ",
-                                    QMessageBox.StandardButton.Ok)
-            else:
-                QMessageBox.warning(self, "WARNING", "To perform a new search click on the 'new search' button ",
-                                    QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                sm_text(self.L, 'new_search_hint'),
+                QMessageBox.StandardButton.Ok)
         else:
             search_dict = {
                 'sito': "'" + str(self.comboBox_sito.currentText()) + "'",
@@ -1613,24 +1445,15 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
             u = Utility()
             search_dict = u.remove_empty_items_fr_dict(search_dict)
             if not bool(search_dict):
-                if self.L == 'it':
-                    QMessageBox.warning(self, "ATTENZIONE", "Non è stata impostata nessuna ricerca!!!",
-                                        QMessageBox.StandardButton.Ok)
-                elif self.L == 'de':
-                    QMessageBox.warning(self, "ACHTUNG", "Keine Abfrage definiert!!!", QMessageBox.StandardButton.Ok)
-                else:
-                    QMessageBox.warning(self, "WARNING", "No search has been set!!!", QMessageBox.StandardButton.Ok)
+                QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                    sm_text(self.L, 'no_search_set'),
+                    QMessageBox.StandardButton.Ok)
             else:
                 res = self.DB_MANAGER.query_bool(search_dict, self.MAPPER_TABLE_CLASS)
                 if not bool(res):
-                    if self.L == 'it':
-                        QMessageBox.warning(self, "ATTENZIONE", "Non e' stato trovato alcun record!",
-                                            QMessageBox.StandardButton.Ok)
-                    elif self.L == 'de':
-                        QMessageBox.warning(self, "ACHTUNG", "kein Eintrag gefunden!", QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, "Warning", "The record has not been found",
-                                            QMessageBox.StandardButton.Ok)
+                    QMessageBox.warning(self, sm_text(self.L, 't_warning'),
+                        sm_text(self.L, 'not_found'),
+                        QMessageBox.StandardButton.Ok)
 
                     self.set_rec_counter(len(self.DATA_LIST), self.REC_CORR + 1)
                     self.DATA_LIST_REC_TEMP = self.DATA_LIST_REC_CORR = self.DATA_LIST[0]
@@ -1650,11 +1473,8 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                     self.set_rec_counter(len(self.DATA_LIST), self.REC_CORR + 1)
                     self.setComboBoxEnable(["self.comboBox_sito"], "False")
 
-                    if self.REC_TOT == 1:
-                        strings = ("E' stato trovato", self.REC_TOT, "record")
-                    else:
-                        strings = ("Sono stati trovati", self.REC_TOT, "records")
-                    QMessageBox.warning(self, "Messaggio", "%s %d %s" % strings, QMessageBox.StandardButton.Ok)
+                    QMessageBox.information(self, sm_text(self.L, 't_message'), sm_text(self.L, 'found', n=self.REC_TOT),
+                                            QMessageBox.StandardButton.Ok)
 
         self.enable_button_search(1)
 
@@ -1833,14 +1653,9 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                     raise ValueError(str(e))
                 except ValueError as s:
                     print(s, file=fh)
-            if self.L == 'it':
-                QMessageBox.warning(self, "Messaggio",
-                    "Problema di encoding: sono stati inseriti accenti o caratteri non accettati dal database.",
-                    QMessageBox.StandardButton.Ok)
-            else:
-                QMessageBox.warning(self, "Message",
-                    "Encoding problem: accents or characters not accepted by the database were entered.",
-                    QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_message'),
+                sm_text(self.L, 'encoding_error'),
+                QMessageBox.StandardButton.Ok)
             return 0
 
     def rec_toupdate(self):
@@ -1856,12 +1671,12 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
     def on_pushButton_export_pdf_pressed(self):
         """Export attendance records to a professional full-page landscape PDF."""
         if not bool(self.DATA_LIST):
-            QMessageBox.warning(self, "Warning", "No records to export.", QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_warning'), sm_text(self.L, 'no_records_export'), QMessageBox.StandardButton.Ok)
             return
 
         home = os.environ['PYARCHINIT_HOME']
         default_name = "attendance_report.pdf"
-        file_path, _ = QFileDialog.getSaveFileName(self, "Export PDF", os.path.join(home, default_name), "PDF (*.pdf)")
+        file_path, _ = QFileDialog.getSaveFileName(self, sm_text(self.L, 'dlg_pdf'), os.path.join(home, default_name), "PDF (*.pdf)")
         if not file_path:
             return
 
@@ -2324,19 +2139,19 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
             # Build with header/footer
             doc.build(elements, onFirstPage=header_footer, onLaterPages=header_footer)
 
-            QMessageBox.information(self, "OK", f"PDF exported: {file_path}", QMessageBox.StandardButton.Ok)
+            QMessageBox.information(self, "OK", sm_text(self.L, 'pdf_exported', path=file_path), QMessageBox.StandardButton.Ok)
         except Exception as e:
-            QMessageBox.warning(self, "Error", f"PDF export failed: {str(e)}", QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_error'), sm_text(self.L, 'pdf_failed', err=e), QMessageBox.StandardButton.Ok)
 
     def on_pushButton_export_excel_pressed(self):
         """Export attendance records to Excel."""
         if not bool(self.DATA_LIST):
-            QMessageBox.warning(self, "Warning", "No records to export.", QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_warning'), sm_text(self.L, 'no_records_export'), QMessageBox.StandardButton.Ok)
             return
 
         home = os.environ['PYARCHINIT_HOME']
         default_name = "attendance_report.csv"
-        file_path, _ = QFileDialog.getSaveFileName(self, "Export Excel/CSV", os.path.join(home, default_name), "CSV (*.csv);;Excel (*.xlsx)")
+        file_path, _ = QFileDialog.getSaveFileName(self, sm_text(self.L, 'dlg_excel'), os.path.join(home, default_name), "CSV (*.csv);;Excel (*.xlsx)")
         if not file_path:
             return
 
@@ -2380,7 +2195,7 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                         ])
                     wb.save(file_path)
                 except ImportError:
-                    QMessageBox.warning(self, "Warning", "openpyxl not installed. Saving as CSV instead.", QMessageBox.StandardButton.Ok)
+                    QMessageBox.warning(self, sm_text(self.L, 't_warning'), sm_text(self.L, 'openpyxl_missing'), QMessageBox.StandardButton.Ok)
                     file_path = file_path.replace('.xlsx', '.csv')
 
             if file_path.endswith('.csv'):
@@ -2402,9 +2217,9 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                             str(rec.note) if rec.note else '',
                         ])
 
-            QMessageBox.information(self, "OK", f"Export completed: {file_path}", QMessageBox.StandardButton.Ok)
+            QMessageBox.information(self, "OK", sm_text(self.L, 'export_done', path=file_path), QMessageBox.StandardButton.Ok)
         except Exception as e:
-            QMessageBox.warning(self, "Error", f"Export failed: {str(e)}", QMessageBox.StandardButton.Ok)
+            QMessageBox.warning(self, sm_text(self.L, 't_error'), sm_text(self.L, 'export_failed', err=e), QMessageBox.StandardButton.Ok)
 
 
 ## Class end
