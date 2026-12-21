@@ -56,13 +56,13 @@ Listele derulante principale ale fișelor se completează din **Thesaurus** cu c
 
 ### Din bara de instrumente
 
-Modulul are o bară de instrumente proprie, **„pyArchInit - Gestione Cantiere”**, cu cinci pictograme (împărțite în trei grupuri). Cu QGIS în limba română, acțiunile au numele în engleză:
+Modulul are o bară de instrumente proprie, **„pyArchInit - Gestione Cantiere”**, cu cinci pictograme (împărțite în trei grupuri). Pictogramele au numele în română:
 
-1. **Site Dashboard** -- deschide panoul de rezumat
-2. **Personnel** -- deschide fișa personalului
-3. **Attendance** -- deschide fișa prezențelor
-4. **Equipment** -- deschide fișa echipamentelor
-5. **Budget** -- deschide fișa bugetului
+1. **Panou Șantier** -- deschide panoul de rezumat
+2. **Personal** -- deschide fișa personalului
+3. **Prezențe** -- deschide fișa prezențelor
+4. **Echipamente** -- deschide fișa echipamentelor
+5. **Buget** -- deschide fișa bugetului
 
 <!-- IMAGE: Barra degli strumenti Gestione Cantiere con le 5 icone -->
 > **Fig. 1**: Cele cinci pictograme ale barei „pyArchInit - Gestione Cantiere”
@@ -143,7 +143,7 @@ Comparația nu face diferența între majuscule și minuscule. „Permisiune” 
 | **Total** | Toate echipamentele sitului |
 | **În Uz** | Starea „În utilizare” (și echivalentele în celelalte limbi) |
 | **În Întreținere** | Starea „În mentenanță” |
-| **Avertizare întreținere** | Cu roșu **„⚠ N maintenance overdue!”** dacă există echipamente cu **Următoarea Întreținere** anterioară zilei de azi; altfel cu verde **„No overdue”** (mesajele sunt în engleză) |
+| **Avertizare întreținere** | Cu roșu **„⚠ N întrețineri restante!”** dacă există echipamente cu **Următoarea Întreținere** anterioară zilei de azi; altfel cu verde **„Nicio restanță”** |
 
 Echipamentele **scoase din uz** („Scos din uz”, precum și valorile echivalente ale altor limbi și versiuni, de ex. „Fuori servizio”, „Dismessa”, „Fuori uso”) nu generează avertizarea. Stările „Scos din uz” și „Disponibil” nu au un contor propriu: intră doar în **Total**.
 
@@ -152,7 +152,7 @@ Echipamentele **scoase din uz** („Scos din uz”, precum și valorile echivale
 
 ### Istoricul măsurătorilor
 
-În partea de jos a filei **Măsurători** un tabel enumeră măsurătorile **salvate** pentru sit, cu coloanele (în italiană, așa cum le afișează programul) **Data**, **Tipo**, **Area (mq)**, **Volume (mc)** și **Note**. Calculul și salvarea sunt descrise în secțiunea [Măsurători și calcul DEM](#măsurători-și-calcul-dem).
+În partea de jos a filei **Măsurători** un tabel enumeră măsurătorile **salvate** pentru sit, cu coloanele **Data**, **Tip**, **Suprafață (m²)**, **Volum (m³)** și **Note**. Calculul și salvarea sunt descrise în secțiunea [Măsurători și calcul DEM](#măsurători-și-calcul-dem).
 
 ---
 
@@ -173,8 +173,8 @@ Fișa **Personal** (controller: `Personale.py`) conține datele persoanelor de p
 | Date Personale | **Data Nașterii** | Calendar |
 | Contract | **Tip Contract** | Listă din thesaurus 14.2 |
 | Contract | **Data Început**, **Data Sfârșit** | Perioada contractului |
-| Contract | **Tarif Orar** | Euro pe oră |
-| Contract | **Tarif Zilnic** | Euro pe zi; apare în lista personalului din exporturile Panoului |
+| Contract | **Tarif Orar** | Euro pe oră; fișa Prezențe îl folosește pentru a calcula costul zilei |
+| Contract | **Tarif Zilnic** | Euro pe zi; fișa Prezențe îl folosește (÷ 8 ore) dacă lipsește tariful orar; apare în lista personalului din exporturile Panoului |
 | Contract | **IBAN** | Dată administrativă |
 | Stare | **Activ** | Casetă: bifată = în serviciu. Este doar o informație, nu filtrează celelalte fișe |
 | Jos | **Note** | Text liber |
@@ -197,24 +197,29 @@ Fișa **Prezențe** (controller: `Presenze.py`) este registrul zilnic. Fiecare r
 | **Sit** | **Obligatoriu** |
 | **Personal** | Listă cu persoanele sitului în forma „id - Prenume Nume”; în baza de date se salvează numărul `id_personale` |
 | **Data** | **Obligatorie**: cu data implicită 01/01/2000 salvarea este blocată |
-| **Ora Intrare**, **Ora Ieșire** | Format hh:mm |
-| **Ore Normale**, **Ore Suplimentare** | Numere (punct zecimal) |
+| **Ora Intrare**, **Ora Ieșire** | Format hh:mm; când sunt scrise amândouă, fișa calculează orele |
+| **Ore Normale**, **Ore Suplimentare** | Calculate din ore: până la 8 ore normale, restul suplimentare. Orele suplimentare se pot corecta de mână (punct zecimal) |
 | **Tip Zi** | Listă din thesaurus 14.3 |
 | **Tură** | Text liber (de ex. „Dimineață”, „După-amiază”) |
 | **Zona de Lucru** | Text liber |
-| **Cost Zilnic** | Euro, se scrie de mână |
+| **Cost Zilnic** | Euro, calculat din tariful persoanei (vezi mai jos) |
 | **Note** | Text liber |
 
-Orele și costul **nu** sunt calculate de fișă: se scriu de mână.
+Cum calculează fișa orele și costul:
+
+- **Orele** se recalculează când se **modifică** Ora Intrare sau Ora Ieșire și se iese din câmp (Enter sau Tab). O ieșire anterioară intrării contează ca tură peste miezul nopții. Fișa nu are un câmp pentru pauză: contează intervalul întreg, deci pauza se scade corectând ora
+- **Costul** este (ore normale + ore suplimentare × 1,25) × **Tarif Orar** al persoanei (fișa Personal); dacă persoana are doar **Tarif Zilnic**, tariful orar este cel zilnic ÷ 8. Se recalculează când se schimbă orele, când se corectează orele suplimentare și când se alege persoana
+- Dacă persoana nu are niciun tarif, costul rămâne neschimbat
+- Navigarea prin înregistrări **nu** recalculează nimic: orele și costul salvate, inclusiv cu versiuni anterioare, rămân până când se schimbă o oră, orele suplimentare sau persoana
 
 ### Butoane rapide
 
 | Buton | Efect |
 |-------|-------|
-| **Înregistrează Azi** | Data de azi, **Tip Zi = „Lucrătoare”**, ora de intrare = ora curentă, 8 ore normale, 0 suplimentare, **Tură = „Dimineață”** |
+| **Înregistrează Azi** | Data de azi, **Tip Zi = „Lucrătoare”**, ora de intrare = ora curentă, 8 ore normale, 0 suplimentare, **Tură = „Dimineață”**; dacă persoana este deja aleasă, costul din tariful ei |
 | **Concediu** / **Concediu Medical** / **Permisie** | Data de azi, tipul de zi corespunzător, orele golite, ore și cost la 0 |
 
-Tipul de zi este luat din thesaurus în limba folosită („Working”, „Arbeitstag”… în engleză, germană…); dacă thesaurus-ul este gol se folosește aceeași valoare implicită. Dacă se consulta o înregistrare, butonul trece mai întâi la o **înregistrare nouă**. Înregistrarea trebuie apoi salvată cu **Salvare**.
+Tipul de zi este luat din thesaurus în limba folosită („Working”, „Arbeitstag”… în engleză, germană…); dacă thesaurus-ul este gol se folosește aceeași valoare implicită. Dacă se consulta o înregistrare, butonul trece mai întâi la o **înregistrare nouă** și apoi o completează, deci înregistrarea consultată nu se schimbă; cele patru butoane se comportă la fel pornind de la o înregistrare nouă sau de la una consultată. Înregistrarea trebuie apoi salvată cu **Salvare**.
 
 ### Export
 
@@ -257,7 +262,7 @@ Fișa **Echipamente** (controller: `Attrezzature.py`) este inventarul șantierul
 
 ### Avertizarea de întreținere
 
-La deschiderea unei înregistrări, dacă **Următoarea Întreținere** este **azi sau deja trecută**, fișa afișează avertizarea „Equipment '…' needs maintenance!” (în engleză), cu excepția echipamentelor scoase din uz. Panoul numără în schimb datele **anterioare zilei de azi**.
+La deschiderea unei înregistrări, dacă **Următoarea Întreținere** este **azi sau deja trecută**, fișa afișează avertizarea „Echipamentul '…' necesită întreținere!”, cu excepția echipamentelor scoase din uz. Panoul numără în schimb datele **anterioare zilei de azi**.
 
 Atenție: o **Următoarea Întreținere** niciodată setată rămâne la 01/01/2000 și deci apare depășită. După fiecare intervenție actualizați atât ultima, cât și următoarea întreținere.
 
@@ -288,7 +293,7 @@ Mai multe articole pot avea aceeași categorie.
 
 ### Fila Analiză
 
-Se actualizează când este deschisă sau cu **Actualizare Analiză**; filtrul **Anno** (eticheta apare în italiană; gol = toți anii) restrânge articolele sitului.
+Se actualizează când este deschisă sau cu **Actualizare Analiză**; filtrul **An** (gol = toți anii) restrânge articolele sitului.
 
 - Patru casete: **Total Planificat**, **Total Efectiv**, **Abatere** (planificat − efectiv: verde dacă este pozitivă, roșu dacă este negativă) și **Utilizare Buget** (bară verde până la 100%, roșie peste)
 - Tabel pe categorii: planificat, efectiv, abatere, procent și starea **Sub Buget** / **În Buget** / **Peste Buget**, cu rând de totaluri
@@ -317,16 +322,14 @@ Măsurătorile se fac în fila **Măsurători** a Panoului și compară **două 
 
 ### Controalele
 
-Etichetele listelor DEM, ale poligonului și ale rezultatelor apar în italiană, așa cum le afișează programul.
-
 | Control | Utilizare |
 |---------|-----------|
-| **DEM Pre** | Rasterul terenului înainte de săpătură |
-| **DEM Post** | Rasterul terenului după săpătură |
-| **Layer Poligono** | Opțional: poligonul zonei de intervenție, folosit ca **mască de decupare** |
+| **DEM inițial** | Rasterul terenului înainte de săpătură |
+| **DEM final** | Rasterul terenului după săpătură |
+| **Strat poligon** | Opțional: poligonul zonei de intervenție, folosit ca **mască de decupare** |
 | **Ziduri / Structuri** | Opțional: poligoanele zidurilor și structurilor de **exclus** din volum |
 | **Calculează** | Execută calculul |
-| **Area (mq)**, **Volume (mc)** | Rezultate |
+| **Suprafață (m²)**, **Volum (m³)** | Rezultate |
 | **Salvează** | Salvează rezultatul în istoric |
 
 Listele enumeră straturile raster și poligonale ale proiectului QGIS și se **reîncarcă la fiecare clic pe Calculează**: un strat adăugat după deschiderea panoului apare imediat.
@@ -335,20 +338,20 @@ Listele enumeră straturile raster și poligonale ale proiectului QGIS și se **
 
 1. Încărcați în QGIS cele două DEM-uri (același sistem de referință)
 2. Deschideți **Panoul Șantier**, fila **Măsurători**
-3. Alegeți **DEM Pre** și **DEM Post**: trebuie să fie două rastere **diferite** (inclusiv ca fișiere pe disc), altfel calculul se oprește cu o avertizare
-4. Opțional: alegeți **Layer Poligono** și/sau **Ziduri / Structuri**
+3. Alegeți **DEM inițial** și **DEM final**: trebuie să fie două rastere **diferite** (inclusiv ca fișiere pe disc), altfel calculul se oprește cu o avertizare
+4. Opțional: alegeți **Strat poligon** și/sau **Ziduri / Structuri**
 5. Apăsați **Calculează**
 6. Citiți suprafața și volumul; apăsați **Salvează** pentru a le păstra în istoric
 
 ### Ce calculează
 
 - Diferența este **DEM pre − DEM post** pe grila DEM-ului pre: valori **pozitive** = teren îndepărtat (săpătură), **negative** = teren adăugat (umplutură)
-- **Volume (mc)**: suma valorilor absolute ale diferenței înmulțită cu suprafața pixelului, adică mișcarea totală de pământ (săpătură + umplutură)
-- **Area (mq)**: suprafața celulelor în care diferența depășește **1 cm**
+- **Volum (m³)**: suma valorilor absolute ale diferenței înmulțită cu suprafața pixelului, adică mișcarea totală de pământ (săpătură + umplutură)
+- **Suprafață (m²)**: suprafața celulelor în care diferența depășește **1 cm**
 
 ### Poligonul de decupare
 
-Cu un **Layer Poligono** ales, ambele DEM-uri sunt decupate pe poligon **înainte** de diferență, pe aceeași grilă de pixeli a DEM-ului pre (astfel cele două decupaje rămân aliniate). DEM-urile decupate sunt adăugate în proiect. Rezultatul decupării (fișierele scrise, sau motivul eșecului: CRS diferit, nicio intersecție, fișier ilizibil) apare în **bara de mesaje a QGIS**.
+Cu un **Strat poligon** ales, ambele DEM-uri sunt decupate pe poligon **înainte** de diferență, pe aceeași grilă de pixeli a DEM-ului pre (astfel cele două decupaje rămân aliniate). DEM-urile decupate sunt adăugate în proiect. Rezultatul decupării (fișierele scrise, sau motivul eșecului: CRS diferit, nicio intersecție, fișier ilizibil) apare în **bara de mesaje a QGIS**.
 
 ### Ziduri și structuri
 
@@ -392,16 +395,16 @@ Caseta **Analiza costurilor**, sub **Salvează**, are două valori de setat:
 
 ### Vezi 2D
 
-Deschide fereastra **„DEM Sections - Quantity Surveying”** (matplotlib; cu QGIS în română textele ferestrei sunt în engleză):
+Deschide fereastra **„Secțiuni DEM - Măsurători”** (matplotlib):
 
 | Panou | Descriere |
 |-------|-----------|
-| **DEM difference (pre - post)** | Hartă termică a diferenței |
-| **Cut / fill distribution** | Histograma adâncimilor de săpătură și a înălțimilor de umplutură |
-| **Longitudinal section (E-W)** | DEM pre și DEM post de-a lungul unui rând, cu volumul săpat umplut între cele două linii |
-| **Transverse section (N-S)** | Același lucru de-a lungul unei coloane |
-| **Row (0 = north)** / **Column (0 = west)** | Mută cele două secțiuni pe raster |
-| **Save PNG** | Salvează întreaga figură ca imagine |
+| **Diferență DEM (inițial - final)** | Hartă termică a diferenței |
+| **Distribuție săpătură / umplutură** | Histograma adâncimilor de săpătură și a înălțimilor de umplutură |
+| **Secțiune longitudinală (E-V)** | DEM pre și DEM post de-a lungul unui rând, cu volumul săpat umplut între cele două linii |
+| **Secțiune transversală (N-S)** | Același lucru de-a lungul unei coloane |
+| **Rând (0 = nord)** / **Coloană (0 = vest)** | Mută cele două secțiuni pe raster |
+| **Salvează PNG** | Salvează întreaga figură ca imagine |
 
 Dacă fereastra nu se poate deschide, butonul doar încadrează harta pe rasterul diferenței.
 
@@ -410,7 +413,7 @@ Dacă fereastra nu se poate deschide, butonul doar încadrează harta pe rasteru
 
 ### Vezi 3D
 
-Deschide **„3D DEM View - Quantity Surveying”** alegând primul motor disponibil, în ordine:
+Deschide **„Vizualizare 3D DEM - Măsurători”** alegând primul motor disponibil, în ordine:
 
 1. **PyVista** (VTK)
 2. **Plotly** într-o vizualizare web (necesită Qt WebEngine)
@@ -421,9 +424,9 @@ Motorul folosit, sau motivul pentru care unul a fost sărit, apare în bara de m
 
 | Control | Descriere |
 |---------|-----------|
-| **Mode** | **Pre + Post**, **Difference only**, **Pre-DEM only** |
-| **Vertical exaggeration** | De la 0,1 la 20 (implicit 2) |
-| **Save PNG** / **Close** | Salvează imaginea / închide |
+| **Mod** | **Inițial + Final**, **Doar diferența**, **Doar DEM inițial** |
+| **Exagerare Z** | De la 0,1 la 20 (implicit 2) |
+| **Salvează PNG** / **Închide** | Salvează imaginea / închide |
 
 <!-- IMAGE: Vista 3D in modalità Pre + Post -->
 > **Fig. 12**: Vizualizarea 3D a măsurătorii în modul Pre + Post
@@ -455,9 +458,9 @@ Raport A4 cu:
 ### Export CSV
 
 - Codificare **UTF-8 cu BOM** și separator **`;`**, astfel încât Excel îl deschide corect
-- Secțiuni: `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- Secțiuni (în limba QGIS; în română): `=== METADATE ===`, `=== BUGET ===`, `=== PERSONAL ===`, `=== ECHIPAMENTE ===`, `=== MĂSURĂTORI ===`, `=== ANALIZA COSTURILOR ===`, `=== REZUMAT ===`
 - Bugetul include furnizorul, factura și data; personalul și telefonul; echipamentele și proprietatea
-- Antetele sunt în italiană sau în engleză (în engleză pentru toate celelalte limbi, deci și pentru română)
+- Antetele sunt în limba QGIS (toate cele 11 limbi)
 
 <!-- IMAGE: PDF esportato dal Cruscotto -->
 > **Fig. 13**: Exemplu de PDF exportat din Panoul Șantier
@@ -565,5 +568,5 @@ Nu din Panou. Măsurătorile sunt rânduri ale tabelului `computo_metrico_table`
 ---
 
 *Documentatie PyArchInit - Gestiune Santier*
-*Versiune: 5.29*
+*Versiune: 5.30*
 *Ultima actualizare: decembrie 2026*

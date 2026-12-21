@@ -47,6 +47,34 @@ except Exception:
 
 filepath = os.path.dirname(__file__)
 
+
+#: nomi delle cinque azioni della barra della gestione cantiere, 11 lingue
+#: (prima scritti a mano in quattro blocchi: inglese fuori da it/en/de)
+CANTIERE_ACTION_NAMES = {
+    'it': ("Dashboard Cantiere", "Personale", "Presenze", "Attrezzature", "Budget"),
+    'en': ("Site Dashboard", "Personnel", "Attendance", "Equipment", "Budget"),
+    'de': ("Baustellen-Dashboard", "Personal", "Anwesenheit", "Ausrüstung", "Budget"),
+    'es': ("Panel de Obra", "Personal", "Asistencia", "Equipamiento", "Presupuesto"),
+    'fr': ("Tableau de bord", "Personnel", "Présences", "Équipement", "Budget"),
+    'ar': ("لوحة الموقع", "الموظفون", "الحضور", "المعدات", "الميزانية"),
+    'ca': ("Tauler d'Obra", "Personal", "Assistència", "Equipament", "Pressupost"),
+    'ro': ("Panou Șantier", "Personal", "Prezențe", "Echipamente", "Buget"),
+    'pt': ("Painel de Obra", "Pessoal", "Presenças", "Equipamento", "Orçamento"),
+    'el': ("Πίνακας Εργοταξίου", "Προσωπικό", "Παρουσίες", "Εξοπλισμός", "Προϋπολογισμός"),
+    'pl': ("Panel wykopalisk", "Personel", "Obecności", "Sprzęt", "Budżet"),
+}
+
+
+def cantiere_action_names(lang=None):
+    """I cinque nomi nella lingua di QGIS (inglese se la lingua non c'è)."""
+    if lang is None:
+        try:
+            from qgis.core import QgsSettings
+            lang = str(QgsSettings().value("locale/userLocale", "it") or "it")[:2]
+        except Exception:
+            lang = "it"
+    return CANTIERE_ACTION_NAMES.get(lang, CANTIERE_ACTION_NAMES['en'])
+
 class PyArchInitPlugin(object):
     HOME = os.environ['PYARCHINIT_HOME']
     PARAMS_DICT = {'SERVER': '',
@@ -825,11 +853,12 @@ class PyArchInitPlugin(object):
             icon_attrezzature = '{}{}'.format(filepath, os.path.join(os.sep, 'resources', 'icons', 'iconAttrezzature.png'))
             icon_budget = '{}{}'.format(filepath, os.path.join(os.sep, 'resources', 'icons', 'iconBudget.png'))
 
-            self.actionCantiere = QAction(QIcon(icon_cantiere), "Dashboard Cantiere", self.iface.mainWindow())
-            self.actionPersonale = QAction(QIcon(icon_personale), "Personale", self.iface.mainWindow())
-            self.actionPresenze = QAction(QIcon(icon_presenze), "Presenze", self.iface.mainWindow())
-            self.actionAttrezzature = QAction(QIcon(icon_attrezzature), "Attrezzature", self.iface.mainWindow())
-            self.actionBudget = QAction(QIcon(icon_budget), "Budget", self.iface.mainWindow())
+            _nomi = cantiere_action_names()
+            self.actionCantiere = QAction(QIcon(icon_cantiere), _nomi[0], self.iface.mainWindow())
+            self.actionPersonale = QAction(QIcon(icon_personale), _nomi[1], self.iface.mainWindow())
+            self.actionPresenze = QAction(QIcon(icon_presenze), _nomi[2], self.iface.mainWindow())
+            self.actionAttrezzature = QAction(QIcon(icon_attrezzature), _nomi[3], self.iface.mainWindow())
+            self.actionBudget = QAction(QIcon(icon_budget), _nomi[4], self.iface.mainWindow())
 
             # Connect signals
             self.actionCantiere.triggered.connect(self.runCantiere)
@@ -1206,11 +1235,12 @@ class PyArchInitPlugin(object):
             icon_attrezzature = '{}{}'.format(filepath, os.path.join(os.sep, 'resources', 'icons', 'iconAttrezzature.png'))
             icon_budget = '{}{}'.format(filepath, os.path.join(os.sep, 'resources', 'icons', 'iconBudget.png'))
 
-            self.actionCantiere = QAction(QIcon(icon_cantiere), "Site Dashboard", self.iface.mainWindow())
-            self.actionPersonale = QAction(QIcon(icon_personale), "Personnel", self.iface.mainWindow())
-            self.actionPresenze = QAction(QIcon(icon_presenze), "Attendance", self.iface.mainWindow())
-            self.actionAttrezzature = QAction(QIcon(icon_attrezzature), "Equipment", self.iface.mainWindow())
-            self.actionBudget = QAction(QIcon(icon_budget), "Budget", self.iface.mainWindow())
+            _nomi = cantiere_action_names()
+            self.actionCantiere = QAction(QIcon(icon_cantiere), _nomi[0], self.iface.mainWindow())
+            self.actionPersonale = QAction(QIcon(icon_personale), _nomi[1], self.iface.mainWindow())
+            self.actionPresenze = QAction(QIcon(icon_presenze), _nomi[2], self.iface.mainWindow())
+            self.actionAttrezzature = QAction(QIcon(icon_attrezzature), _nomi[3], self.iface.mainWindow())
+            self.actionBudget = QAction(QIcon(icon_budget), _nomi[4], self.iface.mainWindow())
 
             # Connect signals
             self.actionCantiere.triggered.connect(self.runCantiere)
@@ -1585,11 +1615,12 @@ class PyArchInitPlugin(object):
             icon_attrezzature = '{}{}'.format(filepath, os.path.join(os.sep, 'resources', 'icons', 'iconAttrezzature.png'))
             icon_budget = '{}{}'.format(filepath, os.path.join(os.sep, 'resources', 'icons', 'iconBudget.png'))
 
-            self.actionCantiere = QAction(QIcon(icon_cantiere), "Baustellen-Dashboard", self.iface.mainWindow())
-            self.actionPersonale = QAction(QIcon(icon_personale), "Personal", self.iface.mainWindow())
-            self.actionPresenze = QAction(QIcon(icon_presenze), "Anwesenheit", self.iface.mainWindow())
-            self.actionAttrezzature = QAction(QIcon(icon_attrezzature), "Ausrüstung", self.iface.mainWindow())
-            self.actionBudget = QAction(QIcon(icon_budget), "Budget", self.iface.mainWindow())
+            _nomi = cantiere_action_names()
+            self.actionCantiere = QAction(QIcon(icon_cantiere), _nomi[0], self.iface.mainWindow())
+            self.actionPersonale = QAction(QIcon(icon_personale), _nomi[1], self.iface.mainWindow())
+            self.actionPresenze = QAction(QIcon(icon_presenze), _nomi[2], self.iface.mainWindow())
+            self.actionAttrezzature = QAction(QIcon(icon_attrezzature), _nomi[3], self.iface.mainWindow())
+            self.actionBudget = QAction(QIcon(icon_budget), _nomi[4], self.iface.mainWindow())
 
             # Connect signals
             self.actionCantiere.triggered.connect(self.runCantiere)
@@ -1966,11 +1997,12 @@ class PyArchInitPlugin(object):
             icon_attrezzature = '{}{}'.format(filepath, os.path.join(os.sep, 'resources', 'icons', 'iconAttrezzature.png'))
             icon_budget = '{}{}'.format(filepath, os.path.join(os.sep, 'resources', 'icons', 'iconBudget.png'))
 
-            self.actionCantiere = QAction(QIcon(icon_cantiere), "Site Dashboard", self.iface.mainWindow())
-            self.actionPersonale = QAction(QIcon(icon_personale), "Personnel", self.iface.mainWindow())
-            self.actionPresenze = QAction(QIcon(icon_presenze), "Attendance", self.iface.mainWindow())
-            self.actionAttrezzature = QAction(QIcon(icon_attrezzature), "Equipment", self.iface.mainWindow())
-            self.actionBudget = QAction(QIcon(icon_budget), "Budget", self.iface.mainWindow())
+            _nomi = cantiere_action_names()
+            self.actionCantiere = QAction(QIcon(icon_cantiere), _nomi[0], self.iface.mainWindow())
+            self.actionPersonale = QAction(QIcon(icon_personale), _nomi[1], self.iface.mainWindow())
+            self.actionPresenze = QAction(QIcon(icon_presenze), _nomi[2], self.iface.mainWindow())
+            self.actionAttrezzature = QAction(QIcon(icon_attrezzature), _nomi[3], self.iface.mainWindow())
+            self.actionBudget = QAction(QIcon(icon_budget), _nomi[4], self.iface.mainWindow())
 
             # Connect signals
             self.actionCantiere.triggered.connect(self.runCantiere)

@@ -56,13 +56,13 @@ Las listas desplegables principales de los formularios se rellenan desde el **Te
 
 ### Desde la barra de herramientas
 
-El módulo tiene su propia barra de herramientas, **«pyArchInit - Gestione Cantiere»**, con cinco iconos (separados en tres grupos). En español los iconos llevan los nombres en inglés:
+El módulo tiene su propia barra de herramientas, **«pyArchInit - Gestione Cantiere»**, con cinco iconos (separados en tres grupos). Los iconos llevan los nombres en español:
 
-1. **Site Dashboard** -- abre el panel de resumen
-2. **Personnel** -- abre el formulario del personal
-3. **Attendance** -- abre el formulario de asistencia
-4. **Equipment** -- abre el formulario del equipamiento
-5. **Budget** -- abre el formulario del presupuesto
+1. **Panel de Obra** -- abre el panel de resumen
+2. **Personal** -- abre el formulario del personal
+3. **Asistencia** -- abre el formulario de asistencia
+4. **Equipamiento** -- abre el formulario del equipamiento
+5. **Presupuesto** -- abre el formulario del presupuesto
 
 <!-- IMAGE: Barra de herramientas Gestión de Obra con los 5 iconos -->
 > **Fig. 1**: Los cinco iconos de la barra «pyArchInit - Gestione Cantiere»
@@ -152,7 +152,7 @@ Los equipos **dados de baja** («Fuera de servicio», «Dismessa», «Fuori uso�
 
 ### Historial de mediciones
 
-Al final de la pestaña **Mediciones** una tabla enumera las mediciones **guardadas** para el sitio, con las columnas **Data**, **Tipo**, **Area (mq)**, **Volume (mc)** y **Note** (estos encabezados aparecen en italiano en la interfaz). El cálculo y el guardado se describen en la sección [Mediciones y cálculo DEM](#mediciones-y-cálculo-dem).
+Al final de la pestaña **Mediciones** una tabla enumera las mediciones **guardadas** para el sitio, con las columnas **Fecha**, **Tipo**, **Área (m²)**, **Volumen (m³)** y **Notas**. El cálculo y el guardado se describen en la sección [Mediciones y cálculo DEM](#mediciones-y-cálculo-dem).
 
 ---
 
@@ -173,8 +173,8 @@ El formulario **Personal** (controlador: `Personale.py`) es el registro de las p
 | Datos Personales | **Fecha de Nacimiento** | Calendario |
 | Contrato | **Tipo de Contrato** | Lista del tesauro 14.2 |
 | Contrato | **Fecha Inicio**, **Fecha Fin** | Periodo del contrato |
-| Contrato | **Tarifa Horaria** | Euros por hora |
-| Contrato | **Tarifa Diaria** | Euros por día; aparece en la lista del personal de las exportaciones del Panel |
+| Contrato | **Tarifa Horaria** | Euros por hora; con ella el formulario Asistencia calcula el coste de la jornada |
+| Contrato | **Tarifa Diaria** | Euros por día; el formulario Asistencia la usa (÷ 8 horas) si no hay tarifa horaria; aparece en la lista del personal de las exportaciones del Panel |
 | Contrato | **IBAN** | Dato administrativo |
 | Estado | **Activo** | Casilla: marcada = en servicio. Es solo una información, no filtra los demás formularios |
 | Abajo | **Notas** | Texto libre |
@@ -197,24 +197,29 @@ El formulario **Asistencia** (controlador: `Presenze.py`) es el registro diario.
 | **Sitio** | **Obligatorio** |
 | **Personal** | Lista con las personas del sitio en la forma «id - Nombre Apellido»; en la base de datos se guarda el número `id_personale` |
 | **Fecha** | **Obligatoria**: con la fecha predefinida 01/01/2000 el guardado se bloquea |
-| **Hora Entrada**, **Hora Salida** | Formato hh:mm |
-| **Horas Ordinarias**, **Horas Extra** | Números (punto decimal) |
+| **Hora Entrada**, **Hora Salida** | Formato hh:mm; con las dos rellenadas, el formulario calcula las horas |
+| **Horas Ordinarias**, **Horas Extra** | Calculadas a partir de los horarios: hasta 8 horas ordinarias, el resto son horas extra. Las horas extra se pueden corregir a mano (punto decimal) |
 | **Tipo de Jornada** | Lista del tesauro 14.3 |
 | **Turno** | Texto libre (p. ej. «Mañana», «Tarde») |
 | **Área de Trabajo** | Texto libre |
-| **Coste Diario** | Euros, se escribe a mano |
+| **Coste Diario** | Euros, calculado con la tarifa de la persona (ver abajo) |
 | **Notas** | Texto libre |
 
-Las horas y el coste **no** los calcula el formulario: se escriben a mano.
+Cómo calcula el formulario las horas y el coste:
+
+- Las **horas** se recalculan cuando se **cambia** la Hora Entrada o la Hora Salida y se sale del campo (Intro o Tab). Una salida anterior a la entrada cuenta como turno que cruza la medianoche. El formulario no tiene campo de pausa: cuenta el intervalo entero, así que la pausa se descuenta corrigiendo la hora
+- El **coste** es (horas ordinarias + horas extra × 1,25) × **Tarifa Horaria** de la persona (formulario Personal); si la persona solo tiene **Tarifa Diaria**, la tarifa horaria es la diaria ÷ 8. Se recalcula cuando cambian los horarios, cuando se corrigen las horas extra y cuando se elige la persona
+- Si la persona no tiene ninguna tarifa, el coste se queda como está
+- Recorrer los registros **no** recalcula nada: las horas y el coste guardados, también con versiones anteriores, se mantienen hasta que se cambia un horario, las horas extra o la persona
 
 ### Botones rápidos
 
 | Botón | Efecto |
 |-------|--------|
-| **Registrar Hoy** | Fecha de hoy, **Tipo de Jornada = «Laborable»**, hora de entrada = hora actual, 8 horas ordinarias, 0 horas extra, **Turno = «Mañana»** |
+| **Registrar Hoy** | Fecha de hoy, **Tipo de Jornada = «Laborable»**, hora de entrada = hora actual, 8 horas ordinarias, 0 horas extra, **Turno = «Mañana»**; si la persona ya está elegida, el coste según su tarifa |
 | **Vacaciones** / **Baja Médica** / **Permiso** | Fecha de hoy, el tipo de jornada correspondiente («Vacaciones», «Enfermedad», «Permiso»), horarios vaciados, horas y coste a 0 |
 
-El tipo de jornada se toma del tesauro en el idioma en uso («Laborable» en español, «Working» en inglés, «Arbeitstag» en alemán…); si el tesauro está vacío se usa el mismo valor predefinido. Si se estaba consultando un registro, el botón pasa antes a un **nuevo registro**. Después hay que guardar el registro con **Guardar**.
+El tipo de jornada se toma del tesauro en el idioma en uso («Laborable» en español, «Working» en inglés, «Arbeitstag» en alemán…); si el tesauro está vacío se usa el mismo valor predefinido. Si se estaba consultando un registro, el botón pasa antes a un **nuevo registro** y solo después lo rellena, así que el registro consultado no cambia; los cuatro botones se comportan igual partiendo de un registro nuevo o de uno consultado. Después hay que guardar el registro con **Guardar**.
 
 ### Exportación
 
@@ -257,7 +262,7 @@ El formulario **Equipamiento** (controlador: `Attrezzature.py`) es el inventario
 
 ### Aviso de mantenimiento
 
-Al abrir un registro, si el **Próximo Mantenimiento** es **hoy o ya ha pasado**, el formulario muestra un aviso (en inglés) «Equipment '…' needs maintenance!», salvo para los equipos fuera de servicio. El Panel, en cambio, cuenta las fechas **anteriores a hoy**.
+Al abrir un registro, si el **Próximo Mantenimiento** es **hoy o ya ha pasado**, el formulario muestra el aviso «¡El equipo '…' necesita mantenimiento!», salvo para los equipos fuera de servicio. El Panel, en cambio, cuenta las fechas **anteriores a hoy**.
 
 Atención: un **Próximo Mantenimiento** nunca establecido se queda en el 01/01/2000 y, por lo tanto, resulta vencido. Después de cada intervención, actualizar tanto el último como el próximo mantenimiento.
 
@@ -288,7 +293,7 @@ Varias partidas pueden tener la misma categoría.
 
 ### Pestaña Análisis
 
-Se actualiza al abrirla o con **Actualizar Análisis**; el filtro **Anno** (etiqueta en italiano en la interfaz; vacío = todos los años) restringe las partidas del sitio.
+Se actualiza al abrirla o con **Actualizar Análisis**; el filtro **Año** (vacío = todos los años) restringe las partidas del sitio.
 
 - Cuatro recuadros: **Total Previsto**, **Total Efectivo**, **Desviación** (previsto − efectivo: verde si es positiva, roja si es negativa) y **Uso del Presupuesto** (barra verde hasta el 100 %, roja por encima)
 - Tabla por categoría: previsto, efectivo, desviación, porcentaje y estado **Bajo Presupuesto** / **En Presupuesto** / **Sobre Presupuesto**, con fila de totales
@@ -319,34 +324,34 @@ Las mediciones se hacen en la pestaña **Mediciones** del Panel y comparan **dos
 
 | Control | Uso |
 |---------|-----|
-| **DEM Pre** | Ráster del terreno antes de la excavación |
-| **DEM Post** | Ráster del terreno después de la excavación |
-| **Layer Poligono** | Opcional: polígono del área de intervención, usado como **máscara de recorte** |
+| **DEM previo** | Ráster del terreno antes de la excavación |
+| **DEM posterior** | Ráster del terreno después de la excavación |
+| **Capa de polígonos** | Opcional: polígono del área de intervención, usado como **máscara de recorte** |
 | **Muros / Estructuras** | Opcional: polígonos de muros y estructuras que se **excluyen** del volumen |
 | **Calcular** | Ejecuta el cálculo |
-| **Area (mq)**, **Volume (mc)** | Resultados |
+| **Área (m²)**, **Volumen (m³)** | Resultados |
 | **Guardar** | Guarda el resultado en el historial |
 
-Las etiquetas **DEM Pre**, **DEM Post**, **Layer Poligono**, **Area (mq)** y **Volume (mc)** aparecen en italiano en la interfaz. Las listas enumeran las capas ráster y poligonales del proyecto QGIS y se **recargan con cada clic en Calcular**: una capa añadida después de abrir el panel se encuentra enseguida.
+Las listas enumeran las capas ráster y poligonales del proyecto QGIS y se **recargan con cada clic en Calcular**: una capa añadida después de abrir el panel se encuentra enseguida.
 
 ### Procedimiento
 
 1. Cargar en QGIS los dos DEM (mismo sistema de referencia)
 2. Abrir el **Panel de Obra**, pestaña **Mediciones**
-3. Elegir **DEM Pre** y **DEM Post**: deben ser dos rásteres **distintos** (también como archivos en disco); si no, el cálculo se detiene con un aviso
-4. Opcional: elegir el **Layer Poligono** y/o **Muros / Estructuras**
+3. Elegir **DEM previo** y **DEM posterior**: deben ser dos rásteres **distintos** (también como archivos en disco); si no, el cálculo se detiene con un aviso
+4. Opcional: elegir la **Capa de polígonos** y/o **Muros / Estructuras**
 5. Pulsar **Calcular**
 6. Leer área y volumen; pulsar **Guardar** para conservarlos en el historial
 
 ### Qué calcula
 
 - La diferencia es **DEM pre − DEM post** sobre la cuadrícula del DEM pre: valores **positivos** = terreno retirado (excavación), **negativos** = terreno añadido (relleno)
-- **Volume (mc)**: suma de los valores absolutos de la diferencia por el área del píxel, es decir, el movimiento de tierra total (excavación + relleno)
-- **Area (mq)**: superficie de las celdas en las que la diferencia supera **1 cm**
+- **Volumen (m³)**: suma de los valores absolutos de la diferencia por el área del píxel, es decir, el movimiento de tierra total (excavación + relleno)
+- **Área (m²)**: superficie de las celdas en las que la diferencia supera **1 cm**
 
 ### Polígono de recorte
 
-Con un **Layer Poligono** elegido, ambos DEM se recortan sobre el polígono **antes** de la diferencia, sobre la misma cuadrícula de píxeles del DEM pre (así los dos recortes quedan alineados). Los DEM recortados se añaden al proyecto. El resultado del recorte (archivos escritos, o el motivo del fallo: SRC distinto, ninguna intersección, archivo ilegible) aparece en la **barra de mensajes de QGIS**.
+Con una **Capa de polígonos** elegida, ambos DEM se recortan sobre el polígono **antes** de la diferencia, sobre la misma cuadrícula de píxeles del DEM pre (así los dos recortes quedan alineados). Los DEM recortados se añaden al proyecto. El resultado del recorte (archivos escritos, o el motivo del fallo: SRC distinto, ninguna intersección, archivo ilegible) aparece en la **barra de mensajes de QGIS**.
 
 ### Muros y estructuras
 
@@ -390,25 +395,25 @@ y tres resultados calculados sobre el volumen actual: **Coste total** (volumen �
 
 ### Ver 2D
 
-Abre la ventana **«DEM Sections - Quantity Surveying»** (matplotlib; sus textos están en inglés):
+Abre la ventana **«Secciones DEM - Mediciones»** (matplotlib):
 
 | Panel | Descripción |
 |-------|-------------|
-| **DEM difference (pre - post)** | Mapa de calor de la diferencia |
-| **Cut / fill distribution** | Histograma de las profundidades de excavación y de las alturas de relleno |
-| **Longitudinal section (E-W)** | DEM pre y DEM post a lo largo de una fila, con el volumen excavado relleno entre las dos líneas |
-| **Transverse section (N-S)** | Lo mismo a lo largo de una columna |
-| **Row (0 = north)** / **Column (0 = west)** | Desplazan las dos secciones sobre el ráster |
-| **Save PNG** | Guarda la figura completa como imagen |
+| **Diferencia DEM (previo - posterior)** | Mapa de calor de la diferencia |
+| **Distribución desmonte / relleno** | Histograma de las profundidades de excavación y de las alturas de relleno |
+| **Sección longitudinal (E-O)** | DEM pre y DEM post a lo largo de una fila, con el volumen excavado relleno entre las dos líneas |
+| **Sección transversal (N-S)** | Lo mismo a lo largo de una columna |
+| **Fila (0 = norte)** / **Columna (0 = oeste)** | Desplazan las dos secciones sobre el ráster |
+| **Guardar PNG** | Guarda la figura completa como imagen |
 
 Si la ventana no se puede abrir, el botón se limita a encuadrar el mapa en el ráster de diferencia.
 
-<!-- IMAGE: Ventana DEM Sections con mapa de calor, histograma y secciones -->
+<!-- IMAGE: Ventana Secciones DEM con mapa de calor, histograma y secciones -->
 > **Fig. 11**: La ventana de Ver 2D con mapa de calor, histograma y las dos secciones
 
 ### Ver 3D
 
-Abre la **«3D DEM View - Quantity Surveying»** eligiendo el primer motor disponible, en este orden:
+Abre la **«Vista 3D DEM - Mediciones»** eligiendo el primer motor disponible, en este orden:
 
 1. **PyVista** (VTK)
 2. **Plotly** en una vista web (requiere Qt WebEngine)
@@ -419,12 +424,12 @@ El motor usado, o el motivo por el que se ha descartado uno, aparece en la barra
 
 | Control | Descripción |
 |---------|-------------|
-| **Mode** | **Pre + Post**, **Difference only**, **Pre-DEM only** |
-| **Vertical exaggeration** | De 0,1 a 20 (predeterminado 2) |
-| **Save PNG** / **Close** | Guarda la imagen / cierra |
+| **Modo** | **Previo + Posterior**, **Solo diferencia**, **Solo DEM previo** |
+| **Exageración Z** | De 0,1 a 20 (predeterminado 2) |
+| **Guardar PNG** / **Cerrar** | Guarda la imagen / cierra |
 
-<!-- IMAGE: Vista 3D en modo Pre + Post -->
-> **Fig. 12**: La vista 3D de las mediciones en modo Pre + Post
+<!-- IMAGE: Vista 3D en modo Previo + Posterior -->
+> **Fig. 12**: La vista 3D de las mediciones en modo Previo + Posterior
 
 ### Exportar 2DM + 3D
 
@@ -453,9 +458,9 @@ En las estadísticas, **Excavación** suma los volúmenes de las mediciones `dif
 ### Exportación CSV
 
 - Codificación **UTF-8 con BOM** y separador **`;`**, para que Excel lo abra correctamente
-- Secciones: `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- Secciones: `=== METADATOS ===`, `=== PRESUPUESTO ===`, `=== PERSONAL ===`, `=== EQUIPAMIENTO ===`, `=== MEDICIONES ===`, `=== ANÁLISIS DE COSTES ===`, `=== RESUMEN ===`
 - El presupuesto incluye proveedor, factura y fecha; el personal también el teléfono; el equipamiento también la propiedad
-- Los encabezados están en italiano o en inglés (en inglés para todos los demás idiomas, también el español)
+- Los encabezados están en el idioma de QGIS (los 11 idiomas)
 
 <!-- IMAGE: PDF exportado desde el panel -->
 > **Fig. 13**: Ejemplo de PDF exportado desde el Panel de Obra
@@ -563,5 +568,5 @@ No desde el Panel. Las mediciones son filas de la tabla `computo_metrico_table` 
 ---
 
 *Documentación PyArchInit - Gestión de Obra*
-*Versión: 5.29*
+*Versión: 5.30*
 *Última actualización: Diciembre 2026*

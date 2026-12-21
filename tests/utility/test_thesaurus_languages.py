@@ -277,4 +277,6 @@ def test_fauna_sql_runs_twice_on_sqlite(tmp_path):
     pl = con.execute("SELECT COUNT(*) FROM pyarchinit_thesaurus_sigle WHERE lingua='PL'").fetchone()[0]
     con.close()
     assert first == again == len(_fauna_rows())
-    assert pl == 35
+    # dalla 5.30.0 lo script è generato dai dati del plugin: tutte le voci
+    # della fauna, uguali in ogni lingua
+    assert pl == sum(1 for r in _fauna_rows() if r[4] == 'IT')

@@ -67,6 +67,8 @@ class PostgresDbUpdater:
             self.update_computo_metrico_table()
             # Aggiunge voci thesaurus per tabelle gestione cantiere (14.x)
             self.update_site_management_thesaurus()
+            # Vocabolario delle schede nelle 11 lingue (5.30.0)
+            self.update_forms_thesaurus()
             # Aggiunge colonne us_table mancanti (es. other_locations, yE-F)
             self.update_us_table()
             # Aggiunge node_uuid (bridge s3dgraphy, Phase 1) se mancante
@@ -1630,6 +1632,25 @@ class PostgresDbUpdater:
 
         except Exception as e:
             self.log_message(f"Errore aggiungendo voci thesaurus UT: {e}")
+
+    def update_forms_thesaurus(self):
+        """Il vocabolario delle schede nelle 11 lingue (5.30.0), con la regola
+        di SQLite: una lista entra in una lingua solo se quella lingua non ne
+        ha nessuna voce (``forms_thesaurus.missing_entries``)."""
+        try:
+            from sqlalchemy import text
+            from .forms_thesaurus import PRESENT_SQL, missing_entries, present_lists
+            with self.db_manager.engine.connect() as conn:
+                rows = conn.execute(text(PRESENT_SQL)).fetchall()
+            missing = missing_entries(present_lists(rows))
+            if not missing:
+                return
+            inserted = self._seed_thesaurus(missing)
+            if inserted:
+                self.log_message(f"Voci thesaurus delle schede inserite ({inserted} voci)")
+                self.updates_made.append(f"thesaurus schede ({inserted} voci)")
+        except Exception as e:
+            self.log_message(f"Errore aggiungendo il thesaurus delle schede: {e}")
 
     def update_site_management_thesaurus(self):
         """Voci del thesaurus della gestione cantiere (14.1-14.7), 11 lingue.

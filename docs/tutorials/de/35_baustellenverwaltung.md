@@ -152,7 +152,7 @@ Beim Vergleich wird Groß- und Kleinschreibung nicht unterschieden. „Genehmigu
 
 ### Verlauf der Mengenermittlungen
 
-Unten im Reiter **Mengenermittlung** listet eine Tabelle die **gespeicherten** Mengenermittlungen der Fundstelle auf, mit den Spalten **Data**, **Tipo**, **Area (mq)**, **Volume (mc)** und **Note** (die Spaltenköpfe erscheinen auf Italienisch). Berechnung und Speicherung sind im Abschnitt [Mengenermittlung und DEM-Berechnung](#mengenermittlung-und-dem-berechnung) beschrieben.
+Unten im Reiter **Mengenermittlung** listet eine Tabelle die **gespeicherten** Mengenermittlungen der Fundstelle auf, mit den Spalten **Datum**, **Typ**, **Fläche (m²)**, **Volumen (m³)** und **Notizen**. Berechnung und Speicherung sind im Abschnitt [Mengenermittlung und DEM-Berechnung](#mengenermittlung-und-dem-berechnung) beschrieben.
 
 ---
 
@@ -173,8 +173,8 @@ Das Formular **Personal** (Controller: `Personale.py`) ist das Verzeichnis der P
 | Persönliche Daten | **Geburtsdatum** | Kalender |
 | Vertrag | **Vertragstyp** | Auswahlliste aus Thesaurus 14.2 |
 | Vertrag | **Startdatum**, **Enddatum** | Vertragszeitraum |
-| Vertrag | **Stundensatz** | Euro pro Stunde |
-| Vertrag | **Tagessatz** | Euro pro Tag; erscheint in der Personalliste der Dashboard-Exporte |
+| Vertrag | **Stundensatz** | Euro pro Stunde; damit berechnet das Anwesenheitsformular die Tageskosten |
+| Vertrag | **Tagessatz** | Euro pro Tag; das Anwesenheitsformular verwendet ihn (÷ 8 Stunden), wenn kein Stundensatz vorhanden ist; erscheint in der Personalliste der Dashboard-Exporte |
 | Status | **Aktiv** | Kontrollkästchen: angehakt = im Dienst. Nur eine Information, filtert die anderen Formulare nicht |
 | Unten | **Notizen** | Freitext |
 
@@ -196,24 +196,29 @@ Das Formular **Anwesenheit** (Controller: `Presenze.py`) ist das tägliche Regis
 | **Fundstelle** | **Pflichtfeld** |
 | **Personal** | Auswahlliste mit den Personen der Fundstelle in der Form „id - Vorname Nachname“; in der Datenbank wird die Nummer `id_personale` gespeichert |
 | **Datum** | **Pflichtfeld**: Mit dem Standarddatum 01/01/2000 wird das Speichern blockiert |
-| **Arbeitsbeginn**, **Arbeitsende** | Format hh:mm |
-| **Regelarbeitszeit**, **Überstunden** | Zahlen (Dezimalpunkt) |
+| **Arbeitsbeginn**, **Arbeitsende** | Format hh:mm; sind beide ausgefüllt, berechnet das Formular die Stunden |
+| **Regelarbeitszeit**, **Überstunden** | Aus den Uhrzeiten berechnet: bis zu 8 Regelstunden, der Rest sind Überstunden. Die Überstunden können von Hand korrigiert werden (Dezimalpunkt) |
 | **Tagestyp** | Auswahlliste aus Thesaurus 14.3 |
 | **Schicht** | Freitext (z. B. „Morgen“, „Nachmittag“) |
 | **Arbeitsbereich** | Freitext |
-| **Tageskosten** | Euro, von Hand einzutragen |
+| **Tageskosten** | Euro, aus dem Satz der Person berechnet (siehe unten) |
 | **Notizen** | Freitext |
 
-Stunden und Kosten werden vom Formular **nicht** berechnet: Sie werden von Hand eingetragen.
+So berechnet das Formular Stunden und Kosten:
+
+- Die **Stunden** werden neu berechnet, wenn man Arbeitsbeginn oder Arbeitsende **ändert** und das Feld verlässt (Eingabe oder Tab). Ein Arbeitsende vor dem Arbeitsbeginn gilt als Schicht über Mitternacht. Das Formular hat kein Pausenfeld: Es zählt der gesamte Zeitraum, eine Pause wird also durch Korrigieren der Uhrzeit abgezogen
+- Die **Kosten** sind (Regelstunden + Überstunden × 1,25) × **Stundensatz** der Person (Personalformular); hat die Person nur einen **Tagessatz**, ist der Stundensatz der Tagessatz ÷ 8. Sie werden neu berechnet, wenn sich die Uhrzeiten ändern, wenn die Überstunden korrigiert werden und wenn die Person gewählt wird
+- Hat die Person gar keinen Satz, bleiben die Kosten unverändert
+- Das Blättern durch die Datensätze berechnet **nichts** neu: Gespeicherte Stunden und Kosten, auch aus früheren Versionen, bleiben, bis man eine Uhrzeit, die Überstunden oder die Person ändert
 
 ### Schnellschaltflächen
 
 | Schaltfläche | Wirkung |
 |--------------|---------|
-| **Heute Erfassen** | Heutiges Datum, **Tagestyp = „Arbeitstag“**, Arbeitsbeginn = aktuelle Uhrzeit, 8 Regelstunden, 0 Überstunden, **Schicht = „Morgen“** |
+| **Heute Erfassen** | Heutiges Datum, **Tagestyp = „Arbeitstag“**, Arbeitsbeginn = aktuelle Uhrzeit, 8 Regelstunden, 0 Überstunden, **Schicht = „Morgen“**; ist die Person schon gewählt, die Kosten aus ihrem Satz |
 | **Urlaub** / **Krankheit** / **Freistellung** | Heutiges Datum, der entsprechende Tagestyp („Urlaub“, „Krankheit“, „Genehmigung“), Uhrzeiten geleert, Stunden und Kosten auf 0 |
 
-Der Tagestyp wird aus dem Thesaurus in der verwendeten Sprache übernommen („Lavorativa“, „Working“… auf Italienisch, Englisch…); ist der Thesaurus leer, wird derselbe Standardwert verwendet. Wurde gerade ein Datensatz angesehen, wechselt die Schaltfläche zuerst zu einem **neuen Datensatz**. Der Datensatz muss anschließend mit **Speichern** gesichert werden.
+Der Tagestyp wird aus dem Thesaurus in der verwendeten Sprache übernommen („Lavorativa“, „Working“… auf Italienisch, Englisch…); ist der Thesaurus leer, wird derselbe Standardwert verwendet. Wurde gerade ein Datensatz angesehen, wechselt die Schaltfläche zuerst zu einem **neuen Datensatz** und füllt erst dann aus, der angesehene Datensatz bleibt also unverändert; die vier Schaltflächen verhalten sich gleich, ob man von einem neuen oder von einem angesehenen Datensatz ausgeht. Der Datensatz muss anschließend mit **Speichern** gesichert werden.
 
 ### Export
 
@@ -287,7 +292,7 @@ Mehrere Positionen können dieselbe Kategorie haben.
 
 ### Reiter Analytik
 
-Er aktualisiert sich beim Öffnen oder mit **Analytik Aktualisieren**; der Filter **Anno** (Beschriftung auf Italienisch; leer = alle Jahre) schränkt die Positionen der Fundstelle ein.
+Er aktualisiert sich beim Öffnen oder mit **Analytik Aktualisieren**; der Filter **Jahr** (leer = alle Jahre) schränkt die Positionen der Fundstelle ein.
 
 - Vier Kacheln: **Gesamt Geplant**, **Gesamt Tatsächlich**, **Abweichung** (geplant − tatsächlich: grün, wenn positiv, rot, wenn negativ) und **Budgetauslastung** (grüner Balken bis 100 %, darüber rot)
 - Tabelle nach Kategorie: geplant, tatsächlich, Abweichung, Prozentsatz und Status **Unter Budget** / **Im Budget** / **Über Budget**, mit einer Summenzeile
@@ -318,34 +323,34 @@ Die Mengenermittlung erfolgt im Reiter **Mengenermittlung** des Dashboards und v
 
 | Steuerelement | Verwendung |
 |---------------|------------|
-| **DEM Pre** | Geländeraster vor der Grabung |
-| **DEM Post** | Geländeraster nach der Grabung |
-| **Layer Poligono** | Optional: Polygon des Eingriffsbereichs, als **Zuschnittmaske** verwendet |
+| **DGM vorher** | Geländeraster vor der Grabung |
+| **DGM nachher** | Geländeraster nach der Grabung |
+| **Polygonlayer** | Optional: Polygon des Eingriffsbereichs, als **Zuschnittmaske** verwendet |
 | **Mauern / Strukturen** | Optional: Polygone von Mauern und Strukturen, die vom Volumen **ausgeschlossen** werden |
 | **Berechnen** | Führt die Berechnung aus |
-| **Area (mq)**, **Volume (mc)** | Ergebnisse |
+| **Fläche (m²)**, **Volumen (m³)** | Ergebnisse |
 | **Speichern** | Speichert das Ergebnis im Verlauf |
 
-Die Beschriftungen **DEM Pre**, **DEM Post**, **Layer Poligono**, **Area (mq)** und **Volume (mc)** erscheinen auf Italienisch. Die Auswahllisten zeigen die Raster- und Polygonlayer des QGIS-Projekts und werden **bei jedem Klick auf Berechnen neu geladen**: Ein Layer, der nach dem Öffnen des Dashboards hinzugefügt wurde, ist sofort verfügbar.
+Die Auswahllisten zeigen die Raster- und Polygonlayer des QGIS-Projekts und werden **bei jedem Klick auf Berechnen neu geladen**: Ein Layer, der nach dem Öffnen des Dashboards hinzugefügt wurde, ist sofort verfügbar.
 
 ### Vorgehensweise
 
 1. Die beiden DEMs in QGIS laden (gleiches Koordinatenbezugssystem)
 2. Das **Baustellen-Dashboard** öffnen, Reiter **Mengenermittlung**
-3. **DEM Pre** und **DEM Post** wählen: Es müssen zwei **verschiedene** Raster sein (auch als Dateien auf der Festplatte), sonst bricht die Berechnung mit einer Warnung ab
-4. Optional: **Layer Poligono** und/oder **Mauern / Strukturen** wählen
+3. **DGM vorher** und **DGM nachher** wählen: Es müssen zwei **verschiedene** Raster sein (auch als Dateien auf der Festplatte), sonst bricht die Berechnung mit einer Warnung ab
+4. Optional: **Polygonlayer** und/oder **Mauern / Strukturen** wählen
 5. **Berechnen** drücken
 6. Fläche und Volumen ablesen; **Speichern** drücken, um sie im Verlauf zu behalten
 
 ### Was berechnet wird
 
 - Die Differenz ist **DEM pre − DEM post** auf dem Raster des DEM pre: **positive** Werte = abgetragener Boden (Abtrag), **negative** = aufgetragener Boden (Auftrag)
-- **Volume (mc)**: Summe der Absolutwerte der Differenz mal Pixelfläche, also die gesamte Erdbewegung (Abtrag + Auftrag)
-- **Area (mq)**: Fläche der Zellen, in denen die Differenz **1 cm** überschreitet
+- **Volumen (m³)**: Summe der Absolutwerte der Differenz mal Pixelfläche, also die gesamte Erdbewegung (Abtrag + Auftrag)
+- **Fläche (m²)**: Fläche der Zellen, in denen die Differenz **1 cm** überschreitet
 
 ### Zuschnittpolygon
 
-Ist ein **Layer Poligono** gewählt, werden beide DEMs **vor** der Differenzbildung auf das Polygon zugeschnitten, auf demselben Pixelraster wie das DEM pre (so bleiben die beiden Zuschnitte deckungsgleich). Die zugeschnittenen DEMs werden dem Projekt hinzugefügt. Das Ergebnis des Zuschnitts (geschriebene Dateien oder der Grund des Fehlschlags: anderes KBS, keine Überschneidung, unlesbare Datei) erscheint in der **QGIS-Meldungsleiste**.
+Ist ein **Polygonlayer** gewählt, werden beide DEMs **vor** der Differenzbildung auf das Polygon zugeschnitten, auf demselben Pixelraster wie das DEM pre (so bleiben die beiden Zuschnitte deckungsgleich). Die zugeschnittenen DEMs werden dem Projekt hinzugefügt. Das Ergebnis des Zuschnitts (geschriebene Dateien oder der Grund des Fehlschlags: anderes KBS, keine Überschneidung, unlesbare Datei) erscheint in der **QGIS-Meldungsleiste**.
 
 ### Mauern und Strukturen
 
@@ -389,16 +394,16 @@ und drei Ergebnisse, berechnet auf dem aktuellen Volumen: **Gesamtkosten** (Volu
 
 ### 2D anzeigen
 
-Öffnet das Fenster **„DEM Sections - Quantity Surveying“** (matplotlib; die Texte dieses Fensters erscheinen auf Englisch):
+Öffnet das Fenster **„DGM-Schnitte - Mengenermittlung“** (matplotlib):
 
 | Bereich | Beschreibung |
 |---------|--------------|
-| **DEM difference (pre - post)** | Heatmap der Differenz |
-| **Cut / fill distribution** | Histogramm der Abtragstiefen und Auftragshöhen |
-| **Longitudinal section (E-W)** | DEM pre und DEM post entlang einer Zeile, mit dem ausgehobenen Volumen zwischen den beiden Linien gefüllt |
-| **Transverse section (N-S)** | Dasselbe entlang einer Spalte |
-| **Row (0 = north)** / **Column (0 = west)** | Verschieben die beiden Schnitte über das Raster |
-| **Save PNG** | Speichert die gesamte Abbildung als Bild |
+| **DGM-Differenz (vorher - nachher)** | Heatmap der Differenz |
+| **Verteilung Abtrag / Auftrag** | Histogramm der Abtragstiefen und Auftragshöhen |
+| **Längsschnitt (O-W)** | DEM pre und DEM post entlang einer Zeile, mit dem ausgehobenen Volumen zwischen den beiden Linien gefüllt |
+| **Querschnitt (N-S)** | Dasselbe entlang einer Spalte |
+| **Zeile (0 = Nord)** / **Spalte (0 = West)** | Verschieben die beiden Schnitte über das Raster |
+| **PNG speichern** | Speichert die gesamte Abbildung als Bild |
 
 Kann das Fenster nicht geöffnet werden, zoomt die Schaltfläche nur die Karte auf das Differenzraster.
 
@@ -407,23 +412,23 @@ Kann das Fenster nicht geöffnet werden, zoomt die Schaltfläche nur die Karte a
 
 ### 3D anzeigen
 
-Öffnet die **„3D DEM View - Quantity Surveying“** und wählt die erste verfügbare Engine in dieser Reihenfolge:
+Öffnet die **„3D-DGM-Ansicht - Mengenermittlung“** und wählt die erste verfügbare Engine in dieser Reihenfolge:
 
 1. **PyVista** (VTK)
 2. **Plotly** in einer Webansicht (erfordert Qt WebEngine)
 3. **QGIS-3D-Ansicht** (`Qgs3DMapCanvas`), mit dem DEM pre als Gelände und der darübergelegten Differenz
 4. **matplotlib**, das immer funktioniert (an den Rändern des Zuschnitts können Spitzen auftreten)
 
-Die verwendete Engine oder der Grund, warum eine übersprungen wurde, erscheint in der QGIS-Meldungsleiste. In den Fenstern PyVista, Plotly und matplotlib gibt es (Beschriftungen auf Englisch):
+Die verwendete Engine oder der Grund, warum eine übersprungen wurde, erscheint in der QGIS-Meldungsleiste. In den Fenstern PyVista, Plotly und matplotlib gibt es:
 
 | Steuerelement | Beschreibung |
 |---------------|--------------|
-| **Mode** | **Pre + Post**, **Difference only**, **Pre-DEM only** |
-| **Vertical exaggeration** | Von 0,1 bis 20 (Standard 2) |
-| **Save PNG** / **Close** | Speichert das Bild / schließt |
+| **Modus** | **Vorher + Nachher**, **Nur Differenz**, **Nur DGM vorher** |
+| **Überhöhung Z** | Von 0,1 bis 20 (Standard 2) |
+| **PNG speichern** / **Schließen** | Speichert das Bild / schließt |
 
 <!-- IMAGE: 3D-Ansicht im Modus Pre + Post -->
-> **Abb. 12**: Die 3D-Ansicht der Mengenermittlung im Modus Pre + Post
+> **Abb. 12**: Die 3D-Ansicht der Mengenermittlung im Modus Vorher + Nachher
 
 ### 2DM-Export + 3D
 
@@ -452,9 +457,9 @@ In den Statistiken summiert **Abtrag** die Volumen der Mengenermittlungen vom Ty
 ### CSV-Export
 
 - Kodierung **UTF-8 mit BOM** und Trennzeichen **`;`**, damit Excel die Datei korrekt öffnet
-- Abschnitte (auf Englisch): `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- Abschnitte: `=== METADATEN ===`, `=== BUDGET ===`, `=== PERSONAL ===`, `=== AUSRÜSTUNG ===`, `=== MENGENERMITTLUNG ===`, `=== KOSTENANALYSE ===`, `=== ZUSAMMENFASSUNG ===`
 - Das Budget enthält Lieferant, Rechnung und Datum; das Personal auch das Telefon; die Ausrüstung auch das Eigentum
-- Die Spaltenköpfe sind auf Italienisch oder Englisch (Englisch für alle anderen Sprachen, also auch für Deutsch)
+- Die Spaltenköpfe sind in der QGIS-Sprache (alle 11 Sprachen)
 
 <!-- IMAGE: Aus dem Dashboard exportiertes PDF -->
 > **Abb. 13**: Beispiel eines aus dem Baustellen-Dashboard exportierten PDF
@@ -562,5 +567,5 @@ Nicht über das Dashboard. Die Mengenermittlungen sind Zeilen der Tabelle `compu
 ---
 
 *PyArchInit-Dokumentation - Baustellenverwaltung*
-*Version: 5.29*
+*Version: 5.30*
 *Letzte Aktualisierung: Dezember 2026*

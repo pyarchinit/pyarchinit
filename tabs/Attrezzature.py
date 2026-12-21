@@ -42,6 +42,81 @@ MAIN_DIALOG_CLASS, _ = loadUiType(
     os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Attrezzature.ui'))
 
 
+# Barra DBMS (navigazione, nuovo, salva, cerca…): i testi del .ui sono in
+# inglese e questa scheda non passa dal .ts, quindi si traducono qui.
+# Stesso dizionario nelle quattro schede del cantiere (lo controlla un test).
+_DBMS_TOOLBAR_I18N = {
+    'it': {'toolbar': 'Barra DBMS', 'first': 'Primo record', 'prev': 'Record precedente',
+           'next': 'Record successivo', 'last': 'Ultimo record', 'new': 'Nuovo record',
+           'save': 'Salva', 'delete': 'Elimina record', 'new_search': 'Nuova ricerca',
+           'search_go': 'Cerca', 'sort': 'Ordina per', 'show_all': 'Mostra tutti i record',
+           'connect': 'Connetti', 'dbinfo': 'Info DB', 'status': 'Stato',
+           'rec_n': 'record n.', 'rec_tot': 'record tot.'},
+    'en': {'toolbar': 'DBMS Toolbar', 'first': 'First record', 'prev': 'Previous record',
+           'next': 'Next record', 'last': 'Last record', 'new': 'New record',
+           'save': 'Save', 'delete': 'Delete record', 'new_search': 'New search',
+           'search_go': 'Search', 'sort': 'Order by', 'show_all': 'View all records',
+           'connect': 'Connect', 'dbinfo': 'DB Info', 'status': 'Status',
+           'rec_n': 'record no.', 'rec_tot': 'total records'},
+    'de': {'toolbar': 'DBMS-Leiste', 'first': 'Erster Datensatz', 'prev': 'Vorheriger Datensatz',
+           'next': 'Nächster Datensatz', 'last': 'Letzter Datensatz', 'new': 'Neuer Datensatz',
+           'save': 'Speichern', 'delete': 'Datensatz löschen', 'new_search': 'Neue Suche',
+           'search_go': 'Suchen', 'sort': 'Sortieren nach', 'show_all': 'Alle Datensätze anzeigen',
+           'connect': 'Verbinden', 'dbinfo': 'DB-Info', 'status': 'Status',
+           'rec_n': 'Datensatz Nr.', 'rec_tot': 'Datensätze gesamt'},
+    'es': {'toolbar': 'Barra DBMS', 'first': 'Primer registro', 'prev': 'Registro anterior',
+           'next': 'Registro siguiente', 'last': 'Último registro', 'new': 'Nuevo registro',
+           'save': 'Guardar', 'delete': 'Eliminar registro', 'new_search': 'Nueva búsqueda',
+           'search_go': 'Buscar', 'sort': 'Ordenar por', 'show_all': 'Ver todos los registros',
+           'connect': 'Conectar', 'dbinfo': 'Info BD', 'status': 'Estado',
+           'rec_n': 'registro n.', 'rec_tot': 'registros totales'},
+    'fr': {'toolbar': 'Barre DBMS', 'first': 'Premier enregistrement',
+           'prev': 'Enregistrement précédent', 'next': 'Enregistrement suivant',
+           'last': 'Dernier enregistrement', 'new': 'Nouvel enregistrement',
+           'save': 'Enregistrer', 'delete': "Supprimer l'enregistrement",
+           'new_search': 'Nouvelle recherche', 'search_go': 'Rechercher', 'sort': 'Trier par',
+           'show_all': 'Voir tous les enregistrements', 'connect': 'Connecter',
+           'dbinfo': 'Info BD', 'status': 'État',
+           'rec_n': 'enregistrement n.', 'rec_tot': 'enregistrements au total'},
+    'ar': {'toolbar': 'شريط قاعدة البيانات', 'first': 'السجل الأول', 'prev': 'السجل السابق',
+           'next': 'السجل التالي', 'last': 'السجل الأخير', 'new': 'سجل جديد',
+           'save': 'حفظ', 'delete': 'حذف السجل', 'new_search': 'بحث جديد',
+           'search_go': 'بحث', 'sort': 'ترتيب حسب', 'show_all': 'عرض جميع السجلات',
+           'connect': 'اتصال', 'dbinfo': 'معلومات قاعدة البيانات', 'status': 'الحالة',
+           'rec_n': 'السجل رقم', 'rec_tot': 'إجمالي السجلات'},
+    'ca': {'toolbar': 'Barra DBMS', 'first': 'Primer registre', 'prev': 'Registre anterior',
+           'next': 'Registre següent', 'last': 'Últim registre', 'new': 'Nou registre',
+           'save': 'Desar', 'delete': 'Eliminar registre', 'new_search': 'Nova cerca',
+           'search_go': 'Cercar', 'sort': 'Ordenar per', 'show_all': 'Mostra tots els registres',
+           'connect': 'Connectar', 'dbinfo': 'Info BD', 'status': 'Estat',
+           'rec_n': 'registre núm.', 'rec_tot': 'registres totals'},
+    'ro': {'toolbar': 'Bara DBMS', 'first': 'Prima înregistrare', 'prev': 'Înregistrarea anterioară',
+           'next': 'Înregistrarea următoare', 'last': 'Ultima înregistrare',
+           'new': 'Înregistrare nouă', 'save': 'Salvează', 'delete': 'Șterge înregistrarea',
+           'new_search': 'Căutare nouă', 'search_go': 'Caută', 'sort': 'Ordonează după',
+           'show_all': 'Toate înregistrările', 'connect': 'Conectare', 'dbinfo': 'Info BD',
+           'status': 'Stare', 'rec_n': 'înregistrarea nr.', 'rec_tot': 'total înregistrări'},
+    'pt': {'toolbar': 'Barra DBMS', 'first': 'Primeiro registo', 'prev': 'Registo anterior',
+           'next': 'Registo seguinte', 'last': 'Último registo', 'new': 'Novo registo',
+           'save': 'Guardar', 'delete': 'Eliminar registo', 'new_search': 'Nova pesquisa',
+           'search_go': 'Pesquisar', 'sort': 'Ordenar por', 'show_all': 'Ver todos os registos',
+           'connect': 'Ligar', 'dbinfo': 'Info BD', 'status': 'Estado',
+           'rec_n': 'registo n.º', 'rec_tot': 'total de registos'},
+    'el': {'toolbar': 'Γραμμή DBMS', 'first': 'Πρώτη εγγραφή', 'prev': 'Προηγούμενη εγγραφή',
+           'next': 'Επόμενη εγγραφή', 'last': 'Τελευταία εγγραφή', 'new': 'Νέα εγγραφή',
+           'save': 'Αποθήκευση', 'delete': 'Διαγραφή εγγραφής', 'new_search': 'Νέα αναζήτηση',
+           'search_go': 'Αναζήτηση', 'sort': 'Ταξινόμηση κατά', 'show_all': 'Όλες οι εγγραφές',
+           'connect': 'Σύνδεση', 'dbinfo': 'Πληροφορίες ΒΔ', 'status': 'Κατάσταση',
+           'rec_n': 'εγγραφή αρ.', 'rec_tot': 'σύνολο εγγραφών'},
+    'pl': {'toolbar': 'Pasek DBMS', 'first': 'Pierwszy rekord', 'prev': 'Poprzedni rekord',
+           'next': 'Następny rekord', 'last': 'Ostatni rekord', 'new': 'Nowy rekord',
+           'save': 'Zapisz', 'delete': 'Usuń rekord', 'new_search': 'Nowe wyszukiwanie',
+           'search_go': 'Szukaj', 'sort': 'Sortuj według', 'show_all': 'Pokaż wszystkie rekordy',
+           'connect': 'Połącz', 'dbinfo': 'Informacje o BD', 'status': 'Stan',
+           'rec_n': 'rekord nr', 'rec_tot': 'rekordów razem'},
+}
+
+
 class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
     L = QgsSettings().value("locale/userLocale", "it", type=str)[:2]
     if L == 'it':
@@ -532,8 +607,28 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
         self.set_sito()
         self.msg_sito()
 
+    def _retranslate_dbms_toolbar(self):
+        """Etichette e suggerimenti della barra DBMS nella lingua di QGIS."""
+        t = _DBMS_TOOLBAR_I18N.get(self.L, _DBMS_TOOLBAR_I18N['en'])
+        for name, key in (('pushButton_first_rec', 'first'), ('pushButton_prev_rec', 'prev'),
+                          ('pushButton_next_rec', 'next'), ('pushButton_last_rec', 'last'),
+                          ('pushButton_new_rec', 'new'), ('pushButton_save', 'save'),
+                          ('pushButton_delete', 'delete'), ('pushButton_new_search', 'new_search'),
+                          ('pushButton_search_go', 'search_go'), ('pushButton_sort', 'sort'),
+                          ('pushButton_show_all', 'show_all'), ('pushButton_connect', 'connect')):
+            w = getattr(self, name, None)
+            if w is not None:
+                w.setToolTip(t[key])
+        for name, key in (('label_dbms_toolbar', 'toolbar'), ('label_dbinfo', 'dbinfo'),
+                          ('label_lbl_status', 'status'), ('label_lbl_rec_n', 'rec_n'),
+                          ('label_lbl_rec_tot', 'rec_tot')):
+            w = getattr(self, name, None)
+            if w is not None:
+                w.setText(t[key])
+
     def retranslate_ui(self):
         """Translate UI labels based on current locale."""
+        self._retranslate_dbms_toolbar()
         lang = self.L
         translations = {
             'it': {
@@ -890,6 +985,32 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
         except Exception as e:
             QMessageBox.warning(self, "Error", "Error: %s" % str(e), QMessageBox.StandardButton.Ok)
 
+    # Avviso di «Prossima Manutenzione» scaduta: (titolo, testo % (nome, data))
+    MAINTENANCE_ALERT = {
+        'it': ("Attenzione - Manutenzione",
+               "L'attrezzatura '%s' necessita di manutenzione!\nData prevista: %s"),
+        'en': ("Warning - Maintenance",
+               "Equipment '%s' needs maintenance!\nScheduled date: %s"),
+        'de': ("Achtung - Wartung",
+               "Ausrüstung '%s' benötigt Wartung!\nGeplantes Datum: %s"),
+        'es': ("Atención - Mantenimiento",
+               "¡El equipo '%s' necesita mantenimiento!\nFecha prevista: %s"),
+        'fr': ("Attention - Maintenance",
+               "L'équipement '%s' nécessite une maintenance !\nDate prévue : %s"),
+        'ar': ("تنبيه - الصيانة",
+               "المعدّة '%s' تحتاج إلى صيانة!\nالتاريخ المقرر: %s"),
+        'ca': ("Atenció - Manteniment",
+               "L'equipament '%s' necessita manteniment!\nData prevista: %s"),
+        'ro': ("Atenție - Întreținere",
+               "Echipamentul '%s' necesită întreținere!\nData programată: %s"),
+        'pt': ("Atenção - Manutenção",
+               "O equipamento '%s' precisa de manutenção!\nData prevista: %s"),
+        'el': ("Προσοχή - Συντήρηση",
+               "Ο εξοπλισμός '%s' χρειάζεται συντήρηση!\nΠρογραμματισμένη ημερομηνία: %s"),
+        'pl': ("Uwaga - Przegląd",
+               "Sprzęt '%s' wymaga przeglądu!\nPlanowana data: %s"),
+    }
+
     def check_maintenance_alert(self):
         """Check if next maintenance date is past due and show alert."""
         try:
@@ -907,18 +1028,9 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
                 maint_date = datetime.strptime(next_maint, "%Y-%m-%d").date()
                 if maint_date <= date.today():
                     equipment_name = self.comboBox_nome.currentText()
-                    if self.L == 'it':
-                        QMessageBox.warning(self, "Attenzione - Manutenzione",
-                            "L'attrezzatura '%s' necessita di manutenzione!\nData prevista: %s" % (equipment_name, next_maint),
-                            QMessageBox.StandardButton.Ok)
-                    elif self.L == 'de':
-                        QMessageBox.warning(self, "Achtung - Wartung",
-                            "Ausrüstung '%s' benötigt Wartung!\nGeplantes Datum: %s" % (equipment_name, next_maint),
-                            QMessageBox.StandardButton.Ok)
-                    else:
-                        QMessageBox.warning(self, "Warning - Maintenance",
-                            "Equipment '%s' needs maintenance!\nScheduled date: %s" % (equipment_name, next_maint),
-                            QMessageBox.StandardButton.Ok)
+                    title, text = self.MAINTENANCE_ALERT.get(self.L, self.MAINTENANCE_ALERT['en'])
+                    QMessageBox.warning(self, title, text % (equipment_name, next_maint),
+                                        QMessageBox.StandardButton.Ok)
         except (ValueError, TypeError):
             pass
 

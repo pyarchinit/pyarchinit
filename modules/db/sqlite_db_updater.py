@@ -362,6 +362,14 @@ class SQLiteDBUpdater:
                 self.log_message("Thesaurus UT mancante in qualche lingua")
                 return True
 
+            # Liste delle schede mancanti del tutto in una lingua (5.30.0)
+            try:
+                if self._forms_thesaurus_missing():
+                    self.log_message("Thesaurus delle schede mancante in qualche lingua")
+                    return True
+            except Exception:
+                pass
+
             # Check if required tables exist (v5.0.5+)
             site_mgmt_tables = [
                 'inventario_lapidei_table',
@@ -523,6 +531,7 @@ class SQLiteDBUpdater:
             self.update_fauna_thesaurus()
             self.update_ut_thesaurus()
             self.update_site_management_thesaurus()
+            self.update_forms_thesaurus()
             self.fix_thesaurus_nome_tabella()
             self.update_other_tables()
             self.update_struttura_table()
@@ -982,6 +991,28 @@ class SQLiteDBUpdater:
                 pass  # una voce che non entra non ferma le altre
         self.conn.commit()
         return inserted
+
+    def _forms_thesaurus_missing(self):
+        """Le voci delle schede (forms_thesaurus) delle liste che in una
+        lingua mancano del tutto."""
+        try:
+            from .forms_thesaurus import PRESENT_SQL, missing_entries, present_lists
+        except ImportError:
+            from forms_thesaurus import PRESENT_SQL, missing_entries, present_lists
+        self.cursor.execute(PRESENT_SQL)
+        return missing_entries(present_lists(self.cursor.fetchall()))
+
+    def update_forms_thesaurus(self):
+        """Il vocabolario delle schede nelle 11 lingue (5.30.0): una lista si
+        aggiunge in una lingua solo se quella lingua non ne ha nessuna voce,
+        così le liste già scritte da un progetto restano com'erano."""
+        try:
+            inserted = self._seed_thesaurus(self._forms_thesaurus_missing())
+            if inserted:
+                self.log_message(f"Voci thesaurus delle schede inserite ({inserted} voci)")
+                self.updates_made.append(f"thesaurus schede ({inserted} voci)")
+        except Exception as e:
+            self.log_message(f"Errore aggiungendo il thesaurus delle schede: {e}")
 
     def update_ut_thesaurus(self):
         """Voci del thesaurus della scheda UT (12.1-12.7), 11 lingue.

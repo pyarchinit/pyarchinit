@@ -1,0 +1,5574 @@
+[
+[
+"Pottery",
+"FW",
+"Fine ware",
+"Fine ware fabric",
+"11.1"
+],
+[
+"Pottery",
+"MFW",
+"Medium fine ware",
+"Medium fine ware fabric",
+"11.1"
+],
+[
+"Pottery",
+"MCW",
+"Medium coarse ware",
+"Medium coarse ware fabric",
+"11.1"
+],
+[
+"Pottery",
+"CW",
+"Coarse ware",
+"Coarse ware fabric",
+"11.1"
+],
+[
+"Pottery",
+"Y",
+"Yes",
+"Internal decoration present",
+"11.10"
+],
+[
+"Pottery",
+"N",
+"No",
+"No internal decoration",
+"11.10"
+],
+[
+"Pottery",
+"Y",
+"Yes",
+"Wheel made",
+"11.11"
+],
+[
+"Pottery",
+"N",
+"No",
+"Hand made",
+"11.11"
+],
+[
+"Pottery",
+"BWL",
+"Bowl",
+"Bowl shape",
+"11.12"
+],
+[
+"Pottery",
+"LID",
+"Lid",
+"Lid shape",
+"11.12"
+],
+[
+"Pottery",
+"JAR",
+"Jar",
+"Jar shape",
+"11.12"
+],
+[
+"Pottery",
+"SPJ",
+"Spouted jar",
+"Spouted jar shape",
+"11.12"
+],
+[
+"Pottery",
+"CUP",
+"Cup",
+"Cup shape",
+"11.12"
+],
+[
+"Pottery",
+"PLT",
+"Plate",
+"Plate shape",
+"11.12"
+],
+[
+"Pottery",
+"JUG",
+"Jug",
+"Jug shape",
+"11.12"
+],
+[
+"Pottery",
+"AMP",
+"Amphora",
+"Amphora shape",
+"11.12"
+],
+[
+"Pottery",
+"PTH",
+"Pithos",
+"Pithos shape",
+"11.12"
+],
+[
+"Pottery",
+"FLK",
+"Flask",
+"Flask shape",
+"11.12"
+],
+[
+"Pottery",
+"KRT",
+"Krater",
+"Krater shape",
+"11.12"
+],
+[
+"Pottery",
+"PAINTED",
+"Painted",
+"Painted decoration",
+"11.14"
+],
+[
+"Pottery",
+"INCISED",
+"Incised",
+"Incised decoration",
+"11.14"
+],
+[
+"Pottery",
+"IMPRESSED",
+"Impressed",
+"Impressed decoration",
+"11.14"
+],
+[
+"Pottery",
+"STAMPED",
+"Stamped",
+"Stamped decoration",
+"11.14"
+],
+[
+"Pottery",
+"APPLIED",
+"Applied",
+"Applied decoration",
+"11.14"
+],
+[
+"Pottery",
+"SLIPPED",
+"Slipped",
+"Slipped/slip decoration",
+"11.14"
+],
+[
+"Pottery",
+"BANDED",
+"Banded",
+"Banded decoration",
+"11.14"
+],
+[
+"Pottery",
+"BURNISHED",
+"Burnished",
+"Burnished decoration",
+"11.14"
+],
+[
+"Pottery",
+"NONE",
+"None",
+"No decoration",
+"11.14"
+],
+[
+"Pottery",
+"BANDS",
+"Bands",
+"Band motif",
+"11.15"
+],
+[
+"Pottery",
+"LINES",
+"Lines",
+"Linear motif",
+"11.15"
+],
+[
+"Pottery",
+"DOTS",
+"Dots",
+"Dotted motif",
+"11.15"
+],
+[
+"Pottery",
+"GEOMETRIC",
+"Geometric",
+"Geometric motif",
+"11.15"
+],
+[
+"Pottery",
+"WAVE",
+"Wave",
+"Wave/wavy motif",
+"11.15"
+],
+[
+"Pottery",
+"CROSS",
+"Cross",
+"Cross/crossed motif",
+"11.15"
+],
+[
+"Pottery",
+"ZIGZAG",
+"Zigzag",
+"Zigzag motif",
+"11.15"
+],
+[
+"Pottery",
+"TRIANGLES",
+"Triangles",
+"Triangular motif",
+"11.15"
+],
+[
+"Pottery",
+"CIRCLES",
+"Circles",
+"Circular motif",
+"11.15"
+],
+[
+"Pottery",
+"FLORAL",
+"Floral",
+"Floral/vegetal motif",
+"11.15"
+],
+[
+"Pottery",
+"ANIMAL",
+"Animal",
+"Animal/zoomorphic motif",
+"11.15"
+],
+[
+"Pottery",
+"HUMAN",
+"Human",
+"Human/anthropomorphic motif",
+"11.15"
+],
+[
+"Pottery",
+"ABSTRACT",
+"Abstract",
+"Abstract motif",
+"11.15"
+],
+[
+"Pottery",
+"RIM",
+"Rim",
+"Decoration on rim",
+"11.16"
+],
+[
+"Pottery",
+"NECK",
+"Neck",
+"Decoration on neck",
+"11.16"
+],
+[
+"Pottery",
+"SHOULDER",
+"Shoulder",
+"Decoration on shoulder",
+"11.16"
+],
+[
+"Pottery",
+"BODY",
+"Body",
+"Decoration on body",
+"11.16"
+],
+[
+"Pottery",
+"HANDLE",
+"Handle",
+"Decoration on handle",
+"11.16"
+],
+[
+"Pottery",
+"BASE",
+"Base",
+"Decoration on base",
+"11.16"
+],
+[
+"Pottery",
+"EXT",
+"External",
+"Decoration on external surface",
+"11.16"
+],
+[
+"Pottery",
+"INT",
+"Internal",
+"Decoration on internal surface",
+"11.16"
+],
+[
+"Pottery",
+"ALL",
+"All over",
+"Decoration all over",
+"11.16"
+],
+[
+"Pottery",
+"<5",
+"<5%",
+"Less than 5% preserved",
+"11.2"
+],
+[
+"Pottery",
+"5-25",
+"5-25%",
+"5 to 25% preserved",
+"11.2"
+],
+[
+"Pottery",
+"25-50",
+"25-50%",
+"25 to 50% preserved",
+"11.2"
+],
+[
+"Pottery",
+">50",
+">50%",
+"More than 50% preserved",
+"11.2"
+],
+[
+"Pottery",
+"CER",
+"Ceramic",
+"Ceramic material",
+"11.3"
+],
+[
+"Pottery",
+"STN",
+"Stone",
+"Stone material",
+"11.3"
+],
+[
+"Pottery",
+"OPN",
+"Open",
+"Open form",
+"11.4"
+],
+[
+"Pottery",
+"CLS",
+"Closed",
+"Closed form",
+"11.4"
+],
+[
+"Pottery",
+"UND",
+"Undeterminable",
+"Undeterminable form",
+"11.4"
+],
+[
+"Pottery",
+"RIM",
+"Rim",
+"Rim fragment",
+"11.5"
+],
+[
+"Pottery",
+"NCK",
+"Neck",
+"Neck fragment",
+"11.5"
+],
+[
+"Pottery",
+"HDL",
+"Handle",
+"Handle fragment",
+"11.5"
+],
+[
+"Pottery",
+"WLL",
+"Wall",
+"Wall fragment",
+"11.5"
+],
+[
+"Pottery",
+"BSE",
+"Base",
+"Base fragment",
+"11.5"
+],
+[
+"Pottery",
+"SPT",
+"Spout",
+"Spout fragment",
+"11.5"
+],
+[
+"Pottery",
+"LIP",
+"Lip",
+"Lip fragment",
+"11.5"
+],
+[
+"Pottery",
+"FTD",
+"Foot",
+"Foot fragment",
+"11.5"
+],
+[
+"Pottery",
+"FN",
+"Fine",
+"Fine ware",
+"11.6"
+],
+[
+"Pottery",
+"MD",
+"Medium",
+"Medium ware",
+"11.6"
+],
+[
+"Pottery",
+"CS",
+"Coarse",
+"Coarse ware",
+"11.6"
+],
+[
+"Pottery",
+"10YR8/2",
+"10YR 8/2 Very pale brown",
+"Munsell color",
+"11.7"
+],
+[
+"Pottery",
+"7.5YR7/4",
+"7.5YR 7/4 Pink",
+"Munsell color",
+"11.7"
+],
+[
+"Pottery",
+"5YR6/6",
+"5YR 6/6 Reddish yellow",
+"Munsell color",
+"11.7"
+],
+[
+"Pottery",
+"2.5YR5/6",
+"2.5YR 5/6 Red",
+"Munsell color",
+"11.7"
+],
+[
+"Pottery",
+"10R5/6",
+"10R 5/6 Red",
+"Munsell color",
+"11.7"
+],
+[
+"Pottery",
+"SLR",
+"Slipped red",
+"Red slip coating",
+"11.8"
+],
+[
+"Pottery",
+"BFF",
+"Buff",
+"Buff surface",
+"11.8"
+],
+[
+"Pottery",
+"BSH",
+"Burnished",
+"Burnished surface",
+"11.8"
+],
+[
+"Pottery",
+"PLH",
+"Polished",
+"Polished surface",
+"11.8"
+],
+[
+"Pottery",
+"SMT",
+"Smoothed",
+"Smoothed surface",
+"11.8"
+],
+[
+"Pottery",
+"WSH",
+"Washed",
+"Washed surface",
+"11.8"
+],
+[
+"Pottery",
+"SLW",
+"Slipped white",
+"White slip coating",
+"11.8"
+],
+[
+"Pottery",
+"SLB",
+"Slipped black",
+"Black slip coating",
+"11.8"
+],
+[
+"Pottery",
+"GLZ",
+"Glazed",
+"Glazed surface",
+"11.8"
+],
+[
+"Pottery",
+"NON",
+"None",
+"No surface treatment",
+"11.8"
+],
+[
+"Pottery",
+"GS",
+"Gray slipped",
+"Gray slipped surface treatment",
+"11.8"
+],
+[
+"Pottery",
+"BS",
+"Black slipped",
+"Black slipped surface treatment",
+"11.8"
+],
+[
+"Pottery",
+"BRS",
+"Brown slipped",
+"Brown slipped surface treatment",
+"11.8"
+],
+[
+"Pottery",
+"WS",
+"White slipped",
+"White slipped surface treatment",
+"11.8"
+],
+[
+"Pottery",
+"RBS",
+"Reddish brown slipped",
+"Reddish brown slipped surface treatment",
+"11.8"
+],
+[
+"Pottery",
+"Y",
+"Yes",
+"External decoration present",
+"11.9"
+],
+[
+"Pottery",
+"N",
+"No",
+"No external decoration",
+"11.9"
+],
+[
+"campioni_table",
+"CAR",
+"Charcoal",
+"Sample type — Charcoal",
+"4.1"
+],
+[
+"campioni_table",
+"TER",
+"Soil",
+"Sample type — Soil",
+"4.1"
+],
+[
+"campioni_table",
+"MAL",
+"Mortar",
+"Sample type — Mortar",
+"4.1"
+],
+[
+"campioni_table",
+"OSS",
+"Animal bone",
+"Sample type — Animal bone",
+"4.1"
+],
+[
+"campioni_table",
+"INT",
+"Plaster",
+"Sample type — Plaster",
+"4.1"
+],
+[
+"campioni_table",
+"SEM",
+"Charred seeds",
+"Sample type — Charred seeds",
+"4.1"
+],
+[
+"campioni_table",
+"CER",
+"Pottery",
+"Sample type — Pottery",
+"4.1"
+],
+[
+"campioni_table",
+"MET",
+"Metal",
+"Sample type — Metal",
+"4.1"
+],
+[
+"campioni_table",
+"SED",
+"Sediment",
+"Sample type — Sediment",
+"4.1"
+],
+[
+"campioni_table",
+"LEG",
+"Wood",
+"Sample type — Wood",
+"4.1"
+],
+[
+"campioni_table",
+"POL",
+"Pollen",
+"Sample type — Pollen",
+"4.1"
+],
+[
+"documentazione_table",
+"PLA",
+"Plan",
+"Documentation type — Plan",
+"9.1"
+],
+[
+"documentazione_table",
+"SEZ",
+"Section",
+"Documentation type — Section",
+"9.1"
+],
+[
+"documentazione_table",
+"PRO",
+"Elevation",
+"Documentation type — Elevation",
+"9.1"
+],
+[
+"documentazione_table",
+"FOT",
+"Photomosaic",
+"Documentation type — Photomosaic",
+"9.1"
+],
+[
+"documentazione_table",
+"DIA",
+"Excavation diary",
+"Documentation type — Excavation diary",
+"9.1"
+],
+[
+"documentazione_table",
+"MOD",
+"3D model",
+"Documentation type — 3D model",
+"9.1"
+],
+[
+"documentazione_table",
+"TAV",
+"Finds plate",
+"Documentation type — Finds plate",
+"9.1"
+],
+[
+"documentazione_table",
+"DOC",
+"Photographic documentation",
+"Documentation type — Photographic documentation",
+"9.1"
+],
+[
+"documentazione_table",
+"RIL",
+"Hand survey",
+"Documentation source — Hand survey",
+"9.2"
+],
+[
+"documentazione_table",
+"FOT",
+"Photogrammetry",
+"Documentation source — Photogrammetry",
+"9.2"
+],
+[
+"documentazione_table",
+"LAS",
+"Laser scanner",
+"Documentation source — Laser scanner",
+"9.2"
+],
+[
+"documentazione_table",
+"DIS",
+"Line drawing",
+"Documentation source — Line drawing",
+"9.2"
+],
+[
+"documentazione_table",
+"COM",
+"Direct recording",
+"Documentation source — Direct recording",
+"9.2"
+],
+[
+"documentazione_table",
+"STA",
+"Total station",
+"Documentation source — Total station",
+"9.2"
+],
+[
+"documentazione_table",
+"GNS",
+"GNSS",
+"Documentation source — GNSS",
+"9.2"
+],
+[
+"fauna_table",
+"DOMESTICO",
+"Domestic context",
+"Domestic/residential context",
+"13.1"
+],
+[
+"fauna_table",
+"RITUALE",
+"Ritual context",
+"Ritual/ceremonial context",
+"13.1"
+],
+[
+"fauna_table",
+"FUNERARIO",
+"Funerary context",
+"Burial/funerary context",
+"13.1"
+],
+[
+"fauna_table",
+"PRODUTTIVO",
+"Industrial context",
+"Industrial/workshop context",
+"13.1"
+],
+[
+"fauna_table",
+"RIFIUTI",
+"Refuse deposit",
+"Waste/refuse deposit",
+"13.1"
+],
+[
+"fauna_table",
+"SI",
+"Articulated",
+"Bones in anatomical articulation",
+"13.10"
+],
+[
+"fauna_table",
+"NO",
+"Disarticulated",
+"Disarticulated bones",
+"13.10"
+],
+[
+"fauna_table",
+"PARZIALE",
+"Partial",
+"Partial anatomical articulation",
+"13.10"
+],
+[
+"fauna_table",
+"BOS_TAURUS",
+"Bos taurus",
+"Domestic cattle",
+"13.11"
+],
+[
+"fauna_table",
+"OVIS_ARIES",
+"Ovis aries",
+"Domestic sheep",
+"13.11"
+],
+[
+"fauna_table",
+"CAPRA_HIRCUS",
+"Capra hircus",
+"Domestic goat",
+"13.11"
+],
+[
+"fauna_table",
+"SUS_DOMESTICUS",
+"Sus domesticus",
+"Domestic pig",
+"13.11"
+],
+[
+"fauna_table",
+"OVIS_CAPRA",
+"Ovis/Capra",
+"Sheep/Goat undetermined",
+"13.11"
+],
+[
+"fauna_table",
+"CERVUS_ELAPHUS",
+"Cervus elaphus",
+"Red deer",
+"13.11"
+],
+[
+"fauna_table",
+"EQUUS_CABALLUS",
+"Equus caballus",
+"Horse",
+"13.11"
+],
+[
+"fauna_table",
+"CANIS_FAMILIARIS",
+"Canis familiaris",
+"Domestic dog",
+"13.11"
+],
+[
+"fauna_table",
+"INDET",
+"Indeterminate",
+"Undetermined species",
+"13.11"
+],
+[
+"fauna_table",
+"CRANIO",
+"Skull",
+"Skull/cranial elements",
+"13.12"
+],
+[
+"fauna_table",
+"MANDIBOLA",
+"Mandible",
+"Mandible/maxilla",
+"13.12"
+],
+[
+"fauna_table",
+"VERTEBRE",
+"Vertebrae",
+"Vertebral elements",
+"13.12"
+],
+[
+"fauna_table",
+"COSTE",
+"Ribs",
+"Ribs",
+"13.12"
+],
+[
+"fauna_table",
+"SCAPOLA",
+"Scapula",
+"Scapula",
+"13.12"
+],
+[
+"fauna_table",
+"OMERO",
+"Humerus",
+"Humerus",
+"13.12"
+],
+[
+"fauna_table",
+"RADIO",
+"Radius",
+"Radius",
+"13.12"
+],
+[
+"fauna_table",
+"ULNA",
+"Ulna",
+"Ulna",
+"13.12"
+],
+[
+"fauna_table",
+"PELVI",
+"Pelvis",
+"Hip bone",
+"13.12"
+],
+[
+"fauna_table",
+"FEMORE",
+"Femur",
+"Femur",
+"13.12"
+],
+[
+"fauna_table",
+"TIBIA",
+"Tibia",
+"Tibia",
+"13.12"
+],
+[
+"fauna_table",
+"METAPODIO",
+"Metapodial",
+"Metacarpus/Metatarsus",
+"13.12"
+],
+[
+"fauna_table",
+"FALANGI",
+"Phalanges",
+"Phalanges",
+"13.12"
+],
+[
+"fauna_table",
+"HUM",
+"Humerus",
+"Upper arm bone",
+"13.13"
+],
+[
+"fauna_table",
+"RAD",
+"Radius",
+"Forearm bone (radius)",
+"13.13"
+],
+[
+"fauna_table",
+"FEM",
+"Femur",
+"Thigh bone",
+"13.13"
+],
+[
+"fauna_table",
+"TIB",
+"Tibia",
+"Tibia",
+"13.13"
+],
+[
+"fauna_table",
+"MTC",
+"Metacarpus",
+"Metacarpal bone",
+"13.13"
+],
+[
+"fauna_table",
+"MTT",
+"Metatarsus",
+"Metatarsal bone",
+"13.13"
+],
+[
+"fauna_table",
+"AST",
+"Astragalus",
+"Ankle bone (talus)",
+"13.13"
+],
+[
+"fauna_table",
+"CAL",
+"Calcaneus",
+"Heel bone",
+"13.13"
+],
+[
+"fauna_table",
+"PHI",
+"Phalanx I",
+"First phalanx",
+"13.13"
+],
+[
+"fauna_table",
+"PHII",
+"Phalanx II",
+"Second phalanx",
+"13.13"
+],
+[
+"fauna_table",
+"PHIII",
+"Phalanx III",
+"Third phalanx",
+"13.13"
+],
+[
+"fauna_table",
+"STF01",
+"Butchery marks",
+"Cut marks and intentional fractures",
+"13.14"
+],
+[
+"fauna_table",
+"STF02",
+"Gnawing marks",
+"Marks of rodent or carnivore activity",
+"13.14"
+],
+[
+"fauna_table",
+"STF03",
+"Trampling marks",
+"Trampling marks",
+"13.14"
+],
+[
+"fauna_table",
+"STF04",
+"Weathering",
+"Atmospheric exposure",
+"13.14"
+],
+[
+"fauna_table",
+"STF05",
+"Abrasion",
+"Mechanical abrasion marks",
+"13.14"
+],
+[
+"fauna_table",
+"STF06",
+"Roots",
+"Root marks",
+"13.14"
+],
+[
+"fauna_table",
+"STF07",
+"Concretions",
+"Calcareous or ferruginous deposits",
+"13.14"
+],
+[
+"fauna_table",
+"STF08",
+"None",
+"No evident taphonomic marks",
+"13.14"
+],
+[
+"fauna_table",
+"CTF01",
+"Cut marks - disarticulation",
+"Cut marks from separating the joints",
+"13.15"
+],
+[
+"fauna_table",
+"CTF02",
+"Cut marks - skinning",
+"Cut marks from removing the skin",
+"13.15"
+],
+[
+"fauna_table",
+"CTF03",
+"Cut marks - filleting",
+"Cut marks from removing the meat",
+"13.15"
+],
+[
+"fauna_table",
+"CTF04",
+"Chop marks",
+"Blow marks from a heavy tool",
+"13.15"
+],
+[
+"fauna_table",
+"CTF05",
+"Impact fractures",
+"Impact fractures for marrow extraction",
+"13.15"
+],
+[
+"fauna_table",
+"CTF06",
+"Gnaw marks - rodents",
+"Rodent gnawing",
+"13.15"
+],
+[
+"fauna_table",
+"CTF07",
+"Gnaw marks - carnivores",
+"Carnivore gnawing",
+"13.15"
+],
+[
+"fauna_table",
+"CTF08",
+"Digestion",
+"Corrosion by digestive acids",
+"13.15"
+],
+[
+"fauna_table",
+"CTF09",
+"Root etching",
+"Corrosion by root acids",
+"13.15"
+],
+[
+"fauna_table",
+"CTF10",
+"Weathering stage 1",
+"Superficial cracking parallel to the fibers",
+"13.15"
+],
+[
+"fauna_table",
+"CTF11",
+"Weathering stage 2-3",
+"Exfoliation and deep cracking",
+"13.15"
+],
+[
+"fauna_table",
+"CTF12",
+"Weathering stage 4-5",
+"Advanced disintegration",
+"13.15"
+],
+[
+"fauna_table",
+"NSR01",
+"Very few (<5)",
+"Fewer than 5 remains",
+"13.16"
+],
+[
+"fauna_table",
+"NSR02",
+"Few (5-20)",
+"From 5 to 20 remains",
+"13.16"
+],
+[
+"fauna_table",
+"NSR03",
+"Moderate (21-50)",
+"From 21 to 50 remains",
+"13.16"
+],
+[
+"fauna_table",
+"NSR04",
+"Numerous (51-100)",
+"From 51 to 100 remains",
+"13.16"
+],
+[
+"fauna_table",
+"NSR05",
+"Very numerous (>100)",
+"More than 100 remains",
+"13.16"
+],
+[
+"fauna_table",
+"MANUALE",
+"Manual collection",
+"Manual recovery during excavation",
+"13.2"
+],
+[
+"fauna_table",
+"SETACCIO",
+"Sieving",
+"Recovery by sieving",
+"13.2"
+],
+[
+"fauna_table",
+"FLOTTAZIONE",
+"Flotation",
+"Recovery by flotation",
+"13.2"
+],
+[
+"fauna_table",
+"NATURALE",
+"Natural accumulation",
+"Accumulation due to natural causes",
+"13.3"
+],
+[
+"fauna_table",
+"ANTROPICO",
+"Anthropic accumulation",
+"Accumulation due to human activity",
+"13.3"
+],
+[
+"fauna_table",
+"MISTO",
+"Mixed accumulation",
+"Accumulation of mixed origin",
+"13.3"
+],
+[
+"fauna_table",
+"PRIMARIA",
+"Primary deposition",
+"In situ deposition",
+"13.4"
+],
+[
+"fauna_table",
+"SECONDARIA",
+"Secondary deposition",
+"Deposition after displacement",
+"13.4"
+],
+[
+"fauna_table",
+"RIMANEGGIATA",
+"Reworked deposition",
+"Disturbed deposition",
+"13.4"
+],
+[
+"fauna_table",
+"INTEGRO",
+"Complete",
+"Complete bone",
+"13.5"
+],
+[
+"fauna_table",
+"FRAMMENTATO",
+"Fragmented",
+"Fragmented bone",
+"13.5"
+],
+[
+"fauna_table",
+"PARZIALE",
+"Partial",
+"Partially preserved bone",
+"13.5"
+],
+[
+"fauna_table",
+"BUONO",
+"Good",
+"Good state of preservation",
+"13.6"
+],
+[
+"fauna_table",
+"MEDIOCRE",
+"Fair",
+"Fair state of preservation",
+"13.6"
+],
+[
+"fauna_table",
+"CATTIVO",
+"Poor",
+"Poor state of preservation",
+"13.6"
+],
+[
+"fauna_table",
+"ALTA",
+"High reliability",
+"High stratigraphic reliability",
+"13.7"
+],
+[
+"fauna_table",
+"MEDIA",
+"Medium reliability",
+"Medium stratigraphic reliability",
+"13.7"
+],
+[
+"fauna_table",
+"BASSA",
+"Low reliability",
+"Low stratigraphic reliability",
+"13.7"
+],
+[
+"fauna_table",
+"ASSENTI",
+"Absent",
+"No traces of burning",
+"13.8"
+],
+[
+"fauna_table",
+"PRESENTI",
+"Present",
+"Traces of burning present",
+"13.8"
+],
+[
+"fauna_table",
+"DIFFUSE",
+"Widespread",
+"Widespread traces of burning",
+"13.8"
+],
+[
+"fauna_table",
+"CARBONIZZAZIONE",
+"Carbonization",
+"Burning with carbonization",
+"13.9"
+],
+[
+"fauna_table",
+"CALCINAZIONE",
+"Calcination",
+"Burning with calcination",
+"13.9"
+],
+[
+"fauna_table",
+"PARZIALE",
+"Partial",
+"Partial burning",
+"13.9"
+],
+[
+"individui_table",
+"IN ",
+"Aligned with the axis",
+"Skull position — Aligned with the axis",
+"8.1"
+],
+[
+"individui_table",
+"RUO",
+"Turned to the right",
+"Skull position — Turned to the right",
+"8.1"
+],
+[
+"individui_table",
+"REC",
+"Tilted forward",
+"Skull position — Tilted forward",
+"8.1"
+],
+[
+"individui_table",
+"NON",
+"Not determinable",
+"Skull position — Not determinable",
+"8.1"
+],
+[
+"individui_table",
+"ASS",
+"Absent",
+"Skull position — Absent",
+"8.1"
+],
+[
+"individui_table",
+"SUP",
+"Supine",
+"Skeleton position — Supine",
+"8.2"
+],
+[
+"individui_table",
+"PRO",
+"Prone",
+"Skeleton position — Prone",
+"8.2"
+],
+[
+"individui_table",
+"DEC",
+"Right lateral decubitus",
+"Skeleton position — Right lateral decubitus",
+"8.2"
+],
+[
+"individui_table",
+"RAN",
+"Crouched",
+"Skeleton position — Crouched",
+"8.2"
+],
+[
+"individui_table",
+"SED",
+"Seated",
+"Skeleton position — Seated",
+"8.2"
+],
+[
+"individui_table",
+"NON",
+"Not determinable",
+"Skeleton position — Not determinable",
+"8.2"
+],
+[
+"individui_table",
+"N-S",
+"N-S",
+"Axis orientation — N-S",
+"8.3"
+],
+[
+"individui_table",
+"S-N",
+"S-N",
+"Axis orientation — S-N",
+"8.3"
+],
+[
+"individui_table",
+"E-W",
+"E-W",
+"Axis orientation — E-W",
+"8.3"
+],
+[
+"individui_table",
+"W-E",
+"W-E",
+"Axis orientation — W-E",
+"8.3"
+],
+[
+"individui_table",
+"NE-",
+"NE-SW",
+"Axis orientation — NE-SW",
+"8.3"
+],
+[
+"individui_table",
+"SW-",
+"SW-NE",
+"Axis orientation — SW-NE",
+"8.3"
+],
+[
+"individui_table",
+"NW-",
+"NW-SE",
+"Axis orientation — NW-SE",
+"8.3"
+],
+[
+"individui_table",
+"SE-",
+"SE-NW",
+"Axis orientation — SE-NW",
+"8.3"
+],
+[
+"individui_table",
+"NON",
+"Not determinable",
+"Axis orientation — Not determinable",
+"8.3"
+],
+[
+"individui_table",
+"DIS",
+"Extended along the sides",
+"Upper limb position — Extended along the sides",
+"8.4"
+],
+[
+"individui_table",
+"FLE",
+"Flexed over the pelvis",
+"Upper limb position — Flexed over the pelvis",
+"8.4"
+],
+[
+"individui_table",
+"INC",
+"Crossed over the pelvis",
+"Upper limb position — Crossed over the pelvis",
+"8.4"
+],
+[
+"individui_table",
+"ASI",
+"Asymmetrical",
+"Upper limb position — Asymmetrical",
+"8.4"
+],
+[
+"individui_table",
+"NON",
+"Not determinable",
+"Upper limb position — Not determinable",
+"8.4"
+],
+[
+"individui_table",
+"DIS",
+"Extended and parallel",
+"Lower limb position — Extended and parallel",
+"8.5"
+],
+[
+"individui_table",
+"FLE",
+"Flexed to the right",
+"Lower limb position — Flexed to the right",
+"8.5"
+],
+[
+"individui_table",
+"IPE",
+"Hyperflexed",
+"Lower limb position — Hyperflexed",
+"8.5"
+],
+[
+"individui_table",
+"NON",
+"Not determinable",
+"Lower limb position — Not determinable",
+"8.5"
+],
+[
+"individui_table",
+"SÌ",
+"Yes",
+"Yes / No — Yes",
+"801.801"
+],
+[
+"individui_table",
+"NO",
+"No",
+"Yes / No — No",
+"801.801"
+],
+[
+"inventario_lapidei_table",
+"ARC",
+"Architectural",
+"Stone object type — Architectural",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"EPI",
+"Epigraphic",
+"Stone object type — Epigraphic",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"SCU",
+"Sculptural",
+"Stone object type — Sculptural",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"STR",
+"Utilitarian",
+"Stone object type — Utilitarian",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"FUN",
+"Funerary",
+"Stone object type — Funerary",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"DEC",
+"Decorative",
+"Stone object type — Decorative",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"NON",
+"Not determinable",
+"Stone object type — Not determinable",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"CAL",
+"Limestone",
+"Stone material — Limestone",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"MAR",
+"White marble",
+"Stone material — White marble",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"TRA",
+"Travertine",
+"Stone material — Travertine",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"TUF",
+"Tuff",
+"Stone material — Tuff",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"PAN",
+"Calcarenite (panchina)",
+"Stone material — Calcarenite (panchina)",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"GRA",
+"Granite",
+"Stone material — Granite",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"BAS",
+"Basalt",
+"Stone material — Basalt",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"ARE",
+"Sandstone",
+"Stone material — Sandstone",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"ALA",
+"Alabaster",
+"Stone material — Alabaster",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"BAS",
+"Column base",
+"Stone object — Column base",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"ROC",
+"Column drum",
+"Stone object — Column drum",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"CAP",
+"Capital",
+"Stone object — Capital",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"ARC",
+"Architrave",
+"Stone object — Architrave",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"COR",
+"Cornice",
+"Stone object — Cornice",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"SOG",
+"Threshold",
+"Stone object — Threshold",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"LAS",
+"Floor slab",
+"Stone object — Floor slab",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"CIP",
+"Cippus",
+"Stone object — Cippus",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"MOR",
+"Mortar",
+"Stone object — Mortar",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"MAC",
+"Quern",
+"Stone object — Quern",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"BLO",
+"Squared block",
+"Stone object — Squared block",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"FRA",
+"Unidentifiable fragment",
+"Stone object — Unidentifiable fragment",
+"5.3"
+],
+[
+"inventario_materiali_table",
+"RC ",
+"Ceramic Find",
+"Ceramic Find",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"RM ",
+"Metal Find",
+"Metal Find",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"LAP",
+"Stone Find",
+"Stone Find",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"RVE",
+"Glass Find",
+"Glass Find",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"Sia",
+"African sigillata",
+"Find type",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"Med",
+"Mid-Adriatic ware",
+"Find type",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"nr",
+"Number",
+"Unit of measurement — Number",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"g",
+"Grams",
+"Unit of measurement — Grams",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"kg",
+"Kilograms",
+"Unit of measurement — Kilograms",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"cm",
+"Centimeters",
+"Unit of measurement — Centimeters",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"mm",
+"Millimeters",
+"Unit of measurement — Millimeters",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"%",
+"Percentage",
+"Unit of measurement — Percentage",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"VN ",
+"Black Gloss Ware",
+"Black Gloss Ware",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"ANF",
+"Amphorae",
+"Amphorae",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"CDF",
+"Cooking ware",
+"Cooking ware",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"CC ",
+"Common ware",
+"Common ware",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"PS ",
+"Thin-walled ware",
+"Thin-walled ware",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"CIG",
+"Coarse impasto ware",
+"Coarse impasto ware",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"MAR",
+"Marble",
+"Marble",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"VET",
+"Glass",
+"Glass",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"TSI",
+"Italian Terra Sigillata",
+"TSI",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"TSA",
+"African Terra Sigillata",
+"TSA",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"OL ",
+"Olla",
+"Olla",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"BR ",
+"Jug",
+"Jug",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"CO ",
+"Cup",
+"Cup",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"AN ",
+"Amphora",
+"Amphora",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"PIA",
+"Plate",
+"Plate",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"BIC",
+"Beaker",
+"Beaker",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"ORL",
+"Rim",
+"Recovered element — Rim",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"ANS",
+"Handle",
+"Recovered element — Handle",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"FON",
+"Base",
+"Recovered element — Base",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"PAR",
+"Wall",
+"Recovered element — Wall",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"COL",
+"Neck",
+"Recovered element — Neck",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"PIE",
+"Foot",
+"Recovered element — Foot",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"SPA",
+"Shoulder",
+"Recovered element — Shoulder",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"CAR",
+"Carination",
+"Recovered element — Carination",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"PRE",
+"Lug",
+"Recovered element — Lug",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"BEC",
+"Spout",
+"Recovered element — Spout",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"COP",
+"Lid",
+"Recovered element — Lid",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"PUN",
+"Toe",
+"Recovered element — Toe",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"LUN",
+"Length",
+"Length",
+"3.5"
+],
+[
+"inventario_materiali_table",
+"MM ",
+"mm",
+"millimeters",
+"3.6"
+],
+[
+"inventario_materiali_table",
+"VER",
+"Black gloss",
+"Technology type — Black gloss",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"ING",
+"Slip",
+"Technology type — Slip",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"SIG",
+"Sigillata",
+"Technology type — Sigillata",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"INV",
+"Lead glaze",
+"Technology type — Lead glaze",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"SMA",
+"Tin glaze",
+"Technology type — Tin glaze",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"DIP",
+"Painting",
+"Technology type — Painting",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"STR",
+"High burnish",
+"Technology type — High burnish",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"LIS",
+"Smoothing",
+"Technology type — Smoothing",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"STE",
+"Spatula burnishing",
+"Technology type — Spatula burnishing",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"IMP",
+"Impression",
+"Technology type — Impression",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"GRA",
+"Sgraffito",
+"Technology type — Sgraffito",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"SUP",
+"Internal surface",
+"Technology position — Internal surface",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"ORL",
+"Rim",
+"Technology position — Rim",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"FON",
+"Base",
+"Technology position — Base",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"PAR",
+"Internal wall",
+"Technology position — Internal wall",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"SU ",
+"Over the whole surface",
+"Technology position — Over the whole surface",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"ANS",
+"Handle",
+"Technology position — Handle",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"NON",
+"Not determinable",
+"Technology position — Not determinable",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"NUM",
+"Number of fragments",
+"Quantity type — Number of fragments",
+"3.9"
+],
+[
+"inventario_materiali_table",
+"PES",
+"Weight",
+"Quantity type — Weight",
+"3.9"
+],
+[
+"inventario_materiali_table",
+"PER",
+"Surface percentage",
+"Quantity type — Surface percentage",
+"3.9"
+],
+[
+"inventario_materiali_table",
+"No ",
+"No",
+"Yes/no value.",
+"301.301"
+],
+[
+"inventario_materiali_table",
+"MSI",
+"Yes",
+"Yes",
+"301.301"
+],
+[
+"site_table",
+"VPA",
+"Preventive archaeological assessment",
+"Type of intervention/site.",
+"1.1"
+],
+[
+"site_table",
+"CPA",
+"Archaeological potential map",
+"Type of intervention/site.",
+"1.1"
+],
+[
+"site_table",
+"Tri",
+"Evaluation trench",
+"Type of intervention/site.",
+"1.1"
+],
+[
+"site_table",
+"Sst",
+"Stratigraphic excavation",
+"Type of intervention/site",
+"1.1"
+],
+[
+"site_table",
+"Trp",
+"Evaluation trenches",
+"Type of intervention/site.",
+"1.1"
+],
+[
+"site_table",
+"Son",
+"Evaluation test pit",
+"Type of intervention/site.",
+"1.1"
+],
+[
+"site_table",
+"Sop",
+"Evaluation test pits",
+"Type of intervention/site.",
+"1.1"
+],
+[
+"site_table",
+"Cdo",
+"Watching brief",
+"Type of intervention/site",
+"1.1"
+],
+[
+"site_table",
+"Car",
+"Coring",
+"Type of intervention/site",
+"1.1"
+],
+[
+"site_table",
+"Ipr",
+"Preventive archaeology investigation",
+"Type of intervention/site",
+"1.1"
+],
+[
+"site_table",
+"Res",
+"Restoration",
+"Type of intervention/site",
+"1.1"
+],
+[
+"struttura_table",
+"TB ",
+"Tomb",
+"Tomb",
+"6.1"
+],
+[
+"struttura_table",
+"MUR",
+"Wall",
+"Wall",
+"6.1"
+],
+[
+"struttura_table",
+"ABS",
+"Apse",
+"Apse",
+"6.1"
+],
+[
+"struttura_table",
+"FDG",
+"Grain Pit",
+"Grain Pit",
+"6.1"
+],
+[
+"struttura_table",
+"PAV",
+"Floor",
+"Floor",
+"6.1"
+],
+[
+"struttura_table",
+"VAS",
+"Basin",
+"Basin",
+"6.1"
+],
+[
+"struttura_table",
+"CAN",
+"Sewer channel",
+"Sewer channel",
+"6.1"
+],
+[
+"struttura_table",
+"ED ",
+"Building",
+"Building",
+"6.1"
+],
+[
+"struttura_table",
+"FOG",
+"Sewer",
+"Sewer conduit",
+"6.1"
+],
+[
+"struttura_table",
+"PIL",
+"Pillar",
+"Pillar",
+"6.1"
+],
+[
+"struttura_table",
+"FOD",
+"Lining",
+"Lining facing",
+"6.1"
+],
+[
+"struttura_table",
+"SCA",
+"Staircase",
+"Staircase",
+"6.1"
+],
+[
+"struttura_table",
+"UMI",
+"Rising damp",
+"Decay factors — Rising damp",
+"6.10"
+],
+[
+"struttura_table",
+"DIL",
+"Water erosion",
+"Decay factors — Water erosion",
+"6.10"
+],
+[
+"struttura_table",
+"GEL",
+"Frost",
+"Decay factors — Frost",
+"6.10"
+],
+[
+"struttura_table",
+"VEG",
+"Invasive vegetation",
+"Decay factors — Invasive vegetation",
+"6.10"
+],
+[
+"struttura_table",
+"RAD",
+"Roots",
+"Decay factors — Roots",
+"6.10"
+],
+[
+"struttura_table",
+"CRO",
+"Collapse",
+"Decay factors — Collapse",
+"6.10"
+],
+[
+"struttura_table",
+"SPO",
+"Robbing",
+"Decay factors — Robbing",
+"6.10"
+],
+[
+"struttura_table",
+"ATT",
+"Human activity",
+"Decay factors — Human activity",
+"6.10"
+],
+[
+"struttura_table",
+"ESC",
+"Temperature fluctuation",
+"Decay factors — Temperature fluctuation",
+"6.10"
+],
+[
+"struttura_table",
+"SAL",
+"Salt crystallization",
+"Decay factors — Salt crystallization",
+"6.10"
+],
+[
+"struttura_table",
+"NOR",
+"North",
+"Elevation — North",
+"6.11"
+],
+[
+"struttura_table",
+"SUD",
+"South",
+"Elevation — South",
+"6.11"
+],
+[
+"struttura_table",
+"EST",
+"East",
+"Elevation — East",
+"6.11"
+],
+[
+"struttura_table",
+"OVE",
+"West",
+"Elevation — West",
+"6.11"
+],
+[
+"struttura_table",
+"INT",
+"Interior",
+"Elevation — Interior",
+"6.11"
+],
+[
+"struttura_table",
+"LAT",
+"Brick",
+"Constituent element — Brick",
+"6.12"
+],
+[
+"struttura_table",
+"PIE",
+"Roughly dressed stone",
+"Constituent element — Roughly dressed stone",
+"6.12"
+],
+[
+"struttura_table",
+"CIO",
+"Cobble",
+"Constituent element — Cobble",
+"6.12"
+],
+[
+"struttura_table",
+"SCA",
+"Stone chip",
+"Constituent element — Stone chip",
+"6.12"
+],
+[
+"struttura_table",
+"MAL",
+"Lime mortar",
+"Constituent element — Lime mortar",
+"6.12"
+],
+[
+"struttura_table",
+"COC",
+"Cocciopesto",
+"Constituent element — Cocciopesto",
+"6.12"
+],
+[
+"struttura_table",
+"INT",
+"Plaster",
+"Constituent element — Plaster",
+"6.12"
+],
+[
+"struttura_table",
+"TEG",
+"Roof tile (tegula)",
+"Constituent element — Roof tile (tegula)",
+"6.12"
+],
+[
+"struttura_table",
+"COP",
+"Imbrex",
+"Constituent element — Imbrex",
+"6.12"
+],
+[
+"struttura_table",
+"LEG",
+"Wood",
+"Constituent element — Wood",
+"6.12"
+],
+[
+"struttura_table",
+"MAC",
+"Quern",
+"Built feature — Quern",
+"6.13"
+],
+[
+"struttura_table",
+"FOC",
+"Hearth",
+"Built feature — Hearth",
+"6.13"
+],
+[
+"struttura_table",
+"VAS",
+"Basin",
+"Built feature — Basin",
+"6.13"
+],
+[
+"struttura_table",
+"CAN",
+"Drain",
+"Built feature — Drain",
+"6.13"
+],
+[
+"struttura_table",
+"POZ",
+"Well",
+"Built feature — Well",
+"6.13"
+],
+[
+"struttura_table",
+"CIS",
+"Cistern",
+"Built feature — Cistern",
+"6.13"
+],
+[
+"struttura_table",
+"MAN",
+"Manger",
+"Built feature — Manger",
+"6.13"
+],
+[
+"struttura_table",
+"BAN",
+"Workbench",
+"Built feature — Workbench",
+"6.13"
+],
+[
+"struttura_table",
+"DOL",
+"Embedded dolium",
+"Built feature — Embedded dolium",
+"6.13"
+],
+[
+"struttura_table",
+"SOG",
+"Worked threshold",
+"Built feature — Worked threshold",
+"6.13"
+],
+[
+"struttura_table",
+"COS",
+"Construction",
+"Definition and functional phases — Construction",
+"6.14"
+],
+[
+"struttura_table",
+"USO",
+"Use",
+"Definition and functional phases — Use",
+"6.14"
+],
+[
+"struttura_table",
+"RIF",
+"Rebuilding",
+"Definition and functional phases — Rebuilding",
+"6.14"
+],
+[
+"struttura_table",
+"AMP",
+"Extension",
+"Definition and functional phases — Extension",
+"6.14"
+],
+[
+"struttura_table",
+"TAM",
+"Blocking",
+"Definition and functional phases — Blocking",
+"6.14"
+],
+[
+"struttura_table",
+"RES",
+"Restoration",
+"Definition and functional phases — Restoration",
+"6.14"
+],
+[
+"struttura_table",
+"RIU",
+"Reuse",
+"Definition and functional phases — Reuse",
+"6.14"
+],
+[
+"struttura_table",
+"ABB",
+"Abandonment",
+"Definition and functional phases — Abandonment",
+"6.14"
+],
+[
+"struttura_table",
+"CRO",
+"Collapse",
+"Definition and functional phases — Collapse",
+"6.14"
+],
+[
+"struttura_table",
+"SPO",
+"Robbing",
+"Definition and functional phases — Robbing",
+"6.14"
+],
+[
+"struttura_table",
+"RET",
+"Rectilinear",
+"Plan layout — Rectilinear",
+"6.15"
+],
+[
+"struttura_table",
+"CUR",
+"Curvilinear",
+"Plan layout — Curvilinear",
+"6.15"
+],
+[
+"struttura_table",
+"ABS",
+"Apsidal",
+"Plan layout — Apsidal",
+"6.15"
+],
+[
+"struttura_table",
+"QUA",
+"Quadrangular",
+"Plan layout — Quadrangular",
+"6.15"
+],
+[
+"struttura_table",
+"CIR",
+"Circular",
+"Plan layout — Circular",
+"6.15"
+],
+[
+"struttura_table",
+"IRR",
+"Irregular",
+"Plan layout — Irregular",
+"6.15"
+],
+[
+"struttura_table",
+"NON",
+"Not determinable",
+"Plan layout — Not determinable",
+"6.15"
+],
+[
+"struttura_table",
+"SP ",
+"Private structure",
+"Private structure",
+"6.2"
+],
+[
+"struttura_table",
+"STP",
+"Public structure",
+"Public structure",
+"6.2"
+],
+[
+"struttura_table",
+"SE ",
+"Ecclesiastical structure",
+"Ecclesiastical structure",
+"6.2"
+],
+[
+"struttura_table",
+"INC",
+"uncertain",
+"uncertain",
+"6.2"
+],
+[
+"struttura_table",
+"SA ",
+"Dwelling structure",
+"Dwelling structure",
+"6.3"
+],
+[
+"struttura_table",
+"SF ",
+"Funerary structure",
+"Funerary structure",
+"6.3"
+],
+[
+"struttura_table",
+"SCC",
+"Grain storage structure",
+"Grain storage structure",
+"6.3"
+],
+[
+"struttura_table",
+"SM ",
+"Monastic Structure",
+"Monastic Structure",
+"6.3"
+],
+[
+"struttura_table",
+"SI ",
+"Water structure",
+"Water structure",
+"6.3"
+],
+[
+"struttura_table",
+"inc",
+"uncertain",
+"uncertain",
+"6.3"
+],
+[
+"struttura_table",
+"VA ",
+"Basin",
+"The code VA covers every type of basin",
+"6.3"
+],
+[
+"struttura_table",
+"ST ",
+"Road",
+"The code ST covers every type of road",
+"6.3"
+],
+[
+"struttura_table",
+"TB ",
+"Tomb",
+"The code TB covers every type of tomb",
+"6.3"
+],
+[
+"struttura_table",
+"SAR",
+"Craft Structure",
+"The code SAR covers any type of craft structure",
+"6.3"
+],
+[
+"struttura_table",
+"TOR",
+"Bastion",
+"The code TOR covers bastions",
+"6.3"
+],
+[
+"struttura_table",
+"RPA",
+"Animal enclosure",
+"The code RPA denotes animal enclosures",
+"6.3"
+],
+[
+"struttura_table",
+"FIG",
+"Figlinae",
+"The code FIG denotes figlinae (pottery workshops)",
+"6.3"
+],
+[
+"struttura_table",
+"FOM",
+"Brick kiln",
+"The code FOM denotes the brick kiln",
+"6.3"
+],
+[
+"struttura_table",
+"FOF",
+"Metalworking furnace",
+"The code FOF denotes the metalworking furnace",
+"6.3"
+],
+[
+"struttura_table",
+"CAL",
+"Lime kiln",
+"The code CAL denotes the lime kiln",
+"6.3"
+],
+[
+"struttura_table",
+"FOV",
+"Glass furnace",
+"The code FOV denotes the glass furnace",
+"6.3"
+],
+[
+"struttura_table",
+"MAG",
+"Storehouse",
+"The code MAG covers every type of storehouse",
+"6.3"
+],
+[
+"struttura_table",
+"AN ",
+"Amphitheater",
+"The code AN denotes the amphitheater",
+"6.3"
+],
+[
+"struttura_table",
+"FG ",
+"Sewer",
+"The code FO covers every type of sewer",
+"6.3"
+],
+[
+"struttura_table",
+"CA ",
+"Hut",
+"The code CA covers every type of hut",
+"6.3"
+],
+[
+"struttura_table",
+"CL ",
+"Drain",
+"The code CL covers water drainage channels",
+"6.3"
+],
+[
+"struttura_table",
+"OS ",
+"Ossuary",
+"The code OS denotes the ossuary",
+"6.3"
+],
+[
+"struttura_table",
+"CM ",
+"Enclosure Wall",
+"The code CM covers every type of enclosure wall",
+"6.3"
+],
+[
+"struttura_table",
+"PZ ",
+"Well",
+"The code PZ covers every type of well",
+"6.3"
+],
+[
+"struttura_table",
+"FS ",
+"Refuse pit",
+"The code FS denotes refuse pits",
+"6.3"
+],
+[
+"struttura_table",
+"MU ",
+"Wall",
+"The code MU covers every type of wall",
+"6.3"
+],
+[
+"struttura_table",
+"CN ",
+"Channel",
+"The code CN denotes channels",
+"6.3"
+],
+[
+"struttura_table",
+"ED ",
+"Building",
+"The code ED covers every type of building",
+"6.3"
+],
+[
+"struttura_table",
+"FO ",
+"Kiln",
+"The code FO covers all types of kiln",
+"6.3"
+],
+[
+"struttura_table",
+"TO ",
+"Tower",
+"The code TO denotes towers",
+"6.3"
+],
+[
+"struttura_table",
+"CI ",
+"Cistern",
+"The code CI covers every type of cistern",
+"6.3"
+],
+[
+"struttura_table",
+"PA ",
+"Floor",
+"The code PA covers every type of floor",
+"6.3"
+],
+[
+"struttura_table",
+"RE ",
+"Funerary Enclosure",
+"The code RE covers every type of funerary enclosure",
+"6.3"
+],
+[
+"struttura_table",
+"VE ",
+"Sub-floor drainage packing",
+"Used for all sub-floor drainage packings recorded in the structure form",
+"6.3"
+],
+[
+"struttura_table",
+"ABS",
+"Apse",
+"Apse",
+"6.4"
+],
+[
+"struttura_table",
+"MUR",
+"Wall",
+"Wall",
+"6.4"
+],
+[
+"struttura_table",
+"TOM",
+"Tomb",
+"Tomb",
+"6.4"
+],
+[
+"struttura_table",
+"fdg",
+"Grain Pit",
+"Grain Pit",
+"6.4"
+],
+[
+"struttura_table",
+"PAV",
+"Paving",
+"Paving",
+"6.4"
+],
+[
+"struttura_table",
+"VAS",
+"Basin",
+"Basin",
+"6.4"
+],
+[
+"struttura_table",
+"PAR",
+"Pilaster strip",
+"Pilaster strip",
+"6.4"
+],
+[
+"struttura_table",
+"lat",
+"Brick and tile",
+"Brick and tile",
+"6.5"
+],
+[
+"struttura_table",
+"BCA",
+"Roughly squared limestone blocks",
+"Roughly squared limestone blocks",
+"6.5"
+],
+[
+"struttura_table",
+"PEZ",
+"Limestone rubble",
+"Limestone rubble",
+"6.5"
+],
+[
+"struttura_table",
+"CIO",
+"Cobbles",
+"Cobbles",
+"6.5"
+],
+[
+"struttura_table",
+"FLA",
+"Brick and tile fragments",
+"Brick and tile fragments",
+"6.5"
+],
+[
+"struttura_table",
+"COP",
+"Imbrices",
+"Imbrices",
+"6.5"
+],
+[
+"struttura_table",
+"TEG",
+"Tegulae",
+"Tegulae",
+"6.5"
+],
+[
+"struttura_table",
+"MAT",
+"Bricks",
+"Bricks",
+"6.5"
+],
+[
+"struttura_table",
+"MAL",
+"Mortar",
+"Mortar",
+"6.5"
+],
+[
+"struttura_table",
+"CA ",
+"Sandstone ashlars",
+"Sandstone ashlars",
+"6.5"
+],
+[
+"struttura_table",
+"CT ",
+"Tuff ashlars",
+"Tuff ashlars",
+"6.5"
+],
+[
+"struttura_table",
+"CC ",
+"Limestone ashlars",
+"Limestone ashlars",
+"6.5"
+],
+[
+"struttura_table",
+"GHI",
+"Gravel",
+"Gravel",
+"6.5"
+],
+[
+"struttura_table",
+"FOC",
+"Hearth",
+"Hearth",
+"6.6"
+],
+[
+"struttura_table",
+"TNT",
+"Cut in bare earth",
+"Cut in bare earth",
+"6.6"
+],
+[
+"struttura_table",
+"ING",
+"Entrance",
+"Entrance",
+"6.6"
+],
+[
+"struttura_table",
+"COR",
+"Corridor",
+"Corridor",
+"6.6"
+],
+[
+"struttura_table",
+"CUS",
+"Headrest",
+"Headrest",
+"6.6"
+],
+[
+"struttura_table",
+"CL ",
+"Libation channel",
+"Libation channel",
+"6.6"
+],
+[
+"struttura_table",
+"CAP",
+"Cappuccina (tile cover)",
+"Cappuccina (tile cover)",
+"6.6"
+],
+[
+"struttura_table",
+"pav",
+"Floor surface",
+"Floor surface",
+"6.6"
+],
+[
+"struttura_table",
+"INF",
+"Fern lining",
+"Fern lining",
+"6.6"
+],
+[
+"struttura_table",
+"APE",
+"Opening",
+"Opening",
+"6.6"
+],
+[
+"struttura_table",
+"BP ",
+"Putlog hole",
+"Putlog hole",
+"6.6"
+],
+[
+"struttura_table",
+"LUN",
+"Length",
+"Length",
+"6.7"
+],
+[
+"struttura_table",
+"LAR",
+"Width",
+"Width",
+"6.7"
+],
+[
+"struttura_table",
+"ALT",
+"Height",
+"Height",
+"6.7"
+],
+[
+"struttura_table",
+"DIA",
+"Diameter",
+"Diameter",
+"6.7"
+],
+[
+"struttura_table",
+"SPE",
+"Thickness",
+"Thickness",
+"6.7"
+],
+[
+"struttura_table",
+"PRO",
+"Depth",
+"Depth",
+"6.7"
+],
+[
+"struttura_table",
+"m  ",
+"Meters",
+"Meters",
+"6.8"
+],
+[
+"struttura_table",
+"MUR",
+"Wall",
+"Architectural elements — Wall",
+"6.9"
+],
+[
+"struttura_table",
+"PAR",
+"Facing",
+"Architectural elements — Facing",
+"6.9"
+],
+[
+"struttura_table",
+"FON",
+"Foundation",
+"Architectural elements — Foundation",
+"6.9"
+],
+[
+"struttura_table",
+"ZOC",
+"Plinth",
+"Architectural elements — Plinth",
+"6.9"
+],
+[
+"struttura_table",
+"ARC",
+"Arch",
+"Architectural elements — Arch",
+"6.9"
+],
+[
+"struttura_table",
+"VOL",
+"Vault",
+"Architectural elements — Vault",
+"6.9"
+],
+[
+"struttura_table",
+"PIL",
+"Pillar",
+"Architectural elements — Pillar",
+"6.9"
+],
+[
+"struttura_table",
+"COL",
+"Column",
+"Architectural elements — Column",
+"6.9"
+],
+[
+"struttura_table",
+"SOG",
+"Threshold",
+"Architectural elements — Threshold",
+"6.9"
+],
+[
+"struttura_table",
+"STI",
+"Jamb",
+"Architectural elements — Jamb",
+"6.9"
+],
+[
+"struttura_table",
+"GRA",
+"Step",
+"Architectural elements — Step",
+"6.9"
+],
+[
+"struttura_table",
+"PAV",
+"Floor",
+"Architectural elements — Floor",
+"6.9"
+],
+[
+"struttura_table",
+"COP",
+"Roofing",
+"Architectural elements — Roofing",
+"6.9"
+],
+[
+"tma_materiali_archeologici",
+"DEP",
+"Excavation storeroom",
+"Location name — Excavation storeroom",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"MAG",
+"Municipal storehouse",
+"Location name — Municipal storehouse",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"MUS",
+"Civic museum",
+"Location name — Civic museum",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"LAB",
+"Conservation laboratory",
+"Location name — Conservation laboratory",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"MAG",
+"Storehouse",
+"Location type — Storehouse",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"MUS",
+"Museum",
+"Location type — Museum",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"DEP",
+"Depository",
+"Location type — Depository",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"LAB",
+"Laboratory",
+"Location type — Laboratory",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"ESP",
+"Permanent exhibition",
+"Location type — Permanent exhibition",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"CAS",
+"Safe",
+"Location type — Safe",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"PRE",
+"Prehistory",
+"Chronological range — Prehistory",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Protohistory",
+"Chronological range — Protohistory",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ETÀ",
+"Bronze Age",
+"Chronological range — Bronze Age",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"TAR",
+"Late Antiquity",
+"Chronological range — Late Antiquity",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ALT",
+"Early Middle Ages",
+"Chronological range — Early Middle Ages",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"BAS",
+"Late Middle Ages",
+"Chronological range — Late Middle Ages",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"SCA",
+"Archaeological excavation",
+"Excavation name — Archaeological excavation",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"SAG",
+"Test trench",
+"Excavation name — Test trench",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"ASS",
+"Archaeological watching brief",
+"Excavation name — Archaeological watching brief",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"RIC",
+"Surface survey",
+"Excavation name — Surface survey",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"SCA",
+"Stratigraphic excavation",
+"Acquisition type — Stratigraphic excavation",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"RIC",
+"Surface survey",
+"Acquisition type — Surface survey",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"REC",
+"Recovery",
+"Acquisition type — Recovery",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"SEQ",
+"Seizure",
+"Acquisition type — Seizure",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"DON",
+"Donation",
+"Acquisition type — Donation",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"ACQ",
+"Purchase",
+"Acquisition type — Purchase",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"RIN",
+"Chance find",
+"Acquisition type — Chance find",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"FOT",
+"Digital photograph",
+"Photograph type — Digital photograph",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"MAC",
+"Macrophotography",
+"Photograph type — Macrophotography",
+"10.9"
+],
+[
+"tma_materiali_ripetibili",
+"CER",
+"Pottery",
+"Material category — Pottery",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"VET",
+"Glass",
+"Material category — Glass",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"MET",
+"Metal",
+"Material category — Metal",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"OSS",
+"Bone",
+"Material category — Bone",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"PIE",
+"Stone",
+"Material category — Stone",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"LAT",
+"Brick",
+"Material category — Brick",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"INT",
+"Plaster",
+"Material category — Plaster",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"MAL",
+"Mortar",
+"Material category — Mortar",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"MAT",
+"Organic material",
+"Material category — Organic material",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"CER",
+"Fine ware",
+"Class — Fine ware",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"MAI",
+"Maiolica",
+"Class — Maiolica",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"TER",
+"Terra sigillata",
+"Class — Terra sigillata",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"ANF",
+"Amphorae",
+"Class — Amphorae",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"LAT",
+"Roof tiles",
+"Class — Roof tiles",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"VET",
+"Glass tableware",
+"Class — Glass tableware",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"MET",
+"Building metalwork",
+"Class — Building metalwork",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"OLL",
+"Olla",
+"Typological specification — Olla",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"OLP",
+"Olpe",
+"Typological specification — Olpe",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"ANF",
+"Amphora",
+"Typological specification — Amphora",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"COP",
+"Cup",
+"Typological specification — Cup",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"PIA",
+"Plate",
+"Typological specification — Plate",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"SCO",
+"Bowl",
+"Typological specification — Bowl",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"BRO",
+"Jug",
+"Typological specification — Jug",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"BOC",
+"Tankard",
+"Typological specification — Tankard",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"BIC",
+"Beaker",
+"Typological specification — Beaker",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"TEG",
+"Pan",
+"Typological specification — Pan",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"CAT",
+"Basin",
+"Typological specification — Basin",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"LUC",
+"Oil lamp",
+"Typological specification — Oil lamp",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"DOL",
+"Dolium",
+"Typological specification — Dolium",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"MOR",
+"Mortarium",
+"Typological specification — Mortarium",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"FRA",
+"Wall sherd",
+"Definition — Wall sherd",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"ESE",
+"Complete specimen",
+"Definition — Complete specimen",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"CHI",
+"Nail",
+"Definition — Nail",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"LAM",
+"Sheet",
+"Definition — Sheet",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"SCO",
+"Slag",
+"Definition — Slag",
+"10.13"
+],
+[
+"tomba_table",
+"CRE",
+"Cremation",
+"Cremation",
+"7.1"
+],
+[
+"tomba_table",
+"INU",
+"Inhumation",
+"Inhumation",
+"7.1"
+],
+[
+"tomba_table",
+"OTT",
+"Excellent",
+"State of preservation — Excellent",
+"7.2"
+],
+[
+"tomba_table",
+"BUO",
+"Good",
+"State of preservation — Good",
+"7.2"
+],
+[
+"tomba_table",
+"DIS",
+"Fair",
+"State of preservation — Fair",
+"7.2"
+],
+[
+"tomba_table",
+"SCA",
+"Poor",
+"State of preservation — Poor",
+"7.2"
+],
+[
+"tomba_table",
+"NON",
+"Not determinable",
+"State of preservation — Not determinable",
+"7.2"
+],
+[
+"tomba_table",
+"TEG",
+"Tegulae",
+"Tegulae",
+"7.3"
+],
+[
+"tomba_table",
+"LAS",
+"Slab",
+"Slab",
+"7.3"
+],
+[
+"tomba_table",
+"COP",
+"Imbrices",
+"Cover type — Imbrices",
+"7.3"
+],
+[
+"tomba_table",
+"TER",
+"Earth fill",
+"Cover type — Earth fill",
+"7.3"
+],
+[
+"tomba_table",
+"ASS",
+"Absent",
+"Cover type — Absent",
+"7.3"
+],
+[
+"tomba_table",
+"NUD",
+"Bare earth",
+"Cover type — Bare earth",
+"7.3"
+],
+[
+"tomba_table",
+"LAT",
+"Brick and tile",
+"Cover type — Brick and tile",
+"7.3"
+],
+[
+"tomba_table",
+"CAP",
+"Cappuccina (tile-roofed grave)",
+"Cappuccina (tile-roofed grave)",
+"7.4"
+],
+[
+"tomba_table",
+"ENC",
+"Enchytrismos",
+"Enchytrismos",
+"7.4"
+],
+[
+"tomba_table",
+"CAS",
+"Brick cist",
+"Brick cist tomb",
+"7.4"
+],
+[
+"tomba_table",
+"FOS",
+"Simple earth-cut grave",
+"Container type — Simple earth-cut grave",
+"7.4"
+],
+[
+"tomba_table",
+"PRI",
+"Primary",
+"Primary",
+"7.6"
+],
+[
+"tomba_table",
+"SEC",
+"Secondary",
+"Secondary",
+"7.6"
+],
+[
+"tomba_table",
+"SIN",
+"Single",
+"Single",
+"7.7"
+],
+[
+"tomba_table",
+"BIS",
+"Double burial",
+"Double burial",
+"7.7"
+],
+[
+"tomba_table",
+"LIB",
+"Yes",
+"Libation channel yes",
+"701.701"
+],
+[
+"tomba_table",
+"lib",
+"No",
+"Libation channel no",
+"701.701"
+],
+[
+"tomba_table",
+"COR",
+"Yes",
+"Grave goods yes",
+"702.702"
+],
+[
+"tomba_table",
+"cor",
+"No",
+"Grave goods no",
+"702.702"
+],
+[
+"us_table",
+"ASP",
+"Removal",
+"Removal",
+"2.10"
+],
+[
+"us_table",
+"ACC",
+"Accumulation",
+"Accumulation",
+"2.10"
+],
+[
+"us_table",
+"MES",
+"Construction",
+"Construction",
+"2.10"
+],
+[
+"us_table",
+"FRI",
+"Friable",
+"Friable",
+"2.11"
+],
+[
+"us_table",
+"COM",
+"Compact",
+"Compact",
+"2.11"
+],
+[
+"us_table",
+"Fri",
+"Friable",
+"Consistency of an SU.",
+"2.11"
+],
+[
+"us_table",
+"Com",
+"Compact",
+"Consistency of an SU.",
+"2.11"
+],
+[
+"us_table",
+"Pla",
+"Plastic",
+"Consistency of an SU.",
+"2.11"
+],
+[
+"us_table",
+"Sci",
+"Loose",
+"Consistency of an SU.",
+"2.11"
+],
+[
+"us_table",
+"sab",
+"Sandy",
+"Consistency of an SU.",
+"2.11"
+],
+[
+"us_table",
+"Dis",
+"Fair",
+"Description of the state of preservation of an SU.",
+"2.12"
+],
+[
+"us_table",
+"CB ",
+"Good",
+"Good",
+"2.12"
+],
+[
+"us_table",
+"CO ",
+"Excellent",
+"Excellent",
+"2.12"
+],
+[
+"us_table",
+"CP ",
+"Very poor",
+"Very poor",
+"2.12"
+],
+[
+"us_table",
+"CS ",
+"Poor",
+"Poor",
+"2.12"
+],
+[
+"us_table",
+"Ott",
+"Excellent",
+"Description of the state of preservation of an SU.",
+"2.12"
+],
+[
+"us_table",
+"Buo",
+"Good",
+"Description of the state of preservation of an SU.",
+"2.12"
+],
+[
+"us_table",
+"Sca",
+"Poor",
+"Description of the state of preservation of an SU.",
+"2.12"
+],
+[
+"us_table",
+"Ins",
+"Insufficient",
+"Description of the state of preservation of an SU.",
+"2.12"
+],
+[
+"us_table",
+"Cte",
+"Soil",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cle",
+"Wood",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cve",
+"Glass",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cpi",
+"Stone",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cma",
+"Mortar",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"CMa",
+"Malacofauna",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cos",
+"Bone",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cme",
+"Metal",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cce",
+"Ash",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cla",
+"Brick",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cca",
+"Charcoal",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Cse",
+"Seeds",
+"Sample type.",
+"2.13"
+],
+[
+"us_table",
+"Sco",
+"Slag",
+"Type of sample collected.",
+"2.13"
+],
+[
+"us_table",
+"Con",
+"Shells",
+"Type of organic inclusion within an SU.",
+"2.14"
+],
+[
+"us_table",
+"LEG",
+"Wood fragments",
+"Wood fragments",
+"2.14"
+],
+[
+"us_table",
+"OSS",
+"Skeletal fragments",
+"Skeletal fragments",
+"2.14"
+],
+[
+"us_table",
+"SEM",
+"Seeds",
+"Seeds",
+"2.14"
+],
+[
+"us_table",
+"CON",
+"Shells",
+"Shells",
+"2.14"
+],
+[
+"us_table",
+"CAR",
+"Charcoal lumps",
+"Charcoal lumps",
+"2.14"
+],
+[
+"us_table",
+"MAN",
+"Manganese nodules",
+"Manganese nodules",
+"2.14"
+],
+[
+"us_table",
+"Veg",
+"Plant remains",
+"Type of organic component of an SU.",
+"2.14"
+],
+[
+"us_table",
+"Mal",
+"Malacofauna",
+"Type of organic inclusion within an SU.",
+"2.14"
+],
+[
+"us_table",
+"Leg",
+"Wood",
+"Type of organic inclusion within an SU.",
+"2.14"
+],
+[
+"us_table",
+"Osu",
+"Human bones",
+"Type of inclusion present in the matrix of the SU.",
+"2.14"
+],
+[
+"us_table",
+"Osa",
+"Animal bones",
+"Type of inclusion present in the matrix of the SU.",
+"2.14"
+],
+[
+"us_table",
+"Car",
+"Charcoal",
+"Type of organic inclusion within an SU.",
+"2.14"
+],
+[
+"us_table",
+"Osg",
+"Bones (generic)",
+"Type of organic inclusion within an SU.",
+"2.14"
+],
+[
+"us_table",
+"Cen",
+"Ash",
+"Type of organic inclusion within an SU.",
+"2.14"
+],
+[
+"us_table",
+"Dol",
+"Dolium",
+"Type of inorganic inclusion within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Bas",
+"Paving stone (basalt)",
+"Type of inorganic inclusion within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Tes",
+"Mosaic tesserae",
+"Type of inorganic inclusion within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Arg",
+"Clay",
+"Inorganic component of an SU.",
+"2.15"
+],
+[
+"us_table",
+"Cer",
+"Pottery fragments",
+"Pottery fragments",
+"2.15"
+],
+[
+"us_table",
+"Lat",
+"Brick fragments",
+"Brick fragments",
+"2.15"
+],
+[
+"us_table",
+"Cio",
+"Cobbles",
+"Cobbles",
+"2.15"
+],
+[
+"us_table",
+"GHI",
+"Gravel",
+"Gravel",
+"2.15"
+],
+[
+"us_table",
+"INT",
+"Plaster fragments",
+"Plaster fragments",
+"2.15"
+],
+[
+"us_table",
+"mal",
+"Mortar lumps",
+"Mortar lumps",
+"2.15"
+],
+[
+"us_table",
+"Teg",
+"Tegulae",
+"Type of artificial inclusion within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Vet",
+"Glass",
+"Type of artificial inclusion present within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Pie",
+"Stones",
+"Type of inorganic component of an SU.",
+"2.15"
+],
+[
+"us_table",
+"Cem",
+"Cement",
+"Type of artificial component.",
+"2.15"
+],
+[
+"us_table",
+"Cal",
+"Lime",
+"Type of inclusion present in the matrix of the SU.",
+"2.15"
+],
+[
+"us_table",
+"Lim",
+"Silt",
+"Inorganic component of an SU.",
+"2.15"
+],
+[
+"us_table",
+"Asf",
+"Asphalt",
+"Type of inorganic component of an SU.",
+"2.15"
+],
+[
+"us_table",
+"Ghi",
+"Gravel",
+"Type of inorganic component of an SU.",
+"2.15"
+],
+[
+"us_table",
+"Rif",
+"Modern waste",
+"Type of inclusion present in the matrix of the SU.",
+"2.15"
+],
+[
+"us_table",
+"Mal",
+"Mortar",
+"Type of inclusion present in the matrix of the SU.",
+"2.15"
+],
+[
+"us_table",
+"Pol",
+"Soapstone",
+"Type of inorganic component of an SU.",
+"2.15"
+],
+[
+"us_table",
+"Ghf",
+"Fine gravel",
+"Inclusion of an SU (not artificial, but otherwise it would not appear in the binder inclusions drop-down menu).",
+"2.15"
+],
+[
+"us_table",
+"Int",
+"Plaster",
+"Type of artificial inclusion present within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Ind",
+"Painted plaster",
+"Type of artificial inclusion present within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Anf",
+"Amphorae",
+"Type of artificial inclusion within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Cop",
+"Imbrices",
+"Type of artificial inclusion within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Met",
+"Metal",
+"Type of artificial inclusion present within an SU.",
+"2.15"
+],
+[
+"us_table",
+"SAB",
+"Sand",
+"Type of inclusion present in the matrix of the SU.",
+"2.15"
+],
+[
+"us_table",
+"Con",
+"Calcareous concretions",
+"Inclusion contained within an SU.",
+"2.15"
+],
+[
+"us_table",
+"Mon",
+"Coins",
+"Type of artificial inclusion present within an SU.",
+"2.15"
+],
+[
+"us_table",
+"SCO",
+"Slag",
+"Type of artificial inclusion.",
+"2.15"
+],
+[
+"us_table",
+"LAT",
+"Brick and tile",
+"Brick and tile",
+"2.15"
+],
+[
+"us_table",
+"BC ",
+"Roughly squared limestone blocks",
+"Roughly squared limestone blocks",
+"2.15"
+],
+[
+"us_table",
+"Ma ",
+"Mortar",
+"Mortar",
+"2.15"
+],
+[
+"us_table",
+"PIA",
+"Plan",
+"Plan",
+"2.19"
+],
+[
+"us_table",
+"SEZ",
+"Section",
+"Section",
+"2.19"
+],
+[
+"us_table",
+"Fot",
+"Photograph",
+"Type of documentation relating to an SU.",
+"2.19"
+],
+[
+"us_table",
+"Sez",
+"Section",
+"Type of documentation relating to an SU.",
+"2.19"
+],
+[
+"us_table",
+"PRO",
+"Elevation",
+"Elevation",
+"2.19"
+],
+[
+"us_table",
+"SCC",
+"Layer of charcoal and ash",
+"Layer of charcoal and ash",
+"2.3"
+],
+[
+"us_table",
+"SSC",
+"Layer of fired sand",
+"Layer of fired sand",
+"2.3"
+],
+[
+"us_table",
+"ST ",
+"Layer of soil",
+"Layer of soil",
+"2.3"
+],
+[
+"us_table",
+"SM ",
+"Masonry structure",
+"Masonry structure",
+"2.3"
+],
+[
+"us_table",
+"SA ",
+"Clay layer",
+"Clay layer",
+"2.3"
+],
+[
+"us_table",
+"RIA",
+"Clay fill",
+"Clay fill",
+"2.3"
+],
+[
+"us_table",
+"TA ",
+"Cut",
+"Cut",
+"2.3"
+],
+[
+"us_table",
+"DE ",
+"Deposit",
+"Deposit",
+"2.3"
+],
+[
+"us_table",
+"RI ",
+"Fill",
+"Fill",
+"2.3"
+],
+[
+"us_table",
+"DLA",
+"Clayey silt deposit",
+"Clayey silt deposit",
+"2.3"
+],
+[
+"us_table",
+"DAL",
+"Silty clay deposit",
+"Silty clay deposit",
+"2.3"
+],
+[
+"us_table",
+"SFM",
+"Clayey layer mixed with pottery fragments, brick fragments, plaster fragments and mortar lumps",
+"Clayey layer mixed with pottery fragments, brick fragments, plaster fragments and mortar lumps",
+"2.3"
+],
+[
+"us_table",
+"SS ",
+"Sand layer",
+"Sand layer",
+"2.3"
+],
+[
+"us_table",
+"SC ",
+"Cobble layer",
+"Cobble layer",
+"2.3"
+],
+[
+"us_table",
+"SO ",
+"Layer of skeletal remains",
+"Layer of skeletal remains",
+"2.3"
+],
+[
+"us_table",
+"SOC",
+"Layer of clay, pottery fragments and skeletal fragments",
+"Layer of clay, pottery fragments and skeletal fragments",
+"2.3"
+],
+[
+"us_table",
+"SCL",
+"Layer of cobbles and brick",
+"Layer of cobbles and brick",
+"2.3"
+],
+[
+"us_table",
+"ACF",
+"Dark clayey fill with charcoal, pottery fragments and brick fragments",
+"Dark clayey fill with charcoal, pottery fragments and brick fragments",
+"2.3"
+],
+[
+"us_table",
+"acf",
+"Dark clayey layer with charcoal, pottery fragments and brick fragments",
+"Dark clayey layer with charcoal, pottery fragments and brick fragments",
+"2.3"
+],
+[
+"us_table",
+"Stp",
+"Layer of crushed stone",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Rie",
+"Fill",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Stm",
+"Rubble layer",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Sta",
+"Clay layer",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Sac",
+"Layer of fired clay",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Cco",
+"Layer of ash, charcoal and burnt human bone",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Cou",
+"Layer of charcoal and burnt human bone",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Crv",
+"Layer of charcoal and plant remains",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Stg",
+"Gravel layer",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Sgc",
+"Layer of gravel and tar",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Sll",
+"Layer of brick and wood",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Slm",
+"Layer of brick and mortar",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Slp",
+"Layer of brick and stones",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Slc",
+"Layer of charred wood",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Smc",
+"Layer of mortar and cobbles",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Rel",
+"Lithic find",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Spc",
+"Layer of stones and cobbles",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Spl",
+"Layer of stones and brick",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Sts",
+"Sand layer",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Ssa",
+"Layer of sand and clay",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Ssc",
+"Layer of sand and charcoal",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Stt",
+"Layer of soil",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Stl",
+"Layer of soil and brick",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Stc",
+"Layer of soil and charcoal",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Cav",
+"Cables",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Rep",
+"Generic find",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Ass",
+"Wooden planking",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Mat",
+"Mixed materials",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Con",
+"Cement conglomerate",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Str",
+"Masonry structure",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Sti",
+"Plaster layer",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"STc",
+"Charcoal layer",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Scu",
+"Layer of ash and burnt human bone",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Scl",
+"Layer of cobbles and brick",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Clp",
+"Layer of cobbles, brick and crushed stone",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Clc",
+"Layer of cobbles, brick and pottery",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Elc",
+"Concrete element",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"reo",
+"Bone object",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Blo",
+"Mortar block",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Reb",
+"Bronze find",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Reo",
+"Osteological find",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Reu",
+"Human osteological find",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Rec",
+"Ceramic find",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"CE ",
+"Volcanic ash",
+"Layer of volcanic ash",
+"2.3"
+],
+[
+"us_table",
+"Sst",
+"Layer of sand and soil",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Tag",
+"Cut",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Scc",
+"Layer of charcoal and ash",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Rcc",
+"Fill of charcoal and ash",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Ria",
+"Clay fill",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"Rcs",
+"Fill of crumbled pottery",
+"Type of stratigraphic definition",
+"2.3"
+],
+[
+"us_table",
+"CR ",
+"Collapse layer",
+"Collapse layer",
+"2.4"
+],
+[
+"us_table",
+"RB ",
+"Pit fill",
+"Pit fill",
+"2.4"
+],
+[
+"us_table",
+"SP ",
+"Robbing",
+"Robbing",
+"2.4"
+],
+[
+"us_table",
+"SCA",
+"Trampled surface",
+"Trampled surface",
+"2.4"
+],
+[
+"us_table",
+"SLI",
+"Leveling layer",
+"Leveling layer",
+"2.4"
+],
+[
+"us_table",
+"RAS",
+"Razing",
+"Razing",
+"2.4"
+],
+[
+"us_table",
+"FON",
+"Masonry foundation",
+"Masonry foundation",
+"2.4"
+],
+[
+"us_table",
+"TFO",
+"Foundation cut",
+"Foundation cut",
+"2.4"
+],
+[
+"us_table",
+"FML",
+"Laid in brick courses",
+"Laid in brick courses",
+"2.4"
+],
+[
+"us_table",
+"Nat",
+"Natural geological layer",
+"Natural geological layer",
+"2.4"
+],
+[
+"us_table",
+"Ten",
+"Hard",
+"Degree of consistency of the binder of a WSU.",
+"2.6"
+],
+[
+"us_table",
+"Fri",
+"Friable",
+"Degree of consistency of the binder of a WSU.",
+"2.6"
+],
+[
+"us_table",
+"Pot",
+"Slightly hard",
+"Degree of consistency of the binder of a WSU.",
+"2.6"
+],
+[
+"us_table",
+"Abt",
+"Fairly hard",
+"Degree of consistency of the binder of a WSU.",
+"2.6"
+],
+[
+"us_table",
+"Mot",
+"Very hard",
+"Degree of consistency of the binder of a WSU.",
+"2.6"
+],
+[
+"us_table",
+"SAb",
+"Sandy",
+"Degree of consistency of the binder of a WSU.",
+"2.6"
+],
+[
+"us_table",
+"PLa",
+"Plastic",
+"Degree of consistency of the binder of a WSU.",
+"2.6"
+],
+[
+"us_table",
+"TeN",
+"Hard",
+"Degree of consistency of the binder of a WSU.",
+"2.6"
+],
+[
+"us_table",
+"TeN",
+"Hard",
+"Degree of consistency and texture of a WSU.",
+"2.7"
+],
+[
+"us_table",
+"Str",
+"Stratigraphic",
+"Excavation method of the SU (stratigraphic/mechanical).",
+"2.8"
+],
+[
+"us_table",
+"MAN",
+"Manual",
+"Manual",
+"2.8"
+],
+[
+"us_table",
+"MEC",
+"Mechanical",
+"Mechanical",
+"2.8"
+],
+[
+"us_table",
+"Mec",
+"Mechanical",
+"Excavation method of the SU (stratigraphic/mechanical).",
+"2.8"
+],
+[
+"us_table",
+"Nat",
+"Natural",
+"Formation process of the SU (natural/anthropogenic).",
+"2.9"
+],
+[
+"us_table",
+"ANT",
+"Anthropogenic",
+"Anthropogenic",
+"2.9"
+],
+[
+"us_table",
+"NAT",
+"Natural",
+"Natural",
+"2.9"
+],
+[
+"us_table",
+"Art",
+"Artificial",
+"Formation process of the SU (natural/artificial).",
+"2.9"
+],
+[
+"us_table",
+"Ver",
+"Green",
+"Color of an SU.",
+"201.201"
+],
+[
+"us_table",
+"Gaz",
+"Bluish gray",
+"Color of an SU.",
+"201.201"
+],
+[
+"us_table",
+"GRO",
+"Yellowish red",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Mac",
+"Light brown",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Mar",
+"Brown",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Mas",
+"Dark brown",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Gic",
+"Light yellow",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Gia",
+"Yellow",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Gis",
+"Dark yellow",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Grc",
+"Light gray",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Gri",
+"Gray",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Grs",
+"Dark gray",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Ros",
+"Red",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Ner",
+"Black",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Bia",
+"White",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Ara",
+"Orange",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Blu",
+"Blue",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Azz",
+"Light blue",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Gav",
+"Greenish gray",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"RoS",
+"Pinkish",
+"Color of an SU",
+"201.201"
+],
+[
+"us_table",
+"Sle",
+"Sand",
+"Type of binder inclusion.",
+"202.202"
+],
+[
+"us_table",
+"Cle",
+"Lime",
+"Type of binder inclusion.",
+"202.202"
+],
+[
+"us_table",
+"Fla",
+"Brick and tile fragments",
+"Type of binder inclusion.",
+"202.202"
+],
+[
+"us_table",
+"Sì ",
+"Yes",
+"Yes/no value (SU excavated/not excavated).",
+"203.203"
+],
+[
+"us_table",
+"No ",
+"No",
+"Yes/no value (SU excavated/not excavated).",
+"203.203"
+],
+[
+"us_table",
+"USI",
+"Yes",
+"Yes",
+"203.203"
+],
+[
+"us_table",
+"UNO",
+"No",
+"No",
+"203.203"
+]
+]

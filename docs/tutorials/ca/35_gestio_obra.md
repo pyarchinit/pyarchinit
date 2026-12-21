@@ -56,13 +56,13 @@ Els desplegables principals de les fitxes s'omplen des del **Thesaurus** amb els
 
 ### Des de la barra d'eines
 
-El mòdul té una barra d'eines pròpia, **«pyArchInit - Gestione Cantiere»**, amb cinc icones (separades en tres grups). Amb QGIS en català els noms de les icones es mostren en anglès:
+El mòdul té una barra d'eines pròpia, **«pyArchInit - Gestione Cantiere»**, amb cinc icones (separades en tres grups). Les icones porten el nom en català:
 
-1. **«Site Dashboard»** -- obre el tauler de resum
-2. **«Personnel»** -- obre la fitxa del personal
-3. **«Attendance»** -- obre la fitxa d'assistència
-4. **«Equipment»** -- obre la fitxa de l'equipament
-5. **«Budget»** -- obre la fitxa del pressupost
+1. **«Tauler d'Obra»** -- obre el tauler de resum
+2. **«Personal»** -- obre la fitxa del personal
+3. **«Assistència»** -- obre la fitxa d'assistència
+4. **«Equipament»** -- obre la fitxa de l'equipament
+5. **«Pressupost»** -- obre la fitxa del pressupost
 
 <!-- IMAGE: Barra d'eines Gestió d'Obra amb les 5 icones -->
 > **Fig. 1**: Les cinc icones de la barra «pyArchInit - Gestione Cantiere»
@@ -143,7 +143,7 @@ La comparació no distingeix majúscules i minúscules. «Permís» i «Descans�
 | **Total** | Tot l'equipament del lloc |
 | **En Ús** | Estat «En ús» (i els equivalents en els altres idiomes) |
 | **En Manteniment** | Estat «En manteniment» |
-| **Avís de manteniment** | En vermell **«⚠ N maintenance overdue!»** si hi ha equipament amb **Proper Manteniment** anterior a avui; si no, en verd **«No overdue»** (amb QGIS en català aquests textos es mostren en anglès) |
+| **Avís de manteniment** | En vermell **«⚠ N manteniments vençuts!»** si hi ha equipament amb **Proper Manteniment** anterior a avui; si no, en verd **«Cap venciment»** |
 
 L'equipament **retirat** («Fora de servei», i els valors antics «Dismessa», «Fuori uso») no genera l'avís. Els estats «Fora de servei» i «Disponible» no tenen comptador propi: només entren a **Total**.
 
@@ -152,7 +152,7 @@ L'equipament **retirat** («Fora de servei», i els valors antics «Dismessa», 
 
 ### Historial d'amidaments
 
-Al final de la pestanya **Amidament** una taula llista els amidaments **desats** per al lloc, amb les columnes (en italià al programa) **Data**, **Tipo**, **Area (mq)**, **Volume (mc)** i **Note**. El càlcul i el desament es descriuen a la secció [Amidament i càlcul DEM](#amidament-i-càlcul-dem).
+Al final de la pestanya **Amidament** una taula llista els amidaments **desats** per al lloc, amb les columnes **Data**, **Tipus**, **Àrea (m²)**, **Volum (m³)** i **Notes**. El càlcul i el desament es descriuen a la secció [Amidament i càlcul DEM](#amidament-i-càlcul-dem).
 
 ---
 
@@ -173,8 +173,8 @@ La fitxa **Personal** (controlador: `Personale.py`) és el registre de les perso
 | Dades Personals | **Data de Naixement** | Calendari |
 | Contracte | **Tipus de Contracte** | Desplegable del thesaurus 14.2 |
 | Contracte | **Data d'Inici**, **Data Final** | Període del contracte |
-| Contracte | **Tarifa Horària** | Euros per hora |
-| Contracte | **Tarifa Diària** | Euros per dia; apareix a la llista del personal de les exportacions del Tauler |
+| Contracte | **Tarifa Horària** | Euros per hora; la fitxa Assistència la fa servir per calcular el cost de la jornada |
+| Contracte | **Tarifa Diària** | Euros per dia; la fitxa Assistència la fa servir (÷ 8 hores) si no hi ha tarifa horària; apareix a la llista del personal de les exportacions del Tauler |
 | Contracte | **IBAN** | Dada administrativa |
 | Estat | **Actiu** | Casella: marcada = en servei. És només una informació, no filtra les altres fitxes |
 | A baix | **Notes** | Text lliure |
@@ -197,24 +197,29 @@ La fitxa **Assistència** (controlador: `Presenze.py`) és el registre diari. Ca
 | **Lloc** | **Obligatori** |
 | **Personal** | Desplegable amb les persones del lloc en la forma «id - Nom Cognom»; a la base de dades es desa el número `id_personale` |
 | **Data** | **Obligatòria**: amb la data predeterminada 01/01/2000 el desament es bloqueja |
-| **Hora Entrada**, **Hora Sortida** | Format hh:mm |
-| **Hores Ordinàries**, **Hores Extres** | Números (punt decimal) |
+| **Hora Entrada**, **Hora Sortida** | Format hh:mm; amb totes dues escrites, la fitxa calcula les hores |
+| **Hores Ordinàries**, **Hores Extres** | Calculades a partir dels horaris: fins a 8 hores ordinàries, la resta extres. Les hores extres es poden corregir a mà (punt decimal) |
 | **Tipus de Jornada** | Desplegable del thesaurus 14.3 |
 | **Torn** | Text lliure (p. ex. «Matí», «Tarda») |
 | **Àrea de Treball** | Text lliure |
-| **Cost Diari** | Euros, s'escriu a mà |
+| **Cost Diari** | Euros, calculat a partir de la tarifa de la persona (vegeu més avall) |
 | **Notes** | Text lliure |
 
-Les hores i el cost **no** els calcula la fitxa: s'escriuen a mà.
+Com calcula la fitxa les hores i el cost:
+
+- Les **hores** es recalculen quan es **canvia** Hora Entrada o Hora Sortida i se surt del camp (Retorn o Tab). Una sortida anterior a l'entrada compta com un torn que travessa la mitjanit. La fitxa no té camp de pausa: compta l'interval sencer, així que la pausa es treu corregint l'horari
+- El **cost** és (hores ordinàries + hores extres × 1,25) × **Tarifa Horària** de la persona (fitxa Personal); si la persona només té **Tarifa Diària**, la tarifa horària és la diària ÷ 8. Es recalcula quan canvien els horaris, quan es corregeixen les hores extres i quan es tria la persona
+- Si la persona no té cap tarifa, el cost queda com està
+- Navegar pels registres **no** recalcula res: hores i cost desats, també amb versions anteriors, es mantenen fins que no es canvia un horari, les hores extres o la persona
 
 ### Botons ràpids
 
 | Botó | Efecte |
 |------|--------|
-| **Registrar Avui** | Data d'avui, **Tipus de Jornada = «Laborable»**, hora d'entrada = hora actual, 8 hores ordinàries, 0 d'extres, **Torn = «Matí»** |
+| **Registrar Avui** | Data d'avui, **Tipus de Jornada = «Laborable»**, hora d'entrada = hora actual, 8 hores ordinàries, 0 d'extres, **Torn = «Matí»**; si la persona ja està triada, el cost a partir de la seva tarifa |
 | **Vacances** / **Malaltia** / **Permís** | Data d'avui, el tipus de jornada corresponent, horaris buidats, hores i cost a 0 |
 
-El tipus de jornada es pren del thesaurus en l'idioma en ús («Working», «Arbeitstag»… en anglès, alemany…); si el thesaurus és buit s'utilitza el mateix valor predeterminat. Si s'estava consultant un registre, el botó passa primer a un **registre nou**. Després el registre s'ha de desar amb **Desar**.
+El tipus de jornada es pren del thesaurus en l'idioma en ús («Working», «Arbeitstag»… en anglès, alemany…); si el thesaurus és buit s'utilitza el mateix valor predeterminat. Si s'estava consultant un registre, el botó passa primer a un **registre nou** i després l'omple, de manera que el registre consultat no canvia; els quatre botons es comporten igual partint d'un registre nou o d'un de consultat. Després el registre s'ha de desar amb **Desar**.
 
 ### Exportació
 
@@ -257,7 +262,7 @@ La fitxa **Equipament** (controlador: `Attrezzature.py`) és l'inventari de l'ob
 
 ### Avís de manteniment
 
-En obrir un registre, si **Proper Manteniment** és **avui o ja ha passat**, la fitxa mostra un avís «Equipment '…' needs maintenance!» (en anglès amb QGIS en català), excepte per a l'equipament fora de servei. El Tauler, en canvi, compta les dates **anteriors a avui**.
+En obrir un registre, si **Proper Manteniment** és **avui o ja ha passat**, la fitxa mostra un avís «L'equipament '…' necessita manteniment!», excepte per a l'equipament fora de servei. El Tauler, en canvi, compta les dates **anteriors a avui**.
 
 Atenció: un **Proper Manteniment** que no s'ha establert mai es queda al 01/01/2000 i per tant surt com a vençut. Després de cada intervenció cal actualitzar tant l'últim com el proper manteniment.
 
@@ -288,7 +293,7 @@ Diverses partides poden tenir la mateixa categoria.
 
 ### Pestanya Analítica
 
-S'actualitza quan s'obre o amb **Actualitzar Analítica**; el filtre d'any (etiqueta **«Anno»** al programa; buit = tots els anys) restringeix les partides del lloc.
+S'actualitza quan s'obre o amb **Actualitzar Analítica**; el filtre **Any** (buit = tots els anys) restringeix les partides del lloc.
 
 - Quatre requadres: **Total Previst**, **Total Efectiu**, **Desviació** (previst − efectiu: verd si és positiva, vermell si és negativa) i **Ús del Pressupost** (barra verda fins al 100%, vermella per sobre)
 - Taula per categoria: previst, efectiu, desviació, percentatge i estat **Sota Pressupost** / **En Pressupost** / **Sobre Pressupost**, amb fila de totals
@@ -319,22 +324,22 @@ L'amidament es fa a la pestanya **Amidament** del Tauler i compara **dos DEM** d
 
 | Control | Ús |
 |---------|----|
-| **DEM Pre** | Ràster del terreny abans de l'excavació |
-| **DEM Post** | Ràster del terreny després de l'excavació |
-| **Layer Poligono** | Opcional: polígon de l'àrea d'intervenció, utilitzat com a **màscara de retall** |
+| **DEM previ** | Ràster del terreny abans de l'excavació |
+| **DEM posterior** | Ràster del terreny després de l'excavació |
+| **Capa de polígons** | Opcional: polígon de l'àrea d'intervenció, utilitzat com a **màscara de retall** |
 | **Murs / Estructures** | Opcional: polígons de murs i estructures que s'han d'**excloure** del volum |
 | **Calcular** | Executa el càlcul |
-| **Area (mq)**, **Volume (mc)** | Resultats |
+| **Àrea (m²)**, **Volum (m³)** | Resultats |
 | **Desar** | Desa el resultat a l'historial |
 
-Les etiquetes **DEM Pre**, **DEM Post**, **Layer Poligono**, **Area (mq)** i **Volume (mc)** es mostren en italià al programa. Els desplegables llisten les capes ràster i poligonals del projecte QGIS i **es tornen a carregar a cada clic a Calcular**: una capa afegida després d'obrir el tauler es troba de seguida.
+Els desplegables llisten les capes ràster i poligonals del projecte QGIS i **es tornen a carregar a cada clic a Calcular**: una capa afegida després d'obrir el tauler es troba de seguida.
 
 ### Procediment
 
 1. Carregar a QGIS els dos DEM (mateix sistema de referència)
 2. Obrir el **Tauler d'Obra**, pestanya **Amidament**
-3. Triar **DEM Pre** i **DEM Post**: han de ser dos ràsters **diferents** (també com a fitxers al disc), si no el càlcul s'atura amb un avís
-4. Opcional: triar la **Layer Poligono** i/o **Murs / Estructures**
+3. Triar **DEM previ** i **DEM posterior**: han de ser dos ràsters **diferents** (també com a fitxers al disc), si no el càlcul s'atura amb un avís
+4. Opcional: triar la **Capa de polígons** i/o **Murs / Estructures**
 5. Prémer **Calcular**
 6. Llegir l'àrea i el volum; prémer **Desar** per conservar-los a l'historial
 
@@ -346,7 +351,7 @@ Les etiquetes **DEM Pre**, **DEM Post**, **Layer Poligono**, **Area (mq)** i **V
 
 ### Polígon de retall
 
-Amb una **Layer Poligono** triada, tots dos DEM es retallen sobre el polígon **abans** de la diferència, sobre la mateixa graella de píxels del DEM pre (així els dos retalls queden alineats). Els DEM retallats s'afegeixen al projecte. El resultat del retall (fitxers escrits, o el motiu de l'error: CRS diferent, cap intersecció, fitxer no llegible) apareix a la **barra de missatges de QGIS**.
+Amb una **Capa de polígons** triada, tots dos DEM es retallen sobre el polígon **abans** de la diferència, sobre la mateixa graella de píxels del DEM pre (així els dos retalls queden alineats). Els DEM retallats s'afegeixen al projecte. El resultat del retall (fitxers escrits, o el motiu de l'error: CRS diferent, cap intersecció, fitxer no llegible) apareix a la **barra de missatges de QGIS**.
 
 ### Murs i estructures
 
@@ -390,25 +395,25 @@ i tres resultats calculats sobre el volum actual: **Cost total** (volum × cost 
 
 ### Veure 2D
 
-Obre la finestra **«DEM Sections - Quantity Surveying»** (matplotlib; amb QGIS en català els textos d'aquesta finestra es mostren en anglès):
+Obre la finestra **«Seccions DEM - Amidament»** (matplotlib):
 
 | Panell | Descripció |
 |--------|------------|
-| **DEM difference (pre - post)** | Mapa de calor de la diferència |
-| **Cut / fill distribution** | Histograma de les profunditats d'excavació i de les alçades de reompliment |
-| **Longitudinal section (E-W)** | DEM pre i DEM post al llarg d'una fila, amb el volum excavat omplert entre les dues línies |
-| **Transverse section (N-S)** | El mateix al llarg d'una columna |
-| **Row (0 = north)** / **Column (0 = west)** | Desplacen les dues seccions sobre el ràster |
-| **Save PNG** | Desa tota la figura com a imatge |
+| **Diferència DEM (previ - posterior)** | Mapa de calor de la diferència |
+| **Distribució desmunt / reblert** | Histograma de les profunditats d'excavació i de les alçades de reompliment |
+| **Secció longitudinal (E-O)** | DEM pre i DEM post al llarg d'una fila, amb el volum excavat omplert entre les dues línies |
+| **Secció transversal (N-S)** | El mateix al llarg d'una columna |
+| **Fila (0 = nord)** / **Columna (0 = oest)** | Desplacen les dues seccions sobre el ràster |
+| **Desa PNG** | Desa tota la figura com a imatge |
 
 Si la finestra no es pot obrir, el botó es limita a enquadrar el mapa sobre el ràster de diferència.
 
-<!-- IMAGE: Finestra DEM Sections amb mapa de calor, histograma i seccions -->
+<!-- IMAGE: Finestra Seccions DEM amb mapa de calor, histograma i seccions -->
 > **Fig. 11**: La finestra de Veure 2D amb mapa de calor, histograma i les dues seccions
 
 ### Veure 3D
 
-Obre la **«3D DEM View - Quantity Surveying»** triant el primer motor disponible, en aquest ordre:
+Obre la **«Vista 3D DEM - Amidament»** triant el primer motor disponible, en aquest ordre:
 
 1. **PyVista** (VTK)
 2. **Plotly** en una vista web (cal Qt WebEngine)
@@ -419,9 +424,9 @@ El motor utilitzat, o el motiu pel qual se n'ha saltat un, apareix a la barra de
 
 | Control | Descripció |
 |---------|------------|
-| **Mode** | **Pre + Post**, **Difference only**, **Pre-DEM only** |
-| **Vertical exaggeration** | De 0,1 a 20 (predeterminat 2) |
-| **Save PNG** / **Close** | Desa la imatge / tanca |
+| **Mode** | **Previ + Posterior**, **Només diferència**, **Només DEM previ** |
+| **Exageració Z** | De 0,1 a 20 (predeterminat 2) |
+| **Desa PNG** / **Tanca** | Desa la imatge / tanca |
 
 <!-- IMAGE: Vista 3D en mode Pre + Post -->
 > **Fig. 12**: La vista 3D de l'amidament en mode Pre + Post
@@ -453,9 +458,9 @@ A les estadístiques **Excavació** suma els volums dels amidaments `differenza_
 ### Exportació CSV
 
 - Codificació **UTF-8 amb BOM** i separador **`;`**, perquè Excel l'obri correctament
-- Seccions: `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- Seccions (en l'idioma de QGIS; en català): `=== METADADES ===`, `=== PRESSUPOST ===`, `=== PERSONAL ===`, `=== EQUIPAMENT ===`, `=== AMIDAMENT ===`, `=== ANÀLISI DE COSTOS ===`, `=== RESUM ===`
 - El pressupost inclou proveïdor, factura i data; el personal també el telèfon; l'equipament també la propietat
-- Els encapçalaments són en italià o en anglès (en anglès per a tots els altres idiomes, català inclòs)
+- Els encapçalaments són en l'idioma de QGIS (tots els 11 idiomes)
 
 <!-- IMAGE: PDF exportat des del Tauler -->
 > **Fig. 13**: Exemple de PDF exportat des del Tauler d'Obra
@@ -563,5 +568,5 @@ No des del Tauler. Els amidaments són files de la taula `computo_metrico_table`
 ---
 
 *Documentació PyArchInit - Gestió d'Obra*
-*Versió: 5.29*
+*Versió: 5.30*
 *Última actualització: Desembre 2026*

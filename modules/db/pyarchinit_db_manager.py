@@ -52,6 +52,50 @@ from sqlalchemy.engine import create_engine
 from sqlalchemy.event import listen
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
+
+
+def thesaurus_lingua_prefix(lingua):
+    """Le due lettere della lingua di una voce del thesaurus, in minuscolo:
+    'IT', 'it', 'it_IT' → 'it'; 'EN_US', 'EN', 'en' → 'en'.
+
+    Le schede chiedono la lingua con la chiave del loro dizionario LANG
+    ('EN_US' quasi ovunque, 'EN' in ceramica e TMA) e le voci sono salvate
+    in forme diverse (IT, it, en_US, EN, pl_PL…): con l'uguaglianza esatta
+    una scheda non trovava le voci scritte in un'altra forma (5.30.0).
+    """
+    s = str(lingua or "").strip().strip("'").strip()
+    return s[:2].lower()
+
+
+def thesaurus_lingua_condition(column, lingua):
+    """Condizione SQL «stessa lingua» su pyarchinit_thesaurus_sigle.lingua."""
+    prefix = thesaurus_lingua_prefix(lingua)
+    if not prefix:
+        return column == ""
+    return func.lower(func.substr(column, 1, 2)) == prefix
+
+
+#: le chiavi con cui le schede riempiono una tendina: solo lì si tolgono i
+#: doppi; l'editor del thesaurus cerca anche per altri campi e li vede tutti
+_DROPDOWN_KEYS = {'lingua', 'nome_tabella', 'tipologia_sigla'}
+
+
+def dedupe_thesaurus_rows(rows, lingua):
+    """Una voce per (tabella, codice, sigla): con più forme della stessa
+    lingua nel database (IT e it, en e en_US) le tendine non mostrano doppi.
+    Vince la riga scritta esattamente come la chiede la scheda."""
+    wanted = str(lingua or "").strip().strip("'")
+    best = {}
+    order = []
+    for r in rows:
+        key = (getattr(r, "nome_tabella", None), getattr(r, "tipologia_sigla", None),
+               str(getattr(r, "sigla", "") or "").strip())
+        if key not in best:
+            best[key] = r
+            order.append(key)
+        elif getattr(r, "lingua", None) == wanted and getattr(best[key], "lingua", None) != wanted:
+            best[key] = r
+    return [best[k] for k in order]
 from contextlib import contextmanager
 from sqlalchemy.sql.schema import MetaData
 
@@ -2633,7 +2677,7 @@ class Pyarchinit_db_management(object):
                 pass
 
             # Build query for all compatible table names
-            conditions = [PYARCHINIT_THESAURUS_SIGLE.lingua == lingua]
+            conditions = [thesaurus_lingua_condition(PYARCHINIT_THESAURUS_SIGLE.lingua, lingua)]
 
             if len(table_names) == 1:
                 conditions.append(PYARCHINIT_THESAURUS_SIGLE.nome_tabella == table_names[0])
@@ -2641,7 +2685,7 @@ class Pyarchinit_db_management(object):
                 conditions.append(or_(*[PYARCHINIT_THESAURUS_SIGLE.nome_tabella == tn for tn in table_names]))
 
             query = session.query(PYARCHINIT_THESAURUS_SIGLE).filter(and_(*conditions))
-            results = query.all()
+            results = dedupe_thesaurus_rows(query.all(), lingua)
 
             session.close()
 
@@ -2918,6 +2962,9 @@ class Pyarchinit_db_management(object):
                                 continue  # Skip unknown columns
                             if isinstance(value, str) and value.startswith("'") and value.endswith("'"):
                                 value = value.strip("'")
+                            if key == 'lingua':
+                                conditions.append(thesaurus_lingua_condition(column, value))
+                                continue
                             conditions.append(column == value)
 
                         if not conditions:
@@ -2927,6 +2974,8 @@ class Pyarchinit_db_management(object):
                         all_results.extend(results)
                     
                     session.close()
+                    if 'lingua' in params and set(params) <= _DROPDOWN_KEYS:
+                        all_results = dedupe_thesaurus_rows(all_results, params['lingua'])
                     # Remove duplicates based on sigla
                     seen = set()
                     unique_results = []
@@ -3022,6 +3071,9 @@ class Pyarchinit_db_management(object):
                         value = str(value)
                 except (NotImplementedError, ValueError, AttributeError):
                     pass
+            if table_class_name == 'PYARCHINIT_THESAURUS_SIGLE' and key == 'lingua':
+                conditions.append(thesaurus_lingua_condition(column, value))
+                continue
             conditions.append(column == value)
 
         # Construct the query with the conditions
@@ -3029,6 +3081,9 @@ class Pyarchinit_db_management(object):
         
         # Execute the query and fetch all results
         res = query.all()
+        if (table_class_name == 'PYARCHINIT_THESAURUS_SIGLE' and 'lingua' in params
+                and set(params) <= _DROPDOWN_KEYS):
+            res = dedupe_thesaurus_rows(res, params['lingua'])
 
         # Close the session
         session.close()

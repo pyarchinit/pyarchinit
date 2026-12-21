@@ -1,0 +1,5574 @@
+[
+[
+"Pottery",
+"FW",
+"Ceramika drobnoziarnista",
+"Masa drobnoziarnista",
+"11.1"
+],
+[
+"Pottery",
+"MFW",
+"Ceramika średnio-drobnoziarnista",
+"Masa średnio-drobnoziarnista",
+"11.1"
+],
+[
+"Pottery",
+"MCW",
+"Ceramika średnio-gruboziarnista",
+"Masa średnio-gruboziarnista",
+"11.1"
+],
+[
+"Pottery",
+"CW",
+"Ceramika gruboziarnista",
+"Masa gruboziarnista",
+"11.1"
+],
+[
+"Pottery",
+"Y",
+"Tak",
+"Zdobienie wewnętrzne obecne",
+"11.10"
+],
+[
+"Pottery",
+"N",
+"Nie",
+"Brak zdobienia wewnętrznego",
+"11.10"
+],
+[
+"Pottery",
+"Y",
+"Tak",
+"Koło garncarskie",
+"11.11"
+],
+[
+"Pottery",
+"N",
+"Nie",
+"Ręcznie lepione",
+"11.11"
+],
+[
+"Pottery",
+"BWL",
+"Misa",
+"Forma misy",
+"11.12"
+],
+[
+"Pottery",
+"LID",
+"Pokrywka",
+"Forma pokrywki",
+"11.12"
+],
+[
+"Pottery",
+"JAR",
+"Duży dzban",
+"Forma dużego dzbana",
+"11.12"
+],
+[
+"Pottery",
+"SPJ",
+"Duży dzban z dzióbkiem",
+"Forma dużego dzbana z dzióbkiem",
+"11.12"
+],
+[
+"Pottery",
+"CUP",
+"Czarka",
+"Forma czarki",
+"11.12"
+],
+[
+"Pottery",
+"PLT",
+"Talerz",
+"Forma talerza",
+"11.12"
+],
+[
+"Pottery",
+"JUG",
+"Dzban",
+"Forma dzbana",
+"11.12"
+],
+[
+"Pottery",
+"AMP",
+"Amfora",
+"Forma amfory",
+"11.12"
+],
+[
+"Pottery",
+"PTH",
+"Pithos",
+"Forma pithosu",
+"11.12"
+],
+[
+"Pottery",
+"FLK",
+"Flasza",
+"Forma flaszy",
+"11.12"
+],
+[
+"Pottery",
+"KRT",
+"Krater",
+"Forma krateru",
+"11.12"
+],
+[
+"Pottery",
+"PAINTED",
+"Malowane",
+"Zdobienie malowane",
+"11.14"
+],
+[
+"Pottery",
+"INCISED",
+"Rytowane",
+"Zdobienie rytowane",
+"11.14"
+],
+[
+"Pottery",
+"IMPRESSED",
+"Odciskane",
+"Zdobienie odciskane",
+"11.14"
+],
+[
+"Pottery",
+"STAMPED",
+"Stemplowane",
+"Zdobienie stemplowane",
+"11.14"
+],
+[
+"Pottery",
+"APPLIED",
+"Nakładane",
+"Zdobienie nakładane",
+"11.14"
+],
+[
+"Pottery",
+"SLIPPED",
+"Angobowane",
+"Zdobienie angobą",
+"11.14"
+],
+[
+"Pottery",
+"BANDED",
+"W pasy",
+"Zdobienie w pasy",
+"11.14"
+],
+[
+"Pottery",
+"BURNISHED",
+"Wyświecane",
+"Zdobienie wyświecane",
+"11.14"
+],
+[
+"Pottery",
+"NONE",
+"Brak",
+"Brak zdobienia",
+"11.14"
+],
+[
+"Pottery",
+"BANDS",
+"Pasy",
+"Motyw pasów",
+"11.15"
+],
+[
+"Pottery",
+"LINES",
+"Linie",
+"Motyw linearny",
+"11.15"
+],
+[
+"Pottery",
+"DOTS",
+"Punkty",
+"Motyw punktowy",
+"11.15"
+],
+[
+"Pottery",
+"GEOMETRIC",
+"Geometryczny",
+"Motyw geometryczny",
+"11.15"
+],
+[
+"Pottery",
+"WAVE",
+"Fale",
+"Motyw falisty",
+"11.15"
+],
+[
+"Pottery",
+"CROSS",
+"Krzyże",
+"Motyw krzyża",
+"11.15"
+],
+[
+"Pottery",
+"ZIGZAG",
+"Zygzak",
+"Motyw zygzakowaty",
+"11.15"
+],
+[
+"Pottery",
+"TRIANGLES",
+"Trójkąty",
+"Motyw trójkątów",
+"11.15"
+],
+[
+"Pottery",
+"CIRCLES",
+"Koła",
+"Motyw kolisty",
+"11.15"
+],
+[
+"Pottery",
+"FLORAL",
+"Roślinny",
+"Motyw kwiatowy/roślinny",
+"11.15"
+],
+[
+"Pottery",
+"ANIMAL",
+"Zwierzęcy",
+"Motyw zwierzęcy/zoomorficzny",
+"11.15"
+],
+[
+"Pottery",
+"HUMAN",
+"Ludzki",
+"Motyw ludzki/antropomorficzny",
+"11.15"
+],
+[
+"Pottery",
+"ABSTRACT",
+"Abstrakcyjny",
+"Motyw abstrakcyjny",
+"11.15"
+],
+[
+"Pottery",
+"RIM",
+"Wylew",
+"Zdobienie na wylewie",
+"11.16"
+],
+[
+"Pottery",
+"NECK",
+"Szyjka",
+"Zdobienie na szyjce",
+"11.16"
+],
+[
+"Pottery",
+"SHOULDER",
+"Bark",
+"Zdobienie na barku",
+"11.16"
+],
+[
+"Pottery",
+"BODY",
+"Brzusiec",
+"Zdobienie na brzuścu",
+"11.16"
+],
+[
+"Pottery",
+"HANDLE",
+"Ucho",
+"Zdobienie na uchu",
+"11.16"
+],
+[
+"Pottery",
+"BASE",
+"Dno",
+"Zdobienie na dnie",
+"11.16"
+],
+[
+"Pottery",
+"EXT",
+"Zewnętrzne",
+"Zdobienie powierzchni zewnętrznej",
+"11.16"
+],
+[
+"Pottery",
+"INT",
+"Wewnętrzne",
+"Zdobienie powierzchni wewnętrznej",
+"11.16"
+],
+[
+"Pottery",
+"ALL",
+"Wszędzie",
+"Zdobienie na całej powierzchni",
+"11.16"
+],
+[
+"Pottery",
+"<5",
+"<5%",
+"Zachowane w mniej niż 5%",
+"11.2"
+],
+[
+"Pottery",
+"5-25",
+"5-25%",
+"Zachowane w 5-25%",
+"11.2"
+],
+[
+"Pottery",
+"25-50",
+"25-50%",
+"Zachowane w 25-50%",
+"11.2"
+],
+[
+"Pottery",
+">50",
+">50%",
+"Zachowane w ponad 50%",
+"11.2"
+],
+[
+"Pottery",
+"CER",
+"Ceramika",
+"Materiał ceramiczny",
+"11.3"
+],
+[
+"Pottery",
+"STN",
+"Kamień",
+"Materiał kamienny",
+"11.3"
+],
+[
+"Pottery",
+"OPN",
+"Otwarta",
+"Forma otwarta",
+"11.4"
+],
+[
+"Pottery",
+"CLS",
+"Zamknięta",
+"Forma zamknięta",
+"11.4"
+],
+[
+"Pottery",
+"UND",
+"Nieokreślona",
+"Forma nieokreślona",
+"11.4"
+],
+[
+"Pottery",
+"RIM",
+"Wylew",
+"Fragment wylewu",
+"11.5"
+],
+[
+"Pottery",
+"NCK",
+"Szyjka",
+"Fragment szyjki",
+"11.5"
+],
+[
+"Pottery",
+"HDL",
+"Ucho",
+"Fragment ucha",
+"11.5"
+],
+[
+"Pottery",
+"WLL",
+"Ścianka",
+"Fragment ścianki",
+"11.5"
+],
+[
+"Pottery",
+"BSE",
+"Dno",
+"Fragment dna",
+"11.5"
+],
+[
+"Pottery",
+"SPT",
+"Dzióbek",
+"Fragment dzióbka",
+"11.5"
+],
+[
+"Pottery",
+"LIP",
+"Krawędź wylewu",
+"Fragment krawędzi wylewu",
+"11.5"
+],
+[
+"Pottery",
+"FTD",
+"Stopka",
+"Fragment stopki",
+"11.5"
+],
+[
+"Pottery",
+"FN",
+"Drobnoziarnista",
+"Ceramika drobnoziarnista",
+"11.6"
+],
+[
+"Pottery",
+"MD",
+"Średnioziarnista",
+"Ceramika średnioziarnista",
+"11.6"
+],
+[
+"Pottery",
+"CS",
+"Gruboziarnista",
+"Ceramika gruboziarnista",
+"11.6"
+],
+[
+"Pottery",
+"10YR8/2",
+"10YR 8/2 Bardzo blady brązowy",
+"Kolor wg Munsella",
+"11.7"
+],
+[
+"Pottery",
+"7.5YR7/4",
+"7.5YR 7/4 Różowy",
+"Kolor wg Munsella",
+"11.7"
+],
+[
+"Pottery",
+"5YR6/6",
+"5YR 6/6 Czerwonawożółty",
+"Kolor wg Munsella",
+"11.7"
+],
+[
+"Pottery",
+"2.5YR5/6",
+"2.5YR 5/6 Czerwony",
+"Kolor wg Munsella",
+"11.7"
+],
+[
+"Pottery",
+"10R5/6",
+"10R 5/6 Czerwony",
+"Kolor wg Munsella",
+"11.7"
+],
+[
+"Pottery",
+"SLR",
+"Angoba czerwona",
+"Pokrycie czerwoną angobą",
+"11.8"
+],
+[
+"Pottery",
+"BFF",
+"Płowa",
+"Powierzchnia płowa",
+"11.8"
+],
+[
+"Pottery",
+"BSH",
+"Wyświecana",
+"Powierzchnia wyświecana",
+"11.8"
+],
+[
+"Pottery",
+"PLH",
+"Polerowana",
+"Powierzchnia polerowana",
+"11.8"
+],
+[
+"Pottery",
+"SMT",
+"Wygładzana",
+"Powierzchnia wygładzana",
+"11.8"
+],
+[
+"Pottery",
+"WSH",
+"Z przemazem",
+"Powierzchnia z przemazem",
+"11.8"
+],
+[
+"Pottery",
+"SLW",
+"Angoba biała",
+"Pokrycie białą angobą",
+"11.8"
+],
+[
+"Pottery",
+"SLB",
+"Angoba czarna",
+"Pokrycie czarną angobą",
+"11.8"
+],
+[
+"Pottery",
+"GLZ",
+"Szkliwiona",
+"Powierzchnia szkliwiona",
+"11.8"
+],
+[
+"Pottery",
+"NON",
+"Brak",
+"Brak opracowania powierzchni",
+"11.8"
+],
+[
+"Pottery",
+"GS",
+"Angoba szara",
+"Opracowanie powierzchni: szara angoba",
+"11.8"
+],
+[
+"Pottery",
+"BS",
+"Angoba czarna",
+"Opracowanie powierzchni: czarna angoba",
+"11.8"
+],
+[
+"Pottery",
+"BRS",
+"Angoba brązowa",
+"Opracowanie powierzchni: brązowa angoba",
+"11.8"
+],
+[
+"Pottery",
+"WS",
+"Angoba biała",
+"Opracowanie powierzchni: biała angoba",
+"11.8"
+],
+[
+"Pottery",
+"RBS",
+"Angoba czerwonawobrązowa",
+"Opracowanie powierzchni: czerwonawobrązowa angoba",
+"11.8"
+],
+[
+"Pottery",
+"Y",
+"Tak",
+"Zdobienie zewnętrzne obecne",
+"11.9"
+],
+[
+"Pottery",
+"N",
+"Nie",
+"Brak zdobienia zewnętrznego",
+"11.9"
+],
+[
+"campioni_table",
+"CAR",
+"Węgiel drzewny",
+"Typ próbki — Węgiel drzewny",
+"4.1"
+],
+[
+"campioni_table",
+"TER",
+"Gleba",
+"Typ próbki — Gleba",
+"4.1"
+],
+[
+"campioni_table",
+"MAL",
+"Zaprawa",
+"Typ próbki — Zaprawa",
+"4.1"
+],
+[
+"campioni_table",
+"OSS",
+"Kość zwierzęca",
+"Typ próbki — Kość zwierzęca",
+"4.1"
+],
+[
+"campioni_table",
+"INT",
+"Tynk",
+"Typ próbki — Tynk",
+"4.1"
+],
+[
+"campioni_table",
+"SEM",
+"Zwęglone nasiona",
+"Typ próbki — Zwęglone nasiona",
+"4.1"
+],
+[
+"campioni_table",
+"CER",
+"Ceramika",
+"Typ próbki — Ceramika",
+"4.1"
+],
+[
+"campioni_table",
+"MET",
+"Metal",
+"Typ próbki — Metal",
+"4.1"
+],
+[
+"campioni_table",
+"SED",
+"Osad",
+"Typ próbki — Osad",
+"4.1"
+],
+[
+"campioni_table",
+"LEG",
+"Drewno",
+"Typ próbki — Drewno",
+"4.1"
+],
+[
+"campioni_table",
+"POL",
+"Pyłki",
+"Typ próbki — Pyłki",
+"4.1"
+],
+[
+"documentazione_table",
+"PLA",
+"Plan",
+"Typ dokumentacji — Plan",
+"9.1"
+],
+[
+"documentazione_table",
+"SEZ",
+"Przekrój",
+"Typ dokumentacji — Przekrój",
+"9.1"
+],
+[
+"documentazione_table",
+"PRO",
+"Widok",
+"Typ dokumentacji — Widok",
+"9.1"
+],
+[
+"documentazione_table",
+"FOT",
+"Fotoplan",
+"Typ dokumentacji — Fotoplan",
+"9.1"
+],
+[
+"documentazione_table",
+"DIA",
+"Dziennik",
+"Typ dokumentacji — Dziennik",
+"9.1"
+],
+[
+"documentazione_table",
+"MOD",
+"Model trójwymiarowy",
+"Typ dokumentacji — Model trójwymiarowy",
+"9.1"
+],
+[
+"documentazione_table",
+"TAV",
+"Tablica zabytków",
+"Typ dokumentacji — Tablica zabytków",
+"9.1"
+],
+[
+"documentazione_table",
+"DOC",
+"Dokumentacja fotograficzna",
+"Typ dokumentacji — Dokumentacja fotograficzna",
+"9.1"
+],
+[
+"documentazione_table",
+"RIL",
+"Pomiar bezpośredni",
+"Źródło dokumentacji — Pomiar bezpośredni",
+"9.2"
+],
+[
+"documentazione_table",
+"FOT",
+"Fotogrametria",
+"Źródło dokumentacji — Fotogrametria",
+"9.2"
+],
+[
+"documentazione_table",
+"LAS",
+"Skaner laserowy",
+"Źródło dokumentacji — Skaner laserowy",
+"9.2"
+],
+[
+"documentazione_table",
+"DIS",
+"Rysunek kreskowy",
+"Źródło dokumentacji — Rysunek kreskowy",
+"9.2"
+],
+[
+"documentazione_table",
+"COM",
+"Wypełnienie bezpośrednie",
+"Źródło dokumentacji — Wypełnienie bezpośrednie",
+"9.2"
+],
+[
+"documentazione_table",
+"STA",
+"Tachimetr",
+"Źródło dokumentacji — Tachimetr",
+"9.2"
+],
+[
+"documentazione_table",
+"GNS",
+"GNSS",
+"Źródło dokumentacji — GNSS",
+"9.2"
+],
+[
+"fauna_table",
+"DOMESTICO",
+"Kontekst domowy",
+"Kontekst mieszkalny/domowy",
+"13.1"
+],
+[
+"fauna_table",
+"RITUALE",
+"Kontekst rytualny",
+"Kontekst obrzędowy/rytualny",
+"13.1"
+],
+[
+"fauna_table",
+"FUNERARIO",
+"Kontekst grobowy",
+"Kontekst sepulkralny/grobowy",
+"13.1"
+],
+[
+"fauna_table",
+"PRODUTTIVO",
+"Kontekst produkcyjny",
+"Kontekst rzemieślniczy/przemysłowy",
+"13.1"
+],
+[
+"fauna_table",
+"RIFIUTI",
+"Depozyt odpadków",
+"Wysypisko/depozyt odpadków",
+"13.1"
+],
+[
+"fauna_table",
+"SI",
+"W układzie anatomicznym",
+"Kości w układzie anatomicznym",
+"13.10"
+],
+[
+"fauna_table",
+"NO",
+"Poza układem anatomicznym",
+"Kości rozczłonkowane",
+"13.10"
+],
+[
+"fauna_table",
+"PARZIALE",
+"Częściowo w układzie",
+"Częściowy układ anatomiczny",
+"13.10"
+],
+[
+"fauna_table",
+"BOS_TAURUS",
+"Bos taurus",
+"Bydło domowe",
+"13.11"
+],
+[
+"fauna_table",
+"OVIS_ARIES",
+"Ovis aries",
+"Owca domowa",
+"13.11"
+],
+[
+"fauna_table",
+"CAPRA_HIRCUS",
+"Capra hircus",
+"Koza domowa",
+"13.11"
+],
+[
+"fauna_table",
+"SUS_DOMESTICUS",
+"Sus domesticus",
+"Świnia domowa",
+"13.11"
+],
+[
+"fauna_table",
+"OVIS_CAPRA",
+"Ovis/Capra",
+"Owca/koza nieoznaczona",
+"13.11"
+],
+[
+"fauna_table",
+"CERVUS_ELAPHUS",
+"Cervus elaphus",
+"Jeleń szlachetny",
+"13.11"
+],
+[
+"fauna_table",
+"EQUUS_CABALLUS",
+"Equus caballus",
+"Koń",
+"13.11"
+],
+[
+"fauna_table",
+"CANIS_FAMILIARIS",
+"Canis familiaris",
+"Pies domowy",
+"13.11"
+],
+[
+"fauna_table",
+"INDET",
+"Nieoznaczony",
+"Gatunek nieoznaczony",
+"13.11"
+],
+[
+"fauna_table",
+"CRANIO",
+"Czaszka",
+"Czaszka/elementy czaszki",
+"13.12"
+],
+[
+"fauna_table",
+"MANDIBOLA",
+"Żuchwa",
+"Żuchwa/szczęka",
+"13.12"
+],
+[
+"fauna_table",
+"VERTEBRE",
+"Kręgi",
+"Elementy kręgosłupa",
+"13.12"
+],
+[
+"fauna_table",
+"COSTE",
+"Żebra",
+"Żebra",
+"13.12"
+],
+[
+"fauna_table",
+"SCAPOLA",
+"Łopatka",
+"Łopatka",
+"13.12"
+],
+[
+"fauna_table",
+"OMERO",
+"Kość ramienna",
+"Kość ramienna",
+"13.12"
+],
+[
+"fauna_table",
+"RADIO",
+"Kość promieniowa",
+"Kość promieniowa",
+"13.12"
+],
+[
+"fauna_table",
+"ULNA",
+"Kość łokciowa",
+"Kość łokciowa",
+"13.12"
+],
+[
+"fauna_table",
+"PELVI",
+"Miednica",
+"Miednica",
+"13.12"
+],
+[
+"fauna_table",
+"FEMORE",
+"Kość udowa",
+"Kość udowa",
+"13.12"
+],
+[
+"fauna_table",
+"TIBIA",
+"Piszczel",
+"Piszczel",
+"13.12"
+],
+[
+"fauna_table",
+"METAPODIO",
+"Kości śródręcza/śródstopia",
+"Kość śródręcza/śródstopia",
+"13.12"
+],
+[
+"fauna_table",
+"FALANGI",
+"Paliczki",
+"Paliczki",
+"13.12"
+],
+[
+"fauna_table",
+"HUM",
+"Humerus",
+"Kość ramienna",
+"13.13"
+],
+[
+"fauna_table",
+"RAD",
+"Radius",
+"Kość promieniowa",
+"13.13"
+],
+[
+"fauna_table",
+"FEM",
+"Femur",
+"Kość udowa",
+"13.13"
+],
+[
+"fauna_table",
+"TIB",
+"Tibia",
+"Tibia",
+"13.13"
+],
+[
+"fauna_table",
+"MTC",
+"Metacarpus",
+"Kość śródręcza",
+"13.13"
+],
+[
+"fauna_table",
+"MTT",
+"Metatarsus",
+"Kość śródstopia",
+"13.13"
+],
+[
+"fauna_table",
+"AST",
+"Astragalus",
+"Kość skokowa",
+"13.13"
+],
+[
+"fauna_table",
+"CAL",
+"Calcaneus",
+"Kość piętowa",
+"13.13"
+],
+[
+"fauna_table",
+"PHI",
+"Phalanx I",
+"Paliczek bliższy",
+"13.13"
+],
+[
+"fauna_table",
+"PHII",
+"Phalanx II",
+"Paliczek środkowy",
+"13.13"
+],
+[
+"fauna_table",
+"PHIII",
+"Phalanx III",
+"Paliczek dalszy",
+"13.13"
+],
+[
+"fauna_table",
+"STF01",
+"Ślady rzeźnicze",
+"Ślady cięcia i celowego łamania",
+"13.14"
+],
+[
+"fauna_table",
+"STF02",
+"Ślady obgryzania",
+"Ślady działalności gryzoni lub drapieżników",
+"13.14"
+],
+[
+"fauna_table",
+"STF03",
+"Ślady wydeptywania",
+"Ślady wydeptywania (trampling)",
+"13.14"
+],
+[
+"fauna_table",
+"STF04",
+"Wietrzenie",
+"Ekspozycja na czynniki atmosferyczne",
+"13.14"
+],
+[
+"fauna_table",
+"STF05",
+"Abrazja",
+"Ślady abrazji mechanicznej",
+"13.14"
+],
+[
+"fauna_table",
+"STF06",
+"Korzenie",
+"Ślady korzeni",
+"13.14"
+],
+[
+"fauna_table",
+"STF07",
+"Konkrecje",
+"Osady wapienne lub żelaziste",
+"13.14"
+],
+[
+"fauna_table",
+"STF08",
+"Brak",
+"Brak wyraźnych śladów tafonomicznych",
+"13.14"
+],
+[
+"fauna_table",
+"CTF01",
+"Ślady cięcia - dezartykulacja",
+"Ślady cięcia przy rozdzielaniu stawów",
+"13.15"
+],
+[
+"fauna_table",
+"CTF02",
+"Ślady cięcia - zdejmowanie skóry",
+"Ślady cięcia przy zdejmowaniu skóry",
+"13.15"
+],
+[
+"fauna_table",
+"CTF03",
+"Ślady cięcia - oddzielanie mięsa",
+"Ślady cięcia przy oddzielaniu mięsa",
+"13.15"
+],
+[
+"fauna_table",
+"CTF04",
+"Ślady rąbania",
+"Ślady uderzenia ciężkim narzędziem",
+"13.15"
+],
+[
+"fauna_table",
+"CTF05",
+"Złamania udarowe",
+"Złamania udarowe przy pozyskiwaniu szpiku",
+"13.15"
+],
+[
+"fauna_table",
+"CTF06",
+"Ślady zębów - gryzonie",
+"Obgryzanie przez gryzonie",
+"13.15"
+],
+[
+"fauna_table",
+"CTF07",
+"Ślady zębów - drapieżniki",
+"Obgryzanie przez drapieżniki",
+"13.15"
+],
+[
+"fauna_table",
+"CTF08",
+"Trawienie",
+"Korozja kwasami trawiennymi",
+"13.15"
+],
+[
+"fauna_table",
+"CTF09",
+"Wytrawienia korzeniowe",
+"Korozja kwasami korzeni",
+"13.15"
+],
+[
+"fauna_table",
+"CTF10",
+"Wietrzenie stadium 1",
+"Powierzchniowe pęknięcia równoległe do włókien",
+"13.15"
+],
+[
+"fauna_table",
+"CTF11",
+"Wietrzenie stadium 2-3",
+"Złuszczanie i głębokie pęknięcia",
+"13.15"
+],
+[
+"fauna_table",
+"CTF12",
+"Wietrzenie stadium 4-5",
+"Zaawansowany rozpad",
+"13.15"
+],
+[
+"fauna_table",
+"NSR01",
+"Bardzo nieliczne (<5)",
+"Mniej niż 5 szczątków",
+"13.16"
+],
+[
+"fauna_table",
+"NSR02",
+"Nieliczne (5-20)",
+"Od 5 do 20 szczątków",
+"13.16"
+],
+[
+"fauna_table",
+"NSR03",
+"Umiarkowane (21-50)",
+"Od 21 do 50 szczątków",
+"13.16"
+],
+[
+"fauna_table",
+"NSR04",
+"Liczne (51-100)",
+"Od 51 do 100 szczątków",
+"13.16"
+],
+[
+"fauna_table",
+"NSR05",
+"Bardzo liczne (>100)",
+"Ponad 100 szczątków",
+"13.16"
+],
+[
+"fauna_table",
+"MANUALE",
+"Zbieranie ręczne",
+"Ręczne zbieranie podczas eksploracji",
+"13.2"
+],
+[
+"fauna_table",
+"SETACCIO",
+"Przesiewanie",
+"Pozyskanie przez przesiewanie",
+"13.2"
+],
+[
+"fauna_table",
+"FLOTTAZIONE",
+"Flotacja",
+"Pozyskanie przez flotację",
+"13.2"
+],
+[
+"fauna_table",
+"NATURALE",
+"Nagromadzenie naturalne",
+"Nagromadzenie z przyczyn naturalnych",
+"13.3"
+],
+[
+"fauna_table",
+"ANTROPICO",
+"Nagromadzenie antropogeniczne",
+"Nagromadzenie w wyniku działalności człowieka",
+"13.3"
+],
+[
+"fauna_table",
+"MISTO",
+"Nagromadzenie mieszane",
+"Nagromadzenie o mieszanym pochodzeniu",
+"13.3"
+],
+[
+"fauna_table",
+"PRIMARIA",
+"Depozycja pierwotna",
+"Depozycja in situ",
+"13.4"
+],
+[
+"fauna_table",
+"SECONDARIA",
+"Depozycja wtórna",
+"Depozycja po przemieszczeniu",
+"13.4"
+],
+[
+"fauna_table",
+"RIMANEGGIATA",
+"Depozycja przemieszana",
+"Depozycja zaburzona",
+"13.4"
+],
+[
+"fauna_table",
+"INTEGRO",
+"Kompletna",
+"Kość kompletna",
+"13.5"
+],
+[
+"fauna_table",
+"FRAMMENTATO",
+"Fragmentaryczna",
+"Kość pofragmentowana",
+"13.5"
+],
+[
+"fauna_table",
+"PARZIALE",
+"Częściowa",
+"Kość częściowo zachowana",
+"13.5"
+],
+[
+"fauna_table",
+"BUONO",
+"Dobry",
+"Dobry stan zachowania",
+"13.6"
+],
+[
+"fauna_table",
+"MEDIOCRE",
+"Mierny",
+"Mierny stan zachowania",
+"13.6"
+],
+[
+"fauna_table",
+"CATTIVO",
+"Zły",
+"Zły stan zachowania",
+"13.6"
+],
+[
+"fauna_table",
+"ALTA",
+"Wysoka wiarygodność",
+"Wysoka wiarygodność stratygraficzna",
+"13.7"
+],
+[
+"fauna_table",
+"MEDIA",
+"Średnia wiarygodność",
+"Średnia wiarygodność stratygraficzna",
+"13.7"
+],
+[
+"fauna_table",
+"BASSA",
+"Niska wiarygodność",
+"Niska wiarygodność stratygraficzna",
+"13.7"
+],
+[
+"fauna_table",
+"ASSENTI",
+"Brak",
+"Brak śladów spalenia",
+"13.8"
+],
+[
+"fauna_table",
+"PRESENTI",
+"Obecne",
+"Obecne ślady spalenia",
+"13.8"
+],
+[
+"fauna_table",
+"DIFFUSE",
+"Rozległe",
+"Rozległe ślady spalenia",
+"13.8"
+],
+[
+"fauna_table",
+"CARBONIZZAZIONE",
+"Zwęglenie",
+"Spalenie ze zwęgleniem",
+"13.9"
+],
+[
+"fauna_table",
+"CALCINAZIONE",
+"Kalcynacja",
+"Spalenie z kalcynacją",
+"13.9"
+],
+[
+"fauna_table",
+"PARZIALE",
+"Częściowe",
+"Częściowe spalenie",
+"13.9"
+],
+[
+"individui_table",
+"IN ",
+"W osi",
+"Pozycja czaszki — W osi",
+"8.1"
+],
+[
+"individui_table",
+"RUO",
+"Obrócona w prawo",
+"Pozycja czaszki — Obrócona w prawo",
+"8.1"
+],
+[
+"individui_table",
+"REC",
+"Pochylona do przodu",
+"Pozycja czaszki — Pochylona do przodu",
+"8.1"
+],
+[
+"individui_table",
+"NON",
+"Nie do określenia",
+"Pozycja czaszki — Nie do określenia",
+"8.1"
+],
+[
+"individui_table",
+"ASS",
+"Brak",
+"Pozycja czaszki — Brak",
+"8.1"
+],
+[
+"individui_table",
+"SUP",
+"Na wznak",
+"Pozycja szkieletu — Na wznak",
+"8.2"
+],
+[
+"individui_table",
+"PRO",
+"Na brzuchu",
+"Pozycja szkieletu — Na brzuchu",
+"8.2"
+],
+[
+"individui_table",
+"DEC",
+"Na prawym boku",
+"Pozycja szkieletu — Na prawym boku",
+"8.2"
+],
+[
+"individui_table",
+"RAN",
+"Skurczony",
+"Pozycja szkieletu — Skurczony",
+"8.2"
+],
+[
+"individui_table",
+"SED",
+"Siedzący",
+"Pozycja szkieletu — Siedzący",
+"8.2"
+],
+[
+"individui_table",
+"NON",
+"Nie do określenia",
+"Pozycja szkieletu — Nie do określenia",
+"8.2"
+],
+[
+"individui_table",
+"N-S",
+"N-S",
+"Orientacja osi — N-S",
+"8.3"
+],
+[
+"individui_table",
+"S-N",
+"S-N",
+"Orientacja osi — S-N",
+"8.3"
+],
+[
+"individui_table",
+"E-W",
+"E-W",
+"Orientacja osi — E-W",
+"8.3"
+],
+[
+"individui_table",
+"W-E",
+"W-E",
+"Orientacja osi — W-E",
+"8.3"
+],
+[
+"individui_table",
+"NE-",
+"NE-SW",
+"Orientacja osi — NE-SW",
+"8.3"
+],
+[
+"individui_table",
+"SW-",
+"SW-NE",
+"Orientacja osi — SW-NE",
+"8.3"
+],
+[
+"individui_table",
+"NW-",
+"NW-SE",
+"Orientacja osi — NW-SE",
+"8.3"
+],
+[
+"individui_table",
+"SE-",
+"SE-NW",
+"Orientacja osi — SE-NW",
+"8.3"
+],
+[
+"individui_table",
+"NON",
+"Nie do określenia",
+"Orientacja osi — Nie do określenia",
+"8.3"
+],
+[
+"individui_table",
+"DIS",
+"Wyprostowane wzdłuż boków",
+"Ułożenie kończyn górnych — Wyprostowane wzdłuż boków",
+"8.4"
+],
+[
+"individui_table",
+"FLE",
+"Zgięte na miednicy",
+"Ułożenie kończyn górnych — Zgięte na miednicy",
+"8.4"
+],
+[
+"individui_table",
+"INC",
+"Skrzyżowane na miednicy",
+"Ułożenie kończyn górnych — Skrzyżowane na miednicy",
+"8.4"
+],
+[
+"individui_table",
+"ASI",
+"Asymetryczne",
+"Ułożenie kończyn górnych — Asymetryczne",
+"8.4"
+],
+[
+"individui_table",
+"NON",
+"Nie do określenia",
+"Ułożenie kończyn górnych — Nie do określenia",
+"8.4"
+],
+[
+"individui_table",
+"DIS",
+"Wyprostowane i równoległe",
+"Ułożenie kończyn dolnych — Wyprostowane i równoległe",
+"8.5"
+],
+[
+"individui_table",
+"FLE",
+"Zgięte w prawo",
+"Ułożenie kończyn dolnych — Zgięte w prawo",
+"8.5"
+],
+[
+"individui_table",
+"IPE",
+"Silnie zgięte",
+"Ułożenie kończyn dolnych — Silnie zgięte",
+"8.5"
+],
+[
+"individui_table",
+"NON",
+"Nie do określenia",
+"Ułożenie kończyn dolnych — Nie do określenia",
+"8.5"
+],
+[
+"individui_table",
+"SÌ",
+"Tak",
+"Tak / Nie — Tak",
+"801.801"
+],
+[
+"individui_table",
+"NO",
+"Nie",
+"Tak / Nie — Nie",
+"801.801"
+],
+[
+"inventario_lapidei_table",
+"ARC",
+"Architektoniczny",
+"Typ zabytku kamiennego — Architektoniczny",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"EPI",
+"Epigraficzny",
+"Typ zabytku kamiennego — Epigraficzny",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"SCU",
+"Rzeźbiarski",
+"Typ zabytku kamiennego — Rzeźbiarski",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"STR",
+"Narzędziowy",
+"Typ zabytku kamiennego — Narzędziowy",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"FUN",
+"Sepulkralny",
+"Typ zabytku kamiennego — Sepulkralny",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"DEC",
+"Dekoracyjny",
+"Typ zabytku kamiennego — Dekoracyjny",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"NON",
+"Nie do określenia",
+"Typ zabytku kamiennego — Nie do określenia",
+"5.1"
+],
+[
+"inventario_lapidei_table",
+"CAL",
+"Wapień",
+"Materiał zabytku kamiennego — Wapień",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"MAR",
+"Marmur biały",
+"Materiał zabytku kamiennego — Marmur biały",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"TRA",
+"Trawertyn",
+"Materiał zabytku kamiennego — Trawertyn",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"TUF",
+"Tuf",
+"Materiał zabytku kamiennego — Tuf",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"PAN",
+"Wapień muszlowy",
+"Materiał zabytku kamiennego — Wapień muszlowy",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"GRA",
+"Granit",
+"Materiał zabytku kamiennego — Granit",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"BAS",
+"Bazalt",
+"Materiał zabytku kamiennego — Bazalt",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"ARE",
+"Piaskowiec",
+"Materiał zabytku kamiennego — Piaskowiec",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"ALA",
+"Alabaster",
+"Materiał zabytku kamiennego — Alabaster",
+"5.2"
+],
+[
+"inventario_lapidei_table",
+"BAS",
+"Baza kolumny",
+"Przedmiot kamienny — Baza kolumny",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"ROC",
+"Bęben kolumny",
+"Przedmiot kamienny — Bęben kolumny",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"CAP",
+"Kapitel",
+"Przedmiot kamienny — Kapitel",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"ARC",
+"Architraw",
+"Przedmiot kamienny — Architraw",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"COR",
+"Gzyms",
+"Przedmiot kamienny — Gzyms",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"SOG",
+"Próg",
+"Przedmiot kamienny — Próg",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"LAS",
+"Płyta posadzkowa",
+"Przedmiot kamienny — Płyta posadzkowa",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"CIP",
+"Cippus",
+"Przedmiot kamienny — Cippus",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"MOR",
+"Moździerz",
+"Przedmiot kamienny — Moździerz",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"MAC",
+"Żarno",
+"Przedmiot kamienny — Żarno",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"BLO",
+"Blok ciosowy",
+"Przedmiot kamienny — Blok ciosowy",
+"5.3"
+],
+[
+"inventario_lapidei_table",
+"FRA",
+"Fragment nieokreślony",
+"Przedmiot kamienny — Fragment nieokreślony",
+"5.3"
+],
+[
+"inventario_materiali_table",
+"RC ",
+"Zabytek ceramiczny",
+"Zabytek ceramiczny",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"RM ",
+"Zabytek metalowy",
+"Zabytek metalowy",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"LAP",
+"Zabytek kamienny",
+"Zabytek kamienny",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"RVE",
+"Zabytek szklany",
+"Zabytek szklany",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"Sia",
+"Sigillata afrykańska",
+"Typ zabytku",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"Med",
+"Środkowoadriatycka",
+"Typ zabytku",
+"3.1"
+],
+[
+"inventario_materiali_table",
+"nr",
+"Liczba",
+"Jednostka miary — Liczba",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"g",
+"Gramy",
+"Jednostka miary — Gramy",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"kg",
+"Kilogramy",
+"Jednostka miary — Kilogramy",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"cm",
+"Centymetry",
+"Jednostka miary — Centymetry",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"mm",
+"Milimetry",
+"Jednostka miary — Milimetry",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"%",
+"Procent",
+"Jednostka miary — Procent",
+"3.10"
+],
+[
+"inventario_materiali_table",
+"VN ",
+"Ceramika czarnopokostowa",
+"Ceramika czarnopokostowa",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"ANF",
+"Amfory",
+"Amfory",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"CDF",
+"Ceramika kuchenna",
+"Ceramika kuchenna",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"CC ",
+"Ceramika użytkowa",
+"Ceramika użytkowa",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"PS ",
+"Ceramika cienkościenna",
+"Ceramika cienkościenna",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"CIG",
+"Ceramika z grubej masy",
+"Ceramika z grubej masy",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"MAR",
+"Marmur",
+"Marmur",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"VET",
+"Szkło",
+"Szkło",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"TSI",
+"Terra sigillata italska",
+"TSI",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"TSA",
+"Terra sigillata afrykańska",
+"TSA",
+"3.2"
+],
+[
+"inventario_materiali_table",
+"OL ",
+"Garnek",
+"Garnek",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"BR ",
+"Dzban",
+"Dzban",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"CO ",
+"Czarka",
+"Czarka",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"AN ",
+"Amfora",
+"Amfora",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"PIA",
+"Talerz",
+"Talerz",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"BIC",
+"Kubek",
+"Kubek",
+"3.3"
+],
+[
+"inventario_materiali_table",
+"ORL",
+"Wylew",
+"Zachowany element — Wylew",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"ANS",
+"Ucho",
+"Zachowany element — Ucho",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"FON",
+"Dno",
+"Zachowany element — Dno",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"PAR",
+"Ścianka",
+"Zachowany element — Ścianka",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"COL",
+"Szyjka",
+"Zachowany element — Szyjka",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"PIE",
+"Stopka",
+"Zachowany element — Stopka",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"SPA",
+"Bark",
+"Zachowany element — Bark",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"CAR",
+"Załom brzuśca",
+"Zachowany element — Załom brzuśca",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"PRE",
+"Uchwyt",
+"Zachowany element — Uchwyt",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"BEC",
+"Dzióbek",
+"Zachowany element — Dzióbek",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"COP",
+"Pokrywka",
+"Zachowany element — Pokrywka",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"PUN",
+"Spiczaste dno",
+"Zachowany element — Spiczaste dno",
+"3.4"
+],
+[
+"inventario_materiali_table",
+"LUN",
+"Długość",
+"Długość",
+"3.5"
+],
+[
+"inventario_materiali_table",
+"MM ",
+"mm",
+"milimetry",
+"3.6"
+],
+[
+"inventario_materiali_table",
+"VER",
+"Czarny pokost",
+"Rodzaj technologii — Czarny pokost",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"ING",
+"Angoba",
+"Rodzaj technologii — Angoba",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"SIG",
+"Sigillata",
+"Rodzaj technologii — Sigillata",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"INV",
+"Szkliwo",
+"Rodzaj technologii — Szkliwo",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"SMA",
+"Szkliwo cynowe",
+"Rodzaj technologii — Szkliwo cynowe",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"DIP",
+"Malowanie",
+"Rodzaj technologii — Malowanie",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"STR",
+"Wysokie wyświecenie",
+"Rodzaj technologii — Wysokie wyświecenie",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"LIS",
+"Wygładzanie",
+"Rodzaj technologii — Wygładzanie",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"STE",
+"Gładzenie narzędziem",
+"Rodzaj technologii — Gładzenie narzędziem",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"IMP",
+"Odcisk",
+"Rodzaj technologii — Odcisk",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"GRA",
+"Graffito",
+"Rodzaj technologii — Graffito",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"SUP",
+"Powierzchnia wewnętrzna",
+"Położenie technologii — Powierzchnia wewnętrzna",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"ORL",
+"Wylew",
+"Położenie technologii — Wylew",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"FON",
+"Dno",
+"Położenie technologii — Dno",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"PAR",
+"Ścianka wewnętrzna",
+"Położenie technologii — Ścianka wewnętrzna",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"SU ",
+"Na całej powierzchni",
+"Położenie technologii — Na całej powierzchni",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"ANS",
+"Ucho",
+"Położenie technologii — Ucho",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"NON",
+"Nie do określenia",
+"Położenie technologii — Nie do określenia",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"NUM",
+"Liczba fragmentów",
+"Rodzaj ilości — Liczba fragmentów",
+"3.9"
+],
+[
+"inventario_materiali_table",
+"PES",
+"Waga",
+"Rodzaj ilości — Waga",
+"3.9"
+],
+[
+"inventario_materiali_table",
+"PER",
+"Procent powierzchni",
+"Rodzaj ilości — Procent powierzchni",
+"3.9"
+],
+[
+"inventario_materiali_table",
+"No ",
+"Nie",
+"Wartość tak/nie.",
+"301.301"
+],
+[
+"inventario_materiali_table",
+"MSI",
+"Tak",
+"Tak",
+"301.301"
+],
+[
+"site_table",
+"VPA",
+"Wstępna weryfikacja wartości archeologicznej",
+"Rodzaj interwencji/stanowiska.",
+"1.1"
+],
+[
+"site_table",
+"CPA",
+"Mapa potencjału archeologicznego",
+"Rodzaj interwencji/stanowiska.",
+"1.1"
+],
+[
+"site_table",
+"Tri",
+"Rów sondażowy",
+"Rodzaj interwencji/stanowiska.",
+"1.1"
+],
+[
+"site_table",
+"Sst",
+"Wykopaliska stratygraficzne",
+"Rodzaj interwencji/stanowiska",
+"1.1"
+],
+[
+"site_table",
+"Trp",
+"Rowy sondażowe",
+"Rodzaj interwencji/stanowiska.",
+"1.1"
+],
+[
+"site_table",
+"Son",
+"Sondaż rozpoznawczy",
+"Rodzaj interwencji/stanowiska.",
+"1.1"
+],
+[
+"site_table",
+"Sop",
+"Sondaże rozpoznawcze",
+"Rodzaj interwencji/stanowiska.",
+"1.1"
+],
+[
+"site_table",
+"Cdo",
+"Nadzór archeologiczny w trakcie prac",
+"Rodzaj interwencji/stanowiska",
+"1.1"
+],
+[
+"site_table",
+"Car",
+"Odwierty rdzeniowe",
+"Rodzaj interwencji/stanowiska",
+"1.1"
+],
+[
+"site_table",
+"Ipr",
+"Badania archeologii prewencyjnej",
+"Rodzaj interwencji/stanowiska",
+"1.1"
+],
+[
+"site_table",
+"Res",
+"Restauracja",
+"Rodzaj interwencji/stanowiska",
+"1.1"
+],
+[
+"struttura_table",
+"TB ",
+"Grób",
+"Grób",
+"6.1"
+],
+[
+"struttura_table",
+"MUR",
+"Mur",
+"Mur",
+"6.1"
+],
+[
+"struttura_table",
+"ABS",
+"Apsyda",
+"Apsyda",
+"6.1"
+],
+[
+"struttura_table",
+"FDG",
+"Jama zbożowa",
+"Jama zbożowa",
+"6.1"
+],
+[
+"struttura_table",
+"PAV",
+"Posadzka",
+"Posadzka",
+"6.1"
+],
+[
+"struttura_table",
+"VAS",
+"Niecka",
+"Niecka",
+"6.1"
+],
+[
+"struttura_table",
+"CAN",
+"Kanał ściekowy",
+"Kanał ściekowy",
+"6.1"
+],
+[
+"struttura_table",
+"ED ",
+"Budynek",
+"Budynek",
+"6.1"
+],
+[
+"struttura_table",
+"FOG",
+"Kanalizacja",
+"Przewód kanalizacyjny",
+"6.1"
+],
+[
+"struttura_table",
+"PIL",
+"Filar",
+"Filar",
+"6.1"
+],
+[
+"struttura_table",
+"FOD",
+"Okładzina",
+"Lico okładziny",
+"6.1"
+],
+[
+"struttura_table",
+"SCA",
+"Schody",
+"Schody",
+"6.1"
+],
+[
+"struttura_table",
+"UMI",
+"Wilgoć kapilarna",
+"Czynniki degradacji — Wilgoć kapilarna",
+"6.10"
+],
+[
+"struttura_table",
+"DIL",
+"Wymywanie",
+"Czynniki degradacji — Wymywanie",
+"6.10"
+],
+[
+"struttura_table",
+"GEL",
+"Mróz",
+"Czynniki degradacji — Mróz",
+"6.10"
+],
+[
+"struttura_table",
+"VEG",
+"Roślinność inwazyjna",
+"Czynniki degradacji — Roślinność inwazyjna",
+"6.10"
+],
+[
+"struttura_table",
+"RAD",
+"Korzenie",
+"Czynniki degradacji — Korzenie",
+"6.10"
+],
+[
+"struttura_table",
+"CRO",
+"Zawalenie",
+"Czynniki degradacji — Zawalenie",
+"6.10"
+],
+[
+"struttura_table",
+"SPO",
+"Wybieranie materiału",
+"Czynniki degradacji — Wybieranie materiału",
+"6.10"
+],
+[
+"struttura_table",
+"ATT",
+"Działalność człowieka",
+"Czynniki degradacji — Działalność człowieka",
+"6.10"
+],
+[
+"struttura_table",
+"ESC",
+"Wahania temperatury",
+"Czynniki degradacji — Wahania temperatury",
+"6.10"
+],
+[
+"struttura_table",
+"SAL",
+"Zasolenie",
+"Czynniki degradacji — Zasolenie",
+"6.10"
+],
+[
+"struttura_table",
+"NOR",
+"Północ",
+"Elewacja — Północ",
+"6.11"
+],
+[
+"struttura_table",
+"SUD",
+"Południe",
+"Elewacja — Południe",
+"6.11"
+],
+[
+"struttura_table",
+"EST",
+"Wschód",
+"Elewacja — Wschód",
+"6.11"
+],
+[
+"struttura_table",
+"OVE",
+"Zachód",
+"Elewacja — Zachód",
+"6.11"
+],
+[
+"struttura_table",
+"INT",
+"Wnętrze",
+"Elewacja — Wnętrze",
+"6.11"
+],
+[
+"struttura_table",
+"LAT",
+"Ceramika budowlana",
+"Element składowy — Ceramika budowlana",
+"6.12"
+],
+[
+"struttura_table",
+"PIE",
+"Kamień wstępnie obrobiony",
+"Element składowy — Kamień wstępnie obrobiony",
+"6.12"
+],
+[
+"struttura_table",
+"CIO",
+"Otoczak",
+"Element składowy — Otoczak",
+"6.12"
+],
+[
+"struttura_table",
+"SCA",
+"Odłupek kamienny",
+"Element składowy — Odłupek kamienny",
+"6.12"
+],
+[
+"struttura_table",
+"MAL",
+"Zaprawa wapienna",
+"Element składowy — Zaprawa wapienna",
+"6.12"
+],
+[
+"struttura_table",
+"COC",
+"Cocciopesto",
+"Element składowy — Cocciopesto",
+"6.12"
+],
+[
+"struttura_table",
+"INT",
+"Tynk",
+"Element składowy — Tynk",
+"6.12"
+],
+[
+"struttura_table",
+"TEG",
+"Dachówka płaska (tegula)",
+"Element składowy — Dachówka płaska (tegula)",
+"6.12"
+],
+[
+"struttura_table",
+"COP",
+"Dachówka korytkowa (imbrex)",
+"Element składowy — Dachówka korytkowa (imbrex)",
+"6.12"
+],
+[
+"struttura_table",
+"LEG",
+"Drewno",
+"Element składowy — Drewno",
+"6.12"
+],
+[
+"struttura_table",
+"MAC",
+"Żarno",
+"Wyrób — Żarno",
+"6.13"
+],
+[
+"struttura_table",
+"FOC",
+"Palenisko",
+"Wyrób — Palenisko",
+"6.13"
+],
+[
+"struttura_table",
+"VAS",
+"Niecka",
+"Wyrób — Niecka",
+"6.13"
+],
+[
+"struttura_table",
+"CAN",
+"Kanalik",
+"Wyrób — Kanalik",
+"6.13"
+],
+[
+"struttura_table",
+"POZ",
+"Studnia",
+"Wyrób — Studnia",
+"6.13"
+],
+[
+"struttura_table",
+"CIS",
+"Cysterna",
+"Wyrób — Cysterna",
+"6.13"
+],
+[
+"struttura_table",
+"MAN",
+"Żłób",
+"Wyrób — Żłób",
+"6.13"
+],
+[
+"struttura_table",
+"BAN",
+"Stół warsztatowy",
+"Wyrób — Stół warsztatowy",
+"6.13"
+],
+[
+"struttura_table",
+"DOL",
+"Dolium wkopane",
+"Wyrób — Dolium wkopane",
+"6.13"
+],
+[
+"struttura_table",
+"SOG",
+"Próg obrobiony",
+"Wyrób — Próg obrobiony",
+"6.13"
+],
+[
+"struttura_table",
+"COS",
+"Budowa",
+"Definicja i fazy funkcjonalne — Budowa",
+"6.14"
+],
+[
+"struttura_table",
+"USO",
+"Użytkowanie",
+"Definicja i fazy funkcjonalne — Użytkowanie",
+"6.14"
+],
+[
+"struttura_table",
+"RIF",
+"Przebudowa",
+"Definicja i fazy funkcjonalne — Przebudowa",
+"6.14"
+],
+[
+"struttura_table",
+"AMP",
+"Rozbudowa",
+"Definicja i fazy funkcjonalne — Rozbudowa",
+"6.14"
+],
+[
+"struttura_table",
+"TAM",
+"Zamurowanie",
+"Definicja i fazy funkcjonalne — Zamurowanie",
+"6.14"
+],
+[
+"struttura_table",
+"RES",
+"Restauracja",
+"Definicja i fazy funkcjonalne — Restauracja",
+"6.14"
+],
+[
+"struttura_table",
+"RIU",
+"Ponowne użycie",
+"Definicja i fazy funkcjonalne — Ponowne użycie",
+"6.14"
+],
+[
+"struttura_table",
+"ABB",
+"Porzucenie",
+"Definicja i fazy funkcjonalne — Porzucenie",
+"6.14"
+],
+[
+"struttura_table",
+"CRO",
+"Zawalenie",
+"Definicja i fazy funkcjonalne — Zawalenie",
+"6.14"
+],
+[
+"struttura_table",
+"SPO",
+"Wybieranie materiału",
+"Definicja i fazy funkcjonalne — Wybieranie materiału",
+"6.14"
+],
+[
+"struttura_table",
+"RET",
+"Prostoliniowy",
+"Układ planu — Prostoliniowy",
+"6.15"
+],
+[
+"struttura_table",
+"CUR",
+"Krzywoliniowy",
+"Układ planu — Krzywoliniowy",
+"6.15"
+],
+[
+"struttura_table",
+"ABS",
+"Z apsydą",
+"Układ planu — Z apsydą",
+"6.15"
+],
+[
+"struttura_table",
+"QUA",
+"Czworoboczny",
+"Układ planu — Czworoboczny",
+"6.15"
+],
+[
+"struttura_table",
+"CIR",
+"Kolisty",
+"Układ planu — Kolisty",
+"6.15"
+],
+[
+"struttura_table",
+"IRR",
+"Nieregularny",
+"Układ planu — Nieregularny",
+"6.15"
+],
+[
+"struttura_table",
+"NON",
+"Nie do określenia",
+"Układ planu — Nie do określenia",
+"6.15"
+],
+[
+"struttura_table",
+"SP ",
+"Budowla prywatna",
+"Budowla prywatna",
+"6.2"
+],
+[
+"struttura_table",
+"STP",
+"Budowla publiczna",
+"Budowla publiczna",
+"6.2"
+],
+[
+"struttura_table",
+"SE ",
+"Budowla kościelna",
+"Budowla kościelna",
+"6.2"
+],
+[
+"struttura_table",
+"INC",
+"niepewna",
+"niepewna",
+"6.2"
+],
+[
+"struttura_table",
+"SA ",
+"Budowla mieszkalna",
+"Budowla mieszkalna",
+"6.3"
+],
+[
+"struttura_table",
+"SF ",
+"Budowla grobowa",
+"Budowla grobowa",
+"6.3"
+],
+[
+"struttura_table",
+"SCC",
+"Budowla do przechowywania zboża",
+"Budowla do przechowywania zboża",
+"6.3"
+],
+[
+"struttura_table",
+"SM ",
+"Budowla klasztorna",
+"Budowla klasztorna",
+"6.3"
+],
+[
+"struttura_table",
+"SI ",
+"Budowla wodna",
+"Budowla wodna",
+"6.3"
+],
+[
+"struttura_table",
+"inc",
+"niepewna",
+"niepewna",
+"6.3"
+],
+[
+"struttura_table",
+"VA ",
+"Niecka",
+"Kod VA obejmuje każdy typ niecki",
+"6.3"
+],
+[
+"struttura_table",
+"ST ",
+"Droga",
+"Kod ST obejmuje każdy typ drogi",
+"6.3"
+],
+[
+"struttura_table",
+"TB ",
+"Grób",
+"Kod TB obejmuje każdy typ grobu",
+"6.3"
+],
+[
+"struttura_table",
+"SAR",
+"Budowla rzemieślnicza",
+"Kod SAR obejmuje każdy typ budowli rzemieślniczej",
+"6.3"
+],
+[
+"struttura_table",
+"TOR",
+"Baszta",
+"Kod TOR obejmuje baszty",
+"6.3"
+],
+[
+"struttura_table",
+"RPA",
+"Zagroda dla zwierząt",
+"Kod RPA oznacza zagrody dla zwierząt",
+"6.3"
+],
+[
+"struttura_table",
+"FIG",
+"Figlinae",
+"Kod FIG oznacza figlinae (warsztaty ceramiczne)",
+"6.3"
+],
+[
+"struttura_table",
+"FOM",
+"Piec do wypału cegieł",
+"Kod FOM oznacza piec do wypału cegieł",
+"6.3"
+],
+[
+"struttura_table",
+"FOF",
+"Piec metalurgiczny",
+"Kod FOF oznacza piec metalurgiczny",
+"6.3"
+],
+[
+"struttura_table",
+"CAL",
+"Wapiennik",
+"Kod CAL oznacza wapiennik",
+"6.3"
+],
+[
+"struttura_table",
+"FOV",
+"Piec szklarski",
+"Kod FOV oznacza piec szklarski",
+"6.3"
+],
+[
+"struttura_table",
+"MAG",
+"Magazyn",
+"Kod MAG obejmuje każdy typ magazynu",
+"6.3"
+],
+[
+"struttura_table",
+"AN ",
+"Amfiteatr",
+"Kod AN oznacza amfiteatr",
+"6.3"
+],
+[
+"struttura_table",
+"FG ",
+"Kanalizacja",
+"Kod FO obejmuje każdy typ kanalizacji",
+"6.3"
+],
+[
+"struttura_table",
+"CA ",
+"Chata",
+"Kod CA obejmuje każdy typ chaty",
+"6.3"
+],
+[
+"struttura_table",
+"CL ",
+"Kanalik",
+"Kod CL obejmuje kanaliki odpływowe wody",
+"6.3"
+],
+[
+"struttura_table",
+"OS ",
+"Ossuarium",
+"Kod OS oznacza ossuarium",
+"6.3"
+],
+[
+"struttura_table",
+"CM ",
+"Mury obronne",
+"Kod CM obejmuje każdy typ murów obronnych",
+"6.3"
+],
+[
+"struttura_table",
+"PZ ",
+"Studnia",
+"Kod PZ obejmuje każdy typ studni",
+"6.3"
+],
+[
+"struttura_table",
+"FS ",
+"Jama odpadkowa",
+"Kod FS oznacza jamy odpadkowe",
+"6.3"
+],
+[
+"struttura_table",
+"MU ",
+"Mur",
+"Kod MU obejmuje każdy typ muru",
+"6.3"
+],
+[
+"struttura_table",
+"CN ",
+"Kanał",
+"Kod CN oznacza kanały",
+"6.3"
+],
+[
+"struttura_table",
+"ED ",
+"Budynek",
+"Kod ED obejmuje każdy typ budynku",
+"6.3"
+],
+[
+"struttura_table",
+"FO ",
+"Piec",
+"Kod FO obejmuje wszystkie typy pieców",
+"6.3"
+],
+[
+"struttura_table",
+"TO ",
+"Wieża",
+"Kod TO oznacza wieże",
+"6.3"
+],
+[
+"struttura_table",
+"CI ",
+"Cysterna",
+"Kod CI obejmuje każdy typ cysterny",
+"6.3"
+],
+[
+"struttura_table",
+"PA ",
+"Posadzka",
+"Kod PA obejmuje każdy typ posadzki",
+"6.3"
+],
+[
+"struttura_table",
+"RE ",
+"Ogrodzenie grobowe",
+"Kod RE obejmuje każdy typ ogrodzenia grobowego",
+"6.3"
+],
+[
+"struttura_table",
+"VE ",
+"Podsypka drenażowa",
+"Używany dla wszystkich podsypek drenażowych opisanych w karcie struktury",
+"6.3"
+],
+[
+"struttura_table",
+"ABS",
+"Apsyda",
+"Apsyda",
+"6.4"
+],
+[
+"struttura_table",
+"MUR",
+"Mur",
+"Mur",
+"6.4"
+],
+[
+"struttura_table",
+"TOM",
+"Grób",
+"Grób",
+"6.4"
+],
+[
+"struttura_table",
+"fdg",
+"Jama zbożowa",
+"Jama zbożowa",
+"6.4"
+],
+[
+"struttura_table",
+"PAV",
+"Nawierzchnia",
+"Nawierzchnia",
+"6.4"
+],
+[
+"struttura_table",
+"VAS",
+"Niecka",
+"Niecka",
+"6.4"
+],
+[
+"struttura_table",
+"PAR",
+"Lizena",
+"Lizena",
+"6.4"
+],
+[
+"struttura_table",
+"lat",
+"Ceramika budowlana",
+"Ceramika budowlana",
+"6.5"
+],
+[
+"struttura_table",
+"BCA",
+"Bloczki wapienne",
+"Bloczki wapienne",
+"6.5"
+],
+[
+"struttura_table",
+"PEZ",
+"Łamany wapień",
+"Łamany wapień",
+"6.5"
+],
+[
+"struttura_table",
+"CIO",
+"Otoczaki",
+"Otoczaki",
+"6.5"
+],
+[
+"struttura_table",
+"FLA",
+"Fragmenty ceramiki budowlanej",
+"Fragmenty ceramiki budowlanej",
+"6.5"
+],
+[
+"struttura_table",
+"COP",
+"Dachówki korytkowe",
+"Dachówki korytkowe",
+"6.5"
+],
+[
+"struttura_table",
+"TEG",
+"Dachówki płaskie",
+"Dachówki płaskie",
+"6.5"
+],
+[
+"struttura_table",
+"MAT",
+"Cegły",
+"Cegły",
+"6.5"
+],
+[
+"struttura_table",
+"MAL",
+"Zaprawa",
+"Zaprawa",
+"6.5"
+],
+[
+"struttura_table",
+"CA ",
+"Ciosy z piaskowca",
+"Ciosy z piaskowca",
+"6.5"
+],
+[
+"struttura_table",
+"CT ",
+"Ciosy z tufu",
+"Ciosy z tufu",
+"6.5"
+],
+[
+"struttura_table",
+"CC ",
+"Ciosy wapienne",
+"Ciosy wapienne",
+"6.5"
+],
+[
+"struttura_table",
+"GHI",
+"Żwir",
+"Żwir",
+"6.5"
+],
+[
+"struttura_table",
+"FOC",
+"Palenisko",
+"Palenisko",
+"6.6"
+],
+[
+"struttura_table",
+"TNT",
+"Wkop w gołej ziemi",
+"Wkop w gołej ziemi",
+"6.6"
+],
+[
+"struttura_table",
+"ING",
+"Wejście",
+"Wejście",
+"6.6"
+],
+[
+"struttura_table",
+"COR",
+"Korytarz",
+"Korytarz",
+"6.6"
+],
+[
+"struttura_table",
+"CUS",
+"Podgłówek",
+"Podgłówek",
+"6.6"
+],
+[
+"struttura_table",
+"CL ",
+"Kanał libacyjny",
+"Kanał libacyjny",
+"6.6"
+],
+[
+"struttura_table",
+"CAP",
+"Cappuccina",
+"Cappuccina",
+"6.6"
+],
+[
+"struttura_table",
+"pav",
+"Poziom posadzki",
+"Poziom posadzki",
+"6.6"
+],
+[
+"struttura_table",
+"INF",
+"Wyściółka z paproci",
+"Wyściółka z paproci",
+"6.6"
+],
+[
+"struttura_table",
+"APE",
+"Otwór",
+"Otwór",
+"6.6"
+],
+[
+"struttura_table",
+"BP ",
+"Otwór po rusztowaniu",
+"Otwór po rusztowaniu",
+"6.6"
+],
+[
+"struttura_table",
+"LUN",
+"Długość",
+"Długość",
+"6.7"
+],
+[
+"struttura_table",
+"LAR",
+"Szerokość",
+"Szerokość",
+"6.7"
+],
+[
+"struttura_table",
+"ALT",
+"Wysokość",
+"Wysokość",
+"6.7"
+],
+[
+"struttura_table",
+"DIA",
+"Średnica",
+"Średnica",
+"6.7"
+],
+[
+"struttura_table",
+"SPE",
+"Grubość",
+"Grubość",
+"6.7"
+],
+[
+"struttura_table",
+"PRO",
+"Głębokość",
+"Głębokość",
+"6.7"
+],
+[
+"struttura_table",
+"m  ",
+"Metry",
+"Metry",
+"6.8"
+],
+[
+"struttura_table",
+"MUR",
+"Mur",
+"Elementy architektoniczne — Mur",
+"6.9"
+],
+[
+"struttura_table",
+"PAR",
+"Lico",
+"Elementy architektoniczne — Lico",
+"6.9"
+],
+[
+"struttura_table",
+"FON",
+"Fundament",
+"Elementy architektoniczne — Fundament",
+"6.9"
+],
+[
+"struttura_table",
+"ZOC",
+"Cokół",
+"Elementy architektoniczne — Cokół",
+"6.9"
+],
+[
+"struttura_table",
+"ARC",
+"Łuk",
+"Elementy architektoniczne — Łuk",
+"6.9"
+],
+[
+"struttura_table",
+"VOL",
+"Sklepienie",
+"Elementy architektoniczne — Sklepienie",
+"6.9"
+],
+[
+"struttura_table",
+"PIL",
+"Filar",
+"Elementy architektoniczne — Filar",
+"6.9"
+],
+[
+"struttura_table",
+"COL",
+"Kolumna",
+"Elementy architektoniczne — Kolumna",
+"6.9"
+],
+[
+"struttura_table",
+"SOG",
+"Próg",
+"Elementy architektoniczne — Próg",
+"6.9"
+],
+[
+"struttura_table",
+"STI",
+"Ościeże",
+"Elementy architektoniczne — Ościeże",
+"6.9"
+],
+[
+"struttura_table",
+"GRA",
+"Stopień",
+"Elementy architektoniczne — Stopień",
+"6.9"
+],
+[
+"struttura_table",
+"PAV",
+"Posadzka",
+"Elementy architektoniczne — Posadzka",
+"6.9"
+],
+[
+"struttura_table",
+"COP",
+"Zadaszenie",
+"Elementy architektoniczne — Zadaszenie",
+"6.9"
+],
+[
+"tma_materiali_archeologici",
+"DEP",
+"Magazyn wykopaliskowy",
+"Nazwa miejsca przechowywania — Magazyn wykopaliskowy",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"MAG",
+"Magazyn gminny",
+"Nazwa miejsca przechowywania — Magazyn gminny",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"MUS",
+"Muzeum miejskie",
+"Nazwa miejsca przechowywania — Muzeum miejskie",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"LAB",
+"Pracownia konserwatorska",
+"Nazwa miejsca przechowywania — Pracownia konserwatorska",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"MAG",
+"Magazyn",
+"Typ miejsca przechowywania — Magazyn",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"MUS",
+"Muzeum",
+"Typ miejsca przechowywania — Muzeum",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"DEP",
+"Składnica",
+"Typ miejsca przechowywania — Składnica",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"LAB",
+"Laboratorium",
+"Typ miejsca przechowywania — Laboratorium",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"ESP",
+"Wystawa stała",
+"Typ miejsca przechowywania — Wystawa stała",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"CAS",
+"Sejf",
+"Typ miejsca przechowywania — Sejf",
+"10.2"
+],
+[
+"tma_materiali_archeologici",
+"PRE",
+"Prahistoria",
+"Zakres chronologiczny — Prahistoria",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Protohistoria",
+"Zakres chronologiczny — Protohistoria",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ETÀ",
+"Epoka brązu",
+"Zakres chronologiczny — Epoka brązu",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"TAR",
+"Późny antyk",
+"Zakres chronologiczny — Późny antyk",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ALT",
+"Wczesne średniowiecze",
+"Zakres chronologiczny — Wczesne średniowiecze",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"BAS",
+"Późne średniowiecze",
+"Zakres chronologiczny — Późne średniowiecze",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"SCA",
+"Wykopaliska archeologiczne",
+"Nazwa badań — Wykopaliska archeologiczne",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"SAG",
+"Wykop sondażowy",
+"Nazwa badań — Wykop sondażowy",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"ASS",
+"Nadzór archeologiczny",
+"Nazwa badań — Nadzór archeologiczny",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"RIC",
+"Prospekcja powierzchniowa",
+"Nazwa badań — Prospekcja powierzchniowa",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"SCA",
+"Wykopaliska stratygraficzne",
+"Sposób pozyskania — Wykopaliska stratygraficzne",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"RIC",
+"Prospekcja powierzchniowa",
+"Sposób pozyskania — Prospekcja powierzchniowa",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"REC",
+"Odzysk",
+"Sposób pozyskania — Odzysk",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"SEQ",
+"Zajęcie",
+"Sposób pozyskania — Zajęcie",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"DON",
+"Darowizna",
+"Sposób pozyskania — Darowizna",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"ACQ",
+"Zakup",
+"Sposób pozyskania — Zakup",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"RIN",
+"Znalezisko przypadkowe",
+"Sposób pozyskania — Znalezisko przypadkowe",
+"10.6"
+],
+[
+"tma_materiali_archeologici",
+"FOT",
+"Fotografia cyfrowa",
+"Rodzaj fotografii — Fotografia cyfrowa",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"MAC",
+"Makrofotografia",
+"Rodzaj fotografii — Makrofotografia",
+"10.9"
+],
+[
+"tma_materiali_ripetibili",
+"CER",
+"Ceramika",
+"Kategoria materiału — Ceramika",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"VET",
+"Szkło",
+"Kategoria materiału — Szkło",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"MET",
+"Metal",
+"Kategoria materiału — Metal",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"OSS",
+"Kość",
+"Kategoria materiału — Kość",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"PIE",
+"Kamień",
+"Kategoria materiału — Kamień",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"LAT",
+"Ceramika budowlana",
+"Kategoria materiału — Ceramika budowlana",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"INT",
+"Tynk",
+"Kategoria materiału — Tynk",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"MAL",
+"Zaprawa",
+"Kategoria materiału — Zaprawa",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"MAT",
+"Materiał organiczny",
+"Kategoria materiału — Materiał organiczny",
+"10.10"
+],
+[
+"tma_materiali_ripetibili",
+"CER",
+"Ceramika stołowa",
+"Klasa — Ceramika stołowa",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"MAI",
+"Majolika",
+"Klasa — Majolika",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"TER",
+"Terra sigillata",
+"Klasa — Terra sigillata",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"ANF",
+"Amfory",
+"Klasa — Amfory",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"LAT",
+"Ceramika dachowa",
+"Klasa — Ceramika dachowa",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"VET",
+"Szkło stołowe",
+"Klasa — Szkło stołowe",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"MET",
+"Metal budowlany",
+"Klasa — Metal budowlany",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"OLL",
+"Garnek",
+"Doprecyzowanie typologiczne — Garnek",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"OLP",
+"Olpe",
+"Doprecyzowanie typologiczne — Olpe",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"ANF",
+"Amfora",
+"Doprecyzowanie typologiczne — Amfora",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"COP",
+"Czarka",
+"Doprecyzowanie typologiczne — Czarka",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"PIA",
+"Talerz",
+"Doprecyzowanie typologiczne — Talerz",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"SCO",
+"Miska",
+"Doprecyzowanie typologiczne — Miska",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"BRO",
+"Dzban",
+"Doprecyzowanie typologiczne — Dzban",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"BOC",
+"Kufel",
+"Doprecyzowanie typologiczne — Kufel",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"BIC",
+"Kubek",
+"Doprecyzowanie typologiczne — Kubek",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"TEG",
+"Patelnia",
+"Doprecyzowanie typologiczne — Patelnia",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"CAT",
+"Misa",
+"Doprecyzowanie typologiczne — Misa",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"LUC",
+"Lampka",
+"Doprecyzowanie typologiczne — Lampka",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"DOL",
+"Dolium",
+"Doprecyzowanie typologiczne — Dolium",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"MOR",
+"Moździerz",
+"Doprecyzowanie typologiczne — Moździerz",
+"10.12"
+],
+[
+"tma_materiali_ripetibili",
+"FRA",
+"Fragment ścianki",
+"Definicja — Fragment ścianki",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"ESE",
+"Okaz kompletny",
+"Definicja — Okaz kompletny",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"CHI",
+"Gwóźdź",
+"Definicja — Gwóźdź",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"LAM",
+"Blaszka",
+"Definicja — Blaszka",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"SCO",
+"Żużel",
+"Definicja — Żużel",
+"10.13"
+],
+[
+"tomba_table",
+"CRE",
+"Kremacja",
+"Kremacja",
+"7.1"
+],
+[
+"tomba_table",
+"INU",
+"Inhumacja",
+"Inhumacja",
+"7.1"
+],
+[
+"tomba_table",
+"OTT",
+"Bardzo dobry",
+"Stan zachowania — Bardzo dobry",
+"7.2"
+],
+[
+"tomba_table",
+"BUO",
+"Dobry",
+"Stan zachowania — Dobry",
+"7.2"
+],
+[
+"tomba_table",
+"DIS",
+"Dostateczny",
+"Stan zachowania — Dostateczny",
+"7.2"
+],
+[
+"tomba_table",
+"SCA",
+"Słaby",
+"Stan zachowania — Słaby",
+"7.2"
+],
+[
+"tomba_table",
+"NON",
+"Nie do określenia",
+"Stan zachowania — Nie do określenia",
+"7.2"
+],
+[
+"tomba_table",
+"TEG",
+"Dachówki płaskie",
+"Dachówki płaskie",
+"7.3"
+],
+[
+"tomba_table",
+"LAS",
+"Płyta",
+"Płyta",
+"7.3"
+],
+[
+"tomba_table",
+"COP",
+"Dachówki korytkowe",
+"Rodzaj przykrycia — Dachówki korytkowe",
+"7.3"
+],
+[
+"tomba_table",
+"TER",
+"Ziemia zasypowa",
+"Rodzaj przykrycia — Ziemia zasypowa",
+"7.3"
+],
+[
+"tomba_table",
+"ASS",
+"Brak",
+"Rodzaj przykrycia — Brak",
+"7.3"
+],
+[
+"tomba_table",
+"NUD",
+"Goła ziemia",
+"Rodzaj przykrycia — Goła ziemia",
+"7.3"
+],
+[
+"tomba_table",
+"LAT",
+"Ceramika budowlana",
+"Rodzaj przykrycia — Ceramika budowlana",
+"7.3"
+],
+[
+"tomba_table",
+"CAP",
+"Cappuccina",
+"Cappuccina",
+"7.4"
+],
+[
+"tomba_table",
+"ENC",
+"Enchytrismos",
+"Enchytrismos",
+"7.4"
+],
+[
+"tomba_table",
+"CAS",
+"Skrzynia z cegieł",
+"Grób skrzynkowy z cegieł",
+"7.4"
+],
+[
+"tomba_table",
+"FOS",
+"Jama grobowa w ziemi",
+"Rodzaj pojemnika grobowego — Jama grobowa w ziemi",
+"7.4"
+],
+[
+"tomba_table",
+"PRI",
+"Pierwotna",
+"Pierwotna",
+"7.6"
+],
+[
+"tomba_table",
+"SEC",
+"Wtórna",
+"Wtórna",
+"7.6"
+],
+[
+"tomba_table",
+"SIN",
+"Pojedynczy",
+"Pojedynczy",
+"7.7"
+],
+[
+"tomba_table",
+"BIS",
+"Podwójny",
+"Podwójny",
+"7.7"
+],
+[
+"tomba_table",
+"LIB",
+"Tak",
+"Kanał libacyjny: tak",
+"701.701"
+],
+[
+"tomba_table",
+"lib",
+"Nie",
+"Kanał libacyjny: nie",
+"701.701"
+],
+[
+"tomba_table",
+"COR",
+"Tak",
+"Wyposażenie grobowe: tak",
+"702.702"
+],
+[
+"tomba_table",
+"cor",
+"Nie",
+"Wyposażenie grobowe: nie",
+"702.702"
+],
+[
+"us_table",
+"ASP",
+"Usunięcie",
+"Usunięcie",
+"2.10"
+],
+[
+"us_table",
+"ACC",
+"Akumulacja",
+"Akumulacja",
+"2.10"
+],
+[
+"us_table",
+"MES",
+"Budowa",
+"Budowa",
+"2.10"
+],
+[
+"us_table",
+"FRI",
+"Krucha",
+"Krucha",
+"2.11"
+],
+[
+"us_table",
+"COM",
+"Zwarta",
+"Zwarta",
+"2.11"
+],
+[
+"us_table",
+"Fri",
+"Krucha",
+"Konsystencja JS.",
+"2.11"
+],
+[
+"us_table",
+"Com",
+"Zwarta",
+"Konsystencja JS.",
+"2.11"
+],
+[
+"us_table",
+"Pla",
+"Plastyczna",
+"Konsystencja JS.",
+"2.11"
+],
+[
+"us_table",
+"Sci",
+"Luźna",
+"Konsystencja JS.",
+"2.11"
+],
+[
+"us_table",
+"sab",
+"Piaszczysta",
+"Konsystencja JS.",
+"2.11"
+],
+[
+"us_table",
+"Dis",
+"Dostateczny",
+"Opis stanu zachowania JS.",
+"2.12"
+],
+[
+"us_table",
+"CB ",
+"Dobry",
+"Dobry",
+"2.12"
+],
+[
+"us_table",
+"CO ",
+"Bardzo dobry",
+"Bardzo dobry",
+"2.12"
+],
+[
+"us_table",
+"CP ",
+"Bardzo zły",
+"Bardzo zły",
+"2.12"
+],
+[
+"us_table",
+"CS ",
+"Słaby",
+"Słaby",
+"2.12"
+],
+[
+"us_table",
+"Ott",
+"Bardzo dobry",
+"Opis stanu zachowania jednostki stratygraficznej.",
+"2.12"
+],
+[
+"us_table",
+"Buo",
+"Dobry",
+"Opis stanu zachowania jednostki stratygraficznej.",
+"2.12"
+],
+[
+"us_table",
+"Sca",
+"Słaby",
+"Opis stanu zachowania jednostki stratygraficznej.",
+"2.12"
+],
+[
+"us_table",
+"Ins",
+"Niedostateczny",
+"Opis stanu zachowania jednostki stratygraficznej.",
+"2.12"
+],
+[
+"us_table",
+"Cte",
+"Gleba",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cle",
+"Drewno",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cve",
+"Szkło",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cpi",
+"Kamień",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cma",
+"Zaprawa",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"CMa",
+"Malakofauna",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cos",
+"Kość",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cme",
+"Metal",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cce",
+"Popiół",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cla",
+"Ceramika budowlana",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cca",
+"Węgiel drzewny",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Cse",
+"Nasiona",
+"Typ próbki.",
+"2.13"
+],
+[
+"us_table",
+"Sco",
+"Żużle",
+"Typ pobranej próbki.",
+"2.13"
+],
+[
+"us_table",
+"Con",
+"Muszle",
+"Typ wtrętu organicznego w JS.",
+"2.14"
+],
+[
+"us_table",
+"LEG",
+"Fragmenty drewna",
+"Fragmenty drewna",
+"2.14"
+],
+[
+"us_table",
+"OSS",
+"Fragmenty kostne",
+"Fragmenty kostne",
+"2.14"
+],
+[
+"us_table",
+"SEM",
+"Nasiona",
+"Nasiona",
+"2.14"
+],
+[
+"us_table",
+"CON",
+"Muszle",
+"Muszle",
+"2.14"
+],
+[
+"us_table",
+"CAR",
+"Grudki węgla drzewnego",
+"Grudki węgla drzewnego",
+"2.14"
+],
+[
+"us_table",
+"MAN",
+"Grudki manganu",
+"Grudki manganu",
+"2.14"
+],
+[
+"us_table",
+"Veg",
+"Szczątki roślinne",
+"Typ składnika organicznego JS.",
+"2.14"
+],
+[
+"us_table",
+"Mal",
+"Malakofauna",
+"Typ wtrętu organicznego w JS.",
+"2.14"
+],
+[
+"us_table",
+"Leg",
+"Drewno",
+"Typ wtrętu organicznego w JS.",
+"2.14"
+],
+[
+"us_table",
+"Osu",
+"Kości ludzkie",
+"Typ wtrętu obecnego w matrycy JS.",
+"2.14"
+],
+[
+"us_table",
+"Osa",
+"Kości zwierzęce",
+"Typ wtrętu obecnego w matrycy jednostki stratygraficznej.",
+"2.14"
+],
+[
+"us_table",
+"Car",
+"Węgle drzewne",
+"Typ wtrętu organicznego w JS.",
+"2.14"
+],
+[
+"us_table",
+"Osg",
+"Kości (ogólnie)",
+"Typ wtrętu organicznego w JS.",
+"2.14"
+],
+[
+"us_table",
+"Cen",
+"Popiół",
+"Typ wtrętu organicznego w JS.",
+"2.14"
+],
+[
+"us_table",
+"Dol",
+"Dolium",
+"Typ wtrętu nieorganicznego w JS.",
+"2.15"
+],
+[
+"us_table",
+"Bas",
+"Płyta bruku",
+"Typ wtrętu nieorganicznego w JS.",
+"2.15"
+],
+[
+"us_table",
+"Tes",
+"Kostki mozaiki",
+"Typ wtrętu nieorganicznego w JS.",
+"2.15"
+],
+[
+"us_table",
+"Arg",
+"Glina",
+"Składnik nieorganiczny JS.",
+"2.15"
+],
+[
+"us_table",
+"Cer",
+"Fragmenty ceramiki",
+"Fragmenty ceramiki",
+"2.15"
+],
+[
+"us_table",
+"Lat",
+"Fragmenty ceramiki budowlanej",
+"Fragmenty ceramiki budowlanej",
+"2.15"
+],
+[
+"us_table",
+"Cio",
+"Otoczaki",
+"Otoczaki",
+"2.15"
+],
+[
+"us_table",
+"GHI",
+"Żwir",
+"Żwir",
+"2.15"
+],
+[
+"us_table",
+"INT",
+"Fragmenty tynku",
+"Fragmenty tynku",
+"2.15"
+],
+[
+"us_table",
+"mal",
+"Grudki zaprawy",
+"Grudki zaprawy",
+"2.15"
+],
+[
+"us_table",
+"Teg",
+"Dachówki płaskie",
+"Typ wtrętu sztucznego w JS.",
+"2.15"
+],
+[
+"us_table",
+"Vet",
+"Szkło",
+"Typ wtrętu sztucznego obecnego w JS.",
+"2.15"
+],
+[
+"us_table",
+"Pie",
+"Kamienie",
+"Typ składnika nieorganicznego jednostki stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Cem",
+"Cement",
+"Typ składnika sztucznego.",
+"2.15"
+],
+[
+"us_table",
+"Cal",
+"Wapno",
+"Typ wtrętu obecnego w matrycy jednostki stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Lim",
+"Mił",
+"Składnik nieorganiczny JS.",
+"2.15"
+],
+[
+"us_table",
+"Asf",
+"Asfalt",
+"Typ składnika nieorganicznego jednostki stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Ghi",
+"Żwir",
+"Typ składnika nieorganicznego jednostki stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Rif",
+"Współczesne śmieci",
+"Typ wtrętu obecnego w matrycy jednostki stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Mal",
+"Zaprawa",
+"Typ wtrętu obecnego w matrycy jednostki stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Pol",
+"Steatyt",
+"Typ składnika nieorganicznego jednostki stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Ghf",
+"Drobny żwirek",
+"Wtręt JS (nie jest sztuczny, ale inaczej nie znalazłby się na liście rozwijanej kruszyw spoiwa).",
+"2.15"
+],
+[
+"us_table",
+"Int",
+"Tynk",
+"Typ wtrętu sztucznego obecnego w jednostce stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Ind",
+"Tynk malowany",
+"Typ wtrętu sztucznego obecnego w jednostce stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Anf",
+"Amfory",
+"Typ wtrętu sztucznego w jednostce stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Cop",
+"Dachówki korytkowe",
+"Typ wtrętu sztucznego w jednostce stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"Met",
+"Metal",
+"Typ wtrętu sztucznego obecnego w jednostce stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"SAB",
+"Piasek",
+"Typ wtrętu obecnego w matrycy JS.",
+"2.15"
+],
+[
+"us_table",
+"Con",
+"Konkrecje wapienne",
+"Wtręt zawarty w JS.",
+"2.15"
+],
+[
+"us_table",
+"Mon",
+"Monety",
+"Typ wtrętu sztucznego obecnego w jednostce stratygraficznej.",
+"2.15"
+],
+[
+"us_table",
+"SCO",
+"Żużle",
+"Typ wtrętu sztucznego.",
+"2.15"
+],
+[
+"us_table",
+"LAT",
+"Ceramika budowlana",
+"Ceramika budowlana",
+"2.15"
+],
+[
+"us_table",
+"BC ",
+"Bloczki wapienne",
+"Bloczki wapienne",
+"2.15"
+],
+[
+"us_table",
+"Ma ",
+"Zaprawa",
+"Zaprawa",
+"2.15"
+],
+[
+"us_table",
+"PIA",
+"Plan",
+"Plan",
+"2.19"
+],
+[
+"us_table",
+"SEZ",
+"Przekrój",
+"Przekrój",
+"2.19"
+],
+[
+"us_table",
+"Fot",
+"Zdjęcie",
+"Typ dokumentacji dotyczącej JS.",
+"2.19"
+],
+[
+"us_table",
+"Sez",
+"Przekrój",
+"Typ dokumentacji dotyczącej JS.",
+"2.19"
+],
+[
+"us_table",
+"PRO",
+"Widok",
+"Widok",
+"2.19"
+],
+[
+"us_table",
+"SCC",
+"Warstwa węgla drzewnego i popiołu",
+"Warstwa węgla drzewnego i popiołu",
+"2.3"
+],
+[
+"us_table",
+"SSC",
+"Warstwa przepalonego piasku",
+"Warstwa przepalonego piasku",
+"2.3"
+],
+[
+"us_table",
+"ST ",
+"Warstwa ziemi",
+"Warstwa ziemi",
+"2.3"
+],
+[
+"us_table",
+"SM ",
+"Konstrukcja murowana",
+"Konstrukcja murowana",
+"2.3"
+],
+[
+"us_table",
+"SA ",
+"Warstwa gliny",
+"Warstwa gliny",
+"2.3"
+],
+[
+"us_table",
+"RIA",
+"Wypełnisko gliniaste",
+"Wypełnisko gliniaste",
+"2.3"
+],
+[
+"us_table",
+"TA ",
+"Wkop",
+"Wkop",
+"2.3"
+],
+[
+"us_table",
+"DE ",
+"Depozyt",
+"Depozyt",
+"2.3"
+],
+[
+"us_table",
+"RI ",
+"Wypełnisko",
+"Wypełnisko",
+"2.3"
+],
+[
+"us_table",
+"DLA",
+"Depozyt mułowo-gliniasty",
+"Depozyt mułowo-gliniasty",
+"2.3"
+],
+[
+"us_table",
+"DAL",
+"Depozyt gliniasto-mułowy",
+"Depozyt gliniasto-mułowy",
+"2.3"
+],
+[
+"us_table",
+"SFM",
+"Warstwa gliniasta z fragmentami ceramiki, ceramiki budowlanej, tynku i grudkami zaprawy",
+"Warstwa gliniasta z fragmentami ceramiki, ceramiki budowlanej, tynku i grudkami zaprawy",
+"2.3"
+],
+[
+"us_table",
+"SS ",
+"Warstwa piasku",
+"Warstwa piasku",
+"2.3"
+],
+[
+"us_table",
+"SC ",
+"Warstwa otoczaków",
+"Warstwa otoczaków",
+"2.3"
+],
+[
+"us_table",
+"SO ",
+"Warstwa szczątków kostnych",
+"Warstwa szczątków kostnych",
+"2.3"
+],
+[
+"us_table",
+"SOC",
+"Warstwa gliny, fragmentów ceramiki i fragmentów kostnych",
+"Warstwa gliny, fragmentów ceramiki i fragmentów kostnych",
+"2.3"
+],
+[
+"us_table",
+"SCL",
+"Warstwa otoczaków i ceramiki budowlanej",
+"Warstwa otoczaków i ceramiki budowlanej",
+"2.3"
+],
+[
+"us_table",
+"ACF",
+"Ciemne wypełnisko gliniaste z węglami drzewnymi, fragmentami ceramiki i ceramiki budowlanej",
+"Ciemne wypełnisko gliniaste z węglami drzewnymi, fragmentami ceramiki i ceramiki budowlanej",
+"2.3"
+],
+[
+"us_table",
+"acf",
+"Ciemna warstwa gliniasta z węglami drzewnymi, fragmentami ceramiki i ceramiki budowlanej",
+"Ciemna warstwa gliniasta z węglami drzewnymi, fragmentami ceramiki i ceramiki budowlanej",
+"2.3"
+],
+[
+"us_table",
+"Stp",
+"Warstwa tłucznia",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Rie",
+"Wypełnisko",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Stm",
+"Warstwa gruzu",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Sta",
+"Warstwa gliny",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Sac",
+"Warstwa przepalonej gliny",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Cco",
+"Warstwa popiołu, węgla drzewnego i przepalonych kości ludzkich",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Cou",
+"Warstwa węgla drzewnego i przepalonych kości ludzkich",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Crv",
+"Warstwa węgla drzewnego i szczątków roślinnych",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Stg",
+"Warstwa żwiru",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Sgc",
+"Warstwa żwiru i smoły",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Sll",
+"Warstwa ceramiki budowlanej i drewna",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Slm",
+"Warstwa ceramiki budowlanej i zaprawy",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Slp",
+"Warstwa ceramiki budowlanej i kamieni",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Slc",
+"Warstwa zwęglonego drewna",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Smc",
+"Warstwa zaprawy i otoczaków",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Rel",
+"Zabytek kamienny",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Spc",
+"Warstwa kamieni i otoczaków",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Spl",
+"Warstwa kamieni i ceramiki budowlanej",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Sts",
+"Warstwa piasku",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Ssa",
+"Warstwa piasku i gliny",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Ssc",
+"Warstwa piasku i węgla drzewnego",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Stt",
+"Warstwa ziemi",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Stl",
+"Warstwa ziemi i ceramiki budowlanej",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Stc",
+"Warstwa ziemi i węgla drzewnego",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Cav",
+"Kable",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Rep",
+"Zabytek (ogólnie)",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Ass",
+"Podłoga z desek",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Mat",
+"Materiały różnorodne",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Con",
+"Beton",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Str",
+"Konstrukcja murowana",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Sti",
+"Warstwa tynku",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"STc",
+"Warstwa węgla drzewnego",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Scu",
+"Warstwa popiołu i przepalonych kości ludzkich",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Scl",
+"Warstwa otoczaków i ceramiki budowlanej",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Clp",
+"Warstwa otoczaków, ceramiki budowlanej i tłucznia",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Clc",
+"Warstwa otoczaków, ceramiki budowlanej i ceramiki",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Elc",
+"Element betonowy",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"reo",
+"Wyrób z kości",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Blo",
+"Blok zaprawy",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Reb",
+"Wyrób z brązu",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Reo",
+"Szczątek kostny",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Reu",
+"Szczątek kostny ludzki",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Rec",
+"Zabytek ceramiczny",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"CE ",
+"Popiół wulkaniczny",
+"Warstwa popiołu wulkanicznego",
+"2.3"
+],
+[
+"us_table",
+"Sst",
+"Warstwa piasku i ziemi",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Tag",
+"Wkop",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Scc",
+"Warstwa węgla drzewnego i popiołu",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Rcc",
+"Wypełnisko z węgli drzewnych i popiołu",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Ria",
+"Wypełnisko gliniaste",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"Rcs",
+"Wypełnisko z pokruszonej ceramiki",
+"Typ definicji stratygraficznej",
+"2.3"
+],
+[
+"us_table",
+"CR ",
+"Warstwa rumowiska",
+"Warstwa rumowiska",
+"2.4"
+],
+[
+"us_table",
+"RB ",
+"Wypełnisko wkopu jamy",
+"Wypełnisko wkopu jamy",
+"2.4"
+],
+[
+"us_table",
+"SP ",
+"Wybieranie materiału",
+"Wybieranie materiału",
+"2.4"
+],
+[
+"us_table",
+"SCA",
+"Warstwa użytkowa",
+"Warstwa użytkowa",
+"2.4"
+],
+[
+"us_table",
+"SLI",
+"Warstwa niwelacyjna",
+"Warstwa niwelacyjna",
+"2.4"
+],
+[
+"us_table",
+"RAS",
+"Zrównanie muru",
+"Zrównanie muru",
+"2.4"
+],
+[
+"us_table",
+"FON",
+"Fundament murowany",
+"Fundament murowany",
+"2.4"
+],
+[
+"us_table",
+"TFO",
+"Wkop fundamentowy",
+"Wkop fundamentowy",
+"2.4"
+],
+[
+"us_table",
+"FML",
+"Wzniesienie z warstw cegieł",
+"Wzniesienie z warstw cegieł",
+"2.4"
+],
+[
+"us_table",
+"Nat",
+"Calec",
+"Calec",
+"2.4"
+],
+[
+"us_table",
+"Ten",
+"Zwięzła",
+"Stopień zwięzłości spoiwa JSM.",
+"2.6"
+],
+[
+"us_table",
+"Fri",
+"Krucha",
+"Stopień zwięzłości spoiwa jednostki murowanej.",
+"2.6"
+],
+[
+"us_table",
+"Pot",
+"Mało zwięzła",
+"Stopień zwięzłości spoiwa jednostki murowanej.",
+"2.6"
+],
+[
+"us_table",
+"Abt",
+"Dość zwięzła",
+"Stopień zwięzłości spoiwa jednostki murowanej.",
+"2.6"
+],
+[
+"us_table",
+"Mot",
+"Bardzo zwięzła",
+"Stopień zwięzłości spoiwa jednostki murowanej.",
+"2.6"
+],
+[
+"us_table",
+"SAb",
+"Piaszczysta",
+"Stopień zwięzłości spoiwa jednostki murowanej.",
+"2.6"
+],
+[
+"us_table",
+"PLa",
+"Plastyczna",
+"Stopień zwięzłości spoiwa jednostki murowanej.",
+"2.6"
+],
+[
+"us_table",
+"TeN",
+"Zwięzła",
+"Stopień zwięzłości spoiwa jednostki murowanej.",
+"2.6"
+],
+[
+"us_table",
+"TeN",
+"Zwięzła",
+"Stopień zwięzłości i tekstura JSM.",
+"2.7"
+],
+[
+"us_table",
+"Str",
+"Stratygraficzna",
+"Metoda eksploracji JS (stratygraficzna/mechaniczna).",
+"2.8"
+],
+[
+"us_table",
+"MAN",
+"Ręczna",
+"Ręczna",
+"2.8"
+],
+[
+"us_table",
+"MEC",
+"Mechaniczna",
+"Mechaniczna",
+"2.8"
+],
+[
+"us_table",
+"Mec",
+"Mechaniczna",
+"Metoda eksploracji jednostki stratygraficznej (stratygraficzna/mechaniczna).",
+"2.8"
+],
+[
+"us_table",
+"Nat",
+"Naturalne",
+"Sposób powstania JS (naturalny/antropogeniczny).",
+"2.9"
+],
+[
+"us_table",
+"ANT",
+"Antropogeniczne",
+"Antropogeniczne",
+"2.9"
+],
+[
+"us_table",
+"NAT",
+"Naturalne",
+"Naturalne",
+"2.9"
+],
+[
+"us_table",
+"Art",
+"Sztuczne",
+"Sposób powstania JS (naturalny/sztuczny).",
+"2.9"
+],
+[
+"us_table",
+"Ver",
+"Zielony",
+"Kolor JS.",
+"201.201"
+],
+[
+"us_table",
+"Gaz",
+"Szaroniebieski",
+"Kolor JS.",
+"201.201"
+],
+[
+"us_table",
+"GRO",
+"Żółtoczerwony",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Mac",
+"Jasnobrązowy",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Mar",
+"Brązowy",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Mas",
+"Ciemnobrązowy",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Gic",
+"Jasnożółty",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Gia",
+"Żółty",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Gis",
+"Ciemnożółty",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Grc",
+"Jasnoszary",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Gri",
+"Szary",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Grs",
+"Ciemnoszary",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Ros",
+"Czerwony",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Ner",
+"Czarny",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Bia",
+"Biały",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Ara",
+"Pomarańczowy",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Blu",
+"Niebieski",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Azz",
+"Błękitny",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Gav",
+"Szarozielony",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"RoS",
+"Różowawy",
+"Kolor jednostki stratygraficznej",
+"201.201"
+],
+[
+"us_table",
+"Sle",
+"Piasek",
+"Typ kruszywa w spoiwie.",
+"202.202"
+],
+[
+"us_table",
+"Cle",
+"Wapno",
+"Typ kruszywa w spoiwie.",
+"202.202"
+],
+[
+"us_table",
+"Fla",
+"Fragmenty ceramiki budowlanej",
+"Typ kruszywa w spoiwie.",
+"202.202"
+],
+[
+"us_table",
+"Sì ",
+"Tak",
+"Wartość tak/nie (JS wyeksplorowana/niewyeksplorowana).",
+"203.203"
+],
+[
+"us_table",
+"No ",
+"Nie",
+"Wartość tak/nie (JS wyeksplorowana/niewyeksplorowana).",
+"203.203"
+],
+[
+"us_table",
+"USI",
+"Tak",
+"Tak",
+"203.203"
+],
+[
+"us_table",
+"UNO",
+"Nie",
+"Nie",
+"203.203"
+]
+]

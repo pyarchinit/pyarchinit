@@ -179,22 +179,18 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
 
             self.pushButton_show_2d = QPushButton(lbl_2d)
             self.pushButton_show_2d.setEnabled(False)
-            self.pushButton_show_2d.setToolTip(
-                "Zoom the map canvas to the last computed DEM difference.")
+            tips = self.VIZ_TOOLTIPS.get(self.L, self.VIZ_TOOLTIPS['en'])
+            self.pushButton_show_2d.setToolTip(tips[0])
             self.pushButton_show_2d.clicked.connect(self._on_show_2d)
 
             self.pushButton_show_3d = QPushButton(lbl_3d)
             self.pushButton_show_3d.setEnabled(False)
-            self.pushButton_show_3d.setToolTip(
-                "Open an interactive 3D view of the DEM difference.")
+            self.pushButton_show_3d.setToolTip(tips[1])
             self.pushButton_show_3d.clicked.connect(self._on_show_3d)
 
             self.pushButton_build_mesh = QPushButton(lbl_mesh)
             self.pushButton_build_mesh.setEnabled(False)
-            self.pushButton_build_mesh.setToolTip(
-                "Export a 2DM mesh of pre/post DEMs to disk and open "
-                "the 3D surface view. Does NOT load the mesh in QGIS "
-                "(avoids crashes on some builds).")
+            self.pushButton_build_mesh.setToolTip(tips[2])
             self.pushButton_build_mesh.clicked.connect(self._on_build_mesh)
 
             # Compact styling to match existing buttons
@@ -271,10 +267,7 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             self.comboBox_layer_muri.setEditable(True)
             self.comboBox_layer_muri.addItem('')
             self.comboBox_layer_muri.setToolTip(
-                'Polygon layer of walls or built structures to '
-                'EXCLUDE from the cubic-meter calculation. The cells '
-                'inside these polygons are burned as NODATA on the '
-                'clipped DEM-difference raster.')
+                self.VIZ_TOOLTIPS.get(self.L, self.VIZ_TOOLTIPS['en'])[3])
 
             # Place it in the grid just below the existing polygon row
             if grid is not None:
@@ -713,6 +706,24 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                        'CSV (UTF-8 BOM, separatore ;).'),
                 'en': ('Export to PDF (with Cost Analysis section) or '
                        'to CSV (UTF-8 BOM, semicolon separator).'),
+                'de': ('Export als PDF (mit Abschnitt Kostenanalyse) oder '
+                       'als CSV (UTF-8 BOM, Trennzeichen ;).'),
+                'es': ('Exporta a PDF (con la sección Análisis de costes) o '
+                       'a CSV (UTF-8 BOM, separador ;).'),
+                'fr': ('Exporter en PDF (avec la section Analyse des coûts) ou '
+                       'en CSV (UTF-8 BOM, séparateur ;).'),
+                'ar': ('تصدير إلى PDF (مع قسم تحليل التكاليف) أو '
+                       'إلى CSV (UTF-8 BOM، الفاصل ;).'),
+                'ca': ('Exporta a PDF (amb la secció Anàlisi de costos) o '
+                       'a CSV (UTF-8 BOM, separador ;).'),
+                'ro': ('Export în PDF (cu secțiunea Analiza costurilor) sau '
+                       'în CSV (UTF-8 BOM, separator ;).'),
+                'pt': ('Exporta para PDF (com a secção Análise de custos) ou '
+                       'para CSV (UTF-8 BOM, separador ;).'),
+                'el': ('Εξαγωγή σε PDF (με την ενότητα Ανάλυση κόστους) ή '
+                       'σε CSV (UTF-8 BOM, διαχωριστικό ;).'),
+                'pl': ('Eksport do PDF (z sekcją Analiza kosztów) lub '
+                       'do CSV (UTF-8 BOM, separator ;).'),
             }.get(self.L,
                    'Export to PDF or CSV.'))
             export_help.setWordWrap(True)
@@ -961,6 +972,129 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         # Keep the walls combo in sync with the same project layers
         self._populate_walls_combo()
 
+    # Computo metrico: etichette del .ui e colonne dello storico, per lingua
+    COMPUTO_LABELS = {
+        'it': {'dem_pre': 'DEM Pre', 'dem_post': 'DEM Post', 'layer_poly': 'Layer Poligono',
+               'diff_dem': 'Differenza DEM', 'dem_poly': 'DEM su Poligono',
+               'area': 'Area (mq):', 'volume': 'Volume (mc):',
+               'history': ['Data', 'Tipo', 'Area (mq)', 'Volume (mc)', 'Note']},
+        'en': {'dem_pre': 'Pre-DEM', 'dem_post': 'Post-DEM', 'layer_poly': 'Polygon layer',
+               'diff_dem': 'DEM difference', 'dem_poly': 'DEM on polygon',
+               'area': 'Area (m²):', 'volume': 'Volume (m³):',
+               'history': ['Date', 'Type', 'Area (m²)', 'Volume (m³)', 'Notes']},
+        'de': {'dem_pre': 'DGM vorher', 'dem_post': 'DGM nachher', 'layer_poly': 'Polygonlayer',
+               'diff_dem': 'DGM-Differenz', 'dem_poly': 'DGM auf Polygon',
+               'area': 'Fläche (m²):', 'volume': 'Volumen (m³):',
+               'history': ['Datum', 'Typ', 'Fläche (m²)', 'Volumen (m³)', 'Notizen']},
+        'es': {'dem_pre': 'DEM previo', 'dem_post': 'DEM posterior', 'layer_poly': 'Capa de polígonos',
+               'diff_dem': 'Diferencia DEM', 'dem_poly': 'DEM sobre polígono',
+               'area': 'Área (m²):', 'volume': 'Volumen (m³):',
+               'history': ['Fecha', 'Tipo', 'Área (m²)', 'Volumen (m³)', 'Notas']},
+        'fr': {'dem_pre': 'MNT avant', 'dem_post': 'MNT après', 'layer_poly': 'Couche de polygones',
+               'diff_dem': 'Différence MNT', 'dem_poly': 'MNT sur polygone',
+               'area': 'Surface (m²) :', 'volume': 'Volume (m³) :',
+               'history': ['Date', 'Type', 'Surface (m²)', 'Volume (m³)', 'Notes']},
+        'ar': {'dem_pre': 'نموذج الارتفاع قبل', 'dem_post': 'نموذج الارتفاع بعد',
+               'layer_poly': 'طبقة المضلعات', 'diff_dem': 'فرق نموذج الارتفاع',
+               'dem_poly': 'نموذج الارتفاع على مضلع',
+               'area': 'المساحة (م²):', 'volume': 'الحجم (م³):',
+               'history': ['التاريخ', 'النوع', 'المساحة (م²)', 'الحجم (م³)', 'ملاحظات']},
+        'ca': {'dem_pre': 'DEM previ', 'dem_post': 'DEM posterior', 'layer_poly': 'Capa de polígons',
+               'diff_dem': 'Diferència DEM', 'dem_poly': 'DEM sobre polígon',
+               'area': 'Àrea (m²):', 'volume': 'Volum (m³):',
+               'history': ['Data', 'Tipus', 'Àrea (m²)', 'Volum (m³)', 'Notes']},
+        'ro': {'dem_pre': 'DEM inițial', 'dem_post': 'DEM final', 'layer_poly': 'Strat poligon',
+               'diff_dem': 'Diferență DEM', 'dem_poly': 'DEM pe poligon',
+               'area': 'Suprafață (m²):', 'volume': 'Volum (m³):',
+               'history': ['Data', 'Tip', 'Suprafață (m²)', 'Volum (m³)', 'Note']},
+        'pt': {'dem_pre': 'DEM anterior', 'dem_post': 'DEM posterior', 'layer_poly': 'Camada de polígonos',
+               'diff_dem': 'Diferença DEM', 'dem_poly': 'DEM sobre polígono',
+               'area': 'Área (m²):', 'volume': 'Volume (m³):',
+               'history': ['Data', 'Tipo', 'Área (m²)', 'Volume (m³)', 'Notas']},
+        'el': {'dem_pre': 'DEM πριν', 'dem_post': 'DEM μετά', 'layer_poly': 'Επίπεδο πολυγώνων',
+               'diff_dem': 'Διαφορά DEM', 'dem_poly': 'DEM σε πολύγωνο',
+               'area': 'Εμβαδόν (m²):', 'volume': 'Όγκος (m³):',
+               'history': ['Ημερομηνία', 'Τύπος', 'Εμβαδόν (m²)', 'Όγκος (m³)', 'Σημειώσεις']},
+        'pl': {'dem_pre': 'DEM przed', 'dem_post': 'DEM po', 'layer_poly': 'Warstwa poligonów',
+               'diff_dem': 'Różnica DEM', 'dem_poly': 'DEM na poligonie',
+               'area': 'Powierzchnia (m²):', 'volume': 'Objętość (m³):',
+               'history': ['Data', 'Typ', 'Powierzchnia (m²)', 'Objętość (m³)', 'Uwagi']},
+    }
+
+    # Suggerimenti: Mostra 2D, Mostra 3D, Esporta 2DM + 3D, Muri / Strutture
+    VIZ_TOOLTIPS = {
+        'it': ("Inquadra la mappa sull'ultima differenza DEM calcolata.",
+               "Apre una vista 3D interattiva della differenza DEM.",
+               "Esporta su disco una maglia 2DM dei DEM pre e post e apre la vista 3D. "
+               "La maglia NON viene caricata in QGIS (evita crash su alcune build).",
+               "Layer poligonale dei muri o delle strutture da ESCLUDERE dal calcolo "
+               "dei metri cubi: le celle dentro questi poligoni diventano NODATA nel "
+               "raster di differenza."),
+        'en': ("Zoom the map canvas to the last computed DEM difference.",
+               "Open an interactive 3D view of the DEM difference.",
+               "Export a 2DM mesh of pre/post DEMs to disk and open the 3D surface view. "
+               "Does NOT load the mesh in QGIS (avoids crashes on some builds).",
+               "Polygon layer of walls or built structures to EXCLUDE from the "
+               "cubic-meter calculation. The cells inside these polygons are burned "
+               "as NODATA on the clipped DEM-difference raster."),
+        'de': ("Karte auf die zuletzt berechnete DGM-Differenz zoomen.",
+               "Interaktive 3D-Ansicht der DGM-Differenz öffnen.",
+               "2DM-Netz der DGM vorher/nachher speichern und die 3D-Ansicht öffnen. "
+               "Das Netz wird NICHT in QGIS geladen (vermeidet Abstürze).",
+               "Polygonlayer der Mauern oder Strukturen, die von der Kubikmeter-"
+               "Berechnung AUSGESCHLOSSEN werden: die Zellen darin werden im "
+               "Differenzraster zu NODATA."),
+        'es': ("Encuadra el mapa en la última diferencia DEM calculada.",
+               "Abre una vista 3D interactiva de la diferencia DEM.",
+               "Exporta a disco una malla 2DM de los DEM previo y posterior y abre la "
+               "vista 3D. La malla NO se carga en QGIS (evita cierres en algunas versiones).",
+               "Capa de polígonos de muros o estructuras que se EXCLUYEN del cálculo "
+               "de metros cúbicos: las celdas dentro pasan a NODATA en el ráster de diferencia."),
+        'fr': ("Cadrer la carte sur la dernière différence MNT calculée.",
+               "Ouvrir une vue 3D interactive de la différence MNT.",
+               "Enregistrer un maillage 2DM des MNT avant/après et ouvrir la vue 3D. "
+               "Le maillage n'est PAS chargé dans QGIS (évite des plantages).",
+               "Couche de polygones des murs ou structures à EXCLURE du calcul des "
+               "mètres cubes : les cellules à l'intérieur deviennent NODATA dans le "
+               "raster de différence."),
+        'ar': ("تكبير الخريطة على آخر فرق محسوب لنموذج الارتفاع.",
+               "فتح عرض ثلاثي الأبعاد تفاعلي لفرق نموذج الارتفاع.",
+               "تصدير شبكة 2DM لنموذجي الارتفاع قبل وبعد إلى القرص وفتح العرض ثلاثي الأبعاد. "
+               "لا يتم تحميل الشبكة في QGIS (لتجنب الأعطال).",
+               "طبقة مضلعات الجدران أو المنشآت المستبعدة من حساب الأمتار المكعبة: "
+               "تصبح الخلايا داخلها NODATA في نقطية الفرق."),
+        'ca': ("Enquadra el mapa en l'última diferència DEM calculada.",
+               "Obre una vista 3D interactiva de la diferència DEM.",
+               "Desa al disc una malla 2DM dels DEM previ i posterior i obre la vista 3D. "
+               "La malla NO es carrega a QGIS (evita fallades en algunes versions).",
+               "Capa de polígons de murs o estructures que s'EXCLOUEN del càlcul de "
+               "metres cúbics: les cel·les de dins passen a NODATA al ràster de diferència."),
+        'ro': ("Încadrează harta pe ultima diferență DEM calculată.",
+               "Deschide o vizualizare 3D interactivă a diferenței DEM.",
+               "Salvează pe disc o rețea 2DM a DEM-urilor inițial/final și deschide "
+               "vizualizarea 3D. Rețeaua NU este încărcată în QGIS (evită blocări).",
+               "Strat poligon cu ziduri sau structuri EXCLUSE din calculul metrilor "
+               "cubi: celulele din interior devin NODATA în rasterul diferenței."),
+        'pt': ("Enquadra o mapa na última diferença DEM calculada.",
+               "Abre uma vista 3D interativa da diferença DEM.",
+               "Guarda no disco uma malha 2DM dos DEM anterior e posterior e abre a "
+               "vista 3D. A malha NÃO é carregada no QGIS (evita falhas).",
+               "Camada de polígonos de muros ou estruturas a EXCLUIR do cálculo dos "
+               "metros cúbicos: as células no interior passam a NODATA no raster de diferença."),
+        'el': ("Εστίαση του χάρτη στην τελευταία υπολογισμένη διαφορά DEM.",
+               "Άνοιγμα διαδραστικής τρισδιάστατης προβολής της διαφοράς DEM.",
+               "Αποθήκευση πλέγματος 2DM των DEM πριν/μετά και άνοιγμα της 3D προβολής. "
+               "Το πλέγμα ΔΕΝ φορτώνεται στο QGIS (αποφυγή σφαλμάτων).",
+               "Επίπεδο πολυγώνων τοίχων ή κατασκευών που ΕΞΑΙΡΟΥΝΤΑΙ από τον υπολογισμό "
+               "κυβικών μέτρων: τα κελιά μέσα τους γίνονται NODATA στο raster διαφοράς."),
+        'pl': ("Przybliża mapę do ostatnio obliczonej różnicy DEM.",
+               "Otwiera interaktywny widok 3D różnicy DEM.",
+               "Zapisuje na dysku siatkę 2DM modeli DEM przed i po oraz otwiera widok 3D. "
+               "Siatka NIE jest wczytywana do QGIS (unika awarii).",
+               "Warstwa poligonów murów lub konstrukcji WYŁĄCZONYCH z obliczenia metrów "
+               "sześciennych: komórki wewnątrz stają się NODATA w rastrze różnicy."),
+    }
+
     def retranslate_ui(self):
         """Translate all dashboard labels based on current locale."""
         lang = self.L
@@ -1156,6 +1290,23 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         self.pushButton_refresh.setText(t['btn_refresh'])
         self.pushButton_export_pdf.setText(t['btn_pdf'])
         self.pushButton_export_excel.setText(t['btn_excel'])
+        self._retranslate_computo()
+
+    def _retranslate_computo(self):
+        """Etichette del computo metrico e colonne dello storico (nel .ui
+        sono in italiano e restavano così in tutte le lingue)."""
+        c = self.COMPUTO_LABELS.get(self.L, self.COMPUTO_LABELS['en'])
+        for name, key in (('label_dem_pre', 'dem_pre'), ('label_dem_post', 'dem_post'),
+                          ('label_layer_poligono', 'layer_poly'),
+                          ('radioButton_diff_dem', 'diff_dem'),
+                          ('radioButton_dem_poligono', 'dem_poly'),
+                          ('label_lbl_area_mq', 'area'), ('label_lbl_volume_mc', 'volume')):
+            w = getattr(self, name, None)
+            if w is not None:
+                w.setText(c[key])
+        table = getattr(self, 'tableWidget_computi', None)
+        if table is not None:
+            table.setHorizontalHeaderLabels(c['history'])
 
     def refresh_dashboard(self):
         """Refresh all dashboard sections"""
@@ -1331,13 +1482,18 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
             if overdue:
                 alert_msgs = {'it': 'scadenze manutenzione!', 'en': 'maintenance overdue!',
                               'de': 'Wartung überfällig!', 'es': 'mantenimiento vencido!',
-                              'fr': 'maintenance en retard!', 'ar': 'صيانة متأخرة!'}
+                              'fr': 'maintenance en retard!', 'ar': 'صيانة متأخرة!',
+                              'ca': 'manteniments vençuts!', 'ro': 'întrețineri restante!',
+                              'pt': 'manutenções em atraso!', 'el': 'εκπρόθεσμες συντηρήσεις!',
+                              'pl': 'zaległych przeglądów!'}
                 msg = alert_msgs.get(self.L, alert_msgs['en'])
                 self.label_alert_manutenzione.setText(f"⚠ {len(overdue)} {msg}")
                 self.label_alert_manutenzione.setStyleSheet("color: red; font-weight: bold;")
             else:
                 ok_msgs = {'it': 'Nessuna scadenza', 'en': 'No overdue', 'de': 'Keine Überfälligkeiten',
-                           'es': 'Sin vencimientos', 'fr': 'Aucun retard', 'ar': 'لا تأخير'}
+                           'es': 'Sin vencimientos', 'fr': 'Aucun retard', 'ar': 'لا تأخير',
+                           'ca': 'Cap venciment', 'ro': 'Nicio restanță', 'pt': 'Sem atrasos',
+                           'el': 'Καμία εκκρεμότητα', 'pl': 'Brak zaległości'}
                 self.label_alert_manutenzione.setText(ok_msgs.get(self.L, ok_msgs['en']))
                 self.label_alert_manutenzione.setStyleSheet("color: green;")
         except:
@@ -2157,6 +2313,50 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                                "crash on some builds. The matplotlib 3D "
                                "view is already open on the clipped "
                                "DEMs."),
+                        'de': ("2DM-Netze gespeichert:\n{files}\n\n"
+                               "Sie werden NICHT ins QGIS-Projekt geladen, "
+                               "um bekannte Abstürze der Mesh-Bibliothek zu "
+                               "vermeiden. Die matplotlib-3D-Ansicht ist "
+                               "bereits auf den zugeschnittenen DEMs geöffnet."),
+                        'es': ("Mallas 2DM guardadas en disco:\n{files}\n\n"
+                               "NO se cargan en el proyecto QGIS para evitar "
+                               "los cierres conocidos de la librería de mallas. "
+                               "La vista 3D de matplotlib ya está abierta "
+                               "sobre los DEM recortados."),
+                        'fr': ("Maillages 2DM enregistrés sur le disque :\n{files}\n\n"
+                               "Ils ne sont PAS chargés dans le projet QGIS "
+                               "pour éviter les plantages connus de la "
+                               "bibliothèque de maillages. La vue 3D matplotlib "
+                               "est déjà ouverte sur les MNT découpés."),
+                        'ar': ("تم حفظ شبكات 2DM على القرص:\n{files}\n\n"
+                               "لا يتم تحميلها في مشروع QGIS لتجنب الأعطال "
+                               "المعروفة في مكتبة الشبكات. عرض matplotlib "
+                               "ثلاثي الأبعاد مفتوح بالفعل على نماذج الارتفاع المقصوصة."),
+                        'ca': ("Malles 2DM desades al disc:\n{files}\n\n"
+                               "NO es carreguen al projecte QGIS per evitar "
+                               "les fallades conegudes de la biblioteca de "
+                               "malles. La vista 3D de matplotlib ja és oberta "
+                               "sobre els DEM retallats."),
+                        'ro': ("Rețele 2DM salvate pe disc:\n{files}\n\n"
+                               "NU sunt încărcate în proiectul QGIS pentru a "
+                               "evita blocările cunoscute ale bibliotecii mesh. "
+                               "Vizualizarea 3D matplotlib este deja deschisă "
+                               "pe DEM-urile decupate."),
+                        'pt': ("Malhas 2DM guardadas no disco:\n{files}\n\n"
+                               "NÃO são carregadas no projeto QGIS para evitar "
+                               "as falhas conhecidas da biblioteca de malhas. "
+                               "A vista 3D matplotlib já está aberta sobre "
+                               "os DEM recortados."),
+                        'el': ("Τα πλέγματα 2DM αποθηκεύτηκαν στον δίσκο:\n{files}\n\n"
+                               "ΔΕΝ φορτώνονται στο έργο QGIS για να "
+                               "αποφευχθούν γνωστά σφάλματα της βιβλιοθήκης "
+                               "πλεγμάτων. Η τρισδιάστατη προβολή matplotlib "
+                               "είναι ήδη ανοιχτή στα αποκομμένα DEM."),
+                        'pl': ("Siatki 2DM zapisane na dysku:\n{files}\n\n"
+                               "NIE są wczytywane do projektu QGIS, aby "
+                               "uniknąć znanych awarii biblioteki siatek. "
+                               "Widok 3D matplotlib jest już otwarty na "
+                               "przyciętych DEM."),
                     }.get(self.L,
                           "2DM meshes saved:\n{files}\n\n"
                           "Not loaded in the project to avoid mesh crashes. "
@@ -3669,6 +3869,96 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                           'Total Equipment', '# Records',
                           'Total area (m2)', 'Total volume (m3)',
                           'Total cost (EUR)', 'Total days'],
+            },
+            'de': {
+                'meta': 'METADATEN', 'site': 'Fundstelle', 'year': 'Jahr', 'generated': 'Erstellt am', 'budget': 'BUDGET', 'personnel': 'PERSONAL', 'equipment': 'AUSRÜSTUNG', 'computi': 'MENGENERMITTLUNG', 'costs': 'KOSTENANALYSE', 'summary': 'ZUSAMMENFASSUNG',
+                'b_hdr': ['Kategorie', 'Beschreibung', 'Geplant', 'Tatsächlich', 'Lieferant', 'Rechnung', 'Datum'],
+                'p_hdr': ['Vorname', 'Nachname', 'Rolle', 'E-Mail', 'Telefon', 'Vertrag', 'Tagessatz'],
+                'e_hdr': ['Code', 'Name', 'Kategorie', 'Marke', 'Modell', 'Status', 'Eigentum'],
+                'c_hdr': ['Datum', 'Typ', 'Name', 'DGM vorher', 'DGM nachher', 'Polygon', 'Fläche (m2)', 'Volumen (m3)', 'Min. Höhe', 'Max. Höhe', 'Phase', 'Notizen'],
+                'k_hdr': ['Datum', 'Typ', 'Volumen (m3)', 'Kosten (EUR)', 'Tage', 'Kosten/Tag (EUR)'],
+                'k_params': ['Einheitskosten (EUR/m3)', 'Leistung (m3/Tag)'],
+                's_lbl': ['Budget geplant gesamt', 'Budget tatsächlich gesamt', 'Budgetabweichung', 'Personal gesamt', 'Ausrüstung gesamt', 'Anz. Berechnungen', 'Gesamtfläche (m2)', 'Gesamtvolumen (m3)', 'Gesamtkosten (EUR)', 'Tage gesamt'],
+            },
+            'es': {
+                'meta': 'METADATOS', 'site': 'Sitio', 'year': 'Año', 'generated': 'Generado el', 'budget': 'PRESUPUESTO', 'personnel': 'PERSONAL', 'equipment': 'EQUIPAMIENTO', 'computi': 'MEDICIONES', 'costs': 'ANÁLISIS DE COSTES', 'summary': 'RESUMEN',
+                'b_hdr': ['Categoría', 'Descripción', 'Previsto', 'Efectivo', 'Proveedor', 'Factura', 'Fecha'],
+                'p_hdr': ['Nombre', 'Apellido', 'Rol', 'Email', 'Teléfono', 'Contrato', 'Tarifa diaria'],
+                'e_hdr': ['Código', 'Nombre', 'Categoría', 'Marca', 'Modelo', 'Estado', 'Propiedad'],
+                'c_hdr': ['Fecha', 'Tipo', 'Nombre', 'DEM previo', 'DEM posterior', 'Polígono', 'Área (m2)', 'Volumen (m3)', 'Cota mín.', 'Cota máx.', 'Fase', 'Notas'],
+                'k_hdr': ['Fecha', 'Tipo', 'Volumen (m3)', 'Coste (EUR)', 'Días', 'Coste/día (EUR)'],
+                'k_params': ['Coste unitario (EUR/m3)', 'Productividad (m3/día)'],
+                's_lbl': ['Total presupuesto previsto', 'Total presupuesto efectivo', 'Desviación presupuesto', 'Total personal', 'Total equipamiento', 'N.º cálculos', 'Área total (m2)', 'Volumen total (m3)', 'Coste total (EUR)', 'Días totales'],
+            },
+            'fr': {
+                'meta': 'MÉTADONNÉES', 'site': 'Site', 'year': 'Année', 'generated': 'Généré le', 'budget': 'BUDGET', 'personnel': 'PERSONNEL', 'equipment': 'ÉQUIPEMENT', 'computi': 'MÉTRÉ', 'costs': 'ANALYSE DES COÛTS', 'summary': 'RÉSUMÉ',
+                'b_hdr': ['Catégorie', 'Description', 'Prévu', 'Effectif', 'Fournisseur', 'Facture', 'Date'],
+                'p_hdr': ['Prénom', 'Nom', 'Rôle', 'Email', 'Téléphone', 'Contrat', 'Tarif journalier'],
+                'e_hdr': ['Code', 'Nom', 'Catégorie', 'Marque', 'Modèle', 'État', 'Propriété'],
+                'c_hdr': ['Date', 'Type', 'Nom', 'MNT avant', 'MNT après', 'Polygone', 'Surface (m2)', 'Volume (m3)', 'Alt. min', 'Alt. max', 'Phase', 'Notes'],
+                'k_hdr': ['Date', 'Type', 'Volume (m3)', 'Coût (EUR)', 'Jours', 'Coût/jour (EUR)'],
+                'k_params': ['Coût unitaire (EUR/m3)', 'Productivité (m3/jour)'],
+                's_lbl': ['Total budget prévu', 'Total budget effectif', 'Écart budgétaire', 'Total personnel', 'Total équipement', 'Nb calculs', 'Surface totale (m2)', 'Volume total (m3)', 'Coût total (EUR)', 'Jours totaux'],
+            },
+            'ar': {
+                'meta': 'البيانات الوصفية', 'site': 'الموقع', 'year': 'السنة', 'generated': 'أُنشئ في', 'budget': 'الميزانية', 'personnel': 'الموظفون', 'equipment': 'المعدات', 'computi': 'حساب الكميات', 'costs': 'تحليل التكاليف', 'summary': 'الملخص',
+                'b_hdr': ['الفئة', 'الوصف', 'المخطط', 'الفعلي', 'المورد', 'الفاتورة', 'التاريخ'],
+                'p_hdr': ['الاسم', 'اللقب', 'الدور', 'البريد الإلكتروني', 'الهاتف', 'العقد', 'الأجر اليومي'],
+                'e_hdr': ['الرمز', 'الاسم', 'الفئة', 'العلامة', 'الطراز', 'الحالة', 'الملكية'],
+                'c_hdr': ['التاريخ', 'النوع', 'الاسم', 'النموذج قبل', 'النموذج بعد', 'المضلع', 'المساحة (م2)', 'الحجم (م3)', 'أدنى ارتفاع', 'أعلى ارتفاع', 'المرحلة', 'ملاحظات'],
+                'k_hdr': ['التاريخ', 'النوع', 'الحجم (م3)', 'التكلفة (EUR)', 'الأيام', 'التكلفة/اليوم (EUR)'],
+                'k_params': ['تكلفة الوحدة (EUR/م3)', 'الإنتاجية (م3/يوم)'],
+                's_lbl': ['إجمالي الميزانية المخططة', 'إجمالي الميزانية الفعلية', 'انحراف الميزانية', 'إجمالي الموظفين', 'إجمالي المعدات', 'عدد الحسابات', 'المساحة الإجمالية (م2)', 'الحجم الإجمالي (م3)', 'التكلفة الإجمالية (EUR)', 'إجمالي الأيام'],
+            },
+            'ca': {
+                'meta': 'METADADES', 'site': 'Lloc', 'year': 'Any', 'generated': 'Generat el', 'budget': 'PRESSUPOST', 'personnel': 'PERSONAL', 'equipment': 'EQUIPAMENT', 'computi': 'AMIDAMENT', 'costs': 'ANÀLISI DE COSTOS', 'summary': 'RESUM',
+                'b_hdr': ['Categoria', 'Descripció', 'Previst', 'Efectiu', 'Proveïdor', 'Factura', 'Data'],
+                'p_hdr': ['Nom', 'Cognom', 'Rol', 'Email', 'Telèfon', 'Contracte', 'Tarifa diària'],
+                'e_hdr': ['Codi', 'Nom', 'Categoria', 'Marca', 'Model', 'Estat', 'Propietat'],
+                'c_hdr': ['Data', 'Tipus', 'Nom', 'DEM previ', 'DEM posterior', 'Polígon', 'Àrea (m2)', 'Volum (m3)', 'Cota mín.', 'Cota màx.', 'Fase', 'Notes'],
+                'k_hdr': ['Data', 'Tipus', 'Volum (m3)', 'Cost (EUR)', 'Dies', 'Cost/dia (EUR)'],
+                'k_params': ['Cost unitari (EUR/m3)', 'Productivitat (m3/dia)'],
+                's_lbl': ['Total pressupost previst', 'Total pressupost efectiu', 'Desviació pressupost', 'Total personal', 'Total equipament', 'Núm. càlculs', 'Àrea total (m2)', 'Volum total (m3)', 'Cost total (EUR)', 'Dies totals'],
+            },
+            'ro': {
+                'meta': 'METADATE', 'site': 'Sit', 'year': 'An', 'generated': 'Generat la', 'budget': 'BUGET', 'personnel': 'PERSONAL', 'equipment': 'ECHIPAMENTE', 'computi': 'MĂSURĂTORI', 'costs': 'ANALIZA COSTURILOR', 'summary': 'REZUMAT',
+                'b_hdr': ['Categorie', 'Descriere', 'Planificat', 'Efectiv', 'Furnizor', 'Factură', 'Data'],
+                'p_hdr': ['Prenume', 'Nume', 'Rol', 'Email', 'Telefon', 'Contract', 'Tarif zilnic'],
+                'e_hdr': ['Cod', 'Nume', 'Categorie', 'Marcă', 'Model', 'Stare', 'Proprietate'],
+                'c_hdr': ['Data', 'Tip', 'Nume', 'DEM inițial', 'DEM final', 'Poligon', 'Suprafață (m2)', 'Volum (m3)', 'Alt. min.', 'Alt. max.', 'Fază', 'Note'],
+                'k_hdr': ['Data', 'Tip', 'Volum (m3)', 'Cost (EUR)', 'Zile', 'Cost/zi (EUR)'],
+                'k_params': ['Cost unitar (EUR/m3)', 'Productivitate (m3/zi)'],
+                's_lbl': ['Total buget planificat', 'Total buget efectiv', 'Abatere buget', 'Total personal', 'Total echipamente', 'Nr. calcule', 'Suprafață totală (m2)', 'Volum total (m3)', 'Cost total (EUR)', 'Total zile'],
+            },
+            'pt': {
+                'meta': 'METADADOS', 'site': 'Sítio', 'year': 'Ano', 'generated': 'Gerado em', 'budget': 'ORÇAMENTO', 'personnel': 'PESSOAL', 'equipment': 'EQUIPAMENTO', 'computi': 'MEDIÇÃO', 'costs': 'ANÁLISE DE CUSTOS', 'summary': 'RESUMO',
+                'b_hdr': ['Categoria', 'Descrição', 'Previsto', 'Efetivo', 'Fornecedor', 'Fatura', 'Data'],
+                'p_hdr': ['Nome', 'Apelido', 'Função', 'Email', 'Telefone', 'Contrato', 'Tarifa diária'],
+                'e_hdr': ['Código', 'Nome', 'Categoria', 'Marca', 'Modelo', 'Estado', 'Propriedade'],
+                'c_hdr': ['Data', 'Tipo', 'Nome', 'DEM anterior', 'DEM posterior', 'Polígono', 'Área (m2)', 'Volume (m3)', 'Cota mín.', 'Cota máx.', 'Fase', 'Notas'],
+                'k_hdr': ['Data', 'Tipo', 'Volume (m3)', 'Custo (EUR)', 'Dias', 'Custo/dia (EUR)'],
+                'k_params': ['Custo unitário (EUR/m3)', 'Produtividade (m3/dia)'],
+                's_lbl': ['Total orçamento previsto', 'Total orçamento efetivo', 'Desvio orçamento', 'Total pessoal', 'Total equipamento', 'N.º cálculos', 'Área total (m2)', 'Volume total (m3)', 'Custo total (EUR)', 'Dias totais'],
+            },
+            'el': {
+                'meta': 'ΜΕΤΑΔΕΔΟΜΕΝΑ', 'site': 'Τοποθεσία', 'year': 'Έτος', 'generated': 'Δημιουργήθηκε στις', 'budget': 'ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ', 'personnel': 'ΠΡΟΣΩΠΙΚΟ', 'equipment': 'ΕΞΟΠΛΙΣΜΟΣ', 'computi': 'ΕΠΙΜΕΤΡΗΣΕΙΣ', 'costs': 'ΑΝΑΛΥΣΗ ΚΟΣΤΟΥΣ', 'summary': 'ΣΥΝΟΨΗ',
+                'b_hdr': ['Κατηγορία', 'Περιγραφή', 'Προβλεπόμενο', 'Πραγματικό', 'Προμηθευτής', 'Τιμολόγιο', 'Ημερομηνία'],
+                'p_hdr': ['Όνομα', 'Επώνυμο', 'Ρόλος', 'Email', 'Τηλέφωνο', 'Σύμβαση', 'Ημερήσια αμοιβή'],
+                'e_hdr': ['Κωδικός', 'Όνομα', 'Κατηγορία', 'Μάρκα', 'Μοντέλο', 'Κατάσταση', 'Ιδιοκτησία'],
+                'c_hdr': ['Ημερομηνία', 'Τύπος', 'Όνομα', 'DEM πριν', 'DEM μετά', 'Πολύγωνο', 'Εμβαδόν (m2)', 'Όγκος (m3)', 'Ελάχ. υψόμ.', 'Μέγ. υψόμ.', 'Φάση', 'Σημειώσεις'],
+                'k_hdr': ['Ημερομηνία', 'Τύπος', 'Όγκος (m3)', 'Κόστος (EUR)', 'Ημέρες', 'Κόστος/ημέρα (EUR)'],
+                'k_params': ['Κόστος μονάδας (EUR/m3)', 'Παραγωγικότητα (m3/ημέρα)'],
+                's_lbl': ['Σύνολο προβλ. προϋπολογισμού', 'Σύνολο πραγμ. προϋπολογισμού', 'Απόκλιση προϋπολογισμού', 'Σύνολο προσωπικού', 'Σύνολο εξοπλισμού', 'Αρ. υπολογισμών', 'Συνολικό εμβαδόν (m2)', 'Συνολικός όγκος (m3)', 'Συνολικό κόστος (EUR)', 'Σύνολο ημερών'],
+            },
+            'pl': {
+                'meta': 'METADANE', 'site': 'Stanowisko', 'year': 'Rok', 'generated': 'Wygenerowano', 'budget': 'BUDŻET', 'personnel': 'PERSONEL', 'equipment': 'SPRZĘT', 'computi': 'OBMIAR', 'costs': 'ANALIZA KOSZTÓW', 'summary': 'PODSUMOWANIE',
+                'b_hdr': ['Kategoria', 'Opis', 'Planowane', 'Rzeczywiste', 'Dostawca', 'Faktura', 'Data'],
+                'p_hdr': ['Imię', 'Nazwisko', 'Rola', 'Email', 'Telefon', 'Umowa', 'Stawka dzienna'],
+                'e_hdr': ['Kod', 'Nazwa', 'Kategoria', 'Marka', 'Model', 'Stan', 'Własność'],
+                'c_hdr': ['Data', 'Typ', 'Nazwa', 'DEM przed', 'DEM po', 'Poligon', 'Powierzchnia (m2)', 'Objętość (m3)', 'Wys. min.', 'Wys. maks.', 'Faza', 'Uwagi'],
+                'k_hdr': ['Data', 'Typ', 'Objętość (m3)', 'Koszt (EUR)', 'Dni', 'Koszt/dzień (EUR)'],
+                'k_params': ['Koszt jednostkowy (EUR/m3)', 'Wydajność (m3/dzień)'],
+                's_lbl': ['Budżet planowany razem', 'Budżet rzeczywisty razem', 'Odchylenie budżetu', 'Personel razem', 'Sprzęt razem', 'Liczba obmiarów', 'Powierzchnia razem (m2)', 'Objętość razem (m3)', 'Koszt razem (EUR)', 'Dni razem'],
             },
         }
         tr = csv_i18n.get(self.L, csv_i18n['en'])

@@ -56,13 +56,13 @@ Główne listy rozwijane w kartach wypełniane są z **Tezaurusa** kodami **14.1
 
 ### Z paska narzędzi
 
-Moduł ma własny pasek narzędzi, **„pyArchInit - Gestione Cantiere”**, z pięcioma ikonami (podzielonymi na trzy grupy). Gdy QGIS działa po polsku, nazwy ikon wyświetlane są po angielsku:
+Moduł ma własny pasek narzędzi, **„pyArchInit - Gestione Cantiere”**, z pięcioma ikonami (podzielonymi na trzy grupy). Nazwy ikon wyświetlane są po polsku:
 
-1. **„Site Dashboard”** -- otwiera panel podsumowania
-2. **„Personnel”** -- otwiera kartę personelu
-3. **„Attendance”** -- otwiera kartę obecności
-4. **„Equipment”** -- otwiera kartę sprzętu
-5. **„Budget”** -- otwiera kartę budżetu
+1. **„Panel wykopalisk”** -- otwiera panel podsumowania
+2. **„Personel”** -- otwiera kartę personelu
+3. **„Obecności”** -- otwiera kartę obecności
+4. **„Sprzęt”** -- otwiera kartę sprzętu
+5. **„Budżet”** -- otwiera kartę budżetu
 
 <!-- IMAGE: Barra degli strumenti Gestione Cantiere con le 5 icone -->
 > **Rys. 1**: Pięć ikon paska „pyArchInit - Gestione Cantiere”
@@ -143,7 +143,7 @@ Porównanie nie rozróżnia wielkości liter. „Zwolnienie od pracy” i „Odp
 | **Razem** | Cały sprzęt stanowiska |
 | **W użyciu** | Stan „W użyciu” (oraz odpowiedniki w innych językach) |
 | **W konserwacji** | Stan „W serwisie” |
-| **Alert przeglądu** | Na czerwono **„⚠ N maintenance overdue!”** (po angielsku), jeśli istnieje sprzęt z datą **Następny przegląd** wcześniejszą niż dzisiaj; w przeciwnym razie na zielono **„No overdue”** |
+| **Alert przeglądu** | Na czerwono **„⚠ N zaległych przeglądów!”**, jeśli istnieje sprzęt z datą **Następny przegląd** wcześniejszą niż dzisiaj; w przeciwnym razie na zielono **„Brak zaległości”** |
 
 Sprzęt **wycofany** („Niesprawny” oraz wartości z poprzednich wersji „Dismessa”, „Fuori uso”) nie generuje alertu. Stany „Niesprawny” i „Dostępny” nie mają własnego licznika: wchodzą tylko do **Razem**.
 
@@ -152,7 +152,7 @@ Sprzęt **wycofany** („Niesprawny” oraz wartości z poprzednich wersji „Di
 
 ### Historia obmiarów
 
-Na dole zakładki **Obmiar** tabela wymienia **zapisane** obmiary stanowiska, z kolumnami **„Data”**, **„Tipo”**, **„Area (mq)”**, **„Volume (mc)”** i **„Note”** (nagłówki kolumn są po włosku we wszystkich językach). Obliczenie i zapis opisano w sekcji [Obmiar i obliczenia DEM](#obmiar-i-obliczenia-dem).
+Na dole zakładki **Obmiar** tabela wymienia **zapisane** obmiary stanowiska, z kolumnami **Data**, **Typ**, **Powierzchnia (m²)**, **Objętość (m³)** i **Uwagi**. Obliczenie i zapis opisano w sekcji [Obmiar i obliczenia DEM](#obmiar-i-obliczenia-dem).
 
 ---
 
@@ -173,10 +173,10 @@ Karta **Personel** (kontroler: `Personale.py`) to ewidencja osób pracujących n
 | Dane osobowe | **Data urodzenia** | Kalendarz |
 | Umowa | **Typ umowy** | Lista rozwijana z tezaurusa 14.2 |
 | Umowa | **Data rozpoczęcia**, **Data zakończenia** | Okres umowy |
-| Umowa | **Stawka godzinowa** | Euro za godzinę |
-| Umowa | **Stawka dzienna** | Euro za dzień; pojawia się na liście personelu w eksportach Panelu |
+| Umowa | **Stawka godzinowa** | Euro za godzinę; karta Obecności oblicza z niej koszt dnia |
+| Umowa | **Stawka dzienna** | Euro za dzień; karta Obecności używa jej (÷ 8 godzin), gdy brak stawki godzinowej; pojawia się na liście personelu w eksportach Panelu |
 | Umowa | **IBAN** | Dane administracyjne |
-| Stan | **„Attivo”** | Pole wyboru (z tekstem po włosku): zaznaczone = w służbie. To tylko informacja, nie filtruje pozostałych kart |
+| Stan | **Aktywny** | Pole wyboru: zaznaczone = w służbie. To tylko informacja, nie filtruje pozostałych kart |
 | Na dole | **Uwagi** | Tekst dowolny |
 
 Daty, których się nie ustawi, pozostają na **01/01/2000** i tak są zapisywane. Kwoty wpisuje się z kropką dziesiętną; wartość nieliczbowa jest odrzucana.
@@ -197,24 +197,29 @@ Karta **Obecności** (kontroler: `Presenze.py`) to dzienny rejestr. Każdy wiers
 | **Stanowisko** | **Obowiązkowe** |
 | **Personel** | Lista rozwijana z osobami stanowiska w postaci „id - Imię Nazwisko”; w bazie danych zapisywany jest numer `id_personale` |
 | **Data** | **Obowiązkowa**: przy domyślnej dacie 01/01/2000 zapis jest blokowany |
-| **Godzina wejścia**, **Godzina wyjścia** | Format hh:mm |
-| **Godziny zwykłe**, **Nadgodziny** | Liczby (kropka dziesiętna) |
+| **Godzina wejścia**, **Godzina wyjścia** | Format hh:mm; gdy wpisane są obie, karta oblicza godziny |
+| **Godziny zwykłe**, **Nadgodziny** | Obliczane z godzin: do 8 godzin zwykłych, reszta to nadgodziny. Nadgodziny można poprawić ręcznie (kropka dziesiętna) |
 | **Typ dnia** | Lista rozwijana z tezaurusa 14.3 |
 | **Zmiana** | Tekst dowolny (np. „Rano”, „Popołudnie”) |
 | **Obszar pracy** | Tekst dowolny |
-| **Koszt dnia** | W euro, wpisywany ręcznie |
+| **Koszt dnia** | W euro, obliczany ze stawki osoby (patrz niżej) |
 | **Uwagi** | Tekst dowolny |
 
-Godziny i koszt **nie** są obliczane przez kartę: wpisuje się je ręcznie.
+Jak karta oblicza godziny i koszt:
+
+- **Godziny** są przeliczane, gdy **zmieni się** Godzinę wejścia lub Godzinę wyjścia i opuści pole (Enter lub Tab). Wyjście wcześniejsze niż wejście oznacza zmianę przechodzącą przez północ. Karta nie ma pola przerwy: liczy się cały odstęp, więc przerwę odejmuje się, poprawiając godzinę
+- **Koszt** to (godziny zwykłe + nadgodziny × 1,25) × **Stawka godzinowa** osoby (karta Personel); jeśli osoba ma tylko **Stawkę dzienną**, stawka godzinowa to dzienna ÷ 8. Jest przeliczany, gdy zmieniają się godziny, gdy poprawia się nadgodziny i gdy wybiera się osobę
+- Jeśli osoba nie ma żadnej stawki, koszt pozostaje bez zmian
+- Przeglądanie rekordów **niczego nie** przelicza: zapisane godziny i koszt, także z poprzednich wersji, pozostają, dopóki nie zmieni się godziny, nadgodzin albo osoby
 
 ### Przyciski szybkie
 
 | Przycisk | Działanie |
 |----------|-----------|
-| **Zarejestruj dziś** | Dzisiejsza data, **Typ dnia = „Dzień roboczy”**, godzina wejścia = bieżąca godzina, 8 godzin zwykłych, 0 nadgodzin, **Zmiana = „Rano”** |
+| **Zarejestruj dziś** | Dzisiejsza data, **Typ dnia = „Dzień roboczy”**, godzina wejścia = bieżąca godzina, 8 godzin zwykłych, 0 nadgodzin, **Zmiana = „Rano”**; jeśli osoba jest już wybrana, koszt z jej stawki |
 | **Urlop** / **Zwolnienie lekarskie** / **Dzień wolny** | Dzisiejsza data, odpowiedni typ dnia („Urlop” / „Zwolnienie lekarskie” / „Zwolnienie od pracy”), godziny wyczyszczone, godziny i koszt na 0 |
 
-Typ dnia pobierany jest z tezaurusa w używanym języku („Working”, „Arbeitstag”… po angielsku, po niemiecku…); jeśli tezaurus jest pusty, używana jest ta sama wartość domyślna. Jeśli przeglądany był rekord, przycisk najpierw przechodzi do **nowego rekordu**. Rekord trzeba następnie zapisać przyciskiem **Zapisz**.
+Typ dnia pobierany jest z tezaurusa w używanym języku („Working”, „Arbeitstag”… po angielsku, po niemiecku…); jeśli tezaurus jest pusty, używana jest ta sama wartość domyślna. Jeśli przeglądany był rekord, przycisk najpierw przechodzi do **nowego rekordu**, a dopiero potem go wypełnia, więc przeglądany rekord się nie zmienia; cztery przyciski działają tak samo, niezależnie od tego, czy zaczyna się od nowego, czy od przeglądanego rekordu. Rekord trzeba następnie zapisać przyciskiem **Zapisz**.
 
 ### Eksport
 
@@ -257,7 +262,7 @@ Karta **Sprzęt** (kontroler: `Attrezzature.py`) to inwentarz wykopalisk. Każdy
 
 ### Alert przeglądu
 
-Przy otwarciu rekordu, jeśli **Następny przegląd** przypada **dzisiaj lub już minął**, karta wyświetla ostrzeżenie po angielsku „Equipment '…' needs maintenance!”, z wyjątkiem sprzętu niesprawnego. Panel natomiast liczy daty **wcześniejsze niż dzisiaj**.
+Przy otwarciu rekordu, jeśli **Następny przegląd** przypada **dzisiaj lub już minął**, karta wyświetla ostrzeżenie „Sprzęt '…' wymaga przeglądu!”, z wyjątkiem sprzętu niesprawnego. Panel natomiast liczy daty **wcześniejsze niż dzisiaj**.
 
 Uwaga: **Następny przegląd**, który nigdy nie został ustawiony, pozostaje na 01/01/2000 i dlatego wychodzi jako zaległy. Po każdej interwencji należy zaktualizować zarówno ostatni, jak i następny przegląd.
 
@@ -288,7 +293,7 @@ Wiele pozycji może mieć tę samą kategorię.
 
 ### Zakładka Analiza
 
-Odświeża się po jej otwarciu lub przyciskiem **Odśwież analizę**; filtr **„Anno”** (po włosku; puste = wszystkie lata) zawęża pozycje stanowiska.
+Odświeża się po jej otwarciu lub przyciskiem **Odśwież analizę**; filtr **Rok** (puste = wszystkie lata) zawęża pozycje stanowiska.
 
 - Cztery ramki: **Suma planowana**, **Suma rzeczywista**, **Odchylenie** (planowane − rzeczywiste: zielone, jeśli dodatnie, czerwone, jeśli ujemne) i **Wykorzystanie budżetu** (pasek zielony do 100%, czerwony powyżej)
 - Tabela według kategorii: planowane, rzeczywiste, odchylenie, procent i stan **Poniżej budżetu** / **Zgodnie z budżetem** / **Powyżej budżetu**, z wierszem sum
@@ -319,34 +324,34 @@ Obmiar wykonuje się w zakładce **Obmiar** Panelu i porównuje **dwa DEM** tych
 
 | Kontrolka | Zastosowanie |
 |-----------|--------------|
-| **„DEM Pre”** | Raster terenu przed wykopaliskami |
-| **„DEM Post”** | Raster terenu po wykopaliskach |
-| **„Layer Poligono”** | Opcjonalnie: poligon obszaru prac, używany jako **maska przycinania** |
+| **DEM przed** | Raster terenu przed wykopaliskami |
+| **DEM po** | Raster terenu po wykopaliskach |
+| **Warstwa poligonów** | Opcjonalnie: poligon obszaru prac, używany jako **maska przycinania** |
 | **Mury / Struktury** | Opcjonalnie: poligony murów i struktur, które należy **wyłączyć** z objętości |
 | **Oblicz** | Wykonuje obliczenie |
-| **„Area (mq)”**, **„Volume (mc)”** | Wyniki |
+| **Powierzchnia (m²)**, **Objętość (m³)** | Wyniki |
 | **Zapisz** | Zapisuje wynik w historii |
 
-Etykiety „DEM Pre”, „DEM Post”, „Layer Poligono”, „Area (mq)” i „Volume (mc)” są po włosku we wszystkich językach. Listy rozwijane wymieniają warstwy rastrowe i poligonowe projektu QGIS i są **przeładowywane przy każdym kliknięciu Oblicz**: warstwa dodana po otwarciu panelu jest od razu dostępna.
+Listy rozwijane wymieniają warstwy rastrowe i poligonowe projektu QGIS i są **przeładowywane przy każdym kliknięciu Oblicz**: warstwa dodana po otwarciu panelu jest od razu dostępna.
 
 ### Procedura
 
 1. Wczytaj do QGIS oba DEM (w tym samym układzie odniesienia)
 2. Otwórz **Panel wykopalisk**, zakładkę **Obmiar**
-3. Wybierz **„DEM Pre”** i **„DEM Post”**: muszą to być dwa **różne** rastry (także jako pliki na dysku), w przeciwnym razie obliczenie zatrzymuje się z ostrzeżeniem
-4. Opcjonalnie: wybierz **„Layer Poligono”** i/lub **Mury / Struktury**
+3. Wybierz **DEM przed** i **DEM po**: muszą to być dwa **różne** rastry (także jako pliki na dysku), w przeciwnym razie obliczenie zatrzymuje się z ostrzeżeniem
+4. Opcjonalnie: wybierz **Warstwa poligonów** i/lub **Mury / Struktury**
 5. Naciśnij **Oblicz**
 6. Odczytaj powierzchnię i objętość; naciśnij **Zapisz**, aby zachować je w historii
 
 ### Co jest obliczane
 
 - Różnica to **DEM pre − DEM post** na siatce DEM pre: wartości **dodatnie** = usunięta ziemia (wykop), **ujemne** = dodana ziemia (nasyp)
-- **„Volume (mc)”**: suma wartości bezwzględnych różnicy pomnożona przez powierzchnię piksela, czyli łączne przemieszczenie ziemi (wykop + nasyp)
-- **„Area (mq)”**: powierzchnia komórek, w których różnica przekracza **1 cm**
+- **Objętość (m³)**: suma wartości bezwzględnych różnicy pomnożona przez powierzchnię piksela, czyli łączne przemieszczenie ziemi (wykop + nasyp)
+- **Powierzchnia (m²)**: powierzchnia komórek, w których różnica przekracza **1 cm**
 
 ### Poligon przycinania
 
-Po wybraniu **„Layer Poligono”** oba DEM są przycinane do poligonu **przed** obliczeniem różnicy, na tej samej siatce pikseli co DEM pre (dzięki temu oba wycinki pozostają wyrównane). Przycięte DEM są dodawane do projektu. Wynik przycinania (zapisane pliki albo przyczyna niepowodzenia: inny CRS, brak przecięcia, nieczytelny plik) pojawia się na **pasku komunikatów QGIS**.
+Po wybraniu **Warstwa poligonów** oba DEM są przycinane do poligonu **przed** obliczeniem różnicy, na tej samej siatce pikseli co DEM pre (dzięki temu oba wycinki pozostają wyrównane). Przycięte DEM są dodawane do projektu. Wynik przycinania (zapisane pliki albo przyczyna niepowodzenia: inny CRS, brak przecięcia, nieczytelny plik) pojawia się na **pasku komunikatów QGIS**.
 
 ### Mury i struktury
 
@@ -390,16 +395,16 @@ oraz trzy wyniki obliczane dla bieżącej objętości: **Koszt całkowity** (obj
 
 ### Pokaż 2D
 
-Otwiera okno **„DEM Sections - Quantity Surveying”** (matplotlib), z etykietami po angielsku:
+Otwiera okno **„Przekroje DEM - Obmiar”** (matplotlib):
 
 | Panel | Opis |
 |-------|------|
-| **„DEM difference (pre - post)”** | Mapa ciepła różnicy |
-| **„Cut / fill distribution”** | Histogram głębokości wykopu i wysokości nasypu |
-| **„Longitudinal section (E-W)”** | DEM pre i DEM post wzdłuż wiersza, z wykopaną objętością wypełnioną między dwiema liniami |
-| **„Transverse section (N-S)”** | To samo wzdłuż kolumny |
-| **„Row (0 = north)”** / **„Column (0 = west)”** | Przesuwają oba przekroje po rastrze |
-| **„Save PNG”** | Zapisuje całą figurę jako obraz |
+| **„Różnica DEM (przed - po)”** | Mapa ciepła różnicy |
+| **„Rozkład wykop / nasyp”** | Histogram głębokości wykopu i wysokości nasypu |
+| **„Przekrój podłużny (W-Z)”** | DEM pre i DEM post wzdłuż wiersza, z wykopaną objętością wypełnioną między dwiema liniami |
+| **„Przekrój poprzeczny (N-S)”** | To samo wzdłuż kolumny |
+| **„Wiersz (0 = północ)”** / **„Kolumna (0 = zachód)”** | Przesuwają oba przekroje po rastrze |
+| **„Zapisz PNG”** | Zapisuje całą figurę jako obraz |
 
 Jeśli okna nie można otworzyć, przycisk jedynie przybliża mapę do rastra różnicy.
 
@@ -408,20 +413,20 @@ Jeśli okna nie można otworzyć, przycisk jedynie przybliża mapę do rastra r�
 
 ### Pokaż 3D
 
-Otwiera **„3D DEM View - Quantity Surveying”**, wybierając pierwszy dostępny silnik, w kolejności:
+Otwiera **„Widok 3D DEM - Obmiar”**, wybierając pierwszy dostępny silnik, w kolejności:
 
 1. **PyVista** (VTK)
 2. **Plotly** w widoku webowym (wymaga Qt WebEngine)
 3. **Widok 3D QGIS** (`Qgs3DMapCanvas`), z DEM pre jako terenem i nałożoną różnicą
 4. **matplotlib**, który działa zawsze (na krawędziach wycinka mogą pojawić się kolce)
 
-Użyty silnik albo przyczyna pominięcia któregoś z nich pojawia się na pasku komunikatów QGIS. W oknach PyVista, Plotly i matplotlib dostępne są (po angielsku):
+Użyty silnik albo przyczyna pominięcia któregoś z nich pojawia się na pasku komunikatów QGIS. W oknach PyVista, Plotly i matplotlib dostępne są:
 
 | Kontrolka | Opis |
 |-----------|------|
-| **„Mode”** | **„Pre + Post”**, **„Difference only”**, **„Pre-DEM only”** |
-| **„Vertical exaggeration”** | Od 0,1 do 20 (domyślnie 2) |
-| **„Save PNG”** / **„Close”** | Zapisuje obraz / zamyka |
+| **„Tryb”** | **„Przed + Po”**, **„Tylko różnica”**, **„Tylko DEM przed”** |
+| **„Przewyższenie Z”** | Od 0,1 do 20 (domyślnie 2) |
+| **„Zapisz PNG”** / **„Zamknij”** | Zapisuje obraz / zamyka |
 
 <!-- IMAGE: Vista 3D in modalità Pre + Post -->
 > **Rys. 12**: Widok 3D obmiaru w trybie Pre + Post
@@ -453,9 +458,9 @@ W statystykach **Wykop** sumuje objętości obmiarów `differenza_dem`, a **Nasy
 ### Eksport CSV
 
 - Kodowanie **UTF-8 z BOM** i separator **`;`**, aby Excel otwierał plik poprawnie
-- Sekcje (po angielsku): `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- Sekcje (w języku QGIS): `=== METADANE ===`, `=== BUDŻET ===`, `=== PERSONEL ===`, `=== SPRZĘT ===`, `=== OBMIAR ===`, `=== ANALIZA KOSZTÓW ===`, `=== PODSUMOWANIE ===`
 - Budżet obejmuje dostawcę, fakturę i datę; personel także telefon; sprzęt także własność
-- Nagłówki są po włosku lub po angielsku (po angielsku dla wszystkich pozostałych języków, w tym polskiego)
+- Nagłówki są w języku QGIS (wszystkie 11 języków, także polski)
 
 <!-- IMAGE: PDF esportato dal Cruscotto -->
 > **Rys. 13**: Przykład PDF wyeksportowanego z Panelu wykopalisk
@@ -525,7 +530,7 @@ Początek sezonu         W trakcie wykopalisk       Koniec sezonu
 ### Obliczenie DEM się zatrzymuje
 
 - „Select both DEM layers”: wybierz oba DEM
-- „DEM Pre” i „DEM Post” to ta sama warstwa lub ten sam plik: wybierz dwa różne rastry
+- „DEM przed” i „DEM po” to ta sama warstwa lub ten sam plik: wybierz dwa różne rastry
 - Przycięcie nie jest stosowane: odczytaj przyczynę na pasku komunikatów QGIS (CRS inny niż DEM, poligon, który nie styka się z rastrami)
 
 ### Osoba nie pojawia się na liście Personel w Obecnościach
@@ -563,5 +568,5 @@ Nie z poziomu Panelu. Obmiary to wiersze tabeli `computo_metrico_table` i można
 ---
 
 *Dokumentacja PyArchInit - Zarządzanie wykopaliskami*
-*Wersja: 5.29*
+*Wersja: 5.30*
 *Ostatnia aktualizacja: grudzień 2026*

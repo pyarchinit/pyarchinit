@@ -5,6 +5,29 @@
 
 ---
 
+## [feat] - 2026-12-21 — Il thesaurus delle schede in 11 lingue, ore e costo in Presenze, etichette del cantiere — 5.30.0-alpha
+
+#### Added / Aggiunto
+- **IT — Vocabolario delle schede in 11 lingue** (`modules/db/forms_thesaurus.py`, `modules/db/thesaurus_data/forms_<lingua>.json`): 796 voci di US, struttura, ceramica, fauna, inventario, TMA, individui, lapidei, tomba, documentazione, campioni e sito, tradotte in en, de, es, fr, ar, ca, ro, pt, el e pl (stesse sigle dell'italiano). Fino alla 5.29 queste voci esistevano solo in italiano e solo nel database d'esempio (verificato su 40 sue versioni e su master): nelle altre lingue le tendine delle schede restavano vuote, e un database nuovo non le aveva nemmeno in italiano. Restano fuori i dati del progetto d'esempio: persone, aree/settori/località, anni, Soprintendenze, toponimi.
+- **IT — Regola per i database esistenti** (SQLite e PostgreSQL, `update_forms_thesaurus`): una lista (tabella + codice) entra in una lingua solo se quella lingua non ne ha nessuna voce, così le liste già scritte o ritoccate da un progetto restano com'erano; mai doppioni (doppi dell'italiano d'origine tolti prima, su PostgreSQL farebbero fallire l'istruzione); su SQLite l'aggiornamento parte quando a una lingua manca una lista intera.
+- **EN** — The forms' controlled vocabulary in all 11 languages (796 entries each), added to every SQLite and PostgreSQL database only for lists a language does not have yet.
+
+#### Fixed / Corretto
+- **IT — Le schede trovano le voci in qualunque forma della lingua:** `query_bool` e `query_thesaurus_batch` confrontano la lingua per le prime due lettere (`IT` = `it` = `it_IT`, `EN` = `en_US` = `EN_US`) invece dell'uguaglianza esatta: le schede chiedono `EN_US` (ceramica e TMA `EN`) e le voci erano salvate in altre forme. Le tendine non mostrano doppi; l'editor del thesaurus vede tutte le righe.
+- **IT — Presenze:** ore e costo si calcolano (`ore_da_orari`, `costo_da_tariffe`): fino a 8 ore ordinarie e il resto straordinario, turni oltre la mezzanotte; costo = (ordinarie + straordinario × 1,25) × tariffa oraria, o tariffa giornaliera ÷ 8. Si ricalcola solo quando l'utente cambia orari, straordinario o persona: sfogliare non tocca i valori salvati. Ferie, Malattia e Permesso scrivono ore e costo 0 e passano prima a un record nuovo (prima riempivano il record sfogliato).
+- **IT — Etichette della gestione cantiere in 11 lingue:** computo metrico (DEM Pre/Post, poligono, area/volume, storico), finestre 2D/3D, filtro «Anno» e riepilogo del Budget, «Attivo» del Personale, avviso di manutenzione delle Attrezzature e della Dashboard, CSV e PDF di Presenze e Budget, barra DBMS delle quattro schede, nomi delle cinque icone della barra (`CANTIERE_ACTION_NAMES` in `pyarchinitPlugin.py`).
+- **IT — Script della Fauna** (`sql/add_fauna_thesaurus_complete.sql`) rigenerato dagli stessi dati: le righe non italiane erano senza accenti e, dal 13.11, disallineate dalle sigle (per esempio la riga del cavallo conteneva il cane). Chi aveva già lanciato lo script vecchio a mano tiene quelle righe: vanno cancellate perché gli updater mettano le giuste.
+- **IT — Tutorial 35** in 11 lingue: calcolo di ore e costo, pulsanti rapidi, etichette tradotte, nomi delle icone.
+- **EN** — Thesaurus language lookups accept every spelling of a language; Presenze computes hours and cost; site-management labels and toolbar names in 11 languages; fauna SQL script regenerated (it was misaligned from 13.11); tutorial 35 updated.
+
+#### Database vecchi / Old databases
+- Nessuna colonna nuova. Alla connessione (PostgreSQL) o al primo aggiornamento (SQLite) entrano le liste che in una lingua mancano del tutto; le altre non si toccano. Ore e costo delle presenze già salvate restano come sono finché non si modifica il record.
+
+#### Test
+- Nuovi: `test_forms_thesaurus.py`, `test_thesaurus_lingua_lookup.py`, `test_presenze_ore_costo.py`, `test_site_management_i18n.py`, `test_cantiere_toolbar_names.py`; PostgreSQL su `localhost:5433`. Suite: 3904 passati, nessun fallimento nuovo.
+
+---
+
 ## [feat] - 2026-12-21 — Il polacco come le altre lingue, thesaurus del cantiere su PostgreSQL — 5.29.0-alpha
 
 #### Changed / Modificato

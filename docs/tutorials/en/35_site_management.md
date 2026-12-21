@@ -152,7 +152,7 @@ The comparison is case-insensitive. "Leave" and "Rest" are not counted by any in
 
 ### Survey history
 
-At the bottom of the **Quantity Surveying** tab a table lists the **saved** surveys of the site, with the columns **Data**, **Tipo**, **Area (mq)**, **Volume (mc)** and **Note** (the column headers are shown in Italian). Calculation and saving are described in the section [Quantity Surveying and DEM Calculation](#quantity-surveying-and-dem-calculation).
+At the bottom of the **Quantity Surveying** tab a table lists the **saved** surveys of the site, with the columns **Date**, **Type**, **Area (m²)**, **Volume (m³)** and **Notes**. Calculation and saving are described in the section [Quantity Surveying and DEM Calculation](#quantity-surveying-and-dem-calculation).
 
 ---
 
@@ -173,8 +173,8 @@ The **Personnel** form (controller: `Personale.py`) is the register of the peopl
 | Personal Data | **Date of Birth** | Calendar |
 | Contract | **Contract Type** | Drop-down from thesaurus 14.2 |
 | Contract | **Start Date**, **End Date** | Contract period |
-| Contract | **Hourly Rate** | Euro per hour |
-| Contract | **Daily Rate** | Euro per day; appears in the personnel list of the Dashboard exports |
+| Contract | **Hourly Rate** | Euro per hour; the Attendance form uses it to compute the daily cost |
+| Contract | **Daily Rate** | Euro per day; the Attendance form uses it (÷ 8 hours) when there is no hourly rate; appears in the personnel list of the Dashboard exports |
 | Status | **Active** | Check box: checked = in service. It is information only, it does not filter the other forms |
 | Bottom | **Notes** | Free text |
 
@@ -196,24 +196,29 @@ The **Attendance** form (controller: `Presenze.py`) is the daily register. Each 
 | **Site** | **Required** |
 | **Personnel** | Drop-down with the people of the site in the form "id - First name Surname"; the database stores the number `id_personale` |
 | **Date** | **Required**: with the default date 01/01/2000 saving is blocked |
-| **Clock In**, **Clock Out** | Format hh:mm |
-| **Regular Hours**, **Overtime Hours** | Numbers (decimal point) |
+| **Clock In**, **Clock Out** | Format hh:mm; when both are filled in, the form computes the hours |
+| **Regular Hours**, **Overtime Hours** | Computed from the times: up to 8 regular hours, the rest is overtime. Overtime can be corrected by hand (decimal point) |
 | **Day Type** | Drop-down from thesaurus 14.3 |
 | **Shift** | Free text (e.g. "Morning", "Afternoon") |
 | **Work Area** | Free text |
-| **Daily Cost** | Euro, typed by hand |
+| **Daily Cost** | Euro, computed from the person's rate (see below) |
 | **Notes** | Free text |
 
-Hours and cost are **not** calculated by the form: they are typed by hand.
+How the form computes hours and cost:
+
+- The **hours** are recomputed when you **change** Clock In or Clock Out and leave the field (Enter or Tab). A clock-out earlier than the clock-in counts as a shift across midnight. The form has no break field: the whole interval counts, so subtract a break by correcting the time
+- The **cost** is (regular hours + overtime hours × 1.25) × the person's **Hourly Rate** (Personnel form); if the person only has a **Daily Rate**, the hourly rate is the daily rate ÷ 8. It is recomputed when the times change, when overtime is corrected and when the person is chosen
+- If the person has no rate at all, the cost is left as it is
+- Browsing records does **not** recompute anything: saved hours and cost, also from earlier versions, stay until you change a time, the overtime or the person
 
 ### Quick buttons
 
 | Button | Effect |
 |--------|--------|
-| **Register Today** | Today's date, **Day Type = "Working"**, clock-in time = current time, 8 regular hours, 0 overtime, **Shift = "Morning"** |
+| **Register Today** | Today's date, **Day Type = "Working"**, clock-in time = current time, 8 regular hours, 0 overtime, **Shift = "Morning"**; if the person is already chosen, the cost from their rate |
 | **Holiday** / **Sick Leave** / **Day Off** | Today's date, the corresponding day type ("Holiday", "Sick leave", "Leave"), times cleared, hours and cost set to 0 |
 
-The day type is taken from the thesaurus in the language in use ("Lavorativa", "Arbeitstag"… in Italian, German…); if the thesaurus is empty the same default value is used. If you were viewing a record, the button first switches to a **new record**. The record must then be saved with **Save**.
+The day type is taken from the thesaurus in the language in use ("Lavorativa", "Arbeitstag"… in Italian, German…); if the thesaurus is empty the same default value is used. If you were viewing a record, the button first switches to a **new record** and then fills it, so the record you were viewing is not changed; the four buttons behave the same way whether you start from a new record or from one you were viewing. The record must then be saved with **Save**.
 
 ### Export
 
@@ -287,7 +292,7 @@ Several items can have the same category.
 
 ### Analytics tab
 
-It refreshes when you open it or with **Refresh Analytics**; the **Anno** filter (label shown in Italian; empty = all years) narrows down the items of the site.
+It refreshes when you open it or with **Refresh Analytics**; the **Year** filter (empty = all years) narrows down the items of the site.
 
 - Four cards: **Total Planned**, **Total Actual**, **Variance** (planned − actual: green if positive, red if negative) and **Budget Usage** (green bar up to 100%, red beyond)
 - Table by category: planned, actual, variance, percentage and status **Under Budget** / **On Budget** / **Over Budget**, with a totals row
@@ -318,34 +323,34 @@ The quantity survey is done in the **Quantity Surveying** tab of the Dashboard a
 
 | Control | Use |
 |---------|-----|
-| **DEM Pre** | Terrain raster before the excavation |
-| **DEM Post** | Terrain raster after the excavation |
-| **Layer Poligono** | Optional: polygon of the work area, used as a **clipping mask** |
+| **Pre-DEM** | Terrain raster before the excavation |
+| **Post-DEM** | Terrain raster after the excavation |
+| **Polygon layer** | Optional: polygon of the work area, used as a **clipping mask** |
 | **Walls / Structures** | Optional: polygons of walls and structures to **exclude** from the volume |
 | **Calculate** | Runs the calculation |
-| **Area (mq)**, **Volume (mc)** | Results |
+| **Area (m²)**, **Volume (m³)** | Results |
 | **Save Record** | Saves the result to the history |
 
-The labels **DEM Pre**, **DEM Post**, **Layer Poligono**, **Area (mq)** and **Volume (mc)** are shown in Italian. The drop-down lists show the raster and polygon layers of the QGIS project and are **reloaded at every click on Calculate**: a layer added after the dashboard was opened is found straight away.
+The drop-down lists show the raster and polygon layers of the QGIS project and are **reloaded at every click on Calculate**: a layer added after the dashboard was opened is found straight away.
 
 ### Procedure
 
 1. Load the two DEMs in QGIS (same coordinate reference system)
 2. Open the **Site Dashboard**, **Quantity Surveying** tab
-3. Choose **DEM Pre** and **DEM Post**: they must be two **different** rasters (also as files on disk), otherwise the calculation stops with a warning
-4. Optional: choose the **Layer Poligono** and/or **Walls / Structures**
+3. Choose **Pre-DEM** and **Post-DEM**: they must be two **different** rasters (also as files on disk), otherwise the calculation stops with a warning
+4. Optional: choose the **Polygon layer** and/or **Walls / Structures**
 5. Press **Calculate**
 6. Read area and volume; press **Save Record** to keep them in the history
 
 ### What it computes
 
 - The difference is **DEM pre − DEM post** on the grid of the DEM pre: **positive** values = soil removed (cut), **negative** = soil added (fill)
-- **Volume (mc)**: sum of the absolute values of the difference times the pixel area, i.e. the total earth movement (cut + fill)
-- **Area (mq)**: surface of the cells where the difference exceeds **1 cm**
+- **Volume (m³)**: sum of the absolute values of the difference times the pixel area, i.e. the total earth movement (cut + fill)
+- **Area (m²)**: surface of the cells where the difference exceeds **1 cm**
 
 ### Clipping polygon
 
-With a **Layer Poligono** chosen, both DEMs are clipped to the polygon **before** the difference, on the same pixel grid as the DEM pre (so the two clips stay aligned). The clipped DEMs are added to the project. The outcome of the clip (files written, or the reason it failed: different CRS, no intersection, unreadable file) appears in the **QGIS message bar**.
+With a **Polygon layer** chosen, both DEMs are clipped to the polygon **before** the difference, on the same pixel grid as the DEM pre (so the two clips stay aligned). The clipped DEMs are added to the project. The outcome of the clip (files written, or the reason it failed: different CRS, no intersection, unreadable file) appears in the **QGIS message bar**.
 
 ### Walls and structures
 
@@ -454,7 +459,7 @@ In the statistics, **Cut volume** adds up the volumes of the `differenza_dem` su
 - **UTF-8 with BOM** encoding and **`;`** separator, so that Excel opens it correctly
 - Sections: `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
 - The budget includes supplier, invoice and date; personnel also the phone; equipment also the ownership
-- Headers are in Italian or in English (English for all the other languages)
+- Headers are in the QGIS language (all 11 languages)
 
 <!-- IMAGE: PDF exported from the Dashboard -->
 > **Fig. 13**: Example of a PDF exported from the Site Dashboard
@@ -562,5 +567,5 @@ Not from the Dashboard. Surveys are rows of the `computo_metrico_table` table an
 ---
 
 *PyArchInit Documentation - Site Management*
-*Version: 5.29*
+*Version: 5.30*
 *Last updated: December 2026*

@@ -42,6 +42,81 @@ MAIN_DIALOG_CLASS, _ = loadUiType(
     os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Presenze.ui'))
 
 
+# Barra DBMS (navigazione, nuovo, salva, cerca…): i testi del .ui sono in
+# inglese e questa scheda non passa dal .ts, quindi si traducono qui.
+# Stesso dizionario nelle quattro schede del cantiere (lo controlla un test).
+_DBMS_TOOLBAR_I18N = {
+    'it': {'toolbar': 'Barra DBMS', 'first': 'Primo record', 'prev': 'Record precedente',
+           'next': 'Record successivo', 'last': 'Ultimo record', 'new': 'Nuovo record',
+           'save': 'Salva', 'delete': 'Elimina record', 'new_search': 'Nuova ricerca',
+           'search_go': 'Cerca', 'sort': 'Ordina per', 'show_all': 'Mostra tutti i record',
+           'connect': 'Connetti', 'dbinfo': 'Info DB', 'status': 'Stato',
+           'rec_n': 'record n.', 'rec_tot': 'record tot.'},
+    'en': {'toolbar': 'DBMS Toolbar', 'first': 'First record', 'prev': 'Previous record',
+           'next': 'Next record', 'last': 'Last record', 'new': 'New record',
+           'save': 'Save', 'delete': 'Delete record', 'new_search': 'New search',
+           'search_go': 'Search', 'sort': 'Order by', 'show_all': 'View all records',
+           'connect': 'Connect', 'dbinfo': 'DB Info', 'status': 'Status',
+           'rec_n': 'record no.', 'rec_tot': 'total records'},
+    'de': {'toolbar': 'DBMS-Leiste', 'first': 'Erster Datensatz', 'prev': 'Vorheriger Datensatz',
+           'next': 'Nächster Datensatz', 'last': 'Letzter Datensatz', 'new': 'Neuer Datensatz',
+           'save': 'Speichern', 'delete': 'Datensatz löschen', 'new_search': 'Neue Suche',
+           'search_go': 'Suchen', 'sort': 'Sortieren nach', 'show_all': 'Alle Datensätze anzeigen',
+           'connect': 'Verbinden', 'dbinfo': 'DB-Info', 'status': 'Status',
+           'rec_n': 'Datensatz Nr.', 'rec_tot': 'Datensätze gesamt'},
+    'es': {'toolbar': 'Barra DBMS', 'first': 'Primer registro', 'prev': 'Registro anterior',
+           'next': 'Registro siguiente', 'last': 'Último registro', 'new': 'Nuevo registro',
+           'save': 'Guardar', 'delete': 'Eliminar registro', 'new_search': 'Nueva búsqueda',
+           'search_go': 'Buscar', 'sort': 'Ordenar por', 'show_all': 'Ver todos los registros',
+           'connect': 'Conectar', 'dbinfo': 'Info BD', 'status': 'Estado',
+           'rec_n': 'registro n.', 'rec_tot': 'registros totales'},
+    'fr': {'toolbar': 'Barre DBMS', 'first': 'Premier enregistrement',
+           'prev': 'Enregistrement précédent', 'next': 'Enregistrement suivant',
+           'last': 'Dernier enregistrement', 'new': 'Nouvel enregistrement',
+           'save': 'Enregistrer', 'delete': "Supprimer l'enregistrement",
+           'new_search': 'Nouvelle recherche', 'search_go': 'Rechercher', 'sort': 'Trier par',
+           'show_all': 'Voir tous les enregistrements', 'connect': 'Connecter',
+           'dbinfo': 'Info BD', 'status': 'État',
+           'rec_n': 'enregistrement n.', 'rec_tot': 'enregistrements au total'},
+    'ar': {'toolbar': 'شريط قاعدة البيانات', 'first': 'السجل الأول', 'prev': 'السجل السابق',
+           'next': 'السجل التالي', 'last': 'السجل الأخير', 'new': 'سجل جديد',
+           'save': 'حفظ', 'delete': 'حذف السجل', 'new_search': 'بحث جديد',
+           'search_go': 'بحث', 'sort': 'ترتيب حسب', 'show_all': 'عرض جميع السجلات',
+           'connect': 'اتصال', 'dbinfo': 'معلومات قاعدة البيانات', 'status': 'الحالة',
+           'rec_n': 'السجل رقم', 'rec_tot': 'إجمالي السجلات'},
+    'ca': {'toolbar': 'Barra DBMS', 'first': 'Primer registre', 'prev': 'Registre anterior',
+           'next': 'Registre següent', 'last': 'Últim registre', 'new': 'Nou registre',
+           'save': 'Desar', 'delete': 'Eliminar registre', 'new_search': 'Nova cerca',
+           'search_go': 'Cercar', 'sort': 'Ordenar per', 'show_all': 'Mostra tots els registres',
+           'connect': 'Connectar', 'dbinfo': 'Info BD', 'status': 'Estat',
+           'rec_n': 'registre núm.', 'rec_tot': 'registres totals'},
+    'ro': {'toolbar': 'Bara DBMS', 'first': 'Prima înregistrare', 'prev': 'Înregistrarea anterioară',
+           'next': 'Înregistrarea următoare', 'last': 'Ultima înregistrare',
+           'new': 'Înregistrare nouă', 'save': 'Salvează', 'delete': 'Șterge înregistrarea',
+           'new_search': 'Căutare nouă', 'search_go': 'Caută', 'sort': 'Ordonează după',
+           'show_all': 'Toate înregistrările', 'connect': 'Conectare', 'dbinfo': 'Info BD',
+           'status': 'Stare', 'rec_n': 'înregistrarea nr.', 'rec_tot': 'total înregistrări'},
+    'pt': {'toolbar': 'Barra DBMS', 'first': 'Primeiro registo', 'prev': 'Registo anterior',
+           'next': 'Registo seguinte', 'last': 'Último registo', 'new': 'Novo registo',
+           'save': 'Guardar', 'delete': 'Eliminar registo', 'new_search': 'Nova pesquisa',
+           'search_go': 'Pesquisar', 'sort': 'Ordenar por', 'show_all': 'Ver todos os registos',
+           'connect': 'Ligar', 'dbinfo': 'Info BD', 'status': 'Estado',
+           'rec_n': 'registo n.º', 'rec_tot': 'total de registos'},
+    'el': {'toolbar': 'Γραμμή DBMS', 'first': 'Πρώτη εγγραφή', 'prev': 'Προηγούμενη εγγραφή',
+           'next': 'Επόμενη εγγραφή', 'last': 'Τελευταία εγγραφή', 'new': 'Νέα εγγραφή',
+           'save': 'Αποθήκευση', 'delete': 'Διαγραφή εγγραφής', 'new_search': 'Νέα αναζήτηση',
+           'search_go': 'Αναζήτηση', 'sort': 'Ταξινόμηση κατά', 'show_all': 'Όλες οι εγγραφές',
+           'connect': 'Σύνδεση', 'dbinfo': 'Πληροφορίες ΒΔ', 'status': 'Κατάσταση',
+           'rec_n': 'εγγραφή αρ.', 'rec_tot': 'σύνολο εγγραφών'},
+    'pl': {'toolbar': 'Pasek DBMS', 'first': 'Pierwszy rekord', 'prev': 'Poprzedni rekord',
+           'next': 'Następny rekord', 'last': 'Ostatni rekord', 'new': 'Nowy rekord',
+           'save': 'Zapisz', 'delete': 'Usuń rekord', 'new_search': 'Nowe wyszukiwanie',
+           'search_go': 'Szukaj', 'sort': 'Sortuj według', 'show_all': 'Pokaż wszystkie rekordy',
+           'connect': 'Połącz', 'dbinfo': 'Informacje o BD', 'status': 'Stan',
+           'rec_n': 'rekord nr', 'rec_tot': 'rekordów razem'},
+}
+
+
 class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
     L = QgsSettings().value("locale/userLocale", "it", type=str)[:2]
     if L == 'it':
@@ -529,6 +604,18 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         self.pushButton_registra_malattia.clicked.connect(lambda: self.quick_register('sick'))
         self.pushButton_registra_permesso.clicked.connect(lambda: self.quick_register('dayoff'))
 
+        # Ore e costo si calcolano solo quando è l'utente a cambiare orari,
+        # straordinario o persona: editingFinished + isModified() e activated
+        # non scattano con i setText/setCurrentIndex di fill_fields, così
+        # sfogliare un record vecchio non ne cambia i valori salvati.
+        self.lineEdit_ora_ingresso.editingFinished.connect(
+            lambda: self._on_campo_ore_modificato(self.lineEdit_ora_ingresso, True))
+        self.lineEdit_ora_uscita.editingFinished.connect(
+            lambda: self._on_campo_ore_modificato(self.lineEdit_ora_uscita, True))
+        self.lineEdit_ore_straordinario.editingFinished.connect(
+            lambda: self._on_campo_ore_modificato(self.lineEdit_ore_straordinario, False))
+        self.comboBox_personale.activated.connect(lambda *_: self.calculate_cost())
+
     def _deferred_init(self):
         """Load data after the window is visible."""
         try:
@@ -542,6 +629,14 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
     def quick_register(self, reg_type):
         """Quick-fill attendance form for today with selected type."""
         from datetime import datetime as dt
+
+        # Prima si passa al nuovo record: riempire il record che si sta
+        # consultando lo farebbe risultare modificato (e «Salva le modifiche?»
+        # scriverebbe la giornata di oggi sopra quella vecchia).
+        if self.BROWSE_STATUS != 'n':
+            self.on_pushButton_new_rec_pressed()
+            if self.BROWSE_STATUS != 'n':
+                return  # il passaggio è stato rifiutato (dati mancanti)
 
         # Set today's date
         self.lineEdit_data.setDate(QDate.currentDate())
@@ -558,40 +653,45 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         else:
             self.comboBox_tipo_giornata.setEditText(tipo)
 
-        # For regular day, pre-fill standard work hours
         if reg_type == 'regular':
-            now = dt.now()
-            self.lineEdit_ora_ingresso.setText(now.strftime("%H:%M"))
+            # giornata standard: 8 ore ordinarie, costo dalla tariffa della
+            # persona (se è già scelta e ha una tariffa)
+            self.lineEdit_ora_ingresso.setText(dt.now().strftime("%H:%M"))
             self.lineEdit_ore_ordinarie.setText("8")
             self.lineEdit_ore_straordinario.setText("0")
             self.comboBox_turno.setEditText(
                 self.TURNO_MATTINA.get(self.L, self.TURNO_MATTINA['en']))
-        elif reg_type in ('holiday', 'sick', 'dayoff'):
+            self.calculate_cost()
+        else:
+            # assenze: nessun orario, ore e costo a zero
             self.lineEdit_ora_ingresso.setText("")
             self.lineEdit_ora_uscita.setText("")
             self.lineEdit_ore_ordinarie.setText("0")
             self.lineEdit_ore_straordinario.setText("0")
             self.lineEdit_costo_giornata.setText("0")
 
-        # Switch to new record mode if browsing
-        if self.BROWSE_STATUS != 'n':
-            self.on_pushButton_new_rec_pressed()
-            # Re-apply the quick fill after new record
-            self.lineEdit_data.setDate(QDate.currentDate())
-            idx = self.comboBox_tipo_giornata.findText(tipo)
-            if idx >= 0:
-                self.comboBox_tipo_giornata.setCurrentIndex(idx)
-            else:
-                self.comboBox_tipo_giornata.setEditText(tipo)
-            if reg_type == 'regular':
-                self.lineEdit_ora_ingresso.setText(dt.now().strftime("%H:%M"))
-                self.lineEdit_ore_ordinarie.setText("8")
-                self.lineEdit_ore_straordinario.setText("0")
-                self.comboBox_turno.setEditText(
-                    self.TURNO_MATTINA.get(self.L, self.TURNO_MATTINA['en']))
+    def _retranslate_dbms_toolbar(self):
+        """Etichette e suggerimenti della barra DBMS nella lingua di QGIS."""
+        t = _DBMS_TOOLBAR_I18N.get(self.L, _DBMS_TOOLBAR_I18N['en'])
+        for name, key in (('pushButton_first_rec', 'first'), ('pushButton_prev_rec', 'prev'),
+                          ('pushButton_next_rec', 'next'), ('pushButton_last_rec', 'last'),
+                          ('pushButton_new_rec', 'new'), ('pushButton_save', 'save'),
+                          ('pushButton_delete', 'delete'), ('pushButton_new_search', 'new_search'),
+                          ('pushButton_search_go', 'search_go'), ('pushButton_sort', 'sort'),
+                          ('pushButton_show_all', 'show_all'), ('pushButton_connect', 'connect')):
+            w = getattr(self, name, None)
+            if w is not None:
+                w.setToolTip(t[key])
+        for name, key in (('label_dbms_toolbar', 'toolbar'), ('label_dbinfo', 'dbinfo'),
+                          ('label_lbl_status', 'status'), ('label_lbl_rec_n', 'rec_n'),
+                          ('label_lbl_rec_tot', 'rec_tot')):
+            w = getattr(self, name, None)
+            if w is not None:
+                w.setText(t[key])
 
     def retranslate_ui(self):
         """Translate UI labels based on current locale."""
+        self._retranslate_dbms_toolbar()
         lang = self.L
         translations = {
             'it': {
@@ -945,46 +1045,90 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
             else:
                 QMessageBox.warning(self, "Error", "Error: %s" % str(e), QMessageBox.StandardButton.Ok)
 
+    # Giornata ordinaria e maggiorazione dello straordinario (come prima, quando
+    # calculate_cost esisteva ma non era collegato a nulla).
+    ORE_STANDARD = 8.0
+    MAGGIORAZIONE_STRAORDINARIO = 1.25
+
+    @classmethod
+    def ore_da_orari(cls, ingresso, uscita):
+        """(ore ordinarie, ore straordinario) da due orari hh:mm, o None se
+        uno manca o non si legge. Uscita prima dell'ingresso = turno di notte.
+        La scheda non ha un campo pausa: conta l'intervallo intero."""
+        try:
+            ingresso, uscita = (ingresso or '').strip(), (uscita or '').strip()
+            if not ingresso or not uscita:
+                return None
+            t_in = datetime.strptime(ingresso, "%H:%M")
+            t_out = datetime.strptime(uscita, "%H:%M")
+        except (ValueError, TypeError):
+            return None
+        hours = (t_out - t_in).total_seconds() / 3600.0
+        if hours < 0:
+            hours += 24
+        return (round(min(hours, cls.ORE_STANDARD), 2),
+                round(max(hours - cls.ORE_STANDARD, 0.0), 2))
+
+    @classmethod
+    def costo_da_tariffe(cls, ore_ord, ore_str, tariffa_oraria, tariffa_giornaliera):
+        """Costo della giornata, o None se la persona non ha tariffe (allora il
+        campo resta com'è). Vale la tariffa oraria; senza, quella giornaliera
+        divisa per le ore standard. Lo straordinario è maggiorato del 25%."""
+        ore_ord = float(ore_ord or 0)
+        ore_str = float(ore_str or 0)
+        if ore_ord <= 0 and ore_str <= 0:
+            return 0.0  # assenza o giornata senza ore: nessun costo
+        oraria = float(tariffa_oraria or 0)
+        if oraria <= 0:
+            giornaliera = float(tariffa_giornaliera or 0)
+            if giornaliera <= 0:
+                return None
+            oraria = giornaliera / cls.ORE_STANDARD
+        return round((ore_ord + ore_str * cls.MAGGIORAZIONE_STRAORDINARIO) * oraria, 2)
+
+    def _on_campo_ore_modificato(self, campo, ricalcola_ore):
+        """Ricalcola solo se il campo è stato cambiato a mano (isModified)."""
+        if not campo.isModified():
+            return
+        campo.setModified(False)
+        if ricalcola_ore:
+            self.calculate_hours()
+        else:
+            self.calculate_cost()
+
     def calculate_hours(self):
         """Auto-calculate ore_ordinarie from ora_ingresso and ora_uscita."""
-        try:
-            ingresso = self.lineEdit_ora_ingresso.text().strip()
-            uscita = self.lineEdit_ora_uscita.text().strip()
-            if ingresso and uscita:
-                fmt = "%H:%M"
-                t_in = datetime.strptime(ingresso, fmt)
-                t_out = datetime.strptime(uscita, fmt)
-                delta = t_out - t_in
-                hours = delta.total_seconds() / 3600.0
-                if hours < 0:
-                    hours += 24  # handle overnight shifts
-                # Standard 8-hour day
-                ore_ordinarie = min(hours, 8.0)
-                ore_straordinario = max(hours - 8.0, 0.0)
-                self.lineEdit_ore_ordinarie.setText("%.2f" % ore_ordinarie)
-                self.lineEdit_ore_straordinario.setText("%.2f" % ore_straordinario)
-        except (ValueError, TypeError):
-            pass
+        ore = self.ore_da_orari(self.lineEdit_ora_ingresso.text(),
+                                self.lineEdit_ora_uscita.text())
+        if ore is None:
+            return
+        self.lineEdit_ore_ordinarie.setText("%.2f" % ore[0])
+        self.lineEdit_ore_straordinario.setText("%.2f" % ore[1])
+        self.calculate_cost()
 
     def calculate_cost(self):
         """Auto-calculate costo_giornata from hours * tariffa (query personale_table)."""
         try:
-            id_pers_text = self.comboBox_personale.currentData()
-            if id_pers_text is None:
+            ore_ord_txt = self.lineEdit_ore_ordinarie.text().strip()
+            ore_str_txt = self.lineEdit_ore_straordinario.text().strip()
+            if not ore_ord_txt and not ore_str_txt:
+                return  # nessuna ora scritta: non c'è nulla da calcolare
+            id_pers = self.comboBox_personale.currentData()
+            if id_pers is None:
                 return
-            id_pers = int(id_pers_text)
-            search_dict = {'id_personale': "'" + str(id_pers) + "'"}
-            u = Utility()
-            search_dict = u.remove_empty_items_fr_dict(search_dict)
+            search_dict = {'id_personale': "'" + str(int(id_pers)) + "'"}
             res = self.DB_MANAGER.query_bool(search_dict, "PERSONALE")
-            if res:
-                persona = res[0]
-                tariffa_oraria = float(persona.tariffa_oraria) if persona.tariffa_oraria else 0.0
-                ore_ord = float(self.lineEdit_ore_ordinarie.text()) if self.lineEdit_ore_ordinarie.text() else 0.0
-                ore_str = float(self.lineEdit_ore_straordinario.text()) if self.lineEdit_ore_straordinario.text() else 0.0
-                costo = (ore_ord + ore_str * 1.25) * tariffa_oraria
+            if not res:
+                return
+            persona = res[0]
+            costo = self.costo_da_tariffe(
+                float(ore_ord_txt) if ore_ord_txt else 0.0,
+                float(ore_str_txt) if ore_str_txt else 0.0,
+                getattr(persona, 'tariffa_oraria', None),
+                getattr(persona, 'tariffa_giornaliera', None))
+            if costo is not None:
                 self.lineEdit_costo_giornata.setText("%.2f" % costo)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, AttributeError):
             pass
 
     def on_pushButton_sort_pressed(self):
@@ -1831,6 +1975,114 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                     'of': 'de',
                     'footer': 'pyArchInit - Gestion des Donnees Archeologiques',
                 },
+                'ar': {
+                    'title': 'تقرير الحضور',
+                    'subtitle': 'ملخص حضور الموظفين',
+                    'site': 'الموقع',
+                    'generated': 'أُنشئ في',
+                    'period': 'الفترة',
+                    'to': 'إلى',
+                    'headers': ['التاريخ', 'الموظف', 'الدخول', 'الخروج', 'ساعات عادية', 'ساعات إضافية', 'النوع', 'الوردية', 'المنطقة', 'التكلفة'],
+                    'summary_title': 'ملخص',
+                    'total_regular': 'إجمالي الساعات العادية',
+                    'total_overtime': 'إجمالي الساعات الإضافية',
+                    'total_cost': 'التكلفة الإجمالية',
+                    'days_worked': 'أيام العمل',
+                    'personnel_count': 'الموظفون المشاركون',
+                    'page': 'صفحة',
+                    'of': 'من',
+                    'footer': 'pyArchInit - إدارة البيانات الأثرية',
+                },
+                'ca': {
+                    'title': "Informe d'assistència",
+                    'subtitle': "Resum de l'assistència del personal",
+                    'site': 'Obra',
+                    'generated': 'Generat el',
+                    'period': 'Període',
+                    'to': 'a',
+                    'headers': ['Data', 'Personal', 'Entrada', 'Sortida', 'Hores ord.', 'Hores extra', 'Tipus', 'Torn', 'Àrea', 'Cost'],
+                    'summary_title': 'Resum',
+                    'total_regular': 'Total hores ordinàries',
+                    'total_overtime': 'Total hores extra',
+                    'total_cost': 'Cost total',
+                    'days_worked': 'Dies treballats',
+                    'personnel_count': 'Personal implicat',
+                    'page': 'Pàgina',
+                    'of': 'de',
+                    'footer': 'pyArchInit - Gestió de dades arqueològiques',
+                },
+                'ro': {
+                    'title': 'Raport prezențe',
+                    'subtitle': 'Rezumatul prezenței personalului',
+                    'site': 'Șantier',
+                    'generated': 'Generat la',
+                    'period': 'Perioada',
+                    'to': 'până la',
+                    'headers': ['Data', 'Personal', 'Intrare', 'Ieșire', 'Ore norm.', 'Ore supl.', 'Tip', 'Tură', 'Zonă', 'Cost'],
+                    'summary_title': 'Rezumat',
+                    'total_regular': 'Total ore normale',
+                    'total_overtime': 'Total ore suplimentare',
+                    'total_cost': 'Cost total',
+                    'days_worked': 'Zile lucrate',
+                    'personnel_count': 'Personal implicat',
+                    'page': 'Pagina',
+                    'of': 'din',
+                    'footer': 'pyArchInit - Gestiunea datelor arheologice',
+                },
+                'pt': {
+                    'title': 'Relatório de presenças',
+                    'subtitle': 'Resumo das presenças do pessoal',
+                    'site': 'Obra',
+                    'generated': 'Gerado em',
+                    'period': 'Período',
+                    'to': 'a',
+                    'headers': ['Data', 'Pessoal', 'Entrada', 'Saída', 'Horas norm.', 'Horas extra', 'Tipo', 'Turno', 'Área', 'Custo'],
+                    'summary_title': 'Resumo',
+                    'total_regular': 'Total horas normais',
+                    'total_overtime': 'Total horas extra',
+                    'total_cost': 'Custo total',
+                    'days_worked': 'Dias trabalhados',
+                    'personnel_count': 'Pessoal envolvido',
+                    'page': 'Página',
+                    'of': 'de',
+                    'footer': 'pyArchInit - Gestão de dados arqueológicos',
+                },
+                'el': {
+                    'title': 'Αναφορά παρουσιών',
+                    'subtitle': 'Σύνοψη παρουσιών προσωπικού',
+                    'site': 'Εργοτάξιο',
+                    'generated': 'Δημιουργήθηκε στις',
+                    'period': 'Περίοδος',
+                    'to': 'έως',
+                    'headers': ['Ημερομηνία', 'Προσωπικό', 'Είσοδος', 'Έξοδος', 'Κανον. ώρες', 'Υπερωρίες', 'Τύπος', 'Βάρδια', 'Περιοχή', 'Κόστος'],
+                    'summary_title': 'Σύνοψη',
+                    'total_regular': 'Σύνολο κανονικών ωρών',
+                    'total_overtime': 'Σύνολο υπερωριών',
+                    'total_cost': 'Συνολικό κόστος',
+                    'days_worked': 'Ημέρες εργασίας',
+                    'personnel_count': 'Εμπλεκόμενο προσωπικό',
+                    'page': 'Σελίδα',
+                    'of': 'από',
+                    'footer': 'pyArchInit - Διαχείριση αρχαιολογικών δεδομένων',
+                },
+                'pl': {
+                    'title': 'Raport obecności',
+                    'subtitle': 'Podsumowanie obecności personelu',
+                    'site': 'Stanowisko',
+                    'generated': 'Wygenerowano',
+                    'period': 'Okres',
+                    'to': 'do',
+                    'headers': ['Data', 'Personel', 'Wejście', 'Wyjście', 'Godz. zwykłe', 'Nadgodziny', 'Typ', 'Zmiana', 'Obszar', 'Koszt'],
+                    'summary_title': 'Podsumowanie',
+                    'total_regular': 'Suma godzin zwykłych',
+                    'total_overtime': 'Suma nadgodzin',
+                    'total_cost': 'Koszt całkowity',
+                    'days_worked': 'Dni przepracowane',
+                    'personnel_count': 'Zaangażowany personel',
+                    'page': 'Strona',
+                    'of': 'z',
+                    'footer': 'pyArchInit - Zarządzanie danymi archeologicznymi',
+                },
             }
             t = i18n.get(lang, i18n['en'])
 
@@ -2093,7 +2345,16 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
 
             lang = self.L
             hdrs = {'it': ['Data', 'ID Personale', 'Ora Ingresso', 'Ora Uscita', 'Ore Ordinarie', 'Ore Straordinario', 'Tipo Giornata', 'Turno', 'Area Lavoro', 'Costo Giornata', 'Note'],
-                    'en': ['Date', 'Personnel ID', 'Clock In', 'Clock Out', 'Regular Hours', 'Overtime Hours', 'Day Type', 'Shift', 'Work Area', 'Daily Cost', 'Notes']}
+                    'en': ['Date', 'Personnel ID', 'Clock In', 'Clock Out', 'Regular Hours', 'Overtime Hours', 'Day Type', 'Shift', 'Work Area', 'Daily Cost', 'Notes'],
+                    'de': ['Datum', 'Personal-ID', 'Eingang', 'Ausgang', 'Normalstunden', 'Überstunden', 'Tagestyp', 'Schicht', 'Arbeitsbereich', 'Tageskosten', 'Notizen'],
+                    'es': ['Fecha', 'ID Personal', 'Hora Entrada', 'Hora Salida', 'Horas Ordinarias', 'Horas Extra', 'Tipo de Jornada', 'Turno', 'Área de Trabajo', 'Coste Diario', 'Notas'],
+                    'fr': ['Date', 'ID Personnel', 'Heure Entrée', 'Heure Sortie', 'Heures Normales', 'Heures Supp.', 'Type de Journée', 'Équipe', 'Zone de Travail', 'Coût Journalier', 'Notes'],
+                    'ar': ['التاريخ', 'رقم الموظف', 'وقت الدخول', 'وقت الخروج', 'الساعات العادية', 'الساعات الإضافية', 'نوع اليوم', 'الوردية', 'منطقة العمل', 'التكلفة اليومية', 'ملاحظات'],
+                    'ca': ['Data', 'ID Personal', 'Hora Entrada', 'Hora Sortida', 'Hores Ordinàries', 'Hores Extra', 'Tipus de Jornada', 'Torn', "Àrea de Treball", 'Cost Diari', 'Notes'],
+                    'ro': ['Data', 'ID Personal', 'Ora Intrare', 'Ora Ieșire', 'Ore Normale', 'Ore Suplimentare', 'Tip Zi', 'Tură', 'Zonă de Lucru', 'Cost Zilnic', 'Note'],
+                    'pt': ['Data', 'ID Pessoal', 'Hora Entrada', 'Hora Saída', 'Horas Normais', 'Horas Extra', 'Tipo de Dia', 'Turno', 'Área de Trabalho', 'Custo Diário', 'Notas'],
+                    'el': ['Ημερομηνία', 'Κωδ. Προσωπικού', 'Ώρα Εισόδου', 'Ώρα Εξόδου', 'Κανονικές Ώρες', 'Υπερωρίες', 'Τύπος Ημέρας', 'Βάρδια', 'Περιοχή Εργασίας', 'Ημερήσιο Κόστος', 'Σημειώσεις'],
+                    'pl': ['Data', 'ID personelu', 'Godzina wejścia', 'Godzina wyjścia', 'Godziny zwykłe', 'Nadgodziny', 'Typ dnia', 'Zmiana', 'Obszar pracy', 'Koszt dnia', 'Uwagi']}
             headers = hdrs.get(lang, hdrs['en'])
 
             if file_path.endswith('.xlsx'):

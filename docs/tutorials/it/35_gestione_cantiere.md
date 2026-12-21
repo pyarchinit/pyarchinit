@@ -173,8 +173,8 @@ La scheda **Personale** (controller: `Personale.py`) è l'anagrafica delle perso
 | Anagrafica | **Data Nascita** | Calendario |
 | Contratto | **Tipo Contratto** | Tendina del thesaurus 14.2 |
 | Contratto | **Data Inizio**, **Data Fine** | Periodo del contratto |
-| Contratto | **Tariffa Oraria** | Euro all'ora |
-| Contratto | **Tariffa Giornaliera** | Euro al giorno; compare nell'elenco del personale degli export della Dashboard |
+| Contratto | **Tariffa Oraria** | Euro all'ora; con questa le Presenze calcolano il costo della giornata |
+| Contratto | **Tariffa Giornaliera** | Euro al giorno; le Presenze la usano (÷ 8 ore) se manca la tariffa oraria; compare nell'elenco del personale degli export della Dashboard |
 | Contratto | **IBAN** | Dato amministrativo |
 | Stato | **Attivo** | Casella: spuntata = in servizio. È solo un'informazione, non filtra le altre schede |
 | In basso | **Note** | Testo libero |
@@ -197,24 +197,29 @@ La scheda **Presenze** (controller: `Presenze.py`) è il registro giornaliero. O
 | **Sito** | **Obbligatorio** |
 | **Personale** | Tendina con le persone del sito nella forma «id - Nome Cognome»; nel database si salva il numero `id_personale` |
 | **Data** | **Obbligatoria**: con la data predefinita 01/01/2000 il salvataggio viene bloccato |
-| **Ora Ingresso**, **Ora Uscita** | Formato hh:mm |
-| **Ore Ordinarie**, **Ore Straordinario** | Numeri (punto decimale) |
+| **Ora Ingresso**, **Ora Uscita** | Formato hh:mm; scritti tutti e due, la scheda calcola le ore |
+| **Ore Ordinarie**, **Ore Straordinario** | Calcolate dagli orari: fino a 8 ore ordinarie, il resto straordinario. Lo straordinario si può correggere a mano (punto decimale) |
 | **Tipo Giornata** | Tendina del thesaurus 14.3 |
 | **Turno** | Testo libero (es. «Mattina», «Pomeriggio») |
 | **Area Lavoro** | Testo libero |
-| **Costo Giornata** | Euro, si scrive a mano |
+| **Costo Giornata** | Euro, calcolato dalla tariffa della persona (vedi sotto) |
 | **Note** | Testo libero |
 
-Ore e costo **non** vengono calcolati dalla scheda: si scrivono a mano.
+Come la scheda calcola ore e costo:
+
+- Le **ore** si ricalcolano quando si **cambia** Ora Ingresso o Ora Uscita e si esce dal campo (Invio o Tab). Un'uscita prima dell'ingresso vale come turno a cavallo della mezzanotte. La scheda non ha un campo per la pausa: conta l'intervallo intero, quindi la pausa va tolta correggendo l'orario
+- Il **costo** è (ore ordinarie + ore di straordinario × 1,25) × **Tariffa Oraria** della persona (scheda Personale); se la persona ha solo la **Tariffa Giornaliera**, la tariffa oraria è la giornaliera ÷ 8. Si ricalcola quando cambiano gli orari, quando si corregge lo straordinario e quando si sceglie la persona
+- Se la persona non ha nessuna tariffa il costo resta com'è
+- Sfogliare i record **non** ricalcola nulla: ore e costo salvati, anche con versioni precedenti, restano finché non si cambia un orario, lo straordinario o la persona
 
 ### Pulsanti rapidi
 
 | Pulsante | Effetto |
 |----------|---------|
-| **Registra Oggi** | Data di oggi, **Tipo Giornata = «Lavorativa»**, ora di ingresso = ora corrente, 8 ore ordinarie, 0 di straordinario, **Turno = «Mattina»** |
+| **Registra Oggi** | Data di oggi, **Tipo Giornata = «Lavorativa»**, ora di ingresso = ora corrente, 8 ore ordinarie, 0 di straordinario, **Turno = «Mattina»**; se la persona è già scelta, il costo dalla sua tariffa |
 | **Ferie** / **Malattia** / **Permesso** | Data di oggi, il tipo giornata corrispondente, orari svuotati, ore e costo a 0 |
 
-Il tipo giornata viene preso dal thesaurus nella lingua in uso («Working», «Arbeitstag»… in inglese, tedesco…); se il thesaurus è vuoto si usa lo stesso valore predefinito. Se si stava consultando un record, il pulsante passa prima a un **nuovo record**. Il record va poi salvato con **Salva**.
+Il tipo giornata viene preso dal thesaurus nella lingua in uso («Working», «Arbeitstag»… in inglese, tedesco…); se il thesaurus è vuoto si usa lo stesso valore predefinito. Se si stava consultando un record, il pulsante passa prima a un **nuovo record** e poi lo riempie, quindi il record consultato non cambia; i quattro pulsanti si comportano allo stesso modo partendo da un record nuovo o da uno consultato. Il record va poi salvato con **Salva**.
 
 ### Esportazione
 
@@ -455,7 +460,7 @@ Nelle statistiche **Scavo (cut)** somma i volumi dei computi `differenza_dem` e 
 - Codifica **UTF-8 con BOM** e separatore **`;`**, così Excel lo apre correttamente
 - Sezioni: `=== METADATI ===`, `=== BUDGET ===`, `=== PERSONALE ===`, `=== ATTREZZATURE ===`, `=== COMPUTO METRICO ===`, `=== ANALISI COSTI ===`, `=== RIEPILOGO ===`
 - Il budget comprende fornitore, fattura e data; il personale anche telefono; le attrezzature anche la proprietà
-- Le intestazioni sono in italiano o in inglese (in inglese per tutte le altre lingue)
+- Le intestazioni sono nella lingua di QGIS (tutte le 11 lingue)
 
 <!-- IMAGE: PDF esportato dal Cruscotto -->
 > **Fig. 13**: Esempio di PDF esportato dalla Dashboard Cantiere
@@ -563,5 +568,5 @@ Non dalla Dashboard. I computi sono righe della tabella `computo_metrico_table` 
 ---
 
 *Documentazione PyArchInit - Gestione Cantiere*
-*Versione: 5.29*
+*Versione: 5.30*
 *Ultimo aggiornamento: Dicembre 2026*

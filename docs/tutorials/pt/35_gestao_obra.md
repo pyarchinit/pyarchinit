@@ -56,13 +56,13 @@ As listas pendentes principais das fichas são preenchidas a partir do **Thesaur
 
 ### A partir da barra de ferramentas
 
-O módulo tem uma barra de ferramentas própria, **«pyArchInit - Gestione Cantiere»**, com cinco ícones (separados em três grupos). Com o QGIS em português os nomes dos ícones aparecem em inglês:
+O módulo tem uma barra de ferramentas própria, **«pyArchInit - Gestione Cantiere»**, com cinco ícones (separados em três grupos). Os ícones têm o nome em português:
 
-1. **«Site Dashboard»** -- abre o painel de resumo
-2. **«Personnel»** -- abre a ficha do pessoal
-3. **«Attendance»** -- abre a ficha das presenças
-4. **«Equipment»** -- abre a ficha do equipamento
-5. **«Budget»** -- abre a ficha do orçamento
+1. **«Painel de Obra»** -- abre o painel de resumo
+2. **«Pessoal»** -- abre a ficha do pessoal
+3. **«Presenças»** -- abre a ficha das presenças
+4. **«Equipamento»** -- abre a ficha do equipamento
+5. **«Orçamento»** -- abre a ficha do orçamento
 
 <!-- IMAGE: Barra de ferramentas Gestão de Obra com os 5 ícones -->
 > **Fig. 1**: Os cinco ícones da barra «pyArchInit - Gestione Cantiere»
@@ -143,7 +143,7 @@ A comparação não distingue maiúsculas de minúsculas. «Licença» e «Desca
 | **Total** | Todo o equipamento do sítio |
 | **Em Uso** | Estado «Em uso» (e os equivalentes nas outras línguas) |
 | **Em Manutenção** | Estado «Em manutenção» |
-| **Aviso de manutenção** | A vermelho **«⚠ N maintenance overdue!»** se houver equipamento com **Próxima Manutenção** anterior a hoje; caso contrário a verde **«No overdue»** (com o QGIS em português estes textos aparecem em inglês) |
+| **Aviso de manutenção** | A vermelho **«⚠ N manutenções em atraso!»** se houver equipamento com **Próxima Manutenção** anterior a hoje; caso contrário a verde **«Sem atrasos»** |
 
 O equipamento **abatido** («Fora de serviço», e os valores antigos «Dismessa», «Fuori uso») não gera o aviso. Os estados «Fora de serviço» e «Disponível» não têm contador próprio: entram apenas em **Total**.
 
@@ -152,7 +152,7 @@ O equipamento **abatido** («Fora de serviço», e os valores antigos «Dismessa
 
 ### Histórico de medições
 
-No fundo do separador **Medição** uma tabela lista as medições **guardadas** para o sítio, com as colunas (em italiano no programa) **Data**, **Tipo**, **Area (mq)**, **Volume (mc)** e **Note**. O cálculo e o armazenamento são descritos na secção [Medição e cálculo DEM](#medição-e-cálculo-dem).
+No fundo do separador **Medição** uma tabela lista as medições **guardadas** para o sítio, com as colunas **Data**, **Tipo**, **Área (m²)**, **Volume (m³)** e **Notas**. O cálculo e o armazenamento são descritos na secção [Medição e cálculo DEM](#medição-e-cálculo-dem).
 
 ---
 
@@ -173,8 +173,8 @@ A ficha **Pessoal** (controlador: `Personale.py`) é o registo das pessoas da ob
 | Dados Pessoais | **Data de Nascimento** | Calendário |
 | Contrato | **Tipo de Contrato** | Lista do thesaurus 14.2 |
 | Contrato | **Data de Início**, **Data de Fim** | Período do contrato |
-| Contrato | **Taxa Horária** | Euros por hora |
-| Contrato | **Taxa Diária** | Euros por dia; aparece na lista do pessoal das exportações do Painel |
+| Contrato | **Taxa Horária** | Euros por hora; a ficha Presenças calcula com ela o custo do dia |
+| Contrato | **Taxa Diária** | Euros por dia; a ficha Presenças usa-a (÷ 8 horas) quando não há taxa horária; aparece na lista do pessoal das exportações do Painel |
 | Contrato | **IBAN** | Dado administrativo |
 | Estado | **Ativo** | Caixa: assinalada = em serviço. É apenas uma informação, não filtra as outras fichas |
 | Em baixo | **Notas** | Texto livre |
@@ -197,24 +197,29 @@ A ficha **Presenças** (controlador: `Presenze.py`) é o registo diário. Cada l
 | **Sítio** | **Obrigatório** |
 | **Pessoal** | Lista com as pessoas do sítio na forma «id - Nome Apelido»; na base de dados guarda-se o número `id_personale` |
 | **Data** | **Obrigatória**: com a data predefinida 01/01/2000 a gravação é bloqueada |
-| **Hora de Entrada**, **Hora de Saída** | Formato hh:mm |
-| **Horas Normais**, **Horas Extra** | Números (ponto decimal) |
+| **Hora de Entrada**, **Hora de Saída** | Formato hh:mm; com as duas preenchidas, a ficha calcula as horas |
+| **Horas Normais**, **Horas Extra** | Calculadas a partir das horas: até 8 horas normais, o resto é extra. As horas extra podem corrigir-se à mão (ponto decimal) |
 | **Tipo de Dia** | Lista do thesaurus 14.3 |
 | **Turno** | Texto livre (p. ex. «Manhã», «Tarde») |
 | **Área de Trabalho** | Texto livre |
-| **Custo Diário** | Euros, escreve-se à mão |
+| **Custo Diário** | Euros, calculado a partir da taxa da pessoa (ver abaixo) |
 | **Notas** | Texto livre |
 
-As horas e o custo **não** são calculados pela ficha: escrevem-se à mão.
+Como a ficha calcula as horas e o custo:
+
+- As **horas** recalculam-se quando se **altera** a Hora de Entrada ou a Hora de Saída e se sai do campo (Enter ou Tab). Uma saída anterior à entrada conta como turno que passa a meia-noite. A ficha não tem campo para a pausa: conta o intervalo inteiro, por isso a pausa tira-se corrigindo a hora
+- O **custo** é (horas normais + horas extra × 1,25) × **Taxa Horária** da pessoa (ficha Pessoal); se a pessoa só tem **Taxa Diária**, a taxa horária é a diária ÷ 8. Recalcula-se quando mudam as horas, quando se corrigem as horas extra e quando se escolhe a pessoa
+- Se a pessoa não tem nenhuma taxa, o custo fica como está
+- Percorrer os registos **não** recalcula nada: as horas e o custo guardados, também com versões anteriores, ficam até se alterar uma hora, as horas extra ou a pessoa
 
 ### Botões rápidos
 
 | Botão | Efeito |
 |-------|--------|
-| **Registar Hoje** | Data de hoje, **Tipo de Dia = «Trabalho»**, hora de entrada = hora atual, 8 horas normais, 0 de extra, **Turno = «Manhã»** |
+| **Registar Hoje** | Data de hoje, **Tipo de Dia = «Trabalho»**, hora de entrada = hora atual, 8 horas normais, 0 de extra, **Turno = «Manhã»**; se a pessoa já estiver escolhida, o custo a partir da sua taxa |
 | **Férias** / **Baixa Médica** / **Licença** | Data de hoje, o tipo de dia correspondente («Férias», «Doença», «Licença»), horários limpos, horas e custo a 0 |
 
-O tipo de dia é obtido do thesaurus na língua em uso («Working», «Arbeitstag»… em inglês, alemão…); se o thesaurus estiver vazio usa-se o mesmo valor predefinido. Se se estava a consultar um registo, o botão passa primeiro a um **novo registo**. O registo deve depois ser guardado com **Guardar**.
+O tipo de dia é obtido do thesaurus na língua em uso («Working», «Arbeitstag»… em inglês, alemão…); se o thesaurus estiver vazio usa-se o mesmo valor predefinido. Se se estava a consultar um registo, o botão passa primeiro a um **novo registo** e só depois o preenche, por isso o registo consultado não muda; os quatro botões comportam-se da mesma forma partindo de um registo novo ou de um consultado. O registo deve depois ser guardado com **Guardar**.
 
 ### Exportação
 
@@ -257,7 +262,7 @@ A ficha **Equipamento** (controlador: `Attrezzature.py`) é o inventário da obr
 
 ### Aviso de manutenção
 
-Ao abrir um registo, se a **Próxima Manutenção** for **hoje ou já tiver passado**, a ficha mostra um aviso «Equipment '…' needs maintenance!» (em inglês com o QGIS em português), exceto para o equipamento fora de serviço. O Painel, pelo contrário, conta as datas **anteriores a hoje**.
+Ao abrir um registo, se a **Próxima Manutenção** for **hoje ou já tiver passado**, a ficha mostra um aviso «O equipamento '…' precisa de manutenção!», exceto para o equipamento fora de serviço. O Painel, pelo contrário, conta as datas **anteriores a hoje**.
 
 Atenção: uma **Próxima Manutenção** nunca definida fica a 01/01/2000 e por isso aparece como vencida. Depois de cada intervenção atualize tanto a última como a próxima manutenção.
 
@@ -288,7 +293,7 @@ Várias rubricas podem ter a mesma categoria.
 
 ### Separador Análise
 
-Atualiza-se quando é aberto ou com **Atualizar Análise**; o filtro de ano (rótulo **«Anno»** no programa; vazio = todos os anos) restringe as rubricas do sítio.
+Atualiza-se quando é aberto ou com **Atualizar Análise**; o filtro **Ano** (vazio = todos os anos) restringe as rubricas do sítio.
 
 - Quatro quadros: **Total Previsto**, **Total Efetivo**, **Desvio** (previsto − efetivo: verde se positivo, vermelho se negativo) e **Utilização do Orçamento** (barra verde até 100%, vermelha acima)
 - Tabela por categoria: previsto, efetivo, desvio, percentagem e estado **Abaixo do Orçamento** / **No Orçamento** / **Acima do Orçamento**, com linha de totais
@@ -319,22 +324,22 @@ A medição faz-se no separador **Medição** do Painel e compara **dois DEM** d
 
 | Controlo | Uso |
 |----------|-----|
-| **DEM Pre** | Raster do terreno antes da escavação |
-| **DEM Post** | Raster do terreno depois da escavação |
-| **Layer Poligono** | Opcional: polígono da área de intervenção, usado como **máscara de recorte** |
+| **DEM anterior** | Raster do terreno antes da escavação |
+| **DEM posterior** | Raster do terreno depois da escavação |
+| **Camada de polígonos** | Opcional: polígono da área de intervenção, usado como **máscara de recorte** |
 | **Muros / Estruturas** | Opcional: polígonos de muros e estruturas a **excluir** do volume |
 | **Calcular** | Executa o cálculo |
-| **Area (mq)**, **Volume (mc)** | Resultados |
+| **Área (m²)**, **Volume (m³)** | Resultados |
 | **Guardar** | Guarda o resultado no histórico |
 
-Os rótulos **DEM Pre**, **DEM Post**, **Layer Poligono**, **Area (mq)** e **Volume (mc)** aparecem em italiano no programa. As listas mostram as camadas raster e poligonais do projeto QGIS e **são recarregadas a cada clique em Calcular**: uma camada adicionada depois de abrir o painel encontra-se de imediato.
+As listas mostram as camadas raster e poligonais do projeto QGIS e **são recarregadas a cada clique em Calcular**: uma camada adicionada depois de abrir o painel encontra-se de imediato.
 
 ### Procedimento
 
 1. Carregar no QGIS os dois DEM (mesmo sistema de referência)
 2. Abrir o **Painel de Obra**, separador **Medição**
-3. Escolher **DEM Pre** e **DEM Post**: devem ser dois rasters **diferentes** (também como ficheiros no disco), caso contrário o cálculo para com um aviso
-4. Opcional: escolher a **Layer Poligono** e/ou **Muros / Estruturas**
+3. Escolher **DEM anterior** e **DEM posterior**: devem ser dois rasters **diferentes** (também como ficheiros no disco), caso contrário o cálculo para com um aviso
+4. Opcional: escolher a **Camada de polígonos** e/ou **Muros / Estruturas**
 5. Premir **Calcular**
 6. Ler a área e o volume; premir **Guardar** para os conservar no histórico
 
@@ -346,7 +351,7 @@ Os rótulos **DEM Pre**, **DEM Post**, **Layer Poligono**, **Area (mq)** e **Vol
 
 ### Polígono de recorte
 
-Com uma **Layer Poligono** escolhida, ambos os DEM são recortados pelo polígono **antes** da diferença, sobre a mesma grelha de píxeis do DEM pre (assim os dois recortes ficam alinhados). Os DEM recortados são adicionados ao projeto. O resultado do recorte (ficheiros escritos, ou o motivo da falha: CRS diferente, nenhuma interseção, ficheiro ilegível) aparece na **barra de mensagens do QGIS**.
+Com uma **Camada de polígonos** escolhida, ambos os DEM são recortados pelo polígono **antes** da diferença, sobre a mesma grelha de píxeis do DEM pre (assim os dois recortes ficam alinhados). Os DEM recortados são adicionados ao projeto. O resultado do recorte (ficheiros escritos, ou o motivo da falha: CRS diferente, nenhuma interseção, ficheiro ilegível) aparece na **barra de mensagens do QGIS**.
 
 ### Muros e estruturas
 
@@ -390,16 +395,16 @@ e três resultados calculados sobre o volume atual: **Custo total** (volume × c
 
 ### Ver 2D
 
-Abre a janela **«DEM Sections - Quantity Surveying»** (matplotlib; com o QGIS em português os textos desta janela aparecem em inglês):
+Abre a janela **«Secções DEM - Medição»** (matplotlib):
 
 | Painel | Descrição |
 |--------|-----------|
-| **DEM difference (pre - post)** | Mapa de calor da diferença |
-| **Cut / fill distribution** | Histograma das profundidades de escavação e das alturas de aterro |
-| **Longitudinal section (E-W)** | DEM pre e DEM post ao longo de uma linha, com o volume escavado preenchido entre as duas linhas |
-| **Transverse section (N-S)** | O mesmo ao longo de uma coluna |
-| **Row (0 = north)** / **Column (0 = west)** | Deslocam as duas secções sobre o raster |
-| **Save PNG** | Guarda a figura inteira como imagem |
+| **Diferença DEM (anterior - posterior)** | Mapa de calor da diferença |
+| **Distribuição escavação / aterro** | Histograma das profundidades de escavação e das alturas de aterro |
+| **Secção longitudinal (E-O)** | DEM pre e DEM post ao longo de uma linha, com o volume escavado preenchido entre as duas linhas |
+| **Secção transversal (N-S)** | O mesmo ao longo de uma coluna |
+| **Linha (0 = norte)** / **Coluna (0 = oeste)** | Deslocam as duas secções sobre o raster |
+| **Guardar PNG** | Guarda a figura inteira como imagem |
 
 Se a janela não puder ser aberta, o botão limita-se a enquadrar o mapa no raster de diferença.
 
@@ -408,7 +413,7 @@ Se a janela não puder ser aberta, o botão limita-se a enquadrar o mapa no rast
 
 ### Ver 3D
 
-Abre a **«3D DEM View - Quantity Surveying»** escolhendo o primeiro motor disponível, pela ordem:
+Abre a **«Vista 3D DEM - Medição»** escolhendo o primeiro motor disponível, pela ordem:
 
 1. **PyVista** (VTK)
 2. **Plotly** numa vista web (é necessário o Qt WebEngine)
@@ -419,9 +424,9 @@ O motor usado, ou o motivo pelo qual um foi ignorado, aparece na barra de mensag
 
 | Controlo | Descrição |
 |----------|-----------|
-| **Mode** | **Pre + Post**, **Difference only**, **Pre-DEM only** |
-| **Vertical exaggeration** | De 0,1 a 20 (predefinido 2) |
-| **Save PNG** / **Close** | Guarda a imagem / fecha |
+| **Modo** | **Anterior + Posterior**, **Só diferença**, **Só DEM anterior** |
+| **Exagero Z** | De 0,1 a 20 (predefinido 2) |
+| **Guardar PNG** / **Fechar** | Guarda a imagem / fecha |
 
 <!-- IMAGE: Vista 3D no modo Pre + Post -->
 > **Fig. 12**: A vista 3D da medição no modo Pre + Post
@@ -453,9 +458,9 @@ Nas estatísticas **Corte** soma os volumes das medições `differenza_dem` e **
 ### Exportação CSV
 
 - Codificação **UTF-8 com BOM** e separador **`;`**, para que o Excel o abra corretamente
-- Secções: `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- Secções (na língua do QGIS): `=== METADADOS ===`, `=== ORÇAMENTO ===`, `=== PESSOAL ===`, `=== EQUIPAMENTO ===`, `=== MEDIÇÃO ===`, `=== ANÁLISE DE CUSTOS ===`, `=== RESUMO ===`
 - O orçamento inclui fornecedor, fatura e data; o pessoal também o telefone; o equipamento também a propriedade
-- Os cabeçalhos estão em italiano ou em inglês (em inglês para todas as outras línguas, incluindo o português)
+- Os cabeçalhos estão na língua do QGIS (todas as 11 línguas, incluindo o português)
 
 <!-- IMAGE: PDF exportado do Painel -->
 > **Fig. 13**: Exemplo de PDF exportado do Painel de Obra
@@ -563,5 +568,5 @@ Não a partir do Painel. As medições são linhas da tabela `computo_metrico_ta
 ---
 
 *Documentação PyArchInit - Gestão de Obra*
-*Versão: 5.29*
+*Versão: 5.30*
 *Última atualização: Dezembro 2026*

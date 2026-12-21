@@ -56,12 +56,12 @@ Les listes déroulantes principales des fiches sont alimentées par le **Thésau
 
 ### Depuis la barre d'outils
 
-Le module possède sa propre barre d'outils, **« pyArchInit - Gestione Cantiere »**, avec cinq icônes (réparties en trois groupes). En français, les icônes portent les noms anglais :
+Le module possède sa propre barre d'outils, **« pyArchInit - Gestione Cantiere »**, avec cinq icônes (réparties en trois groupes). Les icônes portent leur nom en français :
 
-1. **Site Dashboard** -- ouvre le tableau de bord récapitulatif
+1. **Tableau de bord** -- ouvre le tableau de bord récapitulatif
 2. **Personnel** -- ouvre la fiche du personnel
-3. **Attendance** -- ouvre la fiche des présences
-4. **Equipment** -- ouvre la fiche des équipements
+3. **Présences** -- ouvre la fiche des présences
+4. **Équipement** -- ouvre la fiche des équipements
 5. **Budget** -- ouvre la fiche du budget
 
 <!-- IMAGE: Barre d'outils Gestion de Chantier avec les 5 icônes -->
@@ -152,7 +152,7 @@ Les équipements **réformés** (« Hors service », « Dismessa », « Fuori us
 
 ### Historique des métrés
 
-En bas de l'onglet **Métré**, une table liste les métrés **enregistrés** pour le site, avec les colonnes **Data**, **Tipo**, **Area (mq)**, **Volume (mc)** et **Note** (ces intitulés restent en italien dans l'interface). Le calcul et l'enregistrement sont décrits dans la section [Métré et calcul DEM](#métré-et-calcul-dem).
+En bas de l'onglet **Métré**, une table liste les métrés **enregistrés** pour le site, avec les colonnes **Date**, **Type**, **Surface (m²)**, **Volume (m³)** et **Notes**. Le calcul et l'enregistrement sont décrits dans la section [Métré et calcul DEM](#métré-et-calcul-dem).
 
 ---
 
@@ -173,8 +173,8 @@ La fiche **Personnel** (contrôleur : `Personale.py`) est le registre des person
 | Données Personnelles | **Date de Naissance** | Calendrier |
 | Contrat | **Type de Contrat** | Liste du thésaurus 14.2 |
 | Contrat | **Date de Début**, **Date de Fin** | Période du contrat |
-| Contrat | **Tarif Horaire** | Euros par heure |
-| Contrat | **Tarif Journalier** | Euros par jour ; il apparaît dans la liste du personnel des exports du tableau de bord |
+| Contrat | **Tarif Horaire** | Euros par heure ; la fiche Présences s'en sert pour calculer le coût de la journée |
+| Contrat | **Tarif Journalier** | Euros par jour ; la fiche Présences l'utilise (÷ 8 heures) s'il n'y a pas de tarif horaire ; il apparaît dans la liste du personnel des exports du tableau de bord |
 | Contrat | **IBAN** | Donnée administrative |
 | Statut | **Actif** | Case à cocher : cochée = en service. C'est seulement une information, elle ne filtre pas les autres fiches |
 | En bas | **Notes** | Texte libre |
@@ -197,24 +197,29 @@ La fiche **Présences** (contrôleur : `Presenze.py`) est le registre journalier
 | **Site** | **Obligatoire** |
 | **Personnel** | Liste des personnes du site sous la forme « id - Prénom Nom » ; dans la base de données on enregistre le numéro `id_personale` |
 | **Date** | **Obligatoire** : avec la date par défaut 01/01/2000, l'enregistrement est bloqué |
-| **Heure Arrivée**, **Heure Départ** | Format hh:mm |
-| **Heures Normales**, **Heures Supplémentaires** | Nombres (point décimal) |
+| **Heure Arrivée**, **Heure Départ** | Format hh:mm ; quand les deux sont remplies, la fiche calcule les heures |
+| **Heures Normales**, **Heures Supplémentaires** | Calculées à partir des horaires : jusqu'à 8 heures normales, le reste en heures supplémentaires. Les heures supplémentaires peuvent être corrigées à la main (point décimal) |
 | **Type de Journée** | Liste du thésaurus 14.3 |
 | **Équipe** | Texte libre (par ex. « Matin », « Après-midi ») |
 | **Zone de Travail** | Texte libre |
-| **Coût Journalier** | Euros, saisi à la main |
+| **Coût Journalier** | Euros, calculé à partir du tarif de la personne (voir ci-dessous) |
 | **Notes** | Texte libre |
 
-Les heures et le coût ne sont **pas** calculés par la fiche : ils se saisissent à la main.
+Comment la fiche calcule les heures et le coût :
+
+- Les **heures** sont recalculées quand on **modifie** l'Heure Arrivée ou l'Heure Départ et qu'on quitte le champ (Entrée ou Tab). Un départ antérieur à l'arrivée compte comme une équipe à cheval sur minuit. La fiche n'a pas de champ pause : tout l'intervalle est compté, la pause se retire donc en corrigeant l'horaire
+- Le **coût** vaut (heures normales + heures supplémentaires × 1,25) × **Tarif Horaire** de la personne (fiche Personnel) ; si la personne n'a qu'un **Tarif Journalier**, le tarif horaire est le tarif journalier ÷ 8. Il est recalculé quand les horaires changent, quand on corrige les heures supplémentaires et quand on choisit la personne
+- Si la personne n'a aucun tarif, le coût reste tel quel
+- Parcourir les enregistrements ne recalcule **rien** : les heures et le coût enregistrés, y compris avec des versions précédentes, restent tant qu'on ne change pas un horaire, les heures supplémentaires ou la personne
 
 ### Boutons rapides
 
 | Bouton | Effet |
 |--------|-------|
-| **Enregistrer Aujourd'hui** | Date du jour, **Type de Journée = « Travail »**, heure d'arrivée = heure actuelle, 8 heures normales, 0 heure supplémentaire, **Équipe = « Matin »** |
+| **Enregistrer Aujourd'hui** | Date du jour, **Type de Journée = « Travail »**, heure d'arrivée = heure actuelle, 8 heures normales, 0 heure supplémentaire, **Équipe = « Matin »** ; si la personne est déjà choisie, le coût d'après son tarif |
 | **Congé** / **Maladie** / **Permission** | Date du jour, le type de journée correspondant (« Congé », « Maladie », « Autorisation »), horaires vidés, heures et coût à 0 |
 
-Le type de journée est pris dans le thésaurus de la langue utilisée (« Travail » en français, « Working » en anglais, « Arbeitstag » en allemand…) ; si le thésaurus est vide, on utilise la même valeur par défaut. Si l'on consultait un enregistrement, le bouton passe d'abord à un **nouvel enregistrement**. L'enregistrement doit ensuite être sauvegardé avec **Enregistrer**.
+Le type de journée est pris dans le thésaurus de la langue utilisée (« Travail » en français, « Working » en anglais, « Arbeitstag » en allemand…) ; si le thésaurus est vide, on utilise la même valeur par défaut. Si l'on consultait un enregistrement, le bouton passe d'abord à un **nouvel enregistrement** puis le remplit, donc l'enregistrement consulté n'est pas modifié ; les quatre boutons se comportent de la même façon à partir d'un enregistrement nouveau ou consulté. L'enregistrement doit ensuite être sauvegardé avec **Enregistrer**.
 
 ### Export
 
@@ -257,7 +262,7 @@ La fiche **Équipement** (contrôleur : `Attrezzature.py`) est l'inventaire du c
 
 ### Alerte de maintenance
 
-À l'ouverture d'un enregistrement, si la **Prochaine Maintenance** est **aujourd'hui ou déjà passée**, la fiche affiche une alerte (en anglais) « Equipment '…' needs maintenance! », sauf pour les équipements hors service. Le tableau de bord compte en revanche les dates **antérieures à aujourd'hui**.
+À l'ouverture d'un enregistrement, si la **Prochaine Maintenance** est **aujourd'hui ou déjà passée**, la fiche affiche l'alerte « L'équipement '…' nécessite une maintenance ! », sauf pour les équipements hors service. Le tableau de bord compte en revanche les dates **antérieures à aujourd'hui**.
 
 Attention : une **Prochaine Maintenance** jamais réglée reste au 01/01/2000 et apparaît donc comme dépassée. Après chaque intervention, mettre à jour à la fois la dernière et la prochaine maintenance.
 
@@ -288,7 +293,7 @@ Plusieurs postes peuvent avoir la même catégorie.
 
 ### Onglet Analytique
 
-Il se met à jour quand on l'ouvre ou avec **Actualiser Analytique** ; le filtre **Anno** (libellé en italien dans l'interface ; vide = toutes les années) restreint les postes du site.
+Il se met à jour quand on l'ouvre ou avec **Actualiser Analytique** ; le filtre **Année** (vide = toutes les années) restreint les postes du site.
 
 - Quatre cadres : **Total Prévu**, **Total Effectif**, **Écart** (prévu − effectif : vert s'il est positif, rouge s'il est négatif) et **Utilisation du Budget** (barre verte jusqu'à 100 %, rouge au-delà)
 - Tableau par catégorie : prévu, effectif, écart, pourcentage et état **Sous Budget** / **Dans le Budget** / **Hors Budget**, avec une ligne des totaux
@@ -319,34 +324,34 @@ Le métré se fait dans l'onglet **Métré** du tableau de bord et compare **deu
 
 | Contrôle | Usage |
 |----------|-------|
-| **DEM Pre** | Raster du terrain avant la fouille |
-| **DEM Post** | Raster du terrain après la fouille |
-| **Layer Poligono** | Facultatif : polygone de la zone d'intervention, utilisé comme **masque de découpage** |
+| **MNT avant** | Raster du terrain avant la fouille |
+| **MNT après** | Raster du terrain après la fouille |
+| **Couche de polygones** | Facultatif : polygone de la zone d'intervention, utilisé comme **masque de découpage** |
 | **Murs / Structures** | Facultatif : polygones des murs et structures à **exclure** du volume |
 | **Calculer** | Lance le calcul |
-| **Area (mq)**, **Volume (mc)** | Résultats |
+| **Surface (m²)**, **Volume (m³)** | Résultats |
 | **Enregistrer** | Enregistre le résultat dans l'historique |
 
-Les intitulés **DEM Pre**, **DEM Post**, **Layer Poligono**, **Area (mq)** et **Volume (mc)** restent en italien dans l'interface. Les listes déroulantes énumèrent les couches raster et polygonales du projet QGIS et se **rechargent à chaque clic sur Calculer** : une couche ajoutée après l'ouverture du tableau de bord est trouvée tout de suite.
+Les listes déroulantes énumèrent les couches raster et polygonales du projet QGIS et se **rechargent à chaque clic sur Calculer** : une couche ajoutée après l'ouverture du tableau de bord est trouvée tout de suite.
 
 ### Procédure
 
 1. Charger dans QGIS les deux DEM (même système de référence)
 2. Ouvrir le **Tableau de bord**, onglet **Métré**
-3. Choisir **DEM Pre** et **DEM Post** : ce doivent être deux rasters **différents** (y compris comme fichiers sur le disque), sinon le calcul s'arrête avec un avertissement
-4. Facultatif : choisir le **Layer Poligono** et/ou **Murs / Structures**
+3. Choisir **MNT avant** et **MNT après** : ce doivent être deux rasters **différents** (y compris comme fichiers sur le disque), sinon le calcul s'arrête avec un avertissement
+4. Facultatif : choisir la **Couche de polygones** et/ou **Murs / Structures**
 5. Cliquer sur **Calculer**
 6. Lire l'aire et le volume ; cliquer sur **Enregistrer** pour les conserver dans l'historique
 
 ### Ce qui est calculé
 
 - La différence est **DEM pre − DEM post** sur la grille du DEM pre : valeurs **positives** = terrain enlevé (déblai), **négatives** = terrain ajouté (remblai)
-- **Volume (mc)** : somme des valeurs absolues de la différence multipliées par l'aire du pixel, c'est-à-dire le mouvement de terre total (déblai + remblai)
-- **Area (mq)** : surface des cellules où la différence dépasse **1 cm**
+- **Volume (m³)** : somme des valeurs absolues de la différence multipliées par l'aire du pixel, c'est-à-dire le mouvement de terre total (déblai + remblai)
+- **Surface (m²)** : surface des cellules où la différence dépasse **1 cm**
 
 ### Polygone de découpage
 
-Lorsqu'un **Layer Poligono** est choisi, les deux DEM sont découpés sur le polygone **avant** la différence, sur la même grille de pixels que le DEM pre (ainsi les deux découpages restent alignés). Les DEM découpés sont ajoutés au projet. Le résultat du découpage (fichiers écrits, ou la raison de l'échec : SCR différent, aucune intersection, fichier illisible) apparaît dans la **barre de messages de QGIS**.
+Lorsqu'une **Couche de polygones** est choisie, les deux DEM sont découpés sur le polygone **avant** la différence, sur la même grille de pixels que le DEM pre (ainsi les deux découpages restent alignés). Les DEM découpés sont ajoutés au projet. Le résultat du découpage (fichiers écrits, ou la raison de l'échec : SCR différent, aucune intersection, fichier illisible) apparaît dans la **barre de messages de QGIS**.
 
 ### Murs et structures
 
@@ -390,25 +395,25 @@ et trois résultats calculés sur le volume courant : **Coût total** (volume ×
 
 ### Voir 2D
 
-Ouvre la fenêtre **« DEM Sections - Quantity Surveying »** (matplotlib ; ses textes sont en anglais) :
+Ouvre la fenêtre **« Coupes MNT - Métré »** (matplotlib) :
 
 | Panneau | Description |
 |---------|-------------|
-| **DEM difference (pre - post)** | Carte de chaleur de la différence |
-| **Cut / fill distribution** | Histogramme des profondeurs de déblai et des hauteurs de remblai |
-| **Longitudinal section (E-W)** | DEM pre et DEM post le long d'une ligne, avec le volume fouillé rempli entre les deux courbes |
-| **Transverse section (N-S)** | La même chose le long d'une colonne |
-| **Row (0 = north)** / **Column (0 = west)** | Déplacent les deux sections sur le raster |
-| **Save PNG** | Enregistre la figure entière comme image |
+| **Différence MNT (avant - après)** | Carte de chaleur de la différence |
+| **Distribution déblai / remblai** | Histogramme des profondeurs de déblai et des hauteurs de remblai |
+| **Coupe longitudinale (E-O)** | DEM pre et DEM post le long d'une ligne, avec le volume fouillé rempli entre les deux courbes |
+| **Coupe transversale (N-S)** | La même chose le long d'une colonne |
+| **Ligne (0 = nord)** / **Colonne (0 = ouest)** | Déplacent les deux sections sur le raster |
+| **Enregistrer PNG** | Enregistre la figure entière comme image |
 
 Si la fenêtre ne peut pas s'ouvrir, le bouton se contente de cadrer la carte sur le raster de différence.
 
-<!-- IMAGE: Fenêtre DEM Sections avec carte de chaleur, histogramme et sections -->
+<!-- IMAGE: Fenêtre Coupes MNT avec carte de chaleur, histogramme et sections -->
 > **Fig. 11** : La fenêtre de Voir 2D avec la carte de chaleur, l'histogramme et les deux sections
 
 ### Voir 3D
 
-Ouvre la **« 3D DEM View - Quantity Surveying »** en choisissant le premier moteur disponible, dans l'ordre :
+Ouvre la **« Vue 3D MNT - Métré »** en choisissant le premier moteur disponible, dans l'ordre :
 
 1. **PyVista** (VTK)
 2. **Plotly** dans une vue web (Qt WebEngine est nécessaire)
@@ -419,12 +424,12 @@ Le moteur utilisé, ou la raison pour laquelle un moteur a été ignoré, appara
 
 | Contrôle | Description |
 |----------|-------------|
-| **Mode** | **Pre + Post**, **Difference only**, **Pre-DEM only** |
-| **Vertical exaggeration** | De 0,1 à 20 (2 par défaut) |
-| **Save PNG** / **Close** | Enregistre l'image / ferme |
+| **Mode** | **Avant + Après**, **Différence seule**, **MNT avant seul** |
+| **Exagération Z** | De 0,1 à 20 (2 par défaut) |
+| **Enregistrer PNG** / **Fermer** | Enregistre l'image / ferme |
 
-<!-- IMAGE: Vue 3D en mode Pre + Post -->
-> **Fig. 12** : La vue 3D du métré en mode Pre + Post
+<!-- IMAGE: Vue 3D en mode Avant + Après -->
+> **Fig. 12** : La vue 3D du métré en mode Avant + Après
 
 ### Exporter 2DM + 3D
 
@@ -453,9 +458,9 @@ Dans les statistiques, **Déblai** additionne les volumes des métrés `differen
 ### Export CSV
 
 - Encodage **UTF-8 avec BOM** et séparateur **`;`**, pour qu'Excel l'ouvre correctement
-- Sections : `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- Sections : `=== MÉTADONNÉES ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== ÉQUIPEMENT ===`, `=== MÉTRÉ ===`, `=== ANALYSE DES COÛTS ===`, `=== RÉSUMÉ ===`
 - Le budget comprend le fournisseur, la facture et la date ; le personnel aussi le téléphone ; les équipements aussi la propriété
-- Les en-têtes sont en italien ou en anglais (en anglais pour toutes les autres langues, donc aussi en français)
+- Les en-têtes sont dans la langue de QGIS (les 11 langues)
 
 <!-- IMAGE: PDF exporté depuis le tableau de bord -->
 > **Fig. 13** : Exemple de PDF exporté depuis le tableau de bord
@@ -563,5 +568,5 @@ Pas depuis le tableau de bord. Les métrés sont des lignes de la table `computo
 ---
 
 *Documentation PyArchInit - Gestion de Chantier*
-*Version : 5.29*
+*Version : 5.30*
 *Dernière mise à jour : Décembre 2026*
