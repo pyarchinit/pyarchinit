@@ -44,7 +44,8 @@ CREATE TABLE IF NOT EXISTS fauna_table (
     affidabilita_stratigrafica TEXT,
     classi_reperti_associazione TEXT,
     osservazioni TEXT,
-    interpretazione TEXT
+    interpretazione TEXT,
+    us_uuid TEXT
 );
 
 -- Table: logins

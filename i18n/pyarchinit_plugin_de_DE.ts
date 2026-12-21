@@ -9128,7 +9128,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="11512"/>
-        <source>Nr. Cat. Genenerale</source>
+        <source>Nr. Cat. Generale</source>
         <translation>Nein. General Kat</translation>
     </message>
     <message>

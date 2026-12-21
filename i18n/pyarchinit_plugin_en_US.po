@@ -6695,7 +6695,7 @@ msgstr "No. Cat. International"
 
 #: ../gui/ui/US_USM.ui:1904
 msgctxt "DialogUS|"
-msgid "Nr. Cat. Genenerale"
+msgid "Nr. Cat. Generale"
 msgstr "No. General Cat"
 
 #: ../gui/ui/US_USM.ui:2362

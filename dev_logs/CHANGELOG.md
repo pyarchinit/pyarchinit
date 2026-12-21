@@ -5,6 +5,27 @@
 
 ---
 
+## [fix] - 2026-12-21 — Nove difetti delle schede trovati scrivendo il dizionario dei campi — 5.28.0-alpha
+
+Trovati compilando il dizionario dei campi di 26 tabelle (un Excel per tabella, fuori dal repository). Archeozoologia esclusa: non è più attiva, la sostituisce Fauna.
+
+#### Fixed / Corretto
+- **IT — Inventario materiali:** `schedatore`, `date_scheda`, `punto_rinv`, `negativo_photo`, `diapositiva` si salvavano solo alla creazione (mancavano da `TABLE_FIELDS` e da `set_LIST_REC_TEMP`): le modifiche andavano perse. Ora si salvano e si ricaricano (compilatore e data compresi). Una data vuota o scritta in un altro formato resta com'è finché non la si cambia; un record nuovo non eredita più questi campi dal record visto prima.
+- **IT — UT:** il thesaurus 12.x si cercava con lingua `it_IT`, gli updater lo scrivono `IT`: in italiano le tendine erano vuote. Ora valgono tutte le varianti della lingua (`IT`, `it`, `it_IT`…), con l'inglese come ripiego.
+- **IT — TMA:** `nsc` («Inventariati» nel PDF) veniva riscritto vuoto a ogni salvataggio; `created_at/by` e `updated_at/by` non si compilavano, quindi il controllo dei duplicati non scattava mai (su PostgreSQL dava anche errore, testo contro timestamp). `on_pushButton_auto_fill_materials_pressed` (senza pulsante) scriveva i valori spostati di una colonna.
+- **IT — Fauna:** `id_us` non si salvava mai. Ora «Seleziona US» salva `id_us` e la nuova colonna **`us_uuid`** (l'`entity_uuid` della US, stabile fra database e StratiGraph). Gli updater SQLite e PostgreSQL aggiungono la colonna e ricostruiscono i due valori dei record vecchi solo dove sito + area + US indicano una sola US (idempotente, solo valori vuoti). Se il database ha una chiave esterna `id_us … ON DELETE CASCADE` (creato da `sql/create_fauna_table.sql`, ora `SET NULL`) `id_us` non si scrive: cancellare la US cancellerebbe le schede fauna; vale `us_uuid`.
+- **IT — Età alla morte:** i pulsanti MASCHI di Kimmerle 2008 non facevano nulla; le citazioni delle suture ecto/endocraniche erano scambiate (Meindl & Lovejoy 1985 / Acsádi & Nemeskéri 1970).
+- **IT — Gestione cantiere:** la Dashboard non contava come presenti i giorni «Lavorativa» (valore predefinito di 14.3) né «Trasferta» nelle altre lingue; «Registra Oggi» (e Ferie/Malattia/Permesso) scriveva valori fuori dal thesaurus e il turno «Morning»; le attrezzature «Fuori servizio» davano avvisi di manutenzione.
+- **IT — Thesaurus Individui:** i codici 8.1–8.5 e 801.801 avevano i nomi copiati dalla Tomba; ora dicono cosa contengono (posizione del cranio, dello scheletro, orientamento dell'asse, arti superiori e inferiori, valori sì/no).
+- **IT — Scheda US:** le caselle dei campioni e dei numeri di catalogo stanno sotto etichette scambiate (dal 2018 e dal 2020). Decisione di Enzo: il dato vero è quello dell'etichetta, i dati non si toccano (nessuna migrazione, compatibile con le versioni vecchie sullo stesso PostgreSQL); il PDF ora stampa ogni colonna sotto il titolo che l'utente ha visto. Corretto il refuso «Nr. Cat. Genenerale» nell'interfaccia e in 18 file di traduzione (.qm ricompilati).
+- **EN** — Fixed nine form defects found while writing the field dictionary: finds fields lost on edit, empty UT thesaurus dropdowns in Italian, TMA `nsc` wiped and audit/duplicate check, Fauna `id_us` never saved (now saved with a new `us_uuid`, old records backfilled when unambiguous, never written under an ON DELETE CASCADE key), Kimmerle male buttons and swapped suture citations, site-management day/shift/equipment values, misnamed individual thesaurus codes, US samples printed under the wrong PDF heading and the «Genenerale» typo.
+
+#### Database vecchi / Old databases
+- Solo Fauna cambia lo schema: colonna `us_uuid` TEXT, aggiunta alla prima connessione (SQLite con il backup dell'updater, PostgreSQL in `run_essential_migrations`). Le altre correzioni sono solo codice. I valori già persi (modifiche dell'inventario, `nsc` della TMA) non si recuperano.
+
+#### Test
+- Nuovi: `test_schede_inv_tma_ut.py` (22), `test_fauna_us_link.py`, `test_fauna_cascade_fk.py` (9), `test_deteta_kimmerle_sutures.py`, `test_cantiere_default_terms.py`, `test_presenze_quick_register.py`, `test_us_labels_meaning.py` (4); PostgreSQL provato su `localhost:5433`. Suite: 3795 passati, nessun fallimento nuovo rispetto alla 5.27.5 (quelli rimasti sono d'ambiente).
+
 ## [refactor] - 2026-12-15 — s3dgraphy dev197: il timbro delle operazioni inviate lo mette la libreria — 5.27.5-alpha
 
 #### Changed / Modificato

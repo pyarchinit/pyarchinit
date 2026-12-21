@@ -46,6 +46,35 @@ from ..modules.utility.pyarchinit_exp_Faunasheet_pdf import generate_fauna_pdf
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
 
 
+def _norm_us(v):
+    """Valore di sito/area/us come testo senza spazi ai bordi (us può essere numero)."""
+    return '' if v is None else str(v).strip()
+
+
+def scegli_us_collegata(form, scelta=None, salvata=None, candidate=()):
+    """US a cui collegare la scheda fauna: ritorna (id_us, us_uuid) o (None, None).
+
+    ``form`` = (sito, area, us) scritti nella scheda; ``scelta`` = US presa con
+    «Seleziona US», ``salvata`` = collegamento già nel record (dict con id_us,
+    us_uuid, sito, area, us); ``candidate`` = righe di us_table del sito.
+    Vale solo una US con gli stessi sito/area/us della scheda: se l'utente li ha
+    cambiati a mano dopo la scelta, si cerca l'unica US che corrisponde.
+    """
+    chiave = tuple(_norm_us(v) for v in form)
+    for link in (scelta, salvata):
+        if link and link.get('id_us') not in (None, '') and \
+                tuple(_norm_us(link.get(k)) for k in ('sito', 'area', 'us')) == chiave:
+            return link.get('id_us'), (link.get('us_uuid') or None)
+    if not chiave[2]:
+        return None, None
+    uguali = [u for u in candidate
+              if (_norm_us(u.sito), _norm_us(u.area), _norm_us(u.us)) == chiave]
+    if len(uguali) == 1:
+        u = uguali[0]
+        return u.id_us, (getattr(u, 'entity_uuid', None) or None)
+    return None, None
+
+
 class pyarchinit_Fauna(QDialog):
     """
     Fauna form for SCHEDA FR (Fauna Record Sheet).
@@ -97,6 +126,8 @@ class pyarchinit_Fauna(QDialog):
         SORTED_ITEMS = {"n": "Not sorted", "o": "Sorted"}
 
     DATA_LIST = []
+    # US presa con «Seleziona US» (dict per scegli_us_collegata), finché non si cambia record
+    _us_scelta = None
     DATA_LIST_REC_CORR = []
     DATA_LIST_REC_TEMP = []
     REC_CORR = 0
@@ -172,7 +203,8 @@ class pyarchinit_Fauna(QDialog):
         "affidabilita_stratigrafica",
         "classi_reperti_associazione",
         "osservazioni",
-        "interpretazione"
+        "interpretazione",
+        "us_uuid"
     ]
 
     DB_SERVER = "not defined"
@@ -914,6 +946,10 @@ class pyarchinit_Fauna(QDialog):
 
                 if us_data and len(us_data) > 0:
                     us = us_data[0]
+                    # collegamento da salvare: id_us locale + UUID stabile della US
+                    self._us_scelta = {'id_us': us.id_us,
+                                       'us_uuid': getattr(us, 'entity_uuid', None),
+                                       'sito': us.sito, 'area': us.area, 'us': us.us}
                     # Block signals to avoid triggering cascading updates
                     self.comboBox_sito.blockSignals(True)
                     self.comboBox_area.blockSignals(True)
@@ -929,6 +965,7 @@ class pyarchinit_Fauna(QDialog):
             except Exception as e:
                 pass
         else:
+            self._us_scelta = None
             # Clear fields if no US selected
             self.lineEdit_saggio.clear()
             self.lineEdit_us.clear()
@@ -1126,6 +1163,7 @@ class pyarchinit_Fauna(QDialog):
 
         try:
             rec = self.DATA_LIST[n]
+            self._us_scelta = None
 
             self.lineEdit_id_fauna.setText(str(rec.id_fauna) if rec.id_fauna else "")
             self.comboBox_sito.setEditText(str(rec.sito) if rec.sito else "")
@@ -1382,6 +1420,7 @@ class pyarchinit_Fauna(QDialog):
     def empty_fields(self):
         """Clear all form fields."""
         self.lineEdit_id_fauna.clear()
+        self._us_scelta = None
         if hasattr(self, 'comboBox_us_select'):
             self.comboBox_us_select.setCurrentIndex(0)
         self.comboBox_sito.setEditText("")
@@ -3178,10 +3217,49 @@ class pyarchinit_Fauna(QDialog):
                 else:
                     QMessageBox.critical(self, "Error", f"Error during update: {str(e)}")
 
+    def us_collegata(self, id_fauna=None):
+        """(id_us, us_uuid) della US della scheda: scelta, già salvata o unica."""
+        form = (self.comboBox_sito.currentText(), self.comboBox_area.currentText(),
+                self.lineEdit_us.text())
+        salvata = None
+        if id_fauna not in (None, ''):
+            for rec in self.DATA_LIST or []:
+                if str(rec.id_fauna) == str(id_fauna):
+                    salvata = {'id_us': rec.id_us, 'us_uuid': getattr(rec, 'us_uuid', None),
+                               'sito': rec.sito, 'area': rec.area, 'us': rec.us}
+                    break
+        candidate = []
+        try:
+            if _norm_us(form[0]) and _norm_us(form[2]):
+                candidate = self.DB_MANAGER.query_bool(
+                    {'sito': "'" + str(form[0]) + "'"}, 'US') or []
+        except Exception:
+            candidate = []
+        id_us, us_uuid = scegli_us_collegata(form, self._us_scelta, salvata, candidate)
+        if id_us not in (None, '') and self._fauna_cascade_fk():
+            # vincolo ON DELETE CASCADE verso us_table: con id_us compilato
+            # cancellare la US cancellerebbe questa scheda; resta us_uuid
+            id_us = salvata.get('id_us') if salvata else None
+        return id_us, us_uuid
+
+    def _fauna_cascade_fk(self):
+        """Il controllo dello schema si fa una volta per finestra."""
+        if getattr(self, '_cascade_fk', None) is None:
+            try:
+                from ..modules.db.sqlite_db_updater import fauna_has_cascade_fk
+            except ImportError:
+                from modules.db.sqlite_db_updater import fauna_has_cascade_fk
+            try:
+                with self.DB_MANAGER.engine.connect() as conn:
+                    self._cascade_fk = fauna_has_cascade_fk(conn)
+            except Exception:
+                self._cascade_fk = True
+        return self._cascade_fk
+
     def update_record(self, id_fauna):
         """Update record in database."""
         try:
-            values = self.rec_toupdate()
+            values = self.rec_toupdate(id_fauna)
             print(f"[Fauna DEBUG] update_record: id_fauna={id_fauna}")
             print(f"[Fauna DEBUG] update_record: TABLE_FIELDS count={len(self.TABLE_FIELDS)}")
             print(f"[Fauna DEBUG] update_record: values count={len(values)}")
@@ -3199,9 +3277,11 @@ class pyarchinit_Fauna(QDialog):
             traceback.print_exc()
             raise Exception(f"Update failed: {str(e)}")
 
-    def rec_toupdate(self):
+    def rec_toupdate(self, id_fauna=None):
         """Return list of current field values for update."""
         import datetime
+
+        id_us, us_uuid = self.us_collegata(id_fauna)
 
         # Get date as Python date object for SQLite compatibility
         data_compilazione = None
@@ -3211,7 +3291,7 @@ class pyarchinit_Fauna(QDialog):
             data_compilazione = datetime.date(qdate.year(), qdate.month(), qdate.day())
 
         return [
-            None,  # id_us
+            id_us,  # id_us
             str(self.comboBox_sito.currentText()),  # sito
             str(self.comboBox_area.currentText()),  # area
             str(self.lineEdit_saggio.text()),  # saggio
@@ -3245,7 +3325,8 @@ class pyarchinit_Fauna(QDialog):
             str(self.comboBox_affidabilita.currentText()),  # affidabilita_stratigrafica
             str(self.lineEdit_classi_reperti.text()),  # classi_reperti_associazione
             str(self.textEdit_osservazioni.toPlainText()),  # osservazioni
-            str(self.textEdit_interpretazione.toPlainText())  # interpretazione
+            str(self.textEdit_interpretazione.toPlainText()),  # interpretazione
+            us_uuid  # us_uuid
         ]
 
     def insert_new_rec(self):
@@ -3265,10 +3346,13 @@ class pyarchinit_Fauna(QDialog):
                 qdate = self.dateEdit_compilazione.date()
                 data_compilazione = datetime.date(qdate.year(), qdate.month(), qdate.day())
 
+            # US collegata (prima id_us restava sempre vuoto)
+            id_us, us_uuid = self.us_collegata()
+
             # Create fauna record
             data = self.DB_MANAGER.insert_values_fauna(
                 id_fauna,  # id_fauna
-                None,  # id_us
+                id_us,  # id_us
                 str(self.comboBox_sito.currentText()),  # sito
                 str(self.comboBox_area.currentText()),  # area
                 str(self.lineEdit_saggio.text()),  # saggio
@@ -3304,6 +3388,7 @@ class pyarchinit_Fauna(QDialog):
                 str(self.textEdit_osservazioni.toPlainText()),  # osservazioni
                 str(self.textEdit_interpretazione.toPlainText())  # interpretazione
             )
+            data.us_uuid = us_uuid
 
             self.DB_MANAGER.insert_data_session(data)
             return 1

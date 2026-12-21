@@ -7894,7 +7894,7 @@ msgstr "No. Cat. International"
 #: ../gui/ui/US_USM.ui:1904
 #, fuzzy
 msgctxt "DialogUS|"
-msgid "Nr. Cat. Genenerale"
+msgid "Nr. Cat. Generale"
 msgstr "No. Cat. Général"
 
 #: ../gui/ui/US_USM.ui:2362

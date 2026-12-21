@@ -1111,13 +1111,18 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                 '702.702': {'it': 'Presenza Corredo', 'en': 'Grave goods presence', 'de': 'Grabbeigaben vorhanden', 'es': 'Presencia de ajuar', 'fr': 'Présence de mobilier', 'ar': 'وجود المرفقات'}
             },
             'individui_table': {
-                '8.1': {'it': 'Tipo rituale', 'en': 'Ritual type', 'de': 'Ritualtyp', 'es': 'Tipo de ritual', 'fr': 'Type de rituel', 'ar': 'نوع الطقس'},
-                '8.2': {'it': 'Stato di conservazione', 'en': 'Conservation state', 'de': 'Erhaltungszustand', 'es': 'Estado de conservación', 'fr': 'État de conservation', 'ar': 'حالة الحفظ'},
-                '8.3': {'it': 'Tipo copertura', 'en': 'Cover type', 'de': 'Abdeckungstyp', 'es': 'Tipo de cubierta', 'fr': 'Type de couverture', 'ar': 'نوع الغطاء'},
-                '8.4': {'it': 'Tipo tomba', 'en': 'Tomb type', 'de': 'Grabtyp', 'es': 'Tipo de tumba', 'fr': 'Type de tombe', 'ar': 'نوع القبر'},
-                '8.5': {'it': 'Corredo', 'en': 'Grave goods', 'de': 'Grabbeigaben', 'es': 'Ajuar funerario', 'fr': 'Mobilier funéraire', 'ar': 'المرفقات الجنائزية'},
+                # 8.1–8.5 portavano i nomi copiati dalla tomba (Tipo rituale,
+                # Corredo…), ma la scheda Individui ci tiene le posizioni del
+                # corpo: i nomi seguono quello che le liste contengono
+                # (dizionario dei campi, 2026-12-21).
+                '8.1': {'it': 'Posizione del cranio', 'en': 'Skull position', 'de': 'Schädellage', 'es': 'Posición del cráneo', 'fr': 'Position du crâne', 'ar': 'وضعية الجمجمة'},
+                '8.2': {'it': 'Posizione dello scheletro', 'en': 'Skeleton position', 'de': 'Skelettlage', 'es': 'Posición del esqueleto', 'fr': 'Position du squelette', 'ar': 'وضعية الهيكل العظمي'},
+                '8.3': {'it': "Orientamento dell'asse", 'en': 'Body axis orientation', 'de': 'Ausrichtung der Körperachse', 'es': 'Orientación del eje', 'fr': "Orientation de l'axe", 'ar': 'اتجاه المحور'},
+                '8.4': {'it': 'Posizione degli arti superiori', 'en': 'Upper limbs position', 'de': 'Lage der oberen Gliedmaßen', 'es': 'Posición de los miembros superiores', 'fr': 'Position des membres supérieurs', 'ar': 'وضعية الأطراف العلوية'},
+                '8.5': {'it': 'Posizione degli arti inferiori', 'en': 'Lower limbs position', 'de': 'Lage der unteren Gliedmaßen', 'es': 'Posición de los miembros inferiores', 'fr': 'Position des membres inférieurs', 'ar': 'وضعية الأطراف السفلية'},
                 '8.6': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة'},
-                '801.801': {'it': 'Segnacoli / Canale libatorio', 'en': 'Markers / Libation channel', 'de': 'Markierungen / Libationskanal', 'es': 'Señalizadores / Canal de libación', 'fr': 'Marqueurs / Canal de libation', 'ar': 'العلامات / قناة السكب'}
+                # 801.801: completo / disturbato / in connessione, valori Sì/No
+                '801.801': {'it': 'Valori sì/no', 'en': 'Yes/no values', 'de': 'Ja/Nein-Werte', 'es': 'Valores sí/no', 'fr': 'Valeurs oui/non', 'ar': 'قيم نعم/لا'}
             },
             'documentazione_table': {
                 '9.1': {'it': 'Tipo Documentazione', 'en': 'Documentation type', 'de': 'Dokumentationstyp', 'es': 'Tipo de documentación', 'fr': 'Type de documentation', 'ar': 'نوع التوثيق'},

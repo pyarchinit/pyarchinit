@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS "fauna_table" (
     classi_reperti_associazione TEXT DEFAULT '',
     osservazioni TEXT DEFAULT '',
     interpretazione TEXT DEFAULT '',
+    us_uuid TEXT,
     CONSTRAINT ID_fauna_unico UNIQUE (sito, area, us, id_fauna)
 );
 

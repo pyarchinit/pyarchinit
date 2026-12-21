@@ -1344,8 +1344,11 @@ class PostgresDbUpdater:
             return False
 
     def update_fauna_table(self):
-        """Crea fauna_table se non esiste (v4.9.21+)"""
+        """Crea fauna_table se non esiste (v4.9.21+); collega le schede alla US."""
         if self.table_exists('fauna_table'):
+            # UUID della US (5.27.6): id_us vale solo in questo database
+            self.add_column_if_missing('fauna_table', 'us_uuid', 'TEXT')
+            self.backfill_fauna_us_link()
             return
 
         self.log_message("Creazione tabella fauna_table...")
@@ -1390,6 +1393,7 @@ class PostgresDbUpdater:
                     classi_reperti_associazione TEXT,
                     osservazioni TEXT,
                     interpretazione TEXT,
+                    us_uuid TEXT,
                     UNIQUE (sito, area, us, id_fauna)
                 )
             """)
@@ -1403,6 +1407,32 @@ class PostgresDbUpdater:
 
         except Exception as e:
             self.log_message(f"Errore creando fauna_table: {e}")
+
+    def backfill_fauna_us_link(self):
+        """Collega le schede fauna vecchie alla loro US (id_us e us_uuid).
+
+        Stesso SQL di SQLite (``fauna_us_link_statements``): solo valori vuoti
+        e solo dove sito + area + us indicano una sola US, quindi ripetibile.
+        """
+        try:
+            if not self.table_exists('us_table'):
+                return
+            from sqlalchemy import text
+            from .sqlite_db_updater import fauna_has_cascade_fk, fauna_us_link_statements
+            with_uuid = (self.column_exists('us_table', 'entity_uuid')
+                         and self.column_exists('fauna_table', 'us_uuid'))
+            changed = 0
+            with self.db_manager.engine.begin() as conn:
+                cascade = fauna_has_cascade_fk(conn)
+                if cascade:
+                    self.log_message("fauna_table ha una chiave esterna id_us ON DELETE CASCADE: "
+                                     "id_us non si compila, solo us_uuid")
+                for sql in fauna_us_link_statements(with_uuid, with_id_us=not cascade):
+                    changed += max(conn.execute(text(sql)).rowcount or 0, 0)
+            if changed:
+                self.log_message(f"fauna_table collegata alla US: {changed} valori")
+        except Exception as e:
+            self.log_message(f"Errore collegando fauna_table alla US: {e}")
 
     def update_fauna_thesaurus(self):
         """Installa/aggiorna le voci thesaurus per la tabella fauna_table (v4.9.21+)"""

@@ -51,6 +51,7 @@ class Fauna_table:
                         Column('osservazioni', Text),  # 34
                         Column('interpretazione', Text),  # 35
                         Column('entity_uuid', Text),
+                        Column('us_uuid', Text),  # entity_uuid della US collegata
 
                         # explicit/composite unique constraint
                         UniqueConstraint('sito', 'area', 'us', 'id_fauna', name='ID_fauna_unico')

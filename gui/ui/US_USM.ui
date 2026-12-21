@@ -11509,7 +11509,7 @@ background-color: rgb(180, 180, 180);QgsCollapsibleGroupBoxBasic::title, QgsColl
          <bool>false</bool>
         </property>
         <property name="text">
-         <string>Nr. Cat. Genenerale</string>
+         <string>Nr. Cat. Generale</string>
         </property>
         <property name="wordWrap">
          <bool>true</bool>

@@ -1114,6 +1114,7 @@ ALTER TABLE public.media_table ADD COLUMN IF NOT EXISTS entity_uuid text;
 ALTER TABLE public.media_thumb_table ADD COLUMN IF NOT EXISTS entity_uuid text;
 ALTER TABLE public.media_to_entity_table ADD COLUMN IF NOT EXISTS entity_uuid text;
 ALTER TABLE public.fauna_table ADD COLUMN IF NOT EXISTS entity_uuid text;
+ALTER TABLE public.fauna_table ADD COLUMN IF NOT EXISTS us_uuid text;
 ALTER TABLE public.ut_table ADD COLUMN IF NOT EXISTS entity_uuid text;
 ALTER TABLE public.tma_materiali_archeologici ADD COLUMN IF NOT EXISTS entity_uuid text;
 ALTER TABLE public.tma_materiali_ripetibili ADD COLUMN IF NOT EXISTS entity_uuid text;

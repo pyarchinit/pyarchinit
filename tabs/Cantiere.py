@@ -1212,14 +1212,24 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         'jornada de formació', 'zi de formare', 'dia de formação', 'ημέρα εκπαίδευσης',
         'trasferta', 'travel day', 'reisetag', 'día de viaje', 'journée de déplacement',
         'يوم سفر', 'jornada de viatge', 'zi de deplasare', 'dia de viagem', 'ημέρα μετακίνησης',
+        # Valori predefiniti 14.3 scritti dagli updater (giornata lavorativa e
+        # trasferta, 11 lingue): senza di loro «Presenti» restava a zero.
+        'lavorativa', 'working', 'arbeitstag', 'laborable', 'travail', 'عمل',
+        'lucrătoare', 'trabalho', 'εργάσιμη', 'dzień roboczy',
+        'travel', 'dienstreise', 'desplazamiento', 'déplacement', 'سفر',
+        'desplaçament', 'deplasare', 'deslocação', 'μετακίνηση', 'delegacja',
     }
     HOLIDAY_TERMS = {
         'ferie', 'holiday', 'holiday/leave', 'urlaub', 'vacaciones', 'congé', 'إجازة',
         'vacances', 'concediu', 'férias', 'άδεια',
+        # Valori predefiniti 14.3
+        'urlop',
     }
     SICK_TERMS = {
         'malattia', 'sick leave', 'krankheit', 'baja médica', 'maladie', 'إجازة مرضية',
         'malaltia', 'concediu medical', 'baixa médica', 'αναρρωτική',
+        # Valori predefiniti 14.3
+        'enfermedad', 'مرض', 'boală', 'doença', 'ασθένεια', 'zwolnienie lekarskie',
     }
     DAYOFF_TERMS = {
         'permesso', 'day off', 'freistellung', 'permiso', 'permission', 'إذن',
@@ -1228,20 +1238,31 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         'festiu', 'zi liberă', 'feriado', 'αργία',
         'assente', 'absent', 'abwesend', 'ausente', 'absent', 'غائب',
         'absent', 'absent', 'ausente', 'απών',
+        # Valori predefiniti 14.3 (permesso e riposo)
+        'leave', 'genehmigung', 'autorisation', 'permisiune', 'αδειοδότηση',
+        'zwolnienie od pracy', 'riposo', 'rest', 'ruhetag', 'descanso', 'repos',
+        'راحة', 'descans', 'odihnă', 'ανάπαυση', 'odpoczynek',
     }
     IN_USE_TERMS = {
         'in uso', 'in use', 'in gebrauch', 'en uso', 'en utilisation', 'قيد الاستخدام',
         'en ús', 'în uz', 'em uso', 'σε χρήση',
+        # Valori predefiniti 14.5
+        'in benutzung', 'în utilizare', 'w użyciu',
     }
     MAINTENANCE_TERMS = {
         'in manutenzione', 'under maintenance', 'in wartung', 'en mantenimiento',
         'en maintenance', 'قيد الصيانة', 'en manteniment', 'în întreținere',
         'em manutenção', 'σε συντήρηση',
+        # Valori predefiniti 14.5
+        'în mentenanță', 'w serwisie',
     }
     DECOMMISSIONED_TERMS = {
         'dismessa', 'decommissioned', 'fuori_uso', 'fuori uso', 'außer betrieb',
         'fuera de servicio', 'hors service', 'خارج الخدمة', 'fora de servei',
         'scos din uz', 'fora de serviço', 'εκτός λειτουργίας',
+        # Valori predefiniti 14.5 «Fuori servizio»: senza di loro l'attrezzatura
+        # fuori servizio dava l'avviso di manutenzione scaduta.
+        'fuori servizio', 'out of service', 'niesprawny',
     }
 
     def refresh_personnel_summary(self, sito):

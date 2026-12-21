@@ -935,8 +935,14 @@ class single_US_pdf_sheet(object):
         self.tecnica_muraria_usm = data[88]
         self.modulo_usm = data[89]
         self.campioni_malta_usm = data[90]
-        self.campioni_mattone_usm = data[91]
-        self.campioni_pietra_usm = data[92]
+        # Nella scheda US le due caselle stanno sotto le etichette scambiate
+        # (dal 2018): sotto «Campioni pietra» c'è la colonna
+        # campioni_mattone_usm, sotto «Campioni mattone» campioni_pietra_usm.
+        # Chi compila scrive quello che dice l'etichetta, quindi il dato vero
+        # è quello dell'etichetta: il PDF stampa così, i dati non si toccano
+        # (decisione del 2026-12-21, compatibile con le versioni vecchie).
+        self.campioni_mattone_usm = data[92]   # colonna campioni_pietra_usm
+        self.campioni_pietra_usm = data[91]    # colonna campioni_mattone_usm
         self.provenienza_materiali_usm = data[93]
         self.criteri_distinzione_usm = data[94]
         self.uso_primario_usm = data[95]

@@ -82,6 +82,7 @@ class DatabaseMigrations:
                 classi_reperti_associazione TEXT,
                 osservazioni TEXT,
                 interpretazione TEXT,
+                us_uuid TEXT,
                 UNIQUE (sito, area, us, id_fauna)
             );
             """
@@ -124,6 +125,7 @@ class DatabaseMigrations:
                 classi_reperti_associazione TEXT,
                 osservazioni TEXT,
                 interpretazione TEXT,
+                us_uuid TEXT,
                 UNIQUE (sito, area, us, id_fauna)
             );
             """

@@ -5682,6 +5682,56 @@ class pyarchinit_Deteta(QDialog, MAIN_DIALOG_CLASS):
         self.lineEdit_sinf_max_2.setText(str(val_max))
         self.on_pushButton_save_pressed()
 
+    # Kimmerle 2008, maschi: i pulsanti erano attivi ma senza gestore.
+    def on_pushButton_m_1_pressed(self):
+        range_sex = self.DIZ_VALORI_SINFISI_2_MASCHIO_Kimmerle[1]
+        val_min, val_max = range_sex[0], range_sex[1]
+        self.lineEdit_sinf_min_2.setText(str(val_min))
+        self.lineEdit_sinf_max_2.setText(str(val_max))
+        self.on_pushButton_save_pressed()
+
+    def on_pushButton_m_2_pressed(self):
+        range_sex = self.DIZ_VALORI_SINFISI_2_MASCHIO_Kimmerle[2]
+        val_min, val_max = range_sex[0], range_sex[1]
+        self.lineEdit_sinf_min_2.setText(str(val_min))
+        self.lineEdit_sinf_max_2.setText(str(val_max))
+        self.on_pushButton_save_pressed()
+
+    def on_pushButton_m_3_pressed(self):
+        range_sex = self.DIZ_VALORI_SINFISI_2_MASCHIO_Kimmerle[3]
+        val_min, val_max = range_sex[0], range_sex[1]
+        self.lineEdit_sinf_min_2.setText(str(val_min))
+        self.lineEdit_sinf_max_2.setText(str(val_max))
+        self.on_pushButton_save_pressed()
+
+    def on_pushButton_m_4_pressed(self):
+        range_sex = self.DIZ_VALORI_SINFISI_2_MASCHIO_Kimmerle[4]
+        val_min, val_max = range_sex[0], range_sex[1]
+        self.lineEdit_sinf_min_2.setText(str(val_min))
+        self.lineEdit_sinf_max_2.setText(str(val_max))
+        self.on_pushButton_save_pressed()
+
+    def on_pushButton_m_5_pressed(self):
+        range_sex = self.DIZ_VALORI_SINFISI_2_MASCHIO_Kimmerle[5]
+        val_min, val_max = range_sex[0], range_sex[1]
+        self.lineEdit_sinf_min_2.setText(str(val_min))
+        self.lineEdit_sinf_max_2.setText(str(val_max))
+        self.on_pushButton_save_pressed()
+
+    def on_pushButton_m_6_pressed(self):
+        range_sex = self.DIZ_VALORI_SINFISI_2_MASCHIO_Kimmerle[6]
+        val_min, val_max = range_sex[0], range_sex[1]
+        self.lineEdit_sinf_min_2.setText(str(val_min))
+        self.lineEdit_sinf_max_2.setText(str(val_max))
+        self.on_pushButton_save_pressed()
+
+    def on_pushButton_m_7_pressed(self):
+        range_sex = self.DIZ_VALORI_SINFISI_2_MASCHIO_Kimmerle[7]
+        val_min, val_max = range_sex[0], range_sex[1]
+        self.lineEdit_sinf_min_2.setText(str(val_min))
+        self.lineEdit_sinf_max_2.setText(str(val_max))
+        self.on_pushButton_save_pressed()
+
     def on_pushButton_sup_aur_pressed(self):
         lista_sup_aur = [int(self.comboBox_SSPIA.currentText()), int(self.comboBox_SSPIB.currentText()),
                          int(self.comboBox_SSPIC.currentText()), int(self.comboBox_SSPID.currentText())]

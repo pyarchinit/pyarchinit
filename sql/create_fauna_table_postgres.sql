@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS "fauna_table" (
     classi_reperti_associazione TEXT DEFAULT '',            -- ID 32: CLASSI DI REPERTI IN ASSOCIAZIONE
     osservazioni TEXT DEFAULT '',                           -- ID 33: OSSERVAZIONI
     interpretazione TEXT DEFAULT '',                        -- ID 34: INTERPRETAZIONE,
+    us_uuid TEXT,                                           -- entity_uuid della US collegata
 
     -- Unique constraint
     CONSTRAINT ID_fauna_unico UNIQUE (sito, area, us, id_fauna)

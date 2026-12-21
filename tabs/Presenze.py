@@ -455,6 +455,49 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         'pt': 'pt_PT', 'el': 'el_GR', 'pl': 'pl_PL'
     }
 
+    # «Registra Oggi/Ferie/Malattia/Permesso»: sigle 14.3 del thesaurus per tipo,
+    # in ordine di preferenza (una per lingua, come le scrivono gli updater).
+    QUICK_DAY_SIGLE = {
+        'regular': ('lavorativa', 'working', 'arbeitstag', 'laborable', 'travail', 'amal',
+                    'laborable_ca', 'lucratoare', 'trabalho', 'ergasimi', 'dzien_roboczy'),
+        'holiday': ('ferie', 'holiday', 'urlaub', 'vacaciones', 'conge', 'ijaza',
+                    'vacances', 'concediu', 'ferias', 'adeia', 'urlop'),
+        'sick': ('malattia', 'sick_leave', 'krankheit', 'enfermedad', 'maladie', 'marad',
+                 'malaltia', 'boala', 'doenca', 'astheneia', 'zwolnienie_lekarskie'),
+        'dayoff': ('permesso', 'leave', 'genehmigung', 'permiso', 'autorisation', 'idhn',
+                   'permis', 'permisiune', 'licenca', 'adeiopoiisi', 'zwolnienie_od_pracy'),
+    }
+    # Se il thesaurus è vuoto: gli stessi valori predefiniti, per lingua.
+    QUICK_DAY_DEFAULTS = {
+        'regular': {'it': 'Lavorativa', 'en': 'Working', 'de': 'Arbeitstag', 'es': 'Laborable',
+                    'fr': 'Travail', 'ar': 'عمل', 'ca': 'Laborable', 'ro': 'Lucrătoare',
+                    'pt': 'Trabalho', 'el': 'Εργάσιμη', 'pl': 'Dzień roboczy'},
+        'holiday': {'it': 'Ferie', 'en': 'Holiday', 'de': 'Urlaub', 'es': 'Vacaciones',
+                    'fr': 'Congé', 'ar': 'إجازة', 'ca': 'Vacances', 'ro': 'Concediu',
+                    'pt': 'Férias', 'el': 'Άδεια', 'pl': 'Urlop'},
+        'sick': {'it': 'Malattia', 'en': 'Sick leave', 'de': 'Krankheit', 'es': 'Enfermedad',
+                 'fr': 'Maladie', 'ar': 'مرض', 'ca': 'Malaltia', 'ro': 'Boală',
+                 'pt': 'Doença', 'el': 'Ασθένεια', 'pl': 'Zwolnienie lekarskie'},
+        'dayoff': {'it': 'Permesso', 'en': 'Leave', 'de': 'Genehmigung', 'es': 'Permiso',
+                   'fr': 'Autorisation', 'ar': 'إذن', 'ca': 'Permís', 'ro': 'Permisiune',
+                   'pt': 'Licença', 'el': 'Αδειοδότηση', 'pl': 'Zwolnienie od pracy'},
+    }
+    # Il turno non ha un vocabolario: si scrive «mattina» nella lingua dell'utente.
+    TURNO_MATTINA = {'it': 'Mattina', 'en': 'Morning', 'de': 'Morgen', 'es': 'Mañana',
+                     'fr': 'Matin', 'ar': 'صباح', 'ca': 'Matí', 'ro': 'Dimineață',
+                     'pt': 'Manhã', 'el': 'Πρωί', 'pl': 'Rano'}
+
+    @classmethod
+    def quick_day_value(cls, reg_type, lang, thesaurus_by_sigla=None):
+        """Tipo giornata per i pulsanti rapidi: dal thesaurus caricato
+        (sigla → sigla_estesa), altrimenti il valore predefinito della lingua."""
+        sigle = cls.QUICK_DAY_SIGLE.get(reg_type, cls.QUICK_DAY_SIGLE['regular'])
+        for sigla in sigle:
+            if thesaurus_by_sigla and thesaurus_by_sigla.get(sigla):
+                return thesaurus_by_sigla[sigla]
+        defaults = cls.QUICK_DAY_DEFAULTS.get(reg_type, cls.QUICK_DAY_DEFAULTS['regular'])
+        return defaults.get(lang, defaults['en'])
+
     DB_SERVER = "not defined"
     HOME = os.environ['PYARCHINIT_HOME']
 
@@ -503,24 +546,10 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
         # Set today's date
         self.lineEdit_data.setDate(QDate.currentDate())
 
-        # Map type to thesaurus values based on language
-        type_map = {
-            'regular': {'it': 'Ordinaria', 'en': 'Regular Day', 'de': 'Regulärer Tag',
-                        'es': 'Jornada Ordinaria', 'fr': 'Journée Ordinaire', 'ar': 'يوم عادي',
-                        'ca': 'Jornada Ordinària', 'ro': 'Zi Normală', 'pt': 'Dia Regular', 'el': 'Κανονική Ημέρα', 'pl': 'Dzień zwykły'},
-            'holiday': {'it': 'Ferie', 'en': 'Holiday/Leave', 'de': 'Urlaub',
-                        'es': 'Vacaciones', 'fr': 'Congé', 'ar': 'إجازة',
-                        'ca': 'Vacances', 'ro': 'Concediu', 'pt': 'Férias', 'el': 'Άδεια', 'pl': 'Urlop'},
-            'sick': {'it': 'Malattia', 'en': 'Sick Leave', 'de': 'Krankheit',
-                     'es': 'Baja Médica', 'fr': 'Maladie', 'ar': 'إجازة مرضية',
-                     'ca': 'Malaltia', 'ro': 'Concediu Medical', 'pt': 'Baixa Médica', 'el': 'Αναρρωτική', 'pl': 'Zwolnienie lekarskie'},
-            'dayoff': {'it': 'Permesso', 'en': 'Day Off', 'de': 'Freistellung',
-                       'es': 'Permiso', 'fr': 'Permission', 'ar': 'إذن',
-                       'ca': 'Permís', 'ro': 'Permisie', 'pt': 'Licença', 'el': 'Ρεπό', 'pl': 'Dzień wolny'},
-        }
-
-        tipo_vals = type_map.get(reg_type, type_map['regular'])
-        tipo = tipo_vals.get(self.L, tipo_vals['en'])
+        # Valore del thesaurus 14.3 nella lingua dell'utente (prima «Ordinaria»,
+        # che non è nel thesaurus e non veniva contata come giornata lavorata)
+        tipo = self.quick_day_value(reg_type, self.L,
+                                    getattr(self, '_giornata_thesaurus', None))
 
         # Set tipo_giornata
         idx = self.comboBox_tipo_giornata.findText(tipo)
@@ -535,7 +564,8 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
             self.lineEdit_ora_ingresso.setText(now.strftime("%H:%M"))
             self.lineEdit_ore_ordinarie.setText("8")
             self.lineEdit_ore_straordinario.setText("0")
-            self.comboBox_turno.setEditText("Morning")
+            self.comboBox_turno.setEditText(
+                self.TURNO_MATTINA.get(self.L, self.TURNO_MATTINA['en']))
         elif reg_type in ('holiday', 'sick', 'dayoff'):
             self.lineEdit_ora_ingresso.setText("")
             self.lineEdit_ora_uscita.setText("")
@@ -557,6 +587,8 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                 self.lineEdit_ora_ingresso.setText(dt.now().strftime("%H:%M"))
                 self.lineEdit_ore_ordinarie.setText("8")
                 self.lineEdit_ore_straordinario.setText("0")
+                self.comboBox_turno.setEditText(
+                    self.TURNO_MATTINA.get(self.L, self.TURNO_MATTINA['en']))
 
     def retranslate_ui(self):
         """Translate UI labels based on current locale."""
@@ -815,6 +847,9 @@ class pyarchinit_Presenze(QDialog, MAIN_DIALOG_CLASS):
                 'cantiere_presenze_table', th_lang)
 
             giornata_values = [v.sigla_estesa for v in thesaurus.get('14.3', [])]
+            # per i pulsanti rapidi: sigla → valore visualizzato
+            self._giornata_thesaurus = {v.sigla: v.sigla_estesa
+                                        for v in thesaurus.get('14.3', [])}
             self.comboBox_tipo_giornata.clear()
             self.comboBox_tipo_giornata.addItems(giornata_values)
         except Exception as e:

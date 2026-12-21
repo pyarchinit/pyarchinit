@@ -893,6 +893,15 @@ class pyarchinit_Attrezzature(QDialog, MAIN_DIALOG_CLASS):
     def check_maintenance_alert(self):
         """Check if next maintenance date is past due and show alert."""
         try:
+            # Attrezzatura fuori servizio: nessun avviso (stesse parole del riepilogo cantiere)
+            try:
+                from .Cantiere import pyarchinit_Cantiere
+                dismessi = pyarchinit_Cantiere.DECOMMISSIONED_TERMS
+            except Exception:
+                dismessi = set()
+            stato = str(self.comboBox_stato.currentText() or '').strip().lower()
+            if stato and stato in dismessi:
+                return
             next_maint = self.lineEdit_data_prossima_manutenzione.date().toString("yyyy-MM-dd")
             if next_maint:
                 maint_date = datetime.strptime(next_maint, "%Y-%m-%d").date()

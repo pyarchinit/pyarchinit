@@ -7089,7 +7089,7 @@ msgstr "Lokalisierung"
 
 #: ../gui/ui/US_USM.ui:1904
 msgctxt "DialogUS|"
-msgid "Nr. Cat. Genenerale"
+msgid "Nr. Cat. Generale"
 msgstr "Nein. General Kat"
 
 #: ../gui/ui/US_USM.ui:2362

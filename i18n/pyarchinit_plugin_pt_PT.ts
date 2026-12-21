@@ -8827,7 +8827,7 @@ p, li {espaço em branco: pré-envoltório; }
     </message>
     <message>
         <location filename="../gui/ui/US_USM.ui" line="11512" />
-        <source>Nr. Cat. Genenerale</source>
+        <source>Nr. Cat. Generale</source>
         <translation>No. Geral Cat</translation>
     </message>
     <message>

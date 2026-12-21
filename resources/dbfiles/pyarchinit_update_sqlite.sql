@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS fauna_table (
     classi_reperti_associazione TEXT DEFAULT '',
     osservazioni TEXT DEFAULT '',
     interpretazione TEXT DEFAULT '',
+    us_uuid TEXT,
     UNIQUE (sito, area, us, id_fauna)
 );
 
@@ -94,6 +95,7 @@ ALTER TABLE media_table ADD COLUMN entity_uuid TEXT;
 ALTER TABLE media_thumb_table ADD COLUMN entity_uuid TEXT;
 ALTER TABLE media_to_entity_table ADD COLUMN entity_uuid TEXT;
 ALTER TABLE fauna_table ADD COLUMN entity_uuid TEXT;
+ALTER TABLE fauna_table ADD COLUMN us_uuid TEXT;
 ALTER TABLE ut_table ADD COLUMN entity_uuid TEXT;
 ALTER TABLE tma_materiali_archeologici ADD COLUMN entity_uuid TEXT;
 ALTER TABLE tma_materiali_ripetibili ADD COLUMN entity_uuid TEXT;

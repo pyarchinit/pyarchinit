@@ -58,6 +58,22 @@ except ImportError:
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
 from ..modules.utility.record_compare import records_equal
+def _lingua_prefix(lingua):
+    """'it_IT', 'IT', 'it', 'IT_IT' -> 'it'; 'en_US', 'EN_US' -> 'en'."""
+    return str(lingua or '').strip().strip("'").replace('-', '_').split('_')[0].lower()
+
+
+def thesaurus_rows_for_language(rows, lang, fallback='en'):
+    """Righe del thesaurus nella lingua `lang` (codice a due lettere),
+    qualunque variante abbia scritto la colonna lingua. Se nella lingua
+    corrente non c'è niente si usa `fallback`, come prima en_US."""
+    lang = _lingua_prefix(lang)
+    found = [r for r in rows if _lingua_prefix(getattr(r, 'lingua', '')) == lang]
+    if not found and fallback and lang != fallback:
+        found = [r for r in rows if _lingua_prefix(getattr(r, 'lingua', '')) == fallback]
+    return found
+
+
 MAIN_DIALOG_CLASS, _ = loadUiType(os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'UT_ui.ui'))
 
 
@@ -1709,40 +1725,33 @@ class pyarchinit_UT(QDialog, MAIN_DIALOG_CLASS):
 
     def charge_thesaurus_combos(self):
         """Load thesaurus values for UT survey comboboxes"""
-        # Determine language code for thesaurus queries
-        lang_mapping = {
-            'it': "'it_IT'",
-            'de': "'de_DE'",
-            'en': "'en_US'",
-            'es': "'es_ES'",
-            'fr': "'fr_FR'",
-            'ar': "'ar_LB'",
-            'ca': "'ca_ES'"
-        }
-        lang = lang_mapping.get(self.L, "'en_US'")
+        # Le righe 12.x le scrive l'updater con lingua 'IT' / 'en_US', i
+        # database vecchi hanno anche 'it', 'it_IT', 'IT_IT'…: cercare solo
+        # 'it_IT' lasciava vuote le tendine italiane. Si legge il thesaurus
+        # della tabella una volta sola e si tengono le righe la cui lingua
+        # ha lo stesso prefisso della lingua corrente (it, en, de…).
+        try:
+            rows = list(self.DB_MANAGER.query_bool(
+                {'nome_tabella': "'ut_table'"}, 'PYARCHINIT_THESAURUS_SIGLE'))
+        except Exception:
+            # If thesaurus table doesn't exist or other error, no values
+            rows = []
+        by_lang = thesaurus_rows_for_language(rows, self.L)
 
         # Helper function to load thesaurus values
         def load_thesaurus(tipologia_sigla, use_sigla=False):
-            search_dict = {
-                'lingua': lang,
-                'nome_tabella': "'ut_table'",
-                'tipologia_sigla': "'" + tipologia_sigla + "'"
-            }
-            try:
-                thesaurus_data = self.DB_MANAGER.query_bool(search_dict, 'PYARCHINIT_THESAURUS_SIGLE')
-                values = []
-                for item in thesaurus_data:
-                    if use_sigla:
-                        val = item.sigla.strip() if item.sigla else ''
-                    else:
-                        val = item.sigla_estesa.strip() if item.sigla_estesa else ''
-                    if val and val not in values:
-                        values.append(val)
-                values.sort()
-                return values
-            except Exception as e:
-                # If thesaurus table doesn't exist or other error, return empty list
-                return []
+            values = []
+            for item in by_lang:
+                if str(item.tipologia_sigla).strip() != tipologia_sigla:
+                    continue
+                if use_sigla:
+                    val = item.sigla.strip() if item.sigla else ''
+                else:
+                    val = item.sigla_estesa.strip() if item.sigla_estesa else ''
+                if val and val not in values:
+                    values.append(val)
+            values.sort()
+            return values
 
         # 12.1 - Survey Type
         if hasattr(self, 'comboBox_survey_type'):

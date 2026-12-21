@@ -28,6 +28,94 @@ MEDIA_PROVENANCE_COLUMNS = {
     'site_table': ('fotografo', 'fotografo_orcid', 'licenza'),
 }
 
+
+def _fauna_us_match(alias='u'):
+    """Stessa US: sito + area + us confrontati come testo, senza spazi ai bordi
+    (in PostgreSQL ``us`` è TEXT, nei database vecchi può essere numero)."""
+    return ' AND '.join(
+        f"TRIM(COALESCE(CAST({alias}.{c} AS TEXT), '')) = "
+        f"TRIM(COALESCE(CAST(fauna_table.{c} AS TEXT), ''))"
+        for c in ('sito', 'area', 'us'))
+
+
+#: vincolo fauna_table.id_us → us_table con ON DELETE CASCADE (PostgreSQL)
+_FAUNA_CASCADE_PG = (
+    "SELECT COUNT(*) FROM information_schema.referential_constraints rc "
+    "JOIN information_schema.key_column_usage k "
+    "ON k.constraint_name = rc.constraint_name AND k.constraint_schema = rc.constraint_schema "
+    "JOIN information_schema.constraint_column_usage c "
+    "ON c.constraint_name = rc.constraint_name AND c.constraint_schema = rc.constraint_schema "
+    "WHERE k.table_schema = current_schema() "
+    "AND k.table_name = 'fauna_table' AND k.column_name = 'id_us' "
+    "AND c.table_name = 'us_table' AND rc.delete_rule = 'CASCADE'")
+
+
+def fauna_has_cascade_fk(conn):
+    """True se fauna_table.id_us ha una chiave esterna verso us_table con
+    ON DELETE CASCADE (database creati a mano da sql/create_fauna_table.sql
+    prima della 5.28.0). In quel caso id_us NON si scrive: cancellare una US
+    cancellerebbe le sue schede fauna. Il collegamento passa da us_uuid.
+
+    ``conn`` è un cursore sqlite3 o una connessione SQLAlchemy. In caso di
+    dubbio (errore nel leggere lo schema) risponde True: meglio non scrivere.
+    """
+    try:
+        if hasattr(conn, "execute") and conn.__class__.__module__.startswith("sqlite3"):
+            rows = conn.execute("PRAGMA foreign_key_list(fauna_table)").fetchall()
+            return any(str(r[2]).lower() == "us_table" and str(r[3]).lower() == "id_us"
+                       and str(r[6]).upper() == "CASCADE" for r in rows)
+        from sqlalchemy import text
+        dialect = getattr(getattr(conn, "dialect", None), "name", "")
+        if dialect == "sqlite":
+            rows = conn.execute(text("PRAGMA foreign_key_list(fauna_table)")).fetchall()
+            return any(str(r[2]).lower() == "us_table" and str(r[3]).lower() == "id_us"
+                       and str(r[6]).upper() == "CASCADE" for r in rows)
+        return bool(conn.execute(text(_FAUNA_CASCADE_PG)).scalar())
+    except Exception:
+        return True
+
+
+def fauna_us_link_statements(with_us_uuid=True, with_id_us=True):
+    """SQL (valido per SQLite e PostgreSQL) che collega le schede fauna alla US.
+
+    La scheda Fauna fino alla 5.27.5 non salvava ``id_us``: lo si ricostruisce
+    solo dove sito + area + us indicano UNA sola US; ambigui e mancanti restano
+    vuoti. ``us_uuid`` prende l'``entity_uuid`` della US collegata (stabile fra
+    database e StratiGraph, a differenza di ``id_us``). Tocca solo valori vuoti:
+    si può ripetere senza effetti. ``with_id_us=False`` (vincolo a cascata, vedi
+    ``fauna_has_cascade_fk``) lascia id_us com'è e compila solo us_uuid.
+    """
+    m = _fauna_us_match()
+    vuoto_id = "(fauna_table.id_us IS NULL OR TRIM(CAST(fauna_table.id_us AS TEXT)) = '')"
+    con_us = "TRIM(COALESCE(CAST(fauna_table.us AS TEXT), '')) <> ''"
+    stmts = []
+    if with_id_us:
+        stmts.append(
+            f"UPDATE fauna_table SET id_us = "
+            f"(SELECT MIN(u.id_us) FROM us_table u WHERE {m}) "
+            f"WHERE {vuoto_id} AND {con_us} "
+            f"AND (SELECT COUNT(*) FROM us_table u WHERE {m}) = 1")
+    if with_us_uuid:
+        vuoto_uuid = "(fauna_table.us_uuid IS NULL OR TRIM(fauna_table.us_uuid) = '')"
+        stesso_id = ("CAST(u.id_us AS TEXT) = TRIM(CAST(fauna_table.id_us AS TEXT)) "
+                     f"AND {m} AND TRIM(COALESCE(u.entity_uuid, '')) <> ''")
+        unica = f"{m} AND TRIM(COALESCE(u.entity_uuid, '')) <> ''"
+        stmts += [
+            # dalla US indicata da id_us, se è ancora la stessa US della scheda
+            f"UPDATE fauna_table SET us_uuid = "
+            f"(SELECT MIN(u.entity_uuid) FROM us_table u WHERE {stesso_id}) "
+            f"WHERE {vuoto_uuid} AND NOT {vuoto_id} "
+            f"AND EXISTS (SELECT 1 FROM us_table u WHERE {stesso_id})",
+            # id_us assente o di un altro database: la sola US con sito/area/us
+            f"UPDATE fauna_table SET us_uuid = "
+            f"(SELECT MIN(u.entity_uuid) FROM us_table u WHERE {unica}) "
+            f"WHERE {vuoto_uuid} AND {con_us} "
+            f"AND (SELECT COUNT(*) FROM us_table u WHERE {m}) = 1 "
+            f"AND (SELECT COUNT(*) FROM us_table u WHERE {unica}) = 1",
+        ]
+    return stmts
+
+
 class SQLiteDBUpdater:
     """Gestisce l'aggiornamento automatico dei database SQLite vecchi"""
     
@@ -235,6 +323,16 @@ class SQLiteDBUpdater:
                 present = {column[1] for column in self.cursor.fetchall()}
                 if any(col not in present for col in cols):
                     self.log_message(f"Colonne di provenienza mancanti in {tbl}")
+                    return True
+
+            # Fauna collegata alla US con il suo UUID (5.27.6): manca us_uuid →
+            # aggiornamento, che ricostruisce anche id_us dei record vecchi
+            self.cursor.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='fauna_table'")
+            if self.cursor.fetchone():
+                self.cursor.execute("PRAGMA table_info(fauna_table)")
+                if 'us_uuid' not in {column[1] for column in self.cursor.fetchall()}:
+                    self.log_message("Colonna us_uuid mancante in fauna_table")
                     return True
 
             # Check if required tables exist (v5.0.5+)
@@ -677,10 +775,41 @@ class SQLiteDBUpdater:
                     classi_reperti_associazione TEXT DEFAULT '',
                     osservazioni TEXT DEFAULT '',
                     interpretazione TEXT DEFAULT '',
+                    us_uuid TEXT,
                     UNIQUE (sito, area, us, id_fauna)
                 )
             ''')
             self.updates_made.append("CREATE TABLE fauna_table")
+        else:
+            self.add_column_if_missing('fauna_table', 'us_uuid', 'TEXT')
+        self.backfill_fauna_us_link()
+
+    def backfill_fauna_us_link(self):
+        """Collega le schede fauna vecchie alla loro US (id_us e us_uuid)."""
+        try:
+            if not (self.table_exists('fauna_table') and self.table_exists('us_table')):
+                return
+            self.cursor.execute("PRAGMA table_info(us_table)")
+            us_cols = {column[1] for column in self.cursor.fetchall()}
+            self.cursor.execute("PRAGMA table_info(fauna_table)")
+            fauna_cols = {column[1] for column in self.cursor.fetchall()}
+            if not {'id_us', 'sito', 'area', 'us'} <= (us_cols & fauna_cols):
+                return
+            with_uuid = 'entity_uuid' in us_cols and 'us_uuid' in fauna_cols
+            changed = 0
+            cascade = fauna_has_cascade_fk(self.cursor)
+            if cascade:
+                self.log_message("fauna_table ha una chiave esterna id_us ON DELETE CASCADE: "
+                                 "id_us non si compila, solo us_uuid")
+            for sql in fauna_us_link_statements(with_uuid, with_id_us=not cascade):
+                self.cursor.execute(sql)
+                changed += max(self.cursor.rowcount or 0, 0)
+            self.conn.commit()
+            if changed:
+                self.log_message(f"fauna_table collegata alla US: {changed} valori")
+                self.updates_made.append("fauna_table.id_us/us_uuid")
+        except Exception as e:
+            self.log_message(f"Errore collegando fauna_table alla US: {e}")
 
     def update_fauna_thesaurus(self):
         """Installa/aggiorna le voci thesaurus per la tabella fauna_table (v4.9.21+)"""

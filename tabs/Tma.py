@@ -1490,8 +1490,12 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
         else:
             deso = ""
         
-        # Note storico-critiche field doesn't exist in the UI
+        # nsc («Inventariati» nel PDF) non ha widget: si conserva il valore
+        # del record, prima ogni salvataggio lo riscriveva vuoto.
         nsc = ""
+        if hasattr(self, 'DATA_LIST') and self.DATA_LIST and 0 <= self.REC_CORR < len(self.DATA_LIST):
+            nsc_rec = getattr(self.DATA_LIST[self.REC_CORR], 'nsc', None)
+            nsc = '' if nsc_rec is None else str(nsc_rec)
 
             
         if self.comboBox_settore.currentText():
@@ -1503,19 +1507,20 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
         ftap, ftan = self.get_foto_data()
         drat, dran, draa = self.get_disegni_data()
         
-        # Get system fields from current record if it exists
-        created_at = ''
-        updated_at = ''
-        created_by = ''
-        updated_by = ''
-        
+        # Campi di sistema: si riportano quelli del record così come sono
+        # (None resta None: '' non entra in una colonna timestamp di PostgreSQL).
+        # updated_at/updated_by li aggiorna update_record_to_db.
+        created_at = None
+        updated_at = None
+        created_by = None
+        updated_by = None
+
         if hasattr(self, 'DATA_LIST') and self.DATA_LIST and 0 <= self.REC_CORR < len(self.DATA_LIST):
             current_record = self.DATA_LIST[self.REC_CORR]
-            # Get system fields from the current record
-            created_at = str(current_record.created_at) if hasattr(current_record, 'created_at') and current_record.created_at else ''
-            updated_at = str(current_record.updated_at) if hasattr(current_record, 'updated_at') and current_record.updated_at else ''
-            created_by = str(current_record.created_by) if hasattr(current_record, 'created_by') and current_record.created_by else ''
-            updated_by = str(current_record.updated_by) if hasattr(current_record, 'updated_by') and current_record.updated_by else ''
+            created_at = self._audit_value(getattr(current_record, 'created_at', None))
+            updated_at = self._audit_value(getattr(current_record, 'updated_at', None))
+            created_by = self._audit_value(getattr(current_record, 'created_by', None))
+            updated_by = self._audit_value(getattr(current_record, 'updated_by', None))
 
         # Build the temp list (29 fields with system fields - localita removed)
         self.DATA_LIST_REC_TEMP = [
@@ -1551,6 +1556,36 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
             created_by,  # created_by
             updated_by   # updated_by
         ]
+
+    @staticmethod
+    def _audit_value(value):
+        """Valore di un campo di sistema da riscrivere: None se vuoto."""
+        if value is None or str(value) in ('', 'None'):
+            return None
+        return str(value)
+
+    @staticmethod
+    def _audit_now():
+        """Data e ora dei campi di sistema, 'YYYY-MM-DD HH:MM:SS' come
+        CURRENT_TIMESTAMP: ordinabile come testo, quindi il confronto di
+        check_for_duplicate funziona anche sulla colonna Text."""
+        return datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+    def _audit_user(self):
+        """Utente dei campi di sistema: quello del database, come il
+        controllo dei conflitti; altrimenti quello del sistema."""
+        try:
+            if hasattr(self, 'concurrency_manager') and self.concurrency_manager:
+                user = self.concurrency_manager.get_username()
+                if user:
+                    return str(user)
+        except Exception:
+            pass
+        import getpass
+        try:
+            return getpass.getuser()
+        except Exception:
+            return 'unknown'
 
     def get_foto_data(self):
         """Get photo data from table widget."""
@@ -3548,14 +3583,19 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
             Session = sessionmaker(bind=self.DB_MANAGER.engine)
             session = Session()
 
-            # Check for records inserted in the last 5 seconds with similar data
-            five_seconds_ago = datetime.datetime.now() - datetime.timedelta(seconds=5)
+            # Check for records inserted in the last 5 seconds with similar data.
+            # Soglia come testo nello stesso formato di _audit_now: created_at
+            # è Text (un datetime legato non si confronta su PostgreSQL); i
+            # record vecchi con created_at vuoto o NULL non risultano recenti.
+            five_seconds_ago = (datetime.datetime.now()
+                                - datetime.timedelta(seconds=5)).strftime('%Y-%m-%d %H:%M:%S')
 
             query = text("""
                 SELECT COUNT(*) FROM tma_materiali_archeologici
                 WHERE sito = :sito
                 AND area = :area
                 AND (inventario = :inventario OR dscu = :us)
+                AND created_at IS NOT NULL
                 AND created_at >= :time_threshold
             """)
 
@@ -3618,16 +3658,16 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
                 str(self.lineEdit_aind.text()),
                 str(self.comboBox_dtzg.currentText()),  # Single chronology field
                 str(self.textEdit_deso.toPlainText()),
-                '',  # nsc field doesn't exist in UI
+                '',  # nsc: record nuovo, il campo non ha widget
                 ftap,
                 ftan,
                 drat,
                 dran,
                 draa,
-                '',  # created_at
-                '',  # updated_at
-                '',  # created_by
-                ''   # updated_by
+                self._audit_now(),   # created_at (serve a check_for_duplicate)
+                None,                # updated_at
+                self._audit_user(),  # created_by
+                None                 # updated_by
             )
 
             # Insert within the transaction
@@ -3668,6 +3708,8 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
             # Update main TMA record
             self.set_LIST_REC_TEMP()  # This sets self.DATA_LIST_REC_TEMP
             current_id = int(getattr(self.DATA_LIST[self.REC_CORR], self.ID_TABLE))
+            self.DATA_LIST_REC_TEMP[self.TABLE_FIELDS.index('updated_at')] = self._audit_now()
+            self.DATA_LIST_REC_TEMP[self.TABLE_FIELDS.index('updated_by')] = self._audit_user()
             
             self.DB_MANAGER.update(self.MAPPER_TABLE_CLASS,
                                    self.ID_TABLE,
@@ -3834,38 +3876,25 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
                 row = self.tableWidget_materiali.rowCount()
                 self.tableWidget_materiali.insertRow(row)
                 
-                # Map inventory fields to TMA materials fields
-                # Inventario (n_reperto)
-                self.tableWidget_materiali.setItem(row, 0, 
-                    QTableWidgetItem(str(inv_mat.n_reperto) if inv_mat.n_reperto else ""))
-                
-                # Categoria (tipo_reperto)
-                self.tableWidget_materiali.setItem(row, 1, 
-                    QTableWidgetItem(str(inv_mat.tipo_reperto) if inv_mat.tipo_reperto else ""))
-                
-                # Classe (tipo)
-                self.tableWidget_materiali.setItem(row, 2, 
-                    QTableWidgetItem(str(inv_mat.tipo) if inv_mat.tipo else ""))
-                
-                # Prec. tipologica (criterio_schedatura)
-                self.tableWidget_materiali.setItem(row, 3, 
-                    QTableWidgetItem(str(inv_mat.criterio_schedatura) if inv_mat.criterio_schedatura else ""))
-                
-                # Definizione
-                self.tableWidget_materiali.setItem(row, 4, 
-                    QTableWidgetItem(str(inv_mat.definizione) if inv_mat.definizione else ""))
-                
-                # Cronologia MAC (datazione_reperto)
-                self.tableWidget_materiali.setItem(row, 5, 
-                    QTableWidgetItem(str(inv_mat.datazione_reperto) if inv_mat.datazione_reperto else ""))
-                
-                # Quantità (totale_frammenti)
-                self.tableWidget_materiali.setItem(row, 6, 
-                    QTableWidgetItem(str(inv_mat.totale_frammenti) if inv_mat.totale_frammenti else "1"))
-                
-                # Peso
-                self.tableWidget_materiali.setItem(row, 7, 
-                    QTableWidgetItem(str(inv_mat.peso) if inv_mat.peso else ""))
+                # Colonne di setup_materials_table: Categoria, Classe, Prec.
+                # tipologica, Definizione, Cronologia, Quantità, Peso (7).
+                # Prima si scriveva n_reperto in colonna 0 e tutto slittava di
+                # una, con il peso in un'ottava colonna inesistente.
+                valori = [
+                    inv_mat.tipo_reperto,          # 0 Categoria (macc)
+                    inv_mat.tipo,                  # 1 Classe (macl)
+                    inv_mat.criterio_schedatura,   # 2 Prec. tipologica (macp)
+                    inv_mat.definizione,           # 3 Definizione (macd)
+                    inv_mat.datazione_reperto,     # 4 Cronologia (cronologia_mac)
+                    inv_mat.totale_frammenti,      # 5 Quantità (macq)
+                    inv_mat.peso,                  # 6 Peso
+                ]
+                for col, valore in enumerate(valori):
+                    if valore is None or str(valore) in ('', 'None'):
+                        testo = "1" if col == 5 else ""
+                    else:
+                        testo = str(valore)
+                    self.tableWidget_materiali.setItem(row, col, QTableWidgetItem(testo))
             
             QMessageBox.information(self, "Completato", 
                                     f"Aggiunti {len(inventory_materials)} materiali dall'inventario!", 

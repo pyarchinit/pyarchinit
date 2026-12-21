@@ -40,7 +40,7 @@ import functools
 import sys
 import subprocess
 
-from qgis.PyQt.QtCore import Qt, QSize, QVariant, QDateTime, QTimer
+from qgis.PyQt.QtCore import Qt, QSize, QVariant, QDate, QDateTime, QTime, QTimer
 from qgis.PyQt.QtGui import QIcon, QColor
 from qgis.PyQt.QtWidgets import *
 from qgis.PyQt.uic import loadUiType
@@ -1030,7 +1030,14 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
         'tipo_contenitore',
         'struttura',
         'years',
-        'sub_inv'
+        'sub_inv',
+        # Prima li scriveva solo insert_new_rec: modificando un record
+        # esistente le modifiche a questi cinque campi andavano perse.
+        'schedatore',
+        'date_scheda',
+        'punto_rinv',
+        'negativo_photo',
+        'diapositiva'
     ]
 
     TABLE_FIELDS_UPDATE = [
@@ -1064,7 +1071,12 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
         'tipo_contenitore',
         'struttura',
         'year',
-        'sub_inv'
+        'sub_inv',
+        'schedatore',
+        'date_scheda',
+        'punto_rinv',
+        'negativo_photo',
+        'diapositiva'
     ]
 
     LANG = {
@@ -5593,7 +5605,7 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
 
             # Get values for new fields
             schedatore = str(self.comboBox_compilatore.currentText())
-            date_scheda = self.mDateTimeEdit_date.dateTime().toString('yyyy-MM-dd')
+            date_scheda = self._get_date_scheda()
             punto_rinv = str(self.lineEdit_punto_rinv.text())
 
             # Get quota value if widget exists
@@ -6546,6 +6558,69 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
         s = str(v)
         return '' if s == 'None' else s
 
+    # Formati con cui date_scheda (colonna Text) si trova nei database vecchi.
+    _DATE_SCHEDA_FORMATS = ('yyyy-MM-dd', 'dd/MM/yyyy', 'dd-MM-yyyy', 'yyyy/MM/dd', 'dd.MM.yyyy')
+
+    def _set_date_scheda(self, value):
+        """Mostra date_scheda nel widget data. Vuota o illeggibile: widget
+        a NULL (non la data di oggi, che verrebbe salvata al posto del vuoto).
+        Si ricorda il testo letto, così un record non toccato non viene
+        riscritto in un altro formato né segnato come modificato."""
+        raw = self._safe_str(value).strip()
+        widget = self.mDateTimeEdit_date
+        d = QDate()
+        for fmt in self._DATE_SCHEDA_FORMATS:
+            d = QDate.fromString(raw, fmt)
+            if not d.isValid():
+                d = QDate.fromString(raw[:10], fmt)
+            if d.isValid():
+                break
+        if raw and d.isValid():
+            widget.setDateTime(QDateTime(d, QTime(0, 0)))
+        else:
+            widget.clear()
+        self._date_scheda_loaded = (value, self._date_scheda_shown())
+
+    def _date_scheda_shown(self):
+        widget = self.mDateTimeEdit_date
+        if widget.isNull() or not widget.dateTime().isValid():
+            return ''
+        return widget.dateTime().toString('yyyy-MM-dd')
+
+    def _get_date_scheda(self):
+        """Valore di date_scheda da salvare: '' se il widget è NULL, il testo
+        originale se l'utente non ha cambiato la data, altrimenti yyyy-MM-dd."""
+        shown = self._date_scheda_shown()
+        loaded = getattr(self, '_date_scheda_loaded', None)
+        if loaded is not None and shown == loaded[1]:
+            return loaded[0]
+        return shown
+
+    def _list_field_value(self, widget_name, attr):
+        """Tabella negativi/diapositive come la salva insert_new_rec. Se è
+        vuota e il record ha NULL o '[]', si restituisce quel valore: un
+        record vecchio mai compilato non risulta modificato."""
+        lista = self.table2dict('self.' + widget_name)
+        if not lista:
+            try:
+                stored = getattr(self.DATA_LIST[self.REC_CORR], attr, None)
+            except Exception:
+                stored = None
+            if self._safe_str(stored).strip() in ('', '[]'):
+                return stored
+        return str(lista)
+
+    def _empty_scheda_fields(self):
+        """Svuota schedatore, data, punto di rinvenimento, negativi e
+        diapositive per un record nuovo (prima restavano quelli del record
+        visto prima)."""
+        self.comboBox_compilatore.setEditText("")
+        self.lineEdit_punto_rinv.clear()
+        self.tableWidget_negative.setRowCount(0)
+        self.tableWidget_diapositive.setRowCount(0)
+        self._date_scheda_loaded = None
+        self.mDateTimeEdit_date.setDateTime(QDateTime.currentDateTime())
+
     def fill_fields(self, n=0):
         self.rec_num = n
 
@@ -6650,6 +6725,8 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
             # Bug pre-esistente: fill_fields non ricaricava questi tre campi, quindi
             # apparivano sempre vuoti anche se salvati nel DB.
             rec = self.DATA_LIST[self.rec_num]
+            self.comboBox_compilatore.setEditText(self._safe_str(getattr(rec, 'schedatore', None)))
+            self._set_date_scheda(getattr(rec, 'date_scheda', None))
             if hasattr(self, 'lineEdit_punto_rinv'):
                 self.lineEdit_punto_rinv.setText(self._safe_str(getattr(rec, 'punto_rinv', None)))
             try:
@@ -6803,6 +6880,7 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
         self.comboBox_tipo_contenitore.setEditText("")
         self.comboBox_struttura.setEditText("")
         self.comboBox_year.setEditText("")
+        self._empty_scheda_fields()
 
     def empty_fields_nosite(self):
         elementi_reperto_row_count = self.tableWidget_elementi_reperto.rowCount()
@@ -6860,6 +6938,7 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
         self.comboBox_tipo_contenitore.setEditText("")
         self.comboBox_struttura.setEditText("")
         self.comboBox_year.setEditText("")
+        self._empty_scheda_fields()
 
     def enable_button(self, n):
         """Enable/disable navigation and action buttons"""
@@ -7025,7 +7104,12 @@ class pyarchinit_Inventario_reperti(QDialog, MAIN_DIALOG_CLASS):
             str(self.comboBox_tipo_contenitore.currentText()),        # 29 - tipo_contenitore
             str(self.comboBox_struttura.currentText()),               # 30 - struttura
             years,                                                     # 31 - years (Integer)
-            self._get_sub_inv_value()                                  # 32 - sub_inv (VARCHAR(8))
+            self._get_sub_inv_value(),                                 # 32 - sub_inv (VARCHAR(8))
+            str(self.comboBox_compilatore.currentText()),             # 33 - schedatore
+            self._get_date_scheda(),                                   # 34 - date_scheda
+            str(self.lineEdit_punto_rinv.text()),                     # 35 - punto_rinv
+            self._list_field_value('tableWidget_negative', 'negativo_photo'),   # 36 - negativo_photo
+            self._list_field_value('tableWidget_diapositive', 'diapositiva'),  # 37 - diapositiva
         ]
 
     def set_LIST_REC_CORR(self):

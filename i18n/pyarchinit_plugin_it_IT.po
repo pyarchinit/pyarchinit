@@ -6477,7 +6477,7 @@ msgstr ""
 
 #: ../gui/ui/US_USM.ui:1117
 msgctxt "DialogUS|"
-msgid "Nr. Cat. Genenerale"
+msgid "Nr. Cat. Generale"
 msgstr ""
 
 #: ../gui/ui/US_USM.ui:1133

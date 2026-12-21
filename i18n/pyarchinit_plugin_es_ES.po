@@ -7943,7 +7943,7 @@ msgstr "Nº Cat. Internacional"
 #: ../gui/ui/US_USM.ui:1904
 #, fuzzy
 msgctxt "DialogUS|"
-msgid "Nr. Cat. Genenerale"
+msgid "Nr. Cat. Generale"
 msgstr "Nº Cat. General"
 
 #: ../gui/ui/US_USM.ui:2362

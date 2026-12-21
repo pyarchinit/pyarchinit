@@ -50,9 +50,11 @@ CREATE TABLE IF NOT EXISTS "fauna_table" (
     classi_reperti_associazione TEXT DEFAULT '',            -- ID 32: CLASSI DI REPERTI IN ASSOCIAZIONE
     osservazioni TEXT DEFAULT '',                           -- ID 33: OSSERVAZIONI
     interpretazione TEXT DEFAULT '',                        -- ID 34: INTERPRETAZIONE
+    us_uuid TEXT,                                           -- entity_uuid della US collegata
 
-    -- Foreign key constraint
-    FOREIGN KEY (id_us) REFERENCES us_table(id_us) ON DELETE CASCADE
+    -- Foreign key constraint: SET NULL, non CASCADE. Dalla 5.28.0 id_us è
+    -- compilato: con CASCADE cancellare una US cancellerebbe le sue schede fauna.
+    FOREIGN KEY (id_us) REFERENCES us_table(id_us) ON DELETE SET NULL
 );
 
 -- Indici per migliorare le performance delle query

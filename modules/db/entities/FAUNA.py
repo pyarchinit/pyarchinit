@@ -45,7 +45,8 @@ class FAUNA(object):
                  classi_reperti_associazione,
                  osservazioni,
                  interpretazione,
-                 entity_uuid=None
+                 entity_uuid=None,
+                 us_uuid=None
                  ):
         self.id_fauna = id_fauna
         self.id_us = id_us
@@ -84,6 +85,8 @@ class FAUNA(object):
         self.osservazioni = osservazioni
         self.interpretazione = interpretazione
         self.entity_uuid = entity_uuid if entity_uuid else str(uuid.uuid4())
+        # entity_uuid della US collegata: id_us vale solo in questo database
+        self.us_uuid = us_uuid
 
     def __repr__(self):
         return "<FAUNA('%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s')>" % (

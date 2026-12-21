@@ -3445,7 +3445,7 @@ p, li { white-space: pre-wrap; }
        <item row="0" column="9">
         <widget class="QLabel" name="label_4_sistema_della_volta_10">
          <property name="text">
-          <string>Meindl e Lovejoy,1985</string>
+          <string>Acsadi e Nemeskéri, 1970</string>
          </property>
         </widget>
        </item>
@@ -4272,7 +4272,7 @@ p, li { white-space: pre-wrap; }
        <item row="0" column="0">
         <widget class="QLabel" name="label_4_sistema_latero_anteriore_2">
          <property name="text">
-          <string>Acsadi e Nemeskéri, 1970</string>
+          <string>Meindl e Lovejoy,1985</string>
          </property>
         </widget>
        </item>
