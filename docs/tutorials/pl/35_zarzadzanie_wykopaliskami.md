@@ -3,14 +3,14 @@
 ## Spis treści
 1. [Wprowadzenie](#wprowadzenie)
 2. [Dostęp do modułu](#dostęp-do-modułu)
-3. [Pulpit wykopalisk](#pulpit-wykopalisk)
+3. [Panel wykopalisk](#panel-wykopalisk)
 4. [Personel](#personel)
 5. [Obecności](#obecności)
 6. [Sprzęt](#sprzęt)
 7. [Budżet](#budżet)
-8. [Przedmiar i obliczenia DEM](#przedmiar-i-obliczenia-dem)
-9. [Wizualizacja 2D i 3D przedmiaru](#wizualizacja-2d-i-3d-przedmiaru)
-10. [Eksport pulpitu do PDF i CSV](#eksport-pulpitu-do-pdf-i-csv)
+8. [Obmiar i obliczenia DEM](#obmiar-i-obliczenia-dem)
+9. [Wizualizacja 2D i 3D obmiaru](#wizualizacja-2d-i-3d-obmiaru)
+10. [Eksport panelu do PDF i CSV](#eksport-panelu-do-pdf-i-csv)
 11. [Zalecany przepływ pracy](#zalecany-przepływ-pracy)
 12. [Rozwiązywanie problemów](#rozwiązywanie-problemów)
 13. [Najczęściej zadawane pytania](#najczęściej-zadawane-pytania)
@@ -19,661 +19,549 @@
 
 ## Wprowadzenie
 
-Moduł **Zarządzanie wykopaliskami** to zestaw narzędzi wprowadzonych od wersji **5.1** PyArchInit do operacyjnego i administracyjnego zarządzania wykopaliskami archeologicznymi. Moduł pozwala na bieżąco monitorować budżet, personel, obecności, sprzęt i obliczenia objętości (przedmiar) bezpośrednio w środowisku QGIS.
-
-Tradycyjnie informacje te są prowadzone w zewnętrznych arkuszach kalkulacyjnych i osobnych narzędziach. Dzięki modułowi Zarządzanie wykopaliskami wszystko jest scentralizowane w bazie danych PyArchInit (PostgreSQL lub SQLite), co zapewnia spójność, identyfikowalność i bezpośrednią integrację z danymi z wykopalisk.
+Moduł **Zarządzanie wykopaliskami** gromadzi narzędzia do operacyjnej i administracyjnej części wykopalisk: personel, dzienne obecności, sprzęt, budżet oraz obmiar objętości wydobytej ziemi na podstawie dwóch DEM. Dane znajdują się w bazie danych PyArchInit (PostgreSQL lub SQLite) razem z danymi z wykopalisk, a każdy rekord należy do **stanowiska**.
 
 <!-- VIDEO: Introduzione al modulo Gestione Cantiere -->
 > **Samouczek wideo**: [Wstaw link do wideo wprowadzającego do Zarządzania wykopaliskami]
 
 ### Składniki modułu
 
-Moduł składa się z pięciu podmodułów, z których każdy ma własne okno:
+Moduł składa się z pięciu okien:
 
-| Podmoduł | Opis |
-|--------------|-------------|
-| **Pulpit wykopalisk** | Centralny panel podsumowania z wykresami i wskaźnikami |
-| **Personel** | Ewidencja personelu zatrudnionego przy wykopaliskach |
-| **Obecności** | Dzienny rejestr obecności, urlopów, chorób i przepracowanych godzin |
-| **Sprzęt** | Inwentarz sprzętu ze stanem i przeglądami |
-| **Budżet** | Zarządzanie budżetem według kategorii i pozycji wydatków |
+| Okno | Opis | Tabela |
+|------|------|--------|
+| **Panel wykopalisk** | Podsumowanie budżetu, personelu i sprzętu, obmiar, eksport PDF/CSV | `budget_table`, `presenze_table`, `attrezzature_table`, `computo_metrico_table` (odczyt i historia) |
+| **Personel** | Dane osobowe i umowy osób pracujących na wykopaliskach | `personale_table` |
+| **Obecności** | Dzienny rejestr obecności, urlopów, zwolnień lekarskich i przepracowanych godzin | `presenze_table` |
+| **Sprzęt** | Inwentarz sprzętu ze stanem, przypisaniem i przeglądami | `attrezzature_table` |
+| **Budżet** | Pozycje wydatków według roku z kwotami planowanymi i rzeczywistymi, plus zakładka analizy | `budget_table` |
+
+### Słowniki (tezaurus)
+
+Główne listy rozwijane w kartach wypełniane są z **Tezaurusa** kodami **14.1–14.7**. Aktualizacja bazy danych (SQLite i PostgreSQL) wczytuje wartości domyślne w 11 językach; karta pokazuje wartości w języku QGIS. Listy rozwijane są edytowalne: wartość można też wpisać ręcznie.
+
+| Kod | Pole | Wartości domyślne (po polsku) |
+|-----|------|-------------------------------|
+| **14.1** | Personel › Rola | Kierownik, Kierownik obszaru, Archeolog, Technik, Robotnik, Konserwator, Geodeta, Rysownik, Fotograf, Student |
+| **14.2** | Personel › Typ umowy | Umowa na czas nieokreślony, Umowa na czas określony, Współpraca, Samozatrudnienie, Wolontariusz, Staż/Praktyka |
+| **14.3** | Obecności › Typ dnia | Dzień roboczy, Urlop, Zwolnienie lekarskie, Zwolnienie od pracy, Odpoczynek, Delegacja |
+| **14.4** | Sprzęt › Kategoria | Maszyny, Instrument pomiarowy, Sprzęt fotograficzny, Narzędzie ręczne, Sprzęt ochronny, Sprzęt laboratoryjny, Pojazd |
+| **14.5** | Sprzęt › Stan | W użyciu, W serwisie, Niesprawny, Dostępny |
+| **14.6** | Sprzęt › Własność | Własny, Wynajęty, Użyczenie (bezpłatne), Wypożyczony |
+| **14.7** | Budżet › Kategoria | Personel, Materiały, Sprzęt, Logistyka, Dokumentacja, Laboratorium, Inne |
 
 ---
 
 ## Dostęp do modułu
 
-Moduł Zarządzanie wykopaliskami jest dostępny z **dedykowanego paska narzędzi** PyArchInit.
-
 ### Z paska narzędzi
 
-Na pasku narzędzi PyArchInit znajduje się grupa **5 ikon** przeznaczonych dla Zarządzania wykopaliskami:
+Moduł ma własny pasek narzędzi, **„pyArchInit - Gestione Cantiere”**, z pięcioma ikonami (podzielonymi na trzy grupy). Gdy QGIS działa po polsku, nazwy ikon wyświetlane są po angielsku:
 
-1. **Pulpit** -- Otwiera panel podsumowania wykopalisk
-2. **Personel** -- Otwiera kartę CRUD do zarządzania personelem
-3. **Obecności** -- Otwiera kartę CRUD do rejestrowania obecności
-4. **Sprzęt** -- Otwiera kartę CRUD do zarządzania sprzętem
-5. **Budżet** -- Otwiera kartę CRUD do zarządzania budżetem
+1. **„Site Dashboard”** -- otwiera panel podsumowania
+2. **„Personnel”** -- otwiera kartę personelu
+3. **„Attendance”** -- otwiera kartę obecności
+4. **„Equipment”** -- otwiera kartę sprzętu
+5. **„Budget”** -- otwiera kartę budżetu
 
 <!-- IMAGE: Barra degli strumenti Gestione Cantiere con le 5 icone -->
-> **Ryc. 1**: Pięć ikon modułu Zarządzanie wykopaliskami na pasku narzędzi PyArchInit
+> **Rys. 1**: Pięć ikon paska „pyArchInit - Gestione Cantiere”
 
-<!-- IMAGE: Menu di accesso al modulo Gestione Cantiere -->
-> **Ryc. 2**: Dostęp do modułu Zarządzanie wykopaliskami z menu głównego
+### Z menu
+
+Te same pięć pozycji znajduje się w menu **Wtyczki › pyArchInit - Archaeological GIS Tools**.
+
+### Uprawnienia
+
+Przy bazie danych **SQLite** dostęp jest zawsze wolny. Przy **PostgreSQL**, jeśli istnieje tabela użytkowników pyArchInit (`pyarchinit_users`), pięć okien otwiera się tylko aktywnym użytkownikom z rolą **admin** lub **responsabile** oraz superużytkownikowi `postgres`; pozostałym wyświetla się komunikat **„Odmowa dostępu”**. Użytkownik, którego nie ma w tabeli, albo baza danych bez tej tabeli, ma wolny dostęp.
 
 ---
 
-## Pulpit wykopalisk
+## Panel wykopalisk
 
-**Pulpit wykopalisk** (kontroler: `Cantiere.py`) to centralny panel sterowania modułu. Daje natychmiastowy przegląd stanu wykopalisk za pomocą podsumowań liczbowych, wykresów i tabel.
+**Panel wykopalisk** (kontroler: `Cantiere.py`) to pulpit modułu. Niczego się w nim nie wypełnia: odczytuje on dane z pozostałych kart.
 
-### Wybór stanowiska i roku
+### Nagłówek: Stanowisko, Rok, Odśwież
 
-W górnej części pulpitu znajdują się dwa selektory:
+Na górze, zawsze widoczne, znajdują się:
 
-| Element | Widżet | Działanie |
-|-----------|--------|---------------|
-| **Stanowisko** | `comboBox_sito` | Lista stanowisk obecnych w bazie danych. Jeśli w ustawieniach PyArchInit skonfigurowano stanowisko domyślne, jest ono wybierane automatycznie przy otwarciu |
-| **Rok** | `comboBox_anno` | Rok, którego dotyczą dane wyświetlane na pulpicie |
+| Kontrolka | Działanie |
+|-----------|-----------|
+| **Stanowisko** | Lista stanowisk z karty Stanowisko. Jeśli w konfiguracji ustawiono stanowisko robocze, jest ono wybierane przy otwarciu |
+| **Rok** | Bieżący rok i dziewięć poprzednich. Dotyczy **tylko budżetu**: personel, sprzęt i historia obmiarów nie zależą od roku |
+| **Odśwież** | Ponownie wczytuje dane z bazy danych |
 
-Po zmianie stanowiska lub roku wszystkie podsumowania i wykresy pulpitu są aktualizowane automatycznie.
+Po zmianie stanowiska lub roku panel odświeża się sam.
 
-<!-- IMAGE: Selettori sito e anno nella dashboard -->
-> **Ryc. 3**: Selektory stanowiska i roku w górnej części Pulpitu wykopalisk
+### Trzy zakładki
+
+| Zakładka | Zawartość |
+|----------|-----------|
+| **Podsumowanie** | Na górze **Podsumowanie budżetu**; pod nim, obok siebie, podsumowania **Personel** i **Sprzęt** |
+| **Obmiar** | Wybór DEM i poligonów, **Oblicz**, powierzchnia i objętość, **Zapisz**, ramka **Analiza kosztów**, przyciski **Pokaż 2D**, **Pokaż 3D**, **Eksportuj 2DM + 3D** oraz tabela historii obmiarów |
+| **Eksport** | Przyciski **Eksportuj PDF** i **Eksportuj CSV** |
+
+<!-- IMAGE: Linguette Riepilogo / Computo Metrico / Esportazione della Dashboard Cantiere -->
+> **Rys. 2**: Panel wykopalisk z nagłówkiem Stanowisko / Rok / Odśwież i trzema zakładkami
 
 ### Podsumowanie budżetu
 
-Sekcja budżetu na pulpicie pokazuje:
+Uwzględnia pozycje budżetu wybranego stanowiska i roku:
 
-- **Łączna kwota planowana**: suma wszystkich kwot planowanych dla wybranego stanowiska i roku
-- **Łączna kwota rzeczywista**: suma wszystkich faktycznie wydanych kwot
-- **Pasek postępu**: wizualny wskaźnik procentu wykorzystanego budżetu w stosunku do planu
-- **Wykres kołowy**: rozkład rzeczywistych wydatków według kategorii budżetu
+- **Planowane**: suma kwot planowanych
+- **Wydane**: suma kwot rzeczywistych
+- **Pasek postępu**: procent wydanych środków względem planowanych (zatrzymuje się na 100%; zero, jeśli nie ma kwoty planowanej)
+- **Wykres kołowy „Budżet według kategorii”**: kwoty **rzeczywiste** pogrupowane według kategorii (Plotly, jeśli jest dostępny, w przeciwnym razie matplotlib). Pozycje bez kategorii trafiają do „Other”. Jeśli żadna pozycja nie ma kwoty rzeczywistej, wykres nie jest rysowany
 
-Pasek postępu zmienia kolor w zależności od procentu:
-
-| Procent | Kolor | Znaczenie |
-|-------------|--------|-------------|
-| 0% -- 70% | Zielony | Wydatki w normie |
-| 70% -- 90% | Żółty | Uwaga, zbliżasz się do limitu |
-| 90% -- 100% | Czerwony | Budżet prawie wyczerpany lub przekroczony |
-
-<!-- IMAGE: Sezione budget della dashboard con barra di progresso e grafico a torta -->
-> **Ryc. 4**: Podsumowanie budżetu z paskiem postępu i wykresem kołowym rozkładu według kategorii
+<!-- IMAGE: Riepilogo budget con barra di avanzamento e grafico a torta -->
+> **Rys. 3**: Podsumowanie budżetu z paskiem postępu i wykresem według kategorii
 
 ### Podsumowanie personelu
 
-Sekcja personelu pokazuje statystyki aktualne na bieżący dzień:
+Odczytuje kartę Obecności stanowiska:
 
-| Wskaźnik | Opis |
-|------------|-------------|
-| **Obecni dzisiaj** | Liczba osób z tipo_giornata = "lavorativa" w dniu dzisiejszym |
-| **Na urlopie** | Liczba osób z tipo_giornata = "ferie" |
-| **Na zwolnieniu lekarskim** | Liczba osób z tipo_giornata = "malattia" |
-| **Łączne godziny w miesiącu** | Suma godzin zwykłych i nadliczbowych w bieżącym miesiącu |
-| **Koszt miesięczny** | Suma kosztów dziennych w bieżącym miesiącu |
+| Wskaźnik | Sposób obliczania |
+|----------|-------------------|
+| **Obecni** | Wiersze z typem dnia przepracowanego: „Dzień roboczy” lub „Delegacja” (oraz ich odpowiedniki w innych językach, a także wartości z poprzednich wersji, takie jak „Ordinaria”, „Mezza giornata”, „Formazione”) |
+| **Urlop** | Wiersze z typem dnia „Urlop” |
+| **Chorobowe** | Wiersze z typem dnia „Zwolnienie lekarskie” |
+| **Suma godzin** | Suma godzin zwykłych i nadgodzin z bieżącego miesiąca |
+| **Koszt całkowity** | Suma kosztów dnia z bieżącego miesiąca |
 
-<!-- IMAGE: Sezione personale della dashboard con indicatori -->
-> **Ryc. 5**: Podsumowanie personelu na Pulpicie wykopalisk
+Porównanie nie rozróżnia wielkości liter. „Zwolnienie od pracy” i „Odpoczynek” nie wchodzą do żadnego licznika. Uwaga na dwa rozwiązania zastępcze:
+
+- **Obecni / Urlop / Chorobowe** liczą obecności **z dzisiaj**; jeśli dzisiaj nie ma żadnego wpisu, liczą **wszystkie** wpisy stanowiska.
+- **Suma godzin / Koszt całkowity** sumują **bieżący miesiąc**; jeśli w miesiącu nic nie ma, sumują **wszystkie** wpisy stanowiska.
+
+<!-- IMAGE: Riepilogo personale della dashboard -->
+> **Rys. 4**: Podsumowanie personelu w Panelu wykopalisk
 
 ### Podsumowanie sprzętu
 
-Sekcja sprzętu pokazuje przegląd stanu inwentarza:
+| Wskaźnik | Sposób obliczania |
+|----------|-------------------|
+| **Razem** | Cały sprzęt stanowiska |
+| **W użyciu** | Stan „W użyciu” (oraz odpowiedniki w innych językach) |
+| **W konserwacji** | Stan „W serwisie” |
+| **Alert przeglądu** | Na czerwono **„⚠ N maintenance overdue!”** (po angielsku), jeśli istnieje sprzęt z datą **Następny przegląd** wcześniejszą niż dzisiaj; w przeciwnym razie na zielono **„No overdue”** |
 
-| Wskaźnik | Opis |
-|------------|-------------|
-| **Sprzęt łącznie** | Łączna liczba sprzętu zarejestrowanego dla stanowiska |
-| **W użyciu** | Sprzęt ze stanem = "in_uso" |
-| **W przeglądzie** | Sprzęt ze stanem = "manutenzione" |
-| **Wycofany z użytku** | Sprzęt ze stanem = "fuori_uso" |
-| **Zaległe przeglądy** | Sprzęt, którego data_prossima_manutenzione jest wcześniejsza niż dzisiejsza data |
+Sprzęt **wycofany** („Niesprawny” oraz wartości z poprzednich wersji „Dismessa”, „Fuori uso”) nie generuje alertu. Stany „Niesprawny” i „Dostępny” nie mają własnego licznika: wchodzą tylko do **Razem**.
 
-**Zaległe przeglądy** są wyróżniane ikoną ostrzeżenia, aby zwrócić uwagę operatora.
+<!-- IMAGE: Riepilogo attrezzature con avviso di manutenzione scaduta -->
+> **Rys. 5**: Podsumowanie sprzętu z alertem o zaległych przeglądach
 
-<!-- IMAGE: Sezione attrezzature della dashboard con alert manutenzione -->
-> **Ryc. 6**: Podsumowanie sprzętu z wyróżnieniem zaległych przeglądów
+### Historia obmiarów
 
-### Przedmiar (Quantity Surveying)
-
-Sekcja przedmiaru na pulpicie pozwala wykonywać obliczenia objętości bezpośrednio z danych GIS. Dostępne są dwa tryby obliczeń:
-
-1. **Różnica DEM**: oblicza różnicę objętości między dwoma numerycznymi modelami terenu (DEM) -- przydatne do określenia objętości ziemi usuniętej między dwoma sezonami wykopalisk
-2. **DEM + poligon**: oblicza objętość wewnątrz wskazanego poligonu względem referencyjnego DEM -- przydatne do oszacowania objętości konkretnego sektora wykopu
-
-Wyniki obliczeń są **automatycznie zapisywane w bazie danych** i wyświetlane w **tabeli historii przedmiarów** w dolnej części pulpitu.
-
-Od wersji 5.1 obok przycisku **Oblicz** dostępne są także przyciski **Pokaż 2D**, **Pokaż 3D** i **Utwórz siatkę 3D**, służące do wyświetlenia wyniku przedmiaru bezpośrednio na mapie i w interaktywnym widoku trójwymiarowym. Szczegóły znajdziesz w sekcji [Wizualizacja 2D i 3D przedmiaru](#wizualizacja-2d-i-3d-przedmiaru).
-
-<!-- IMAGE: Sezione computo metrico con i pulsanti di calcolo e visualizzazione 2D/3D -->
-> **Ryc. 7**: Sekcja Przedmiar na pulpicie z opcjami obliczeń DEM i nowymi przyciskami wizualizacji 2D / 3D
-
-### Tabela historii przedmiarów
-
-W dolnej części pulpitu znajduje się tabela, która wymienia wszystkie obliczenia przedmiaru wykonane w czasie dla wybranego stanowiska. Dla każdego obliczenia pokazywane są:
-
-- Data i godzina obliczenia
-- Typ obliczenia (różnica DEM / DEM + poligon)
-- Obliczona objętość
-- Dodatkowe uwagi
-
-Ta tabela pozwala śledzić zmiany objętości wykopu w czasie.
-
-<!-- IMAGE: Tabella storico dei computi metrici -->
-> **Ryc. 8**: Tabela z historią obliczeń przedmiaru
-
-### Nowy układ zakładek Pulpitu wykopalisk
-
-Od bieżącej wersji okno **Pulpit wykopalisk** zostało przeorganizowane w **trzy zakładki**, aby zrobić miejsce na nowy panel **Analizy kosztów** bez przeciążania widoku. Nagłówek ze **Stanowiskiem**, **Rokiem** i przyciskiem **Odśwież** pozostaje widoczny nad zakładkami, dzięki czemu w każdej chwili możesz zmienić stanowisko lub rok: wszystkie zakładki są aktualizowane automatycznie.
-
-| Zakładka | Zawartość |
-|--------|-----------|
-| **Podsumowanie** | To widok pokazywany przy otwarciu pulpitu. U góry, na całą szerokość, **Podsumowanie budżetu** (pasek postępu i wykres kołowy); poniżej, obok siebie, podsumowania **Personel** i **Sprzęt** |
-| **Przedmiar** | Gromadzi cały przepływ obliczeń DEM: listy rozwijane **DEM Pre**, **DEM Post** i **Poligon**, przyciski opcji **Różnica DEM** / **DEM na poligonie**, przycisk **Oblicz**, etykiety **powierzchni** i **objętości**, nową grupę **Analiza kosztów** (EUR/m3, m3/dzień -> koszt łączny, szacowana liczba dni, koszt dzienny), przycisk **Zapisz rekord**, przyciski **Pokaż 2D** / **Pokaż 3D** / **Eksportuj 2DM + 3D** oraz **tabelę historii** przedmiarów na dole |
-| **Eksport** | Przyciski **eksportu PDF** i **CSV** danych pulpitu wraz z krótkim opisem |
-
-<!-- IMAGE: Nuovo layout a schede del Cruscotto Cantiere (Riepilogo / Computo Metrico / Esportazione) -->
-> **Ryc. 8a**: Nowy układ zakładek Pulpitu wykopalisk z zawsze widocznym nagłówkiem Stanowisko / Rok / Odśwież
-
-**Poprawka**: DEM-y nie znikają już po naciśnięciu **Oblicz** (regresja z wersji 5.0.13-alpha, w której automatyczne odświeżanie list rozwijanych resetowało bieżący wybór).
+Na dole zakładki **Obmiar** tabela wymienia **zapisane** obmiary stanowiska, z kolumnami **„Data”**, **„Tipo”**, **„Area (mq)”**, **„Volume (mc)”** i **„Note”** (nagłówki kolumn są po włosku we wszystkich językach). Obliczenie i zapis opisano w sekcji [Obmiar i obliczenia DEM](#obmiar-i-obliczenia-dem).
 
 ---
 
 ## Personel
 
-Karta **Personel** (kontroler: `Personale.py`) pozwala zarządzać ewidencją personelu zatrudnionego przy wykopaliskach. Jak wszystkie karty CRUD PyArchInit ma standardowy pasek narzędzi DBMS do nawigacji i zarządzania rekordami.
+Karta **Personel** (kontroler: `Personale.py`) to ewidencja osób pracujących na wykopaliskach. Ma standardowy pasek narzędzi DBMS PyArchInit (nawigacja, nowy rekord, zapisz, usuń, szukaj, sortuj, pokaż wszystkie).
 
 ### Pola karty
 
-| Pole | Typ | Opis | Obowiązkowe |
-|-------|------|-------------|:------------:|
-| **Stanowisko** | Tekst | Stanowisko, którego dotyczy rekord | Tak |
-| **Imię** | Tekst | Imię członka personelu | Tak |
-| **Nazwisko** | Tekst | Nazwisko członka personelu | Tak |
-| **Kwalifikacje** | Tekst | Kwalifikacje zawodowe (np. archeolog, robotnik, konserwator) | Nie |
-| **Rola** | Tekst | Rola na wykopaliskach (np. kierownik, kierownik sektora, kopacz) | Nie |
-| **Data zatrudnienia** | Data | Data rozpoczęcia pracy na wykopaliskach | Nie |
-| **Data zakończenia** | Data | Data zakończenia pracy na wykopaliskach | Nie |
-| **Koszt dzienny** | Liczba | Koszt dzienny w euro | Nie |
-| **Uwagi** | Długi tekst | Dowolne notatki | Nie |
+| Sekcja | Pole | Opis |
+|--------|------|------|
+| Nagłówek | **Stanowisko** | Stanowisko wykopalisk. **Obowiązkowe** |
+| Dane osobowe | **Imię**, **Nazwisko** | **Obowiązkowe** |
+| Dane osobowe | **Rola** | Lista rozwijana z tezaurusa 14.1 |
+| Dane osobowe | **Kwalifikacje** | Tytuł zawodowy, tekst dowolny |
+| Dane osobowe | **NIP/PESEL** | Razem ze stanowiskiem tworzy klucz unikalny: na tym samym stanowisku nie mogą być dwie osoby z tym samym numerem |
+| Dane osobowe | **Email**, **Telefon**, **Adres** | Kontakt |
+| Dane osobowe | **Data urodzenia** | Kalendarz |
+| Umowa | **Typ umowy** | Lista rozwijana z tezaurusa 14.2 |
+| Umowa | **Data rozpoczęcia**, **Data zakończenia** | Okres umowy |
+| Umowa | **Stawka godzinowa** | Euro za godzinę |
+| Umowa | **Stawka dzienna** | Euro za dzień; pojawia się na liście personelu w eksportach Panelu |
+| Umowa | **IBAN** | Dane administracyjne |
+| Stan | **„Attivo”** | Pole wyboru (z tekstem po włosku): zaznaczone = w służbie. To tylko informacja, nie filtruje pozostałych kart |
+| Na dole | **Uwagi** | Tekst dowolny |
 
-### Główne operacje
-
-- **Dodawanie**: wypełnij pola i kliknij **Zapisz** (ikona dyskietki) na pasku narzędzi DBMS
-- **Edycja**: przejdź do wybranego rekordu, zmień pola i kliknij **Aktualizuj**
-- **Usuwanie**: przejdź do rekordu i kliknij **Usuń** -- pojawi się prośba o potwierdzenie
-- **Wyszukiwanie**: wypełnij jedno lub więcej pól i kliknij **Szukaj**, aby przefiltrować rekordy
+Daty, których się nie ustawi, pozostają na **01/01/2000** i tak są zapisywane. Kwoty wpisuje się z kropką dziesiętną; wartość nieliczbowa jest odrzucana.
 
 <!-- IMAGE: Scheda Personale con i campi compilati -->
-> **Ryc. 9**: Karta Personel z przykładowym wypełnionym rekordem
-
-<!-- IMAGE: Toolbar DBMS della scheda Personale -->
-> **Ryc. 10**: Pasek narzędzi DBMS do nawigacji i zarządzania rekordami personelu
+> **Rys. 6**: Karta Personel
 
 ---
 
 ## Obecności
 
-Karta **Obecności** (kontroler: `Presenze.py`) obsługuje dzienny rejestr obecności personelu. Jest powiązana z kartą Personel przez pole `id_personale`.
+Karta **Obecności** (kontroler: `Presenze.py`) to dzienny rejestr. Każdy wiersz jest unikalny dla **stanowiska, osoby, daty i zmiany**: dozwolone są dwie różne zmiany tej samej osoby tego samego dnia.
 
 ### Pola karty
 
-| Pole | Typ | Opis | Obowiązkowe |
-|-------|------|-------------|:------------:|
-| **Stanowisko** | Tekst | Stanowisko, którego dotyczy rekord | Tak |
-| **ID personelu** | Liczba | Identyfikator członka personelu (powiązanie z kartą Personel) | Tak |
-| **Data** | Data | Data obecności | Tak |
-| **Typ dnia** | Wybór | Typ zarejestrowanego dnia | Tak |
-| **Godziny zwykłe** | Liczba | Godziny pracy zwykłej | Nie |
-| **Godziny nadliczbowe** | Liczba | Godziny pracy nadliczbowej | Nie |
-| **Koszt dnia** | Liczba | Obliczony koszt dnia w euro | Nie |
-| **Uwagi** | Długi tekst | Dowolne notatki | Nie |
+| Pole | Opis |
+|------|------|
+| **Stanowisko** | **Obowiązkowe** |
+| **Personel** | Lista rozwijana z osobami stanowiska w postaci „id - Imię Nazwisko”; w bazie danych zapisywany jest numer `id_personale` |
+| **Data** | **Obowiązkowa**: przy domyślnej dacie 01/01/2000 zapis jest blokowany |
+| **Godzina wejścia**, **Godzina wyjścia** | Format hh:mm |
+| **Godziny zwykłe**, **Nadgodziny** | Liczby (kropka dziesiętna) |
+| **Typ dnia** | Lista rozwijana z tezaurusa 14.3 |
+| **Zmiana** | Tekst dowolny (np. „Rano”, „Popołudnie”) |
+| **Obszar pracy** | Tekst dowolny |
+| **Koszt dnia** | W euro, wpisywany ręcznie |
+| **Uwagi** | Tekst dowolny |
 
-### Typy dnia
+Godziny i koszt **nie** są obliczane przez kartę: wpisuje się je ręcznie.
 
-Pole **Typ dnia** obsługuje następujące wartości:
+### Przyciski szybkie
 
-| Wartość | Opis |
-|--------|-------------|
-| **lavorativa** | Zwykły dzień pracy |
-| **ferie** | Dzień urlopu |
-| **malattia** | Nieobecność z powodu choroby |
-| **permesso** | Nieobecność usprawiedliwiona (urlop okolicznościowy) |
+| Przycisk | Działanie |
+|----------|-----------|
+| **Zarejestruj dziś** | Dzisiejsza data, **Typ dnia = „Dzień roboczy”**, godzina wejścia = bieżąca godzina, 8 godzin zwykłych, 0 nadgodzin, **Zmiana = „Rano”** |
+| **Urlop** / **Zwolnienie lekarskie** / **Dzień wolny** | Dzisiejsza data, odpowiedni typ dnia („Urlop” / „Zwolnienie lekarskie” / „Zwolnienie od pracy”), godziny wyczyszczone, godziny i koszt na 0 |
 
-### Wskazówki praktyczne
+Typ dnia pobierany jest z tezaurusa w używanym języku („Working”, „Arbeitstag”… po angielsku, po niemiecku…); jeśli tezaurus jest pusty, używana jest ta sama wartość domyślna. Jeśli przeglądany był rekord, przycisk najpierw przechodzi do **nowego rekordu**. Rekord trzeba następnie zapisać przyciskiem **Zapisz**.
 
-- Rejestruj obecności **codziennie**, aby pulpit był aktualny
-- Pole **Koszt dnia** można wypełnić ręcznie albo obliczyć na podstawie kosztu dziennego zdefiniowanego w karcie Personel
-- Możesz wyszukać wszystkie obecności jednego członka personelu, wpisując jego ID w polu wyszukiwania
+### Eksport
 
-<!-- IMAGE: Scheda Presenze con un esempio di registrazione -->
-> **Ryc. 11**: Karta Obecności z przykładowym wpisem dziennym
+- **Eksportuj PDF**: raport A4 poziomy z bieżących rekordów (pokazanych po wyszukiwaniu albo wszystkich), z imieniem i nazwiskiem zamiast numeru osoby
+- **Eksportuj Excel**: plik **CSV** lub **Excel (.xlsx)** z bieżących rekordów; osoba pojawia się jako numer `id_personale`
+
+<!-- IMAGE: Scheda Presenze con i pulsanti rapidi -->
+> **Rys. 7**: Karta Obecności z przyciskami Zarejestruj dziś, Urlop, Zwolnienie lekarskie, Dzień wolny
 
 ---
 
 ## Sprzęt
 
-Karta **Sprzęt** (kontroler: `Attrezzature.py`) pozwala zarządzać inwentarzem sprzętu na wykopaliskach, monitorując jego stan i terminy przeglądów.
+Karta **Sprzęt** (kontroler: `Attrezzature.py`) to inwentarz wykopalisk. Każdy sprzęt jest unikalny dla **stanowiska i kodu inwentarzowego**.
 
 ### Pola karty
 
-| Pole | Typ | Opis | Obowiązkowe |
-|-------|------|-------------|:------------:|
-| **Stanowisko** | Tekst | Stanowisko, którego dotyczy rekord | Tak |
-| **Nazwa** | Tekst | Nazwa lub oznaczenie sprzętu | Tak |
-| **Typ** | Tekst | Rodzaj (np. instrument geodezyjny, maszyna do robót ziemnych, narzędzie ręczne) | Nie |
-| **Marka** | Tekst | Marka producenta | Nie |
-| **Model** | Tekst | Konkretny model | Nie |
-| **Stan** | Wybór | Bieżący stan operacyjny | Tak |
-| **Data zakupu** | Data | Data zakupu sprzętu | Nie |
-| **Koszt zakupu** | Liczba | Koszt zakupu w euro | Nie |
-| **Data ostatniego przeglądu** | Data | Data ostatniego wykonanego przeglądu | Nie |
-| **Data następnego przeglądu** | Data | Planowana data następnego przeglądu | Nie |
-| **Uwagi** | Długi tekst | Dowolne notatki | Nie |
+| Sekcja | Pole | Opis |
+|--------|------|------|
+| Nagłówek | **Stanowisko** | **Obowiązkowe** |
+| Identyfikacja | **Kod inwentarzowy** | Razem ze stanowiskiem tworzy klucz unikalny |
+| Identyfikacja | **Nazwa** | **Obowiązkowa**, wpisywana ręcznie |
+| Identyfikacja | **Kategoria** | Lista rozwijana z tezaurusa 14.4 |
+| Identyfikacja | **Marka**, **Model**, **Numer seryjny** | Tekst dowolny |
+| Własność i koszty | **Własność** | Lista rozwijana z tezaurusa 14.6 |
+| Własność i koszty | **Data zakupu**, **Koszt zakupu**, **Koszt wynajmu/dzień** | Daty i kwoty w euro |
+| Stan i przypisanie | **Stan** | Lista rozwijana z tezaurusa 14.5 |
+| Stan i przypisanie | **Przypisano do** | Numer identyfikacyjny osoby (id z karty Personel); przyjmuje tylko liczby, puste, jeśli sprzęt nie jest przypisany |
+| Konserwacja | **Ostatni przegląd**, **Następny przegląd** | Kalendarz |
+| Na dole | **Uwagi** | Tekst dowolny |
 
 ### Wartości stanu
 
-| Wartość | Opis |
-|--------|-------------|
-| **in_uso** | Sprzęt jest sprawny i obecnie używany |
-| **manutenzione** | Sprzęt jest w przeglądzie lub naprawie |
-| **fuori_uso** | Sprzęt jest wycofany lub nie nadaje się już do użytku |
+| Wartość | Skutek w Panelu |
+|---------|-----------------|
+| **W użyciu** | Liczony w „W użyciu” |
+| **W serwisie** | Liczony w „W konserwacji” |
+| **Niesprawny** | Uznany za wycofany: brak alertu przeglądu |
+| **Dostępny** | Tylko w sumie |
 
-### Zarządzanie przeglądami
+### Alert przeglądu
 
-Pole **Data następnego przeglądu** jest szczególnie ważne: pulpit porównuje tę datę z dzisiejszą i sygnalizuje zaległe przeglądy. Zalecamy:
+Przy otwarciu rekordu, jeśli **Następny przegląd** przypada **dzisiaj lub już minął**, karta wyświetla ostrzeżenie po angielsku „Equipment '…' needs maintenance!”, z wyjątkiem sprzętu niesprawnego. Panel natomiast liczy daty **wcześniejsze niż dzisiaj**.
 
-1. Zawsze wypełniać datę następnego przeglądu przy wprowadzaniu sprzętu lub po każdym wykonanym przeglądzie
-2. Regularnie sprawdzać pulpit pod kątem ewentualnych ostrzeżeń
-3. Po wykonaniu przeglądu aktualizować zarówno datę ostatniego, jak i następnego przeglądu
+Uwaga: **Następny przegląd**, który nigdy nie został ustawiony, pozostaje na 01/01/2000 i dlatego wychodzi jako zaległy. Po każdej interwencji należy zaktualizować zarówno ostatni, jak i następny przegląd.
 
 <!-- IMAGE: Scheda Attrezzature con i campi compilati -->
-> **Ryc. 12**: Karta Sprzęt z przykładowym zarejestrowanym sprzętem
+> **Rys. 8**: Karta Sprzęt
 
 ---
 
 ## Budżet
 
-Karta **Budżet** (kontroler: `Budget.py`) pozwala planować i monitorować budżet wykopalisk, uporządkowany według roku, kategorii i pozycji wydatków.
+Karta **Budżet** (kontroler: `Budget.py`) ma dwie zakładki: **Dane** i **Analiza**.
 
-### Pola karty
+### Zakładka Dane
 
-| Pole | Typ | Opis | Obowiązkowe |
-|-------|------|-------------|:------------:|
-| **Stanowisko** | Tekst | Stanowisko, którego dotyczy rekord | Tak |
-| **Rok** | Liczba | Rok, którego dotyczy budżet | Tak |
-| **Kategoria** | Tekst | Kategoria wydatków (np. personel, sprzęt, transport, materiały eksploatacyjne) | Tak |
-| **Pozycja wydatków** | Tekst | Szczegółowy opis pozycji (np. wynajem koparki, zakup plandek, diety personelu) | Tak |
-| **Kwota planowana** | Liczba | Planowana kwota w euro dla pozycji wydatków | Nie |
-| **Kwota rzeczywista** | Liczba | Kwota faktycznie wydana w euro | Nie |
-| **Uwagi** | Długi tekst | Dowolne notatki | Nie |
+| Sekcja | Pole | Opis |
+|--------|------|------|
+| Nagłówek | **Stanowisko** | **Obowiązkowe** |
+| Nagłówek | **Rok** | **Obowiązkowy** i liczbowy |
+| Pozycja wydatków | **Kategoria** | Lista rozwijana z tezaurusa 14.7; sumy i wykresy grupują według tej wartości |
+| Pozycja wydatków | **Opis** | Tekst dowolny |
+| Pozycja wydatków | **Dostawca**, **Numer faktury** | Tekst dowolny |
+| Pozycja wydatków | **Data wydatku** | Używana przez wykres miesięczny w Analizie |
+| Pozycja wydatków | **Data rejestracji** | Odniesienie administracyjne |
+| Kwoty | **Kwota planowana**, **Kwota rzeczywista** | Euro, z kropką dziesiętną |
+| Na dole | **Uwagi** | Tekst dowolny |
 
-### Wskazówki dotyczące wypełniania
+Wiele pozycji może mieć tę samą kategorię.
 
-- Twórz pozycje budżetu **na początku sezonu wykopalisk** z kwotą planowaną
-- Aktualizuj **kwotę rzeczywistą** w miarę ponoszenia wydatków
-- Używaj spójnych kategorii, aby wykres kołowy na pulpicie był czytelny
-- Dla tej samej kategorii możesz mieć wiele pozycji wydatków
+### Zakładka Analiza
+
+Odświeża się po jej otwarciu lub przyciskiem **Odśwież analizę**; filtr **„Anno”** (po włosku; puste = wszystkie lata) zawęża pozycje stanowiska.
+
+- Cztery ramki: **Suma planowana**, **Suma rzeczywista**, **Odchylenie** (planowane − rzeczywiste: zielone, jeśli dodatnie, czerwone, jeśli ujemne) i **Wykorzystanie budżetu** (pasek zielony do 100%, czerwony powyżej)
+- Tabela według kategorii: planowane, rzeczywiste, odchylenie, procent i stan **Poniżej budżetu** / **Zgodnie z budżetem** / **Powyżej budżetu**, z wierszem sum
+- Wykresy **Wydatki według kategorii**, **Miesięczny trend wydatków** (według miesiąca Daty wydatku) i **Odchylenie według kategorii**
+- **Eksportuj analizę do PDF**: PDF podsumowania
 
 ### Przykładowa struktura budżetu
 
-| Kategoria | Pozycja wydatków | Kwota planowana | Kwota rzeczywista |
-|-----------|---------------|:----------------:|:-----------------:|
-| Personel | Diety archeologów | 15.000,00 | 12.350,00 |
-| Personel | Diety robotników | 8.000,00 | 7.200,00 |
-| Sprzęt | Wynajem tachimetru | 3.000,00 | 3.000,00 |
-| Sprzęt | Zakup plandek | 500,00 | 480,00 |
-| Transport | Paliwo | 2.000,00 | 1.800,00 |
-| Materiały | Woreczki, etykiety, karty | 300,00 | 250,00 |
+| Kategoria | Opis | Kwota planowana | Kwota rzeczywista |
+|-----------|------|:---------------:|:-----------------:|
+| Personel | Wynagrodzenia archeologów | 15000.00 | 12350.00 |
+| Personel | Wynagrodzenia robotników | 8000.00 | 7200.00 |
+| Sprzęt | Wynajem tachimetru | 3000.00 | 3000.00 |
+| Materiały | Plandeki ochronne | 500.00 | 480.00 |
+| Logistyka | Paliwo | 2000.00 | 1800.00 |
+| Dokumentacja | Woreczki, etykiety, karty | 300.00 | 250.00 |
 
-<!-- IMAGE: Scheda Budget con voci di spesa compilate -->
-> **Ryc. 13**: Karta Budżet z przykładowymi pozycjami wydatków
+<!-- IMAGE: Linguetta Analisi della scheda Budget -->
+> **Rys. 9**: Zakładka Analiza karty Budżet
 
 ---
 
-## Przedmiar i obliczenia DEM
+## Obmiar i obliczenia DEM
 
-Moduł Zarządzanie wykopaliskami integruje narzędzia **Quantity Surveying** (przedmiar) oparte na analizie numerycznych modeli terenu (DEM). Funkcja jest dostępna bezpośrednio z Pulpitu wykopalisk.
+Obmiar wykonuje się w zakładce **Obmiar** Panelu i porównuje **dwa DEM** tych samych wykopalisk: jeden **przed** i jeden **po**.
 
-### Różnica DEM
+### Kontrolki
 
-Obliczenie **różnicy DEM** porównuje dwa rastry DEM (na przykład DEM przed sezonem wykopalisk i po nim), aby określić objętość usuniętej lub dodanej ziemi.
+| Kontrolka | Zastosowanie |
+|-----------|--------------|
+| **„DEM Pre”** | Raster terenu przed wykopaliskami |
+| **„DEM Post”** | Raster terenu po wykopaliskach |
+| **„Layer Poligono”** | Opcjonalnie: poligon obszaru prac, używany jako **maska przycinania** |
+| **Mury / Struktury** | Opcjonalnie: poligony murów i struktur, które należy **wyłączyć** z objętości |
+| **Oblicz** | Wykonuje obliczenie |
+| **„Area (mq)”**, **„Volume (mc)”** | Wyniki |
+| **Zapisz** | Zapisuje wynik w historii |
 
-#### Procedura
+Etykiety „DEM Pre”, „DEM Post”, „Layer Poligono”, „Area (mq)” i „Volume (mc)” są po włosku we wszystkich językach. Listy rozwijane wymieniają warstwy rastrowe i poligonowe projektu QGIS i są **przeładowywane przy każdym kliknięciu Oblicz**: warstwa dodana po otwarciu panelu jest od razu dostępna.
 
-1. Otwórz **Pulpit wykopalisk**
-2. W sekcji **Przedmiar** wybierz tryb **Różnica DEM**
-3. Wybierz **DEM początkowy** (wcześniejszy stan terenu)
-4. Wybierz **DEM końcowy** (obecny stan terenu)
-5. Kliknij **Oblicz**
-6. Wynik (objętość w metrach sześciennych) zostaje wyświetlony i automatycznie zapisany w bazie danych
-7. Obliczenie pojawia się w **tabeli historii przedmiarów**
+### Procedura
 
-### DEM + poligon
+1. Wczytaj do QGIS oba DEM (w tym samym układzie odniesienia)
+2. Otwórz **Panel wykopalisk**, zakładkę **Obmiar**
+3. Wybierz **„DEM Pre”** i **„DEM Post”**: muszą to być dwa **różne** rastry (także jako pliki na dysku), w przeciwnym razie obliczenie zatrzymuje się z ostrzeżeniem
+4. Opcjonalnie: wybierz **„Layer Poligono”** i/lub **Mury / Struktury**
+5. Naciśnij **Oblicz**
+6. Odczytaj powierzchnię i objętość; naciśnij **Zapisz**, aby zachować je w historii
 
-Obliczenie **DEM + poligon** wyznacza objętość terenu wewnątrz zdefiniowanego przez użytkownika obszaru poligonowego, względem płaszczyzny odniesienia wyprowadzonej z DEM.
+### Co jest obliczane
 
-#### Procedura
+- Różnica to **DEM pre − DEM post** na siatce DEM pre: wartości **dodatnie** = usunięta ziemia (wykop), **ujemne** = dodana ziemia (nasyp)
+- **„Volume (mc)”**: suma wartości bezwzględnych różnicy pomnożona przez powierzchnię piksela, czyli łączne przemieszczenie ziemi (wykop + nasyp)
+- **„Area (mq)”**: powierzchnia komórek, w których różnica przekracza **1 cm**
 
-1. Otwórz **Pulpit wykopalisk**
-2. W sekcji **Przedmiar** wybierz tryb **DEM + poligon**
-3. Wybierz **referencyjny DEM**
-4. Wybierz **warstwę poligonową** wyznaczającą obszar zainteresowania
-5. Kliknij **Oblicz**
-6. Wynik zostaje wyświetlony i zapisany w bazie danych
-7. Obliczenie pojawia się w **tabeli historii przedmiarów**
+### Poligon przycinania
+
+Po wybraniu **„Layer Poligono”** oba DEM są przycinane do poligonu **przed** obliczeniem różnicy, na tej samej siatce pikseli co DEM pre (dzięki temu oba wycinki pozostają wyrównane). Przycięte DEM są dodawane do projektu. Wynik przycinania (zapisane pliki albo przyczyna niepowodzenia: inny CRS, brak przecięcia, nieczytelny plik) pojawia się na **pasku komunikatów QGIS**.
+
+### Mury i struktury
+
+Z warstwą w **Mury / Struktury** komórki pokryte poligonami murów stają się NODATA w rastrze różnicy i nie wchodzą do objętości. Pasek komunikatów to potwierdza (np. `walls masked: muri_trincea_42`).
+
+### Zapis w historii
+
+Obliczenie **nie** zapisuje się samo: robi to przycisk **Zapisz**, który rejestruje stanowisko, nazwę „Calcolo RRRR-MM-DD gg:mm”, typ `differenza_dem`, nazwy DEM i poligonu, powierzchnię, objętość i datę. Historia odświeża się od razu. Obmiary typu `dem_poligono` zapisane w poprzednich wersjach pozostają widoczne w historii, ale tego trybu nie można już wybrać: poligon służy tylko do przycinania.
+
+### Analiza kosztów
+
+Ramka **Analiza kosztów**, pod przyciskiem **Zapisz**, ma dwie wartości do ustawienia:
+
+- **Koszt jednostkowy** (€/m³)
+- **Wydajność** (m³ dziennie)
+
+oraz trzy wyniki obliczane dla bieżącej objętości: **Koszt całkowity** (objętość × koszt jednostkowy), **Szacowana liczba dni** (objętość ÷ wydajność) i **Koszt dzienny** (koszt jednostkowy × wydajność). Obie wartości są zapamiętywane **dla każdego stanowiska** w ustawieniach QGIS (`pyArchInit/site_dashboard/costs/<sito>/…`) i wczytywane ponownie po powrocie do tego stanowiska.
 
 ### Zastosowania praktyczne
 
-- **Szacowanie objętości wykopu**: porównując DEM-y z kolejnych sezonów, uzyskujesz łączną wykopaną objętość
-- **Planowanie usuwania ziemi**: oszacuj pozostałą do wykopania objętość w konkretnym sektorze
-- **Dokumentacja postępu**: historia obliczeń zapewnia chronologiczny zapis postępu prac
+- **Objętości wykopu**: porównując DEM z dwóch sezonów, otrzymuje się przemieszczoną objętość
+- **Sektory**: z poligonem przycinania obliczenie ogranicza się do jednego wykopu lub obszaru
+- **Struktury**: po wyłączeniu murów objętość dotyczy wyłącznie ziemi
+- **Dokumentacja postępu**: historia rejestruje postęp w czasie
 
-<!-- IMAGE: Risultato di un calcolo di differenza DEM nella dashboard -->
-> **Ryc. 14**: Przykładowy wynik obliczenia różnicy DEM z obliczoną objętością
+<!-- IMAGE: Linguetta Computo Metrico dopo un calcolo -->
+> **Rys. 10**: Zakładka Obmiar po obliczeniu, z powierzchnią, objętością i Analizą kosztów
 
 ---
 
-## Wizualizacja 2D i 3D przedmiaru
-
-Od wersji 5.1, po naciśnięciu przycisku **Oblicz** w panelu Przedmiar, Pulpit wykopalisk nie ogranicza się już do pokazania wartości liczbowych (powierzchni i objętości), lecz automatycznie tworzy zestaw warstw kartograficznych i udostępnia interaktywny widok 3D.
+## Wizualizacja 2D i 3D obmiaru
 
 ### Co się dzieje po naciśnięciu „Oblicz”
 
-Po zakończeniu obliczania różnicy DEM pulpit automatycznie wykonuje następujące operacje:
+1. Raster różnicy jest zapisywany jako GeoTIFF w `<PYARCHINIT_HOME>/site_dashboard/<nazwa stanowiska>/`, gdzie pozostają też wycinki, poligon obszaru i pliki 2DM
+2. Jest dodawany do projektu w grupie **„Site Dashboard - Computi”**
+3. Otrzymuje rozbieżną rampę kolorów wyśrodkowaną na zerze: **czerwony** dla wykopu (wartości dodatnie), **niebieski** dla nasypu (wartości ujemne), prawie biały wokół zera
+4. Komórki ze zmianą powyżej 1 cm stają się warstwą poligonową **„Cut area - <stanowisko>”** (GeoPackage) z półprzezroczystym czerwonym wypełnieniem, w tej samej grupie
+5. Mapa przybliża się do zasięgu obliczenia
+6. Aktywują się przyciski **Pokaż 2D**, **Pokaż 3D** i **Eksportuj 2DM + 3D**
 
-1. **Trwały zapis rastra różnicy**: wynikowy raster (DEM post - DEM pre) jest trwale zapisywany w folderze `<PYARCHINIT_HOME>/site_dashboard/<nome sito>/` jako plik GeoTIFF. Dzięki temu raster nie ginie po zamknięciu QGIS i można go ponownie wykorzystać w dowolnym momencie.
-2. **Dodanie do projektu QGIS**: raster jest dodawany do panelu warstw w osobnej grupie o nazwie **„Pulpit wykopalisk - Przedmiary”**, aby wszystkie wykonane obliczenia były uporządkowane.
-3. **Automatyczny styl**: do rastra stosowana jest **rozbieżna rampa kolorów**:
-   - **Czerwony** dla stref wykopu (wartości ujemne, usunięta ziemia)
-   - **Niebieski** dla stref nasypu (wartości dodatnie, dodana ziemia)
-   - **Przezroczysty / neutralny** dla stref o pomijalnej zmianie (|diff| <= 1 cm)
-4. **Poligonizacja obszaru robót**: komórki rastra, w których zmiana wysokości przekracza 1 cm, są przekształcane w warstwę wektorową typu poligon, również dodawaną do grupy „Pulpit wykopalisk - Przedmiary” z wyróżniającym stylem, aby od razu pokazać łączny zasięg robót.
-5. **Automatyczne powiększenie**: główny widok mapy QGIS zostaje automatycznie dopasowany do zasięgu obliczenia.
+### Pokaż 2D
 
-### Wymagania wstępne
-
-Aby korzystać z nowych wizualizacji 2D / 3D przedmiaru, musisz:
-
-- Mieć **dwie rastrowe warstwy DEM** wczytane w projekcie QGIS (zwykle DEM **przed** wykopaliskami i DEM **po** wykopaliskach)
-- Poprawnie wybrać je na listach rozwijanych **DEM Pre** i **DEM Post** w sekcji Przedmiar
-- Układ odniesienia (CRS) obu rastrów musi być spójny
-
-### Nowe przyciski
-
-Obok przycisku **Oblicz** dostępne są teraz trzy nowe przyciski:
-
-| Przycisk | Opis |
-|----------|-------------|
-| **Pokaż 2D** | Ponownie centruje mapę QGIS na zasięgu ostatniego wykonanego obliczenia. Przydatne po pracy na innych obszarach, aby szybko wrócić do aktywnego przedmiaru. |
-| **Pokaż 3D** | Otwiera interaktywne okno dialogowe 3D, które używa DEM pre jako terenu, z nałożonym rastrem różnicy („drape”). Zawiera: pole liczbowe **przewyższenia pionowego**, pola wyboru do włączania / wyłączania poszczególnych warstw i przycisk **resetowania widoku**. |
-| **Utwórz siatkę 3D** | Buduje siatki TIN na podstawie DEM pre i post (za pomocą algorytmów QGIS Processing). Siatki można oglądać w przeglądarce 3D, co pozwala wizualnie ocenić obie powierzchnie i objętość zawartą między nimi. |
-
-<!-- IMAGE: I tre nuovi pulsanti Mostra 2D, Mostra 3D, Crea mesh 3D accanto al pulsante Calcola -->
-> **Ryc. 15**: Nowe przyciski **Pokaż 2D**, **Pokaż 3D** i **Utwórz siatkę 3D** obok przycisku **Oblicz** w panelu Przedmiar
-
-<!-- IMAGE: Finestra di dialogo 3D con il DEM pre come terreno e il raster di differenza drappeggiato -->
-> **Ryc. 16**: Interaktywne okno 3D przedmiaru z przewyższeniem pionowym i sterowaniem warstwami
-
-### Typowy przepływ pracy
-
-1. Wczytaj do projektu QGIS dwa rastry DEM (przed wykopaliskami i po nich)
-2. Otwórz **Pulpit wykopalisk**
-3. W sekcji **Przedmiar** wybierz oba DEM-y na listach rozwijanych **DEM Pre** i **DEM Post**
-4. Naciśnij **Oblicz**: raster różnicy i poligon obszaru robót zostają utworzone automatycznie, a mapa zostaje dopasowana do ich zasięgu
-5. Odczytaj wartości liczbowe (powierzchnia, objętość, wykop, nasyp) bezpośrednio w panelu
-6. Naciśnij **Pokaż 3D**, aby otworzyć wizualizację trójwymiarową
-7. (Opcjonalnie) Naciśnij **Utwórz siatkę 3D**, aby wygenerować i wyświetlić siatki TIN obu DEM-ów
-8. Zapisz wynik w historii przyciskiem **Zapisz przedmiar**
-
-### Organizacja plików na dysku
-
-Wszystkie wygenerowane rastry i warstwy są zapisywane w:
-
-```
-<PYARCHINIT_HOME>/site_dashboard/<nome sito>/
-```
-
-gdzie `<PYARCHINIT_HOME>` to folder roboczy skonfigurowany w ustawieniach PyArchInit, a `<nome sito>` to nazwa stanowiska wybranego na pulpicie. Pozwala to zachować fizyczną historię przedmiarów i wykorzystywać je także w innych projektach QGIS.
-
-### Aktualizacja: „Pokaż 2D” -- przekrój analityczny
-
-Od kolejnego wydania przycisk **Pokaż 2D** w panelu Przedmiar nie ogranicza się już do ponownego wycentrowania mapy na ostatnim obliczeniu: otwiera analityczne okno dialogowe oparte na **matplotlib**, które jednym rzutem oka pokazuje wyniki wykopalisk w formie klasycznego przekroju archeologicznego.
-
-Okno jest dostępne **tylko wtedy, gdy obliczenie wykonano w trybie „Różnica DEM”** (z DEM pre i DEM post). Jeśli użyłeś trybu **DEM + poligon**, przycisk działa jak dawniej i jedynie powiększa mapę QGIS do zasięgu obliczenia.
-
-Gdy jest dostępne, okno zawiera następujące panele:
+Otwiera okno **„DEM Sections - Quantity Surveying”** (matplotlib), z etykietami po angielsku:
 
 | Panel | Opis |
-|----------|-------------|
-| **Mapa cieplna różnicy DEM** | Dwuwymiarowa mapa cieplna rastra różnicy z rozbieżną rampą kolorów (wykop / nasyp) |
-| **Histogram** | Rozkład głębokości **wykopu** i wysokości **nasypu**, aby od razu mieć statystykę przemieszczonych objętości |
-| **Przekrój podłużny (E-W)** | Klasyczny przekrój archeologiczny: **DEM pre** jest rysowany na **niebiesko**, **DEM post** na **czerwono**, a usunięta objętość jest **wypełniona** między obiema liniami |
-| **Przekrój poprzeczny (N-S)** | Ta sama logika co przekrój E-W, ale w kierunku północ-południe |
-| **Pola liczbowe wiersz / kolumna** | Pozwalają przesuwać położenie obu przekrojów na rastrze, aby interaktywnie zbadać cały wykop |
-| **Przycisk „Zapisz PNG”** | Eksportuje całą rycinę (mapa cieplna, histogram i dwa przekroje) jako obraz PNG, gotowy do włączenia do sprawozdania z wykopalisk |
+|-------|------|
+| **„DEM difference (pre - post)”** | Mapa ciepła różnicy |
+| **„Cut / fill distribution”** | Histogram głębokości wykopu i wysokości nasypu |
+| **„Longitudinal section (E-W)”** | DEM pre i DEM post wzdłuż wiersza, z wykopaną objętością wypełnioną między dwiema liniami |
+| **„Transverse section (N-S)”** | To samo wzdłuż kolumny |
+| **„Row (0 = north)”** / **„Column (0 = west)”** | Przesuwają oba przekroje po rastrze |
+| **„Save PNG”** | Zapisuje całą figurę jako obraz |
 
-<!-- IMMAGINE: Finestra analitica di Mostra 2D con heat-map, istogramma e sezioni E-W / N-S -->
-> **Ryc. 17**: Nowe okno analityczne **Pokaż 2D** z mapą cieplną różnicy DEM, histogramem wykopu / nasypu oraz dwoma przekrojami, podłużnym i poprzecznym (DEM pre na niebiesko, DEM post na czerwono, usunięta objętość wypełniona między liniami)
+Jeśli okna nie można otworzyć, przycisk jedynie przybliża mapę do rastra różnicy.
 
-### Aktualizacja: „Pokaż 3D” -- rozwiązanie zastępcze matplotlib
+<!-- IMAGE: Finestra Sezioni DEM con mappa di calore, istogramma e sezioni -->
+> **Rys. 11**: Okno Pokaż 2D z mapą ciepła, histogramem i dwoma przekrojami
 
-Przycisk **Pokaż 3D** obsługuje teraz automatycznie dwa scenariusze, zależnie od typu zainstalowanej kompilacji QGIS:
+### Pokaż 3D
 
-1. **QGIS z natywnym modułem 3D (dostępny Qt3D)**: jak dawniej otwiera się osadzone okno `Qgs3DMapCanvas`, z terenem opartym na DEM pre, przewyższeniem pionowym i sterowaniem warstwami.
-2. **QGIS bez modułu 3D (błąd „QGIS 3D module not available”)**: pulpit automatycznie **przełącza się na przeglądarkę 3D opartą na matplotlib**, która należy do zależności już zainstalowanych przez wtyczkę, więc działa zawsze -- także w minimalnych wersjach QGIS lub skompilowanych bez obsługi 3D.
+Otwiera **„3D DEM View - Quantity Surveying”**, wybierając pierwszy dostępny silnik, w kolejności:
 
-Zastępcza przeglądarka oferuje:
+1. **PyVista** (VTK)
+2. **Plotly** w widoku webowym (wymaga Qt WebEngine)
+3. **Widok 3D QGIS** (`Qgs3DMapCanvas`), z DEM pre jako terenem i nałożoną różnicą
+4. **matplotlib**, który działa zawsze (na krawędziach wycinka mogą pojawić się kolce)
 
-| Element | Opis |
-|-----------|-------------|
-| **Tryb wyświetlania** | Trzy tryby do wyboru: **Pre + Post** (obie powierzchnie nałożone), **Różnica** (tylko powierzchnia wykopu / nasypu), **Tylko Pre** (DEM pre jako powierzchnia odniesienia) |
-| **Przewyższenie pionowe** | Suwak do uwypuklenia różnicy wysokości między obiema powierzchniami, przydatny, gdy wykop ma niewielką miąższość |
-| **Interaktywny obrót** | Przeciągając myszą, możesz obracać scenę 3D w czasie rzeczywistym, aby oglądać wykop z dowolnego kąta |
+Użyty silnik albo przyczyna pominięcia któregoś z nich pojawia się na pasku komunikatów QGIS. W oknach PyVista, Plotly i matplotlib dostępne są (po angielsku):
 
-<!-- IMMAGINE: Visualizzatore 3D matplotlib di fallback in modalita Pre + Post -->
-> **Ryc. 18**: Zastępcza przeglądarka 3D matplotlib, gdy QGIS nie ma modułu Qt3D: pokazuje powierzchnię pre i powierzchnię post z regulowanym przewyższeniem pionowym
+| Kontrolka | Opis |
+|-----------|------|
+| **„Mode”** | **„Pre + Post”**, **„Difference only”**, **„Pre-DEM only”** |
+| **„Vertical exaggeration”** | Od 0,1 do 20 (domyślnie 2) |
+| **„Save PNG”** / **„Close”** | Zapisuje obraz / zamyka |
 
-### Aktualizacja: „Utwórz siatkę 3D” -- automatyczny styl terenu
+<!-- IMAGE: Vista 3D in modalità Pre + Post -->
+> **Rys. 12**: Widok 3D obmiaru w trybie Pre + Post
 
-Przycisk **Utwórz siatkę 3D** stosuje teraz automatycznie **rampę kolorów typu teren** do *dataset group* wysokości siatki (`Bed Elevation`). Siatka przechodzi więc od koloru domyślnego (często płaskiej, mało czytelnej szarości) do prawdziwej mapy wysokości:
+### Eksportuj 2DM + 3D
 
-- **Zielony** dla najniższych wysokości
-- **Pomarańczowy** dla wysokości pośrednich
-- **Brązowy** dla najwyższych wysokości
-
-Dzięki temu siatka jest od razu widoczna i czytelna w oknie mapy QGIS, jeszcze przed otwarciem widoku 3D. Po jej zbudowaniu wystarczy nacisnąć **Pokaż 3D**, aby zobaczyć ją jako powierzchnię trójwymiarową, zarówno w natywnym module 3D QGIS, jak i w opisanej wyżej zastępczej przeglądarce matplotlib.
-
-<!-- IMMAGINE: Mesh 3D con la nuova rampa terreno verde / arancione / marrone -->
-> **Ryc. 19**: Siatka 3D z nową rampą kolorów typu teren zastosowaną automatycznie do dataset group wysokości
-
-### Aktualizacja: poligon jako maska przycinania
-
-Jeśli w panelu Przedmiar oprócz dwóch DEM-ów wybierzesz także warstwę wektorową na liście rozwijanej **Warstwa poligonowa**, pozostawiając aktywny tryb **Różnica DEM**, poligon jest teraz używany jako **maska przycinania**: oba DEM-y są przycinane do poligonu przed obliczeniem różnicy, dzięki czemu analityczny przekrój 2D, zastępcza przeglądarka 3D matplotlib i siatka TIN działają wyłącznie na obszarze robót. Typowy przepływ pracy to: narysuj poligon wokół wykopu, wybierz DEM pre i post, wybierz poligon na liście **Warstwa poligonowa** i naciśnij **Oblicz**. Dwa przycięte rastry są automatycznie dodawane do grupy **„Pulpit wykopalisk - Przedmiary”** w panelu warstw, gotowe do ponownego użycia.
-
-### Aktualizacja: „Utwórz siatkę 3D” -- koniec z awariami
-
-Wcześniejsze wersje mogły na niektórych kompilacjach powodować awarię QGIS z powodu wewnętrznego błędu segmentacji C++ w algorytmach Processing używanych do budowy siatki. Generowanie zostało przepisane w **czystym Pythonie**: pulpit odczytuje DEM za pomocą GDAL i zapisuje bezpośrednio plik 2DM z **siatką czworokątów na regularnej siatce**, bez zależności od natywnych algorytmów. Wynik jest bezpieczny w każdej wersji QGIS. Siatki mające więcej niż około **15 000 komórek** są automatycznie przepróbkowywane, aby budowa była szybka, a plik lekki, natomiast komórki z wartością nodata są pomijane: jeśli aktywna jest poligonowa maska przycinania, siatka dokładnie odwzorowuje kształt obszaru robót. W rzadkim przypadku, gdy generowanie nie powiedzie się z innych powodów (pełny dysk, uprawnienia), okno dialogowe podpowiada teraz, aby od razu otworzyć **Pokaż 3D**, które korzysta z zastępczej przeglądarki matplotlib i nie wymaga żadnej warstwy siatki.
-
-### Aktualizacja: automatyczne odświeżanie list rozwijanych po kliknięciu „Oblicz”
-
-Panel Przedmiar **automatycznie aktualizuje listy DEM i poligonów przy każdym kliknięciu „Oblicz”**: nie trzeba już zamykać i ponownie otwierać pulpitu po wczytaniu nowego rastra lub narysowaniu nowego poligonu w projekcie. Wystarczy wczytać warstwę w QGIS, wrócić do panelu i nacisnąć **Oblicz** -- listy rozwijane **DEM Pre**, **DEM Post** i **Warstwa poligonowa** są na bieżąco wypełniane zgodnie z aktualnym stanem projektu. Ewentualna diagnostyka przycinania (powodzenie, niezgodny CRS, puste przecięcie) jest pokazywana na **pasku komunikatów QGIS**, dzięki czemu zawsze wiadomo, które warstwy zostały faktycznie użyte w obliczeniu.
-
-### Aktualizacja: przycisk przemianowany na „Eksportuj 2DM + 3D”
-
-Przycisk wcześniej nazwany **Utwórz siatkę 3D** został przemianowany na **Eksportuj 2DM + 3D**, aby odzwierciedlić jego nowe działanie: **nie** wczytuje już siatki jako warstwy do projektu QGIS (natywne API siatek może powodować awarie w niektórych kompilacjach QGIS) i ogranicza się do dwóch bezpiecznych i uzupełniających się operacji. Zapisuje na dysku pliki **2DM** na podstawie DEM pre i post (przydatne do importu w zewnętrznym oprogramowaniu do dalszego przetwarzania) i od razu otwiera **widok 3D matplotlib** na przyciętych DEM-ach, aby można było natychmiast wizualnie ocenić wynik. W ten sposób ryzyko awarii zostało całkowicie wyeliminowane, ponieważ API siatek QGIS nie jest w ogóle używane.
-
-### Aktualizacja: przycinanie do poligonu z widoczną diagnostyką
-
-Gdy wybierzesz warstwę na liście **Warstwa poligonowa** razem z dwoma DEM-ami, przycinanie rastrów do poligonu jest teraz **raportowane na pasku komunikatów QGIS**: w razie powodzenia pojawia się lista przyciętych plików zapisanych na dysku, a w razie niepowodzenia podawana jest konkretna przyczyna (na przykład poligon w innym CRS niż DEM-y, brak przecięcia geometrycznego między poligonem a rastrem, nieznaleziony lub nieczytelny plik źródłowy). Dzięki temu od razu wiadomo, dlaczego przycinanie nie zostało zastosowane i co poprawić (przeliczyć poligon do innego układu, przesunąć go nad obszar DEM-ów, sprawdzić ścieżkę pliku), bez konieczności otwierania dzienników czy konsoli Pythona.
-
-### Aktualizacja: przycinanie do poligonu także w trybie „DEM na poligonie”
-
-Przycinanie do poligonu działa teraz także po wybraniu przycisku opcji **DEM na poligonie** (tryb statystyk strefowych z jednym DEM): raster jest przycinany do zasięgu poligonu **zanim** zostanie przekazany do przeglądarek **Pokaż 2D**, **Pokaż 3D** i **Eksportuj 2DM + 3D**, dzięki czemu przekrój i widok 3D pokazują wyłącznie obszar robót, a nie cały DEM, jak to było wcześniej. Komunikat diagnostyczny przycinania pojawia się na **pasku komunikatów QGIS** dokładnie tak jak w trybie Różnica DEM. W tym scenariuszu z jednym DEM przeglądarka **Pokaż 2D** dostosowuje się automatycznie: mapa cieplna pokazuje wysokości z rampą **terrain**, histogram przedstawia rozkład wysokości z linią średniej, a oba przekroje, podłużny i poprzeczny, rysują tylko jedną linię wysokości (bez wypełnienia między pre a post, bo post nie istnieje).
-
-### Aktualizacja: analiza kosztów przedmiaru
-
-W panelu Przedmiar Pulpitu wykopalisk dodano nową ramkę **Analiza kosztów** z dwoma parametrami wejściowymi: **Koszt jednostkowy** (w euro/m3) i **Wydajność** (w m3/dzień). Przy każdym naciśnięciu przycisku **Oblicz** panel automatycznie aktualizuje trzy pochodne wartości widoczne na pierwszy rzut oka: **Koszt łączny** (objętość x koszt jednostkowy), **Szacowana liczba dni** (objętość / wydajność) i **Koszt dzienny** (koszt jednostkowy x wydajność). Oba parametry są automatycznie zapisywane **dla każdego stanowiska** w ustawieniach QGIS (klucze `pyArchInit/site_dashboard/costs/<sito>/...`), więc wystarczy wpisać je raz dla każdych wykopalisk: po zmianie stanowiska wartości są wczytywane ponownie bez konieczności ich ponownego wpisywania, a trzy sumy są przeliczane na bieżąco przy każdym nowym przedmiarze.
-
-### Aktualizacja: wyrównane przycinanie pre/post
-
-Obliczenie różnicy DEM wymaga, aby oba DEM-y (pre i post) były dokładnie wyrównane na tej samej siatce pikseli. We wcześniejszych wersjach, przy użyciu poligonu przycinania, dwa przycięte DEM-y mogły trafić na nieco różne siatki, a obliczenie `pre - post` dawało błędny lub pusty wynik. Teraz oba przycięcia używają jako odniesienia **natywnej rozdzielczości DEM pre** (ten sam `xRes` / `yRes` i to samo wyrównanie siatki), dzięki czemu oba przycięte rastry są zawsze idealnie zgodne co do piksela, a różnica daje prawidłowy wynik. Nawet minimalne wykopy, z których usunięto tylko „10 wiader ziemi” (około 1 m3), są teraz poprawnie uwzględniane w przedmiarze.
-
-### Aktualizacja: nowa lista rozwijana „Mury / Struktury”
-
-W panelu Przedmiar dodano drugą listę rozwijaną **Mury / Struktury**, która pozwala wybrać warstwę poligonów przedstawiających mury, struktury naziemne, filary lub inne części zbudowane, które **nie powinny być liczone** w obliczeniu metrów sześciennych wykopu. Po naciśnięciu **Oblicz** poligony murów są rasteryzowane jako NODATA na przyciętym rastrze różnicy, a ich komórki są wyłączane z sumy objętości; diagnostyka jest pokazywana na pasku komunikatów QGIS (na przykład `walls masked: muri_trincea_42`). Typowy archeologiczny przepływ pracy to: wczytaj DEM pre + DEM post + poligon obszaru wykopu + poligon odsłoniętych murów, wybierz oba na dwóch listach rozwijanych i naciśnij **Oblicz** -- wykopana objętość automatycznie pomija objętość struktur.
+Zapisuje na dysku, w folderze stanowiska, plik **2DM** dla DEM pre i drugi dla DEM post (regularna siatka czworokątów; powyżej około **15 000 komórek** DEM jest przepróbkowywany, komórki NODATA są pomijane, a siatka podąża za przycięciem). Następnie otwiera widok 3D (PyVista, w przeciwnym razie Plotly, w przeciwnym razie matplotlib). Pliki 2DM **nie** są wczytywane do projektu QGIS: służą do programów zewnętrznych.
 
 ---
 
-## Eksport pulpitu do PDF i CSV
+## Eksport panelu do PDF i CSV
 
-Pulpit wykopalisk pozwala wyeksportować pełne podsumowanie danych zarządczych w dwóch formatach: **PDF** (dokument z układem stron, idealny do przekazania zleceniodawcy lub archiwizacji papierowej) i **CSV** (idealny do dalszych analiz w programie Excel lub innych arkuszach kalkulacyjnych).
+Przyciski znajdują się w zakładce **Eksport**. Potrzebne jest wybrane stanowisko. Proponowany plik to `site_dashboard_<stanowisko>_<rok>` w folderze PyArchInit.
 
 ### Eksport PDF
 
-Przycisk **Eksportuj PDF** na Pulpicie wykopalisk generuje pełny raport o stanie wykopalisk. Od wersji 5.1 plik PDF zawiera:
+Raport A4 zawierający:
 
-- **Odnowioną stronę tytułową** z nazwą stanowiska, rokiem, którego dotyczy, i datą wygenerowania
-- **Podsumowanie budżetu** ze szczegółowymi tabelami według kategorii i sumami (planowane a rzeczywiste)
-- **Podsumowanie personelu** ze statystykami obecności, przepracowanymi godzinami i kosztami
-- **Podsumowanie sprzętu** ze stanem inwentarza i zaległymi przeglądami
-- **Nową sekcję „Przedmiar”** zawierającą:
-  - Szczegółową tabelę wszystkich zapisanych obliczeń
-  - **Sumy**: łączną powierzchnię (m2) i łączną objętość (m3)
-  - **Statystyki**: objętość wykopu, objętość nasypu, powierzchnię objętą robotami
-- **Nową sekcję „Analiza kosztów”** (umieszczoną między **Przedmiarem** a **Statystykami**) z kartą parametrów ustawionych wartości (koszt jednostkowy w euro/m3 i wydajność w m3/dzień), szczegółową tabelą dla każdego rekordu (data, typ, objętość, koszt, szacowana liczba dni, koszt dzienny) i wierszem **sum** na końcu tabeli; blok **Statystyki** został rozszerzony o **koszt łączny** i **łączną liczbę dni** wykopalisk
-- **Pełną obsługę znaków specjalnych**: renderowanie plików PDF zostało poprawione dla wszystkich obsługiwanych języków, w tym liter ze znakami diakrytycznymi języka rumuńskiego (**ă**, **â**, **î**, **ș**, **ț**), znaków **greckich**, **arabskich**, **portugalskich** i **katalońskich**.
+- **Stronę tytułową** ze stanowiskiem, rokiem i datą wygenerowania
+- **Podsumowanie budżetu** stanowiska i roku: tabela Kategoria / Opis / Planowane / Rzeczywiste / Różnica z sumą i wykresem słupkowym według kategorii
+- **Personel**: lista osób stanowiska (Imię, Nazwisko, Rola, Umowa, E-mail, Stawka dzienna)
+- **Inwentarz sprzętu**: Kod, Nazwa, Kategoria, Marka, Model, Stan
+- **Obmiar**: wszystkie zapisane obmiary stanowiska, z łączną powierzchnią i objętością
+- **Analiza kosztów**: ustawiony koszt jednostkowy i wydajność, a dla każdego obmiaru objętość, koszt, dni i koszt dzienny, z sumami
+- **Statystyki**: personel razem, sprzęt razem, planowane, rzeczywiste, odchylenie, liczba obmiarów, łączna powierzchnia i objętość, wykop i nasyp, koszt całkowity i dni
+
+W statystykach **Wykop** sumuje objętości obmiarów `differenza_dem`, a **Nasyp** objętości pozostałych typów (starych `dem_poligono`). PDF używa czcionek Unicode, dzięki czemu poprawnie wyświetla litery z akcentami, grekę, arabski, rumuński i polski.
 
 ### Eksport CSV
 
-Przycisk **Eksportuj CSV** generuje plik CSV zgodny z popularnymi arkuszami kalkulacyjnymi. Od wersji 5.1:
+- Kodowanie **UTF-8 z BOM** i separator **`;`**, aby Excel otwierał plik poprawnie
+- Sekcje (po angielsku): `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- Budżet obejmuje dostawcę, fakturę i datę; personel także telefon; sprzęt także własność
+- Nagłówki są po włosku lub po angielsku (po angielsku dla wszystkich pozostałych języków, w tym polskiego)
 
-- **Kodowanie UTF-8 z BOM**: gwarantuje, że Excel (zwłaszcza wersja europejska) poprawnie otworzy plik bez uszkadzania liter ze znakami diakrytycznymi i znaków specjalnych
-- **Separator `;`** (średnik): zgodny z europejskimi ustawieniami regionalnymi programu Excel
-- **Sekcja COMPUTO METRICO**: zawiera wszystkie dane przedmiaru, z typem, powierzchnią, objętością i uwagami każdego obliczenia
-- **Nowa sekcja `=== ANALISI COSTI ===`**: na początku podaje oba parametry (koszt jednostkowy w euro/m3 i wydajność w m3/dzień), a następnie szczegółową tabelę dla każdego rekordu (data, typ, objętość, koszt, szacowana liczba dni, koszt dzienny), gotową do filtrowania lub agregowania w programie Excel
-- **Rozszerzony końcowy blok SUMMARY**: zbiorcze podsumowanie z sumami i statystykami, przydatne do szybkich analiz bez tworzenia formuł; teraz zawiera także **Koszt łączny** i **Łączną liczbę dni** obliczone na podstawie nowej analizy kosztów
-
-<!-- IMAGE: Esempio di PDF esportato dal Cruscotto con la nuova sezione Computo Metrico -->
-> **Ryc. 17**: Przykładowy wyeksportowany plik PDF z nową sekcją **Przedmiar** zawierającą tabelę, sumy i statystyki
-
-<!-- IMAGE: Esempio di CSV esportato aperto in Excel con la sezione COMPUTO METRICO e il blocco SUMMARY -->
-> **Ryc. 18**: Przykładowy wyeksportowany plik CSV otwarty w programie Excel z sekcją **COMPUTO METRICO** i końcowym blokiem **SUMMARY**
+<!-- IMAGE: PDF esportato dal Cruscotto -->
+> **Rys. 13**: Przykład PDF wyeksportowanego z Panelu wykopalisk
 
 ---
 
 ## Zalecany przepływ pracy
 
-Aby w pełni wykorzystać moduł Zarządzanie wykopaliskami, zalecamy następujący przepływ pracy:
-
 ### Etap początkowy (przed wykopaliskami)
 
-1. **Skonfiguruj stanowisko** w Karcie stanowiska PyArchInit (jeśli jeszcze nie istnieje)
-2. **Wprowadź personel**: zarejestruj wszystkich członków zespołu w karcie Personel z kwalifikacjami, rolą i kosztem dziennym
-3. **Wprowadź sprzęt**: zarejestruj cały posiadany sprzęt ze stanem i datami przeglądów
-4. **Zdefiniuj budżet**: utwórz wszystkie przewidywane na sezon pozycje wydatków z planowanymi kwotami
+1. **Skonfiguruj stanowisko** w karcie Stanowisko PyArchInit (jeśli jeszcze nie istnieje)
+2. **Wprowadź personel** z rolą, umową i stawkami
+3. **Wprowadź sprzęt** ze stanem i datami przeglądów
+4. **Zdefiniuj budżet**: pozycje planowane na sezon, z rokiem i kwotą planowaną
 
 ### Etap operacyjny (w trakcie wykopalisk)
 
-1. **Rejestruj obecności codziennie**: każdego dnia wypełniaj kartę Obecności dla każdego członka personelu
-2. **Aktualizuj budżet**: w miarę ponoszenia wydatków aktualizuj kwoty rzeczywiste
-3. **Aktualizuj stan sprzętu**: rejestruj zmiany stanu (in_uso, manutenzione, fuori_uso) i wykonane przeglądy
-4. **Sprawdzaj pulpit**: regularnie zaglądaj na pulpit, aby monitorować wykorzystanie budżetu i stan wykopalisk
+1. **Rejestruj obecności codziennie** (Zarejestruj dziś, potem Zapisz)
+2. **Aktualizuj kwoty rzeczywiste** budżetu w miarę wydatków
+3. **Aktualizuj stan sprzętu** i wykonane przeglądy
+4. **Sprawdzaj Panel**, aby śledzić postęp
 
 ### Etap zamknięcia (koniec wykopalisk)
 
-1. **Wykonaj obliczenia objętości**: użyj przedmiaru, aby udokumentować wykopane objętości
-2. **Sprawdź budżet końcowy**: porównaj kwoty planowane z rzeczywistymi
-3. **Uzupełnij daty zakończenia**: wpisz datę zakończenia dla personelu, który już nie pracuje
+1. **Oblicz objętości** obmiarem i zapisz je przyciskiem **Zapisz**
+2. **Sprawdź budżet końcowy** w zakładce Analiza
+3. **Zamknij umowy**: Data zakończenia i pole „Attivo” w karcie Personel
+4. **Wyeksportuj** PDF lub CSV z Panelu
 
 ```
 Początek sezonu         W trakcie wykopalisk       Koniec sezonu
  +-----------+          +----------------+         +-----------+
- | Personel  |   --->   | Obecności      |   --->  | Przedmiar |
+ | Personel  |   --->   | Obecności      |   --->  | Obmiar    |
  | Sprzęt    |          | (codzienne)    |         |           |
  | Budżet    |          | Budżet         |         | Budżet    |
- | (planow.) |          | (rzeczywisty)  |         | (końcowy) |
+ | (plan)    |          | (rzeczywisty)  |         | (końcowy) |
  +-----------+          +----------------+         +-----------+
                               |
-                        Pulpit wykopalisk
-                        (ciągłe monitorowanie)
+                        Panel wykopalisk
+                        (stałe monitorowanie)
 ```
 
 ---
 
 ## Rozwiązywanie problemów
 
-### Pulpit nie pokazuje danych
+### Panel nie pokazuje danych
 
-- Sprawdź, czy **stanowisko** i **rok** wybrane w selektorach są poprawne
-- Sprawdź, czy w bazie danych są rekordy dla wybranego stanowiska i roku
-- Upewnij się, że połączenie z bazą danych jest aktywne (sprawdź pasek stanu PyArchInit)
+- Sprawdź wybrane **stanowisko** i naciśnij **Odśwież**
+- W przypadku budżetu sprawdź też **rok**: podsumowanie uwzględnia tylko pozycje z tego roku
+- W PostgreSQL, jeśli pojawia się „Odmowa dostępu”, potrzebna jest rola admin lub responsabile
+
+### „Obecni” pozostaje na zerze
+
+- Typ dnia musi być „Dzień roboczy” lub „Delegacja” (albo odpowiednik w innych językach); inna wartość wpisana ręcznie nie jest liczona
+- „Zwolnienie od pracy” i „Odpoczynek” nie są liczone jako obecności
 
 ### Wykres kołowy budżetu jest pusty
 
-- Wykres jest generowany tylko wtedy, gdy istnieją rekordy budżetu z **kwotą rzeczywistą** większą od zera dla wybranego stanowiska i roku
-- Sprawdź, czy wprowadzono co najmniej jedną pozycję budżetu z wypełnioną kwotą rzeczywistą
+- Wykres używa **kwot rzeczywistych**: potrzebna jest co najmniej jedna pozycja stanowiska i roku z kwotą rzeczywistą większą od zera
 
-### Zaległe przeglądy nie są sygnalizowane
+### Nieoczekiwane alerty przeglądów
 
-- Upewnij się, że pole **Data następnego przeglądu** jest wypełnione w kartach Sprzęt
-- Ostrzeżenie włącza się tylko wtedy, gdy data następnego przeglądu jest **wcześniejsza** niż dzisiejsza data
+- **Następny przegląd**, który nigdy nie został ustawiony, pozostaje na 01/01/2000 i wychodzi jako zaległy: ustaw prawdziwą datę
+- Dla sprzętu, który nie jest już używany, ustaw stan **Niesprawny**
 
-### Obliczenie DEM zwraca błąd
+### Obliczenie DEM się zatrzymuje
 
-- Sprawdź, czy wybrane warstwy DEM są **prawidłowymi rastrami** wczytanymi w projekcie QGIS
-- W przypadku obliczenia DEM + poligon upewnij się, że warstwa poligonowa jest **warstwą wektorową** z geometrią typu poligon
-- Sprawdź, czy układy odniesienia (CRS) warstw są spójne
+- „Select both DEM layers”: wybierz oba DEM
+- „DEM Pre” i „DEM Post” to ta sama warstwa lub ten sam plik: wybierz dwa różne rastry
+- Przycięcie nie jest stosowane: odczytaj przyczynę na pasku komunikatów QGIS (CRS inny niż DEM, poligon, który nie styka się z rastrami)
 
-### Pole ID personelu w karcie Obecności nie pasuje
+### Osoba nie pojawia się na liście Personel w Obecnościach
 
-- ID personelu w karcie Obecności musi odpowiadać liczbowemu identyfikatorowi rekordu w karcie Personel
-- Sprawdź prawidłowe ID w karcie Personel, przechodząc do wybranego rekordu
+- Lista pokazuje tylko osoby **stanowiska** wybranego w karcie Obecności
 
 ---
 
 ## Najczęściej zadawane pytania
 
-### Czy moduł Zarządzanie wykopaliskami działa zarówno z PostgreSQL, jak i z SQLite?
+### Czy moduł działa zarówno z PostgreSQL, jak i z SQLite?
 
-**Tak.** Jak wszystkie moduły PyArchInit, Zarządzanie wykopaliskami działa z oboma obsługiwanymi typami baz danych. Tabele są tworzone automatycznie przy pierwszym połączeniu, jeśli jeszcze nie istnieją.
+**Tak.** Tabele i wartości tezaurusa są tworzone przez aktualizację bazy danych w obu przypadkach. W PostgreSQL dostęp może być ograniczony według roli (zob. [Dostęp do modułu](#dostęp-do-modułu)).
 
-### Czy mogę zarządzać kilkoma wykopaliskami jednocześnie?
+### Czy mogę zarządzać wieloma wykopaliskami?
 
-**Tak.** Każdy rekord jest powiązany z konkretnym stanowiskiem przez pole **Stanowisko**. Różnymi wykopaliskami zarządzasz, po prostu wybierając odpowiednie stanowisko w selektorach. Pulpit pokazuje dane dotyczące wybranego stanowiska.
+**Tak.** Każdy rekord należy do stanowiska; Panel pokazuje wybrane stanowisko.
 
-### Czy budżet na pulpicie jest powiązany z kosztami personelu?
+### Czy budżet jest powiązany z kosztami personelu?
 
-Pulpit pokazuje informacje o budżecie i personelu w osobnych sekcjach. Budżet jest obliczany na podstawie karty Budżet, a koszt personelu na podstawie karty Obecności (suma kosztów dziennych). Nie ma automatycznego powiązania między tymi sekcjami, ale zalecamy dodanie pozycji budżetu w kategorii „Personel”, aby porównać koszt planowany z rzeczywistym wynikającym z obecności.
+Nie. Budżet pochodzi z karty Budżet, koszt personelu z sumy kosztów dnia w Obecnościach. Aby je porównać, warto utworzyć pozycję budżetu z kategorii „Personel”.
 
-### Jak mogę wyeksportować dane budżetu lub obecności?
+### Czy kategorie budżetu można dostosować?
 
-Dane są przechowywane w tabelach bazy danych PyArchInit. Możesz je wyeksportować standardowymi narzędziami eksportu QGIS lub bezpośrednimi zapytaniami SQL do bazy danych.
+**Tak.** Można dodać wartości do tezaurusa 14.7 albo wpisać kategorię ręcznie. Używanie zawsze tych samych terminów sprawia, że sumy i wykresy są czytelne.
 
-### Czy można dostosować kategorie budżetu?
+### Czy obliczenia obmiaru giną po zamknięciu QGIS?
 
-**Tak.** Pole **Kategoria** w karcie Budżet jest polem tekstowym. Możesz zdefiniować dowolną kategoryzację, jaką uznasz za właściwą dla swoich wykopalisk. Zalecamy jednak utrzymywanie spójnego nazewnictwa, aby wykresy na pulpicie były czytelne.
+Obmiary zapisane przyciskiem **Zapisz** pozostają w bazie danych; rastry i poligony pozostają w folderze `site_dashboard` stanowiska. Niezapisane obliczenie nie pojawia się w historii.
 
-### Jak działa automatyczny wybór stanowiska na pulpicie?
+### Czy mogę usunąć obmiar z historii?
 
-Jeśli w ustawieniach PyArchInit skonfigurowano **stanowisko domyślne**, pulpit wybiera je automatycznie przy otwarciu. W przeciwnym razie pokazywane jest pierwsze dostępne stanowisko z listy. Zawsze możesz ręcznie zmienić stanowisko za pomocą selektora.
-
-### Czy obliczenia przedmiaru przepadają po zamknięciu QGIS?
-
-**Nie.** Wyniki obliczeń są zapisywane w bazie danych PyArchInit. Tabela historii przedmiarów na pulpicie pokazuje wszystkie obliczenia wykonane w czasie, także po zamknięciu i ponownym otwarciu QGIS.
-
-### Czy mogę usunąć obliczenie przedmiaru z historii?
-
-Obliczenia zapisane w historii są rekordami bazy danych. Obecnie nie ma możliwości bezpośredniego usuwania ich z pulpitu, ale w razie potrzeby możesz je usunąć zapytaniem SQL do bazy danych.
+Nie z poziomu Panelu. Obmiary to wiersze tabeli `computo_metrico_table` i można je usunąć zapytaniem SQL.
 
 ---
 
 *Dokumentacja PyArchInit - Zarządzanie wykopaliskami*
-*Wersja: 5.1*
-*Ostatnia aktualizacja: kwiecień 2026*
-
----
-
-## Animacja interaktywna
-
-Poznaj animację interaktywną, aby zgłębić ten temat.
-
-[Otwórz animację interaktywną](../../animations/gestione_cantiere_animation.html)
+*Wersja: 5.29*
+*Ostatnia aktualizacja: grudzień 2026*

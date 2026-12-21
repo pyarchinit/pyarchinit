@@ -3,662 +3,567 @@
 ## Cuprins
 1. [Introducere](#introducere)
 2. [Accesarea modulului](#accesarea-modulului)
-3. [Panou Santier (Dashboard)](#panou-santier-dashboard)
-4. [Fisa Personal](#fisa-personal)
-5. [Fisa Prezente](#fisa-prezente)
-6. [Fisa Echipamente](#fisa-echipamente)
-7. [Fisa Buget](#fisa-buget)
-8. [Computo Metric](#computo-metric)
-9. [Vizualizare 2D si 3D a Computo Metric](#vizualizare-2d-si-3d-a-computo-metric)
-10. [Export PDF si CSV al Panoului](#export-pdf-si-csv-al-panoului)
+3. [Panou Șantier (Dashboard)](#panou-șantier-dashboard)
+4. [Fișa Personal](#fișa-personal)
+5. [Fișa Prezențe](#fișa-prezențe)
+6. [Fișa Echipamente](#fișa-echipamente)
+7. [Fișa Buget](#fișa-buget)
+8. [Măsurători și calcul DEM](#măsurători-și-calcul-dem)
+9. [Vizualizarea 2D și 3D a măsurătorilor](#vizualizarea-2d-și-3d-a-măsurătorilor)
+10. [Export PDF și CSV al panoului](#export-pdf-și-csv-al-panoului)
 11. [Flux de lucru recomandat](#flux-de-lucru-recomandat)
 12. [Depanare](#depanare)
-13. [Intrebari frecvente](#intrebari-frecvente)
+13. [Întrebări frecvente](#întrebări-frecvente)
 
 ---
 
 ## Introducere
 
-Modulul **Gestiune Santier** ofera un set complet de instrumente pentru administrarea operationala a unui santier arheologic. In loc sa gestionati doar datele stratigrafice, acest modul va permite sa monitorizati personalul, prezentele, echipamentele si bugetul direct din QGIS.
+Modulul **Gestiune Șantier** reunește instrumentele pentru partea operativă și administrativă a unei săpături: personal, prezențe zilnice, echipamente, buget și măsurătorile volumelor săpate pornind de la două DEM-uri. Datele se află în baza de date PyArchInit (PostgreSQL sau SQLite) împreună cu cele de săpătură, iar fiecare înregistrare aparține unui **sit**.
 
-Modulul este compus din **cinci formulare** interconectate:
+<!-- VIDEO: Introduzione al modulo Gestione Cantiere -->
+> **Video Tutorial**: [Inserați link-ul video de introducere în Gestiune Șantier]
 
-| Formular | Functie |
-|----------|---------|
-| **Panou Santier** | Dashboard central cu sumar buget, personal, echipamente si computo metric |
-| **Personal** | Gestionarea datelor angajatilor si colaboratorilor |
-| **Prezente** | Inregistrarea zilnica a prezentelor, orelor si costurilor |
-| **Echipamente** | Inventarul echipamentelor si programul de mentenanta |
-| **Buget** | Planificarea si monitorizarea cheltuielilor pe categorii |
+### Componentele modulului
 
-Toate datele sunt stocate in baza de date PyArchInit (PostgreSQL sau SQLite) si sunt filtrate automat in functie de santierul selectat.
+Modulul este alcătuit din cinci ferestre:
 
-<!-- VIDEO: Introducere in modulul Gestiune Santier -->
-> **Tutorial Video**: [Inserati link video pentru introducerea in Gestiune Santier]
+| Fereastră | Descriere | Tabel |
+|-----------|-----------|-------|
+| **Panou Șantier** | Rezumatul bugetului, personalului și echipamentelor, măsurători, export PDF/CSV | `budget_table`, `presenze_table`, `attrezzature_table`, `computo_metrico_table` (citire și istoric) |
+| **Personal** | Datele de identificare și contractuale ale persoanelor de pe șantier | `personale_table` |
+| **Prezențe** | Registrul zilnic al prezențelor, concediilor, bolilor și orelor lucrate | `presenze_table` |
+| **Echipamente** | Inventarul echipamentelor cu stare, atribuire și întreținere | `attrezzature_table` |
+| **Buget** | Articole de cheltuială pe an cu sume planificate și efective, plus o filă de analiză | `budget_table` |
+
+### Vocabulare (thesaurus)
+
+Listele derulante principale ale fișelor se completează din **Thesaurus** cu codurile **14.1–14.7**. Actualizarea bazei de date (SQLite și PostgreSQL) încarcă valorile implicite în 11 limbi; fișa le afișează pe cele din limba QGIS. Listele sunt editabile: se poate scrie și o valoare de mână.
+
+| Cod | Câmp | Valori implicite (română) |
+|-----|------|---------------------------|
+| **14.1** | Personal › Rol | Director, Responsabil zonă, Arheolog, Tehnician, Muncitor, Restaurator, Topograf, Desenator, Fotograf, Student |
+| **14.2** | Personal › Tip Contract | Nedeterminat, Determinat, Colaborare, Liber profesionist, Voluntar, Stagiu |
+| **14.3** | Prezențe › Tip Zi | Lucrătoare, Concediu, Boală, Permisiune, Odihnă, Deplasare |
+| **14.4** | Echipamente › Categorie | Utilaj, Instrument topografic, Echipament fotografic, Unealtă manuală, Echipament de siguranță, Echipament de laborator, Vehicul |
+| **14.5** | Echipamente › Stare | În utilizare, În mentenanță, Scos din uz, Disponibil |
+| **14.6** | Echipamente › Proprietate | Propriu, Închiriere, Comodat, Împrumut |
+| **14.7** | Buget › Categorie | Personal, Materiale, Echipamente, Logistică, Documentație, Laborator, Altele |
 
 ---
 
 ## Accesarea modulului
 
-Modulul Gestiune Santier dispune de o **bara de instrumente dedicata** in QGIS, cu 5 pictograme:
+### Din bara de instrumente
 
-<!-- IMAGINE: Bara de instrumente Gestiune Santier cu cele 5 pictograme -->
-> **Fig. 1**: Bara de instrumente "Gestiune Santier" cu cele cinci pictograme
+Modulul are o bară de instrumente proprie, **„pyArchInit - Gestione Cantiere”**, cu cinci pictograme (împărțite în trei grupuri). Cu QGIS în limba română, acțiunile au numele în engleză:
 
-| # | Pictograma | Formular | Descriere |
-|---|------------|----------|-----------|
-| 1 | Dashboard | **Panou Santier** | Dashboard central cu sumare si computo metric |
-| 2 | Personal | **Personal** | Fisa pentru gestionarea personalului |
-| 3 | Prezente | **Prezente** | Fisa pentru inregistrarea prezentelor |
-| 4 | Echipamente | **Echipamente** | Fisa pentru inventarul echipamentelor |
-| 5 | Buget | **Buget** | Fisa pentru gestionarea bugetului |
+1. **Site Dashboard** -- deschide panoul de rezumat
+2. **Personnel** -- deschide fișa personalului
+3. **Attendance** -- deschide fișa prezențelor
+4. **Equipment** -- deschide fișa echipamentelor
+5. **Budget** -- deschide fișa bugetului
 
-Formularele sunt accesibile si din meniul **PyArchInit** --> **Archaeological GIS Tools**.
+<!-- IMAGE: Barra degli strumenti Gestione Cantiere con le 5 icone -->
+> **Fig. 1**: Cele cinci pictograme ale barei „pyArchInit - Gestione Cantiere”
 
-<!-- IMAGINE: Accesul din meniul PyArchInit -->
-> **Fig. 2**: Accesarea formularelor Gestiune Santier din meniul principal
+### Din meniu
+
+Aceleași cinci intrări se găsesc în meniul **Plugin-uri › pyArchInit - Archaeological GIS Tools**.
+
+### Permisiuni
+
+Cu o bază de date **SQLite** accesul este întotdeauna liber. Cu **PostgreSQL**, dacă există tabelul utilizatorilor PyArchInit (`pyarchinit_users`), cele cinci ferestre se deschid numai pentru utilizatorii activi cu rolul **admin** sau **responsabile** și pentru superutilizatorul `postgres`; celorlalți li se afișează mesajul **„Acces Refuzat”**. Un utilizator care nu apare în tabel, sau o bază de date fără acest tabel, are acces liber.
 
 ---
 
-## Panou Santier (Dashboard)
+## Panou Șantier (Dashboard)
 
-Panoul Santier este **formularul central** al modulului. Ofera o vizualizare sintetica a tuturor datelor operationale pentru santierul si anul selectate.
+**Panoul Șantier** (controller: `Cantiere.py`, titlul ferestrei „pyArchInit - Panou Șantier”) este tabloul de bord al modulului. Nu se completează: citește datele celorlalte fișe.
 
-<!-- IMAGINE: Dashboard complet cu toate sectiunile adnotate -->
-> **Fig. 3**: Panoul Santier (Dashboard) cu zonele functionale numerotate
+### Antet: Sit, An, Actualizează
 
-### Selectorul Santier/An
+Sus, mereu vizibile, se află:
 
-In partea superioara a panoului se gasesc doua liste derulante:
+| Control | Funcționare |
+|---------|-------------|
+| **Sit** | Lista siturilor din fișa Sit. Dacă în configurare este setat un sit de lucru, acesta este selectat la deschidere |
+| **An** | Anul curent și cei nouă anteriori. Este valabil **numai pentru buget**: personalul, echipamentele și istoricul măsurătorilor nu depind de an |
+| **Actualizează** | Recitește datele din baza de date |
 
-| Camp | Descriere |
-|------|-----------|
-| **Santier** | Selecteaza santierul curent (populat din `site_table`) |
-| **An** | Selecteaza anul de referinta (ultimii 10 ani) |
+La schimbarea sitului sau a anului panoul se actualizează singur.
 
-Modificarea oricarei selectii **actualizeaza automat** toate sumarele din panou. Butonul **Actualizeaza** permite reincarcarea manuala a datelor.
+### Cele trei file
 
-<!-- IMAGINE: Selectorul santier/an din partea superioara -->
-> **Fig. 4**: Selectorul de santier si an cu butonul Actualizeaza
-
-### Sumar Buget
-
-Sectiunea de sumar buget prezinta o comparatie intre cheltuielile planificate si cele efective:
-
-| Element | Descriere |
-|---------|-----------|
-| **Buget planificat** | Suma totala a importurilor prevazute pentru anul selectat |
-| **Buget cheltuit** | Suma totala a importurilor efective |
-| **Bara de progres** | Procentul bugetului consumat (0-100%) |
-| **Grafic circular** | Distributia cheltuielilor pe categorii |
-
-Bara de progres se coloreaza in mod diferit in functie de procentul utilizat:
-- **Verde**: sub 70%
-- **Galben**: intre 70-90%
-- **Rosu**: peste 90%
-
-<!-- IMAGINE: Sectiunea sumar buget cu bara de progres si grafic circular -->
-> **Fig. 5**: Sumarul bugetului cu bara de progres si graficul circular pe categorii
-
-### Sumar Personal
-
-Sectiunea de sumar personal afiseaza situatia prezentelor pentru **ziua curenta** si totaluri lunare:
-
-| Indicator | Descriere |
-|-----------|-----------|
-| **Prezenti** | Numarul de persoane cu tip zi "lucratoare" astazi |
-| **Concediu** | Numarul de persoane in concediu astazi |
-| **Medical** | Numarul de persoane in concediu medical astazi |
-| **Ore luna** | Totalul orelor (ordinare + suplimentare) pentru luna curenta |
-| **Cost luna** | Costul total al zilelor lucrate in luna curenta |
-
-<!-- IMAGINE: Sectiunea sumar personal cu indicatorii zilnici si lunari -->
-> **Fig. 6**: Sumarul personalului cu indicatorii de prezenta si totalurile lunare
-
-### Sumar Echipamente
-
-Sectiunea de sumar echipamente ofera o privire de ansamblu asupra inventarului:
-
-| Indicator | Descriere |
-|-----------|-----------|
-| **Total** | Numarul total de echipamente inregistrate pentru santier |
-| **In uz** | Echipamente cu starea `in_uso` |
-| **Mentenanta** | Echipamente cu starea `manutenzione` |
-| **Alerte intarziere** | Echipamente cu data urmatoarei mentenante depasita |
-
-Alertele de intarziere sunt afisate cu **text rosu** si includ numarul de echipamente cu mentenanta intarziata.
-
-<!-- IMAGINE: Sectiunea sumar echipamente cu alerta de mentenanta -->
-> **Fig. 7**: Sumarul echipamentelor cu alerta de mentenanta intarziata (text rosu)
-
-### Noul aspect cu file al Panoului Santier
-
-Incepand cu versiunea curenta, fereastra **Panou Santier** a fost reorganizata in **trei file** pentru a face loc noului panou **Analiza Costurilor** fara a incarca vizual interfata. Randul de antet cu **Santier**, **An** si butonul **Actualizeaza** ramane vizibil deasupra filelor, astfel incat santierul sau anul pot fi schimbate in orice moment: toate filele se actualizeaza automat.
-
-| Fila | Continut |
+| Filă | Conținut |
 |------|----------|
-| **Sumar** | Vederea afisata la deschiderea panoului. Sus, pe toata latimea, **Sumarul Bugetului** (bara de progres si grafic de tip placinta); sub acesta, alaturat, sumarele **Personal** si **Echipamente** |
-| **Computo Metric** | Grupeaza intregul flux de calcul DEM: combo-urile **DEM Pre**, **DEM Post** si **Poligon**, butoanele radio **Diferenta DEM** / **DEM pe Poligon**, butonul **Calculeaza**, etichetele de **arie** si **volum**, noul grup **Analiza Costurilor** (EUR/m3, m3/zi -> cost total, zile estimate, cost zilnic), butonul **Salveaza Inregistrare**, butoanele **Afisare 2D** / **Afisare 3D** / **Export 2DM + 3D** si **tabelul de istoric** in partea de jos |
-| **Export** | Butoanele de **export PDF** si **CSV** insotite de o scurta descriere |
+| **Rezumat** | Sus **Rezumat Buget**; dedesubt, alăturate, rezumatele **Personal** și **Echipamente** |
+| **Măsurători** | Alegerea DEM-urilor și a poligoanelor, **Calculează**, suprafață și volum, **Salvează**, caseta **Analiza costurilor**, butoanele **Vezi 2D**, **Vezi 3D**, **Export 2DM + 3D** și tabelul istoricului măsurătorilor |
+| **Export** | Butoanele **Export PDF** și **Export CSV** |
 
-<!-- IMAGINE: Noul aspect cu file al Panoului Santier (Sumar / Computo Metric / Export) -->
-> **Fig. 7a**: Noul aspect cu file al Panoului Santier cu antetul Santier / An / Actualizeaza mereu vizibil
+<!-- IMAGE: Linguette Riepilogo / Computo Metrico / Esportazione della Dashboard Cantiere -->
+> **Fig. 2**: Panoul Șantier cu antetul Sit / An / Actualizează și cele trei file
 
-**Fix**: DEM-urile nu mai dispar la apasarea butonului **Calculeaza** (regresie din 5.0.13-alpha in care reimprospatarea automata a combo-urilor resetata selectia curenta).
+### Rezumat Buget
 
----
+Ia în considerare articolele de buget ale sitului și anului selectate:
 
-## Fisa Personal
+- **Planificat**: suma sumelor planificate
+- **Cheltuit**: suma sumelor efective
+- **Bara de progres**: procentul cheltuit din planificat (se oprește la 100%; la zero dacă nu există un planificat)
+- **Graficul circular „Buget pe Categorie”**: sumele **efective** grupate pe categorii (Plotly dacă este disponibil, altfel matplotlib). Articolele fără categorie ajung în „Other”. Dacă niciun articol nu are o sumă efectivă, graficul nu este desenat
 
-Fisa Personal este un formular CRUD standard pentru gestionarea datelor angajatilor si colaboratorilor santierului.
+<!-- IMAGE: Riepilogo budget con barra di avanzamento e grafico a torta -->
+> **Fig. 3**: Rezumatul bugetului cu bara de progres și graficul pe categorii
 
-<!-- IMAGINE: Fisa Personal completa -->
-> **Fig. 8**: Fisa Personal cu toate campurile vizibile
+### Rezumat Personal
 
-### Campuri disponibile
+Citește fișa Prezențe a sitului:
 
-| Camp | Tip | Descriere |
-|------|-----|-----------|
-| **Santier** | Text | Santierul de referinta |
-| **Nume** | Text | Numele de familie |
-| **Prenume** | Text | Prenumele |
-| **Calificare** | Text | Calificarea profesionala |
-| **Rol** | Text | Rolul pe santier (director, arheolog, muncitor etc.) |
-| **Cod fiscal** | Text | Codul fiscal |
-| **Email** | Text | Adresa de email |
-| **Telefon** | Text | Numarul de telefon |
-| **Data nasterii** | Data | Data de nastere |
-| **Adresa** | Text | Adresa de domiciliu |
-| **Tip contract** | Text | Tipul contractului |
-| **Data inceput contract** | Data | Data angajarii / inceputului contractului |
-| **Data sfarsit contract** | Data | Data expirarii contractului |
-| **Tarif orar** | Numeric | Costul pe ora |
-| **Tarif zilnic** | Numeric | Costul pe zi |
-| **IBAN** | Text | Coordonate bancare |
-| **Activ** | Boolean | Daca persoana este activa pe santier |
-| **Note** | Text | Observatii suplimentare |
+| Indicator | Cum se calculează |
+|-----------|-------------------|
+| **Prezenți** | Rânduri cu un tip de zi lucrată: „Lucrătoare” sau „Deplasare” (și echivalentele lor în celelalte limbi, plus valorile din versiunile anterioare, precum „Ordinaria”, „Mezza giornata”, „Formazione”) |
+| **Concediu** | Rânduri cu tipul de zi „Concediu” |
+| **Medical** | Rânduri cu tipul de zi „Boală” |
+| **Ore Totale** | Suma orelor normale și suplimentare din luna curentă |
+| **Cost Total** | Suma costurilor zilnice din luna curentă |
 
-### Bara de instrumente DBMS
+Comparația nu face diferența între majuscule și minuscule. „Permisiune” și „Odihnă” nu intră în niciun contor. Atenție la două soluții de rezervă:
 
-Fisa Personal dispune de bara DBMS standard PyArchInit:
+- **Prezenți / Concediu / Medical** numără prezențele **de azi**; dacă azi nu există nicio înregistrare, numără **toate** înregistrările sitului.
+- **Ore Totale / Cost Total** însumează **luna curentă**; dacă în lună nu există nimic, însumează **toate** înregistrările sitului.
 
-| Buton | Functie |
-|-------|---------|
-| **Inregistrare noua** | Pregateste formularul pentru o noua persoana |
-| **Salvare** | Salveaza inregistrarea curenta |
-| **Stergere** | Sterge inregistrarea curenta (cu confirmare) |
-| **Cautare noua** | Activeaza modul de cautare |
-| **Cauta** | Executa cautarea |
-| **Vizualizare toate** | Afiseaza toate inregistrarile |
-| **Navigare** | Prima / Anterioara / Urmatoare / Ultima inregistrare |
-| **Sortare** | Ordoneaza inregistrarile dupa un camp selectat |
+<!-- IMAGE: Riepilogo personale della dashboard -->
+> **Fig. 4**: Rezumatul personalului în Panoul Șantier
 
-<!-- IMAGINE: Bara DBMS din fisa Personal -->
-> **Fig. 9**: Bara de instrumente DBMS din fisa Personal
+### Rezumat Echipamente
+
+| Indicator | Cum se calculează |
+|-----------|-------------------|
+| **Total** | Toate echipamentele sitului |
+| **În Uz** | Starea „În utilizare” (și echivalentele în celelalte limbi) |
+| **În Întreținere** | Starea „În mentenanță” |
+| **Avertizare întreținere** | Cu roșu **„⚠ N maintenance overdue!”** dacă există echipamente cu **Următoarea Întreținere** anterioară zilei de azi; altfel cu verde **„No overdue”** (mesajele sunt în engleză) |
+
+Echipamentele **scoase din uz** („Scos din uz”, precum și valorile echivalente ale altor limbi și versiuni, de ex. „Fuori servizio”, „Dismessa”, „Fuori uso”) nu generează avertizarea. Stările „Scos din uz” și „Disponibil” nu au un contor propriu: intră doar în **Total**.
+
+<!-- IMAGE: Riepilogo attrezzature con avviso di manutenzione scaduta -->
+> **Fig. 5**: Rezumatul echipamentelor cu avertizarea întreținerilor depășite
+
+### Istoricul măsurătorilor
+
+În partea de jos a filei **Măsurători** un tabel enumeră măsurătorile **salvate** pentru sit, cu coloanele (în italiană, așa cum le afișează programul) **Data**, **Tipo**, **Area (mq)**, **Volume (mc)** și **Note**. Calculul și salvarea sunt descrise în secțiunea [Măsurători și calcul DEM](#măsurători-și-calcul-dem).
 
 ---
 
-## Fisa Prezente
+## Fișa Personal
 
-Fisa Prezente permite inregistrarea zilnica a activitatii fiecarei persoane.
+Fișa **Personal** (controller: `Personale.py`) conține datele persoanelor de pe șantier. Are bara de instrumente DBMS standard a PyArchInit (navigare, înregistrare nouă, salvare, ștergere, căutare, ordonare, afișare toate).
 
-<!-- IMAGINE: Fisa Prezente completa -->
-> **Fig. 10**: Fisa Prezente cu toate campurile
+### Câmpurile fișei
 
-### Campuri disponibile
+| Secțiune | Câmp | Descriere |
+|----------|------|-----------|
+| Antet | **Sit** | Situl șantierului. **Obligatoriu** |
+| Date Personale | **Prenume**, **Nume** | **Obligatorii** |
+| Date Personale | **Rol** | Listă din thesaurus 14.1 |
+| Date Personale | **Calificare** | Titlu profesional, text liber |
+| Date Personale | **CNP** | Împreună cu situl formează cheia unică: nu pot exista două persoane cu același cod în același sit |
+| Date Personale | **Email**, **Telefon**, **Adresă** | Contacte |
+| Date Personale | **Data Nașterii** | Calendar |
+| Contract | **Tip Contract** | Listă din thesaurus 14.2 |
+| Contract | **Data Început**, **Data Sfârșit** | Perioada contractului |
+| Contract | **Tarif Orar** | Euro pe oră |
+| Contract | **Tarif Zilnic** | Euro pe zi; apare în lista personalului din exporturile Panoului |
+| Contract | **IBAN** | Dată administrativă |
+| Stare | **Activ** | Casetă: bifată = în serviciu. Este doar o informație, nu filtrează celelalte fișe |
+| Jos | **Note** | Text liber |
 
-| Camp | Tip | Descriere |
-|------|-----|-----------|
-| **Santier** | Text | Santierul de referinta |
-| **ID Personal** | Numeric | Identificatorul persoanei (din fisa Personal) |
-| **Data** | Data | Data prezentei |
-| **Ora intrare** | Ora | Ora de inceput a programului |
-| **Ora iesire** | Ora | Ora de sfarsit a programului |
-| **Ore ordinare** | Numeric | Numarul de ore de lucru ordinare |
-| **Ore suplimentare** | Numeric | Numarul de ore suplimentare |
-| **Tip zi** | Lista | Tipul zilei: `lucratoare`, `concediu`, `medical`, `permis` |
-| **Tur** | Text | Turul de lucru |
-| **Zona de lucru** | Text | Zona / sectorul de lucru pe santier |
-| **Cost zi** | Numeric | Costul total al zilei (calculat automat sau manual) |
-| **Note** | Text | Observatii suplimentare |
+Datele care nu se setează rămân la **01/01/2000** și sunt salvate așa. Sumele se scriu cu punct zecimal; o valoare nenumerică este ignorată.
 
-### Flux tipic de utilizare
-
-1. Deschideti fisa Prezente
-2. Faceti clic pe **Inregistrare noua**
-3. Selectati santierul si introduceti ID-ul personalului
-4. Introduceti data, orele de intrare/iesire si tipul zilei
-5. Completati orele ordinare/suplimentare si costul zilei
-6. Faceti clic pe **Salvare**
-
-<!-- IMAGINE: Exemplu de completare a fisei Prezente -->
-> **Fig. 11**: Exemplu de inregistrare a unei zile lucratoare cu 8 ore ordinare
+<!-- IMAGE: Scheda Personale con i campi compilati -->
+> **Fig. 6**: Fișa Personal
 
 ---
 
-## Fisa Echipamente
+## Fișa Prezențe
 
-Fisa Echipamente gestioneaza inventarul echipamentelor si programul de mentenanta.
+Fișa **Prezențe** (controller: `Presenze.py`) este registrul zilnic. Fiecare rând este unic pentru **sit, persoană, dată și tură**: două ture diferite ale aceleiași persoane în aceeași zi sunt permise.
 
-<!-- IMAGINE: Fisa Echipamente completa -->
-> **Fig. 12**: Fisa Echipamente cu toate campurile
+### Câmpurile fișei
 
-### Campuri disponibile
-
-| Camp | Tip | Descriere |
-|------|-----|-----------|
-| **Santier** | Text | Santierul de referinta |
-| **Cod inventar** | Text | Codul unic de inventar |
-| **Nume** | Text | Denumirea echipamentului |
-| **Categorie** | Text | Tipul/categoria (topografie, sapatura, fotografie etc.) |
-| **Marca** | Text | Marca producatorului |
-| **Model** | Text | Modelul echipamentului |
-| **Numar de serie** | Text | Numarul de serie |
-| **Proprietate** | Text | Proprietar (santier / inchiriat / imprumut) |
-| **Data achizitie** | Data | Data cumpararii/inchirierii |
-| **Cost achizitie** | Numeric | Costul de achizitie |
-| **Cost inchiriere/zi** | Numeric | Costul zilnic de inchiriere (daca este cazul) |
-| **Stare** | Lista | Starea curenta: `in_uso`, `manutenzione`, `fuori_uso` |
-| **Asignat la** | Text | Persoana responsabila |
-| **Ultima mentenanta** | Data | Data ultimei mentenante |
-| **Urmatoarea mentenanta** | Data | Data programata pentru urmatoarea mentenanta |
-| **Note** | Text | Observatii suplimentare |
-
-### Alerte de mentenanta
-
-Cand data campului **Urmatoarea mentenanta** este depasita si starea echipamentului nu este `fuori_uso`, sistemul genereaza o alerta vizibila in Panoul Santier. Este recomandat sa verificati periodic dashboard-ul pentru a identifica echipamentele care necesita mentenanta.
-
-<!-- IMAGINE: Detaliu al alertei de mentenanta in fisa Echipamente -->
-> **Fig. 13**: Echipament cu mentenanta intarziata (evidentiata in panou)
-
----
-
-## Fisa Buget
-
-Fisa Buget permite planificarea si monitorizarea cheltuielilor pe categorii.
-
-<!-- IMAGINE: Fisa Buget completa -->
-> **Fig. 14**: Fisa Buget cu toate campurile
-
-### Campuri disponibile
-
-| Camp | Tip | Descriere |
-|------|-----|-----------|
-| **Santier** | Text | Santierul de referinta |
-| **An** | Numeric | Anul bugetar |
-| **Categorie** | Text | Categoria cheltuielii (personal, echipamente, logistica etc.) |
-| **Descriere** | Text | Descrierea articolului de cheltuiala |
-| **Suma planificata** | Numeric | Importul prevazut (bugetat) |
-| **Suma efectiva** | Numeric | Importul real cheltuit |
-| **Data inregistrarii** | Data | Data cand inregistrarea a fost creata |
-| **Data cheltuielii** | Data | Data efectuarii cheltuielii |
-| **Furnizor** | Text | Numele furnizorului |
-| **Numar factura** | Text | Numarul facturii |
-| **Note** | Text | Observatii suplimentare |
-
-### Categorii tipice de buget
-
-| Categorie | Descriere |
-|-----------|-----------|
-| Personal | Salarii, indemnizatii, contributii |
-| Echipamente | Achizitie si inchiriere echipamente |
-| Logistica | Transport, cazare, masa |
-| Materiale | Consumabile, materiale de laborator |
-| Consultanta | Servicii externe, analize de specialitate |
-| Diverse | Alte cheltuieli neincadrate |
-
-<!-- IMAGINE: Exemplu de grafic circular al distributiei bugetului pe categorii -->
-> **Fig. 15**: Graficul circular din Panoul Santier arata distributia bugetului pe categorii
-
----
-
-## Computo Metric
-
-Sectiunea **Computo Metric** din Panoul Santier ofera instrumente de calcul al volumelor excavate pe baza straturilor DEM (Model Digital de Elevatie) incarcate in proiectul QGIS.
-
-<!-- IMAGINE: Sectiunea Computo Metric din dashboard -->
-> **Fig. 16**: Sectiunea Computo Metric cu selectoarele DEM si tabelul istoric
-
-### Metode de calcul
-
-Sunt disponibile doua metode de calcul:
-
-#### 1. Diferenta DEM
-
-Calculeaza volumul excavat ca diferenta intre doua straturi DEM (pre-sapatura si post-sapatura):
-
-| Camp | Descriere |
+| Câmp | Descriere |
 |------|-----------|
-| **DEM Pre** | Stratul raster DEM inainte de sapatura |
-| **DEM Post** | Stratul raster DEM dupa sapatura |
+| **Sit** | **Obligatoriu** |
+| **Personal** | Listă cu persoanele sitului în forma „id - Prenume Nume”; în baza de date se salvează numărul `id_personale` |
+| **Data** | **Obligatorie**: cu data implicită 01/01/2000 salvarea este blocată |
+| **Ora Intrare**, **Ora Ieșire** | Format hh:mm |
+| **Ore Normale**, **Ore Suplimentare** | Numere (punct zecimal) |
+| **Tip Zi** | Listă din thesaurus 14.3 |
+| **Tură** | Text liber (de ex. „Dimineață”, „După-amiază”) |
+| **Zona de Lucru** | Text liber |
+| **Cost Zilnic** | Euro, se scrie de mână |
+| **Note** | Text liber |
 
-Volumul este calculat pixel cu pixel ca diferenta de altitudine inmultita cu aria fiecarui pixel.
+Orele și costul **nu** sunt calculate de fișă: se scriu de mână.
 
-#### 2. DEM + Poligon
+### Butoane rapide
 
-Calculeaza volumul intr-o zona delimitata de un poligon vectorial:
+| Buton | Efect |
+|-------|-------|
+| **Înregistrează Azi** | Data de azi, **Tip Zi = „Lucrătoare”**, ora de intrare = ora curentă, 8 ore normale, 0 suplimentare, **Tură = „Dimineață”** |
+| **Concediu** / **Concediu Medical** / **Permisie** | Data de azi, tipul de zi corespunzător, orele golite, ore și cost la 0 |
 
-| Camp | Descriere |
-|------|-----------|
-| **DEM** | Stratul raster DEM |
-| **Strat poligon** | Stratul vectorial cu poligonul de delimitare |
+Tipul de zi este luat din thesaurus în limba folosită („Working”, „Arbeitstag”… în engleză, germană…); dacă thesaurus-ul este gol se folosește aceeași valoare implicită. Dacă se consulta o înregistrare, butonul trece mai întâi la o **înregistrare nouă**. Înregistrarea trebuie apoi salvată cu **Salvare**.
 
-### Procedura de calcul
+### Export
 
-1. Selectati metoda de calcul (Diferenta DEM sau DEM + Poligon)
-2. Selectati straturile DEM din listele derulante (se populeaza automat din proiectul QGIS)
-3. Faceti clic pe **Calculeaza**
-4. Rezultatele sunt afisate in aria si volumul calculate
-5. Faceti clic pe **Salveaza Computo** pentru a inregistra rezultatul in baza de date
+- **Export PDF**: raport A4 orizontal al înregistrărilor curente (cele afișate după o căutare, sau toate), cu prenumele și numele în locul numărului persoanei
+- **Export Excel**: fișier **CSV** sau **Excel (.xlsx)** al înregistrărilor curente; persoana apare ca număr `id_personale`
 
-### Istoric Computo
+<!-- IMAGE: Scheda Presenze con i pulsanti rapidi -->
+> **Fig. 7**: Fișa Prezențe cu butoanele Înregistrează Azi, Concediu, Concediu Medical, Permisie
 
-Tabelul din partea inferioara a sectiunii afiseaza toate calculele anterioare:
+---
 
-| Coloana | Descriere |
+## Fișa Echipamente
+
+Fișa **Echipamente** (controller: `Attrezzature.py`) este inventarul șantierului. Fiecare echipament este unic pentru **sit și cod de inventar**.
+
+### Câmpurile fișei
+
+| Secțiune | Câmp | Descriere |
+|----------|------|-----------|
+| Antet | **Sit** | **Obligatoriu** |
+| Identificare | **Cod Inventar** | Împreună cu situl formează cheia unică |
+| Identificare | **Nume** | **Obligatoriu**, se scrie de mână |
+| Identificare | **Categorie** | Listă din thesaurus 14.4 |
+| Identificare | **Marcă**, **Model**, **Număr Serie** | Text liber |
+| Proprietate și Costuri | **Proprietate** | Listă din thesaurus 14.6 |
+| Proprietate și Costuri | **Data Achiziției**, **Cost Achiziție**, **Cost Închiriere/Zi** | Date și sume în euro |
+| Stare și Atribuire | **Stare** | Listă din thesaurus 14.5 |
+| Stare și Atribuire | **Atribuit la** | Numărul de identificare al persoanei (id-ul din fișa Personal); acceptă doar cifre, gol dacă nu este atribuit |
+| Întreținere | **Ultima Întreținere**, **Următoarea Întreținere** | Calendar |
+| Jos | **Note** | Text liber |
+
+### Valorile stării
+
+| Valoare | Efect în Panou |
+|---------|----------------|
+| **În utilizare** | Numărat în „În Uz” |
+| **În mentenanță** | Numărat în „În Întreținere” |
+| **Scos din uz** | Considerat scos din uz: nicio avertizare de întreținere |
+| **Disponibil** | Doar în total |
+
+### Avertizarea de întreținere
+
+La deschiderea unei înregistrări, dacă **Următoarea Întreținere** este **azi sau deja trecută**, fișa afișează avertizarea „Equipment '…' needs maintenance!” (în engleză), cu excepția echipamentelor scoase din uz. Panoul numără în schimb datele **anterioare zilei de azi**.
+
+Atenție: o **Următoarea Întreținere** niciodată setată rămâne la 01/01/2000 și deci apare depășită. După fiecare intervenție actualizați atât ultima, cât și următoarea întreținere.
+
+<!-- IMAGE: Scheda Attrezzature con i campi compilati -->
+> **Fig. 8**: Fișa Echipamente
+
+---
+
+## Fișa Buget
+
+Fișa **Buget** (controller: `Budget.py`) are două file: **Date** și **Analiză**.
+
+### Fila Date
+
+| Secțiune | Câmp | Descriere |
+|----------|------|-----------|
+| Antet | **Sit** | **Obligatoriu** |
+| Antet | **An** | **Obligatoriu** și numeric |
+| Articol de Cheltuială | **Categorie** | Listă din thesaurus 14.7; totalurile și graficele grupează după această valoare |
+| Articol de Cheltuială | **Descriere** | Text liber |
+| Articol de Cheltuială | **Furnizor**, **Număr Factură** | Text liber |
+| Articol de Cheltuială | **Data Cheltuielii** | Folosită de graficul lunar din Analiză |
+| Articol de Cheltuială | **Data Înregistrării** | Referință administrativă |
+| Sume | **Sumă Planificată**, **Sumă Efectivă** | Euro, cu punct zecimal |
+| Jos | **Note** | Text liber |
+
+Mai multe articole pot avea aceeași categorie.
+
+### Fila Analiză
+
+Se actualizează când este deschisă sau cu **Actualizare Analiză**; filtrul **Anno** (eticheta apare în italiană; gol = toți anii) restrânge articolele sitului.
+
+- Patru casete: **Total Planificat**, **Total Efectiv**, **Abatere** (planificat − efectiv: verde dacă este pozitivă, roșu dacă este negativă) și **Utilizare Buget** (bară verde până la 100%, roșie peste)
+- Tabel pe categorii: planificat, efectiv, abatere, procent și starea **Sub Buget** / **În Buget** / **Peste Buget**, cu rând de totaluri
+- Graficele **Cheltuieli pe Categorie**, **Tendința Lunară a Cheltuielilor** (pe luna din Data Cheltuielii) și **Abatere pe Categorie**
+- **Exportare PDF Analiză**: PDF al rezumatului
+
+### Exemplu de structură a bugetului
+
+| Categorie | Descriere | Sumă planificată | Sumă efectivă |
+|-----------|-----------|:----------------:|:-------------:|
+| Personal | Onorarii arheologi | 15000.00 | 12350.00 |
+| Personal | Onorarii muncitori | 8000.00 | 7200.00 |
+| Echipamente | Închiriere stație totală | 3000.00 | 3000.00 |
+| Materiale | Prelate de acoperire | 500.00 | 480.00 |
+| Logistică | Combustibil | 2000.00 | 1800.00 |
+| Documentație | Pungi, etichete, fișe | 300.00 | 250.00 |
+
+<!-- IMAGE: Linguetta Analisi della scheda Budget -->
+> **Fig. 9**: Fila Analiză a fișei Buget
+
+---
+
+## Măsurători și calcul DEM
+
+Măsurătorile se fac în fila **Măsurători** a Panoului și compară **două DEM-uri** ale aceleiași săpături: unul **înainte** și unul **după**.
+
+### Controalele
+
+Etichetele listelor DEM, ale poligonului și ale rezultatelor apar în italiană, așa cum le afișează programul.
+
+| Control | Utilizare |
 |---------|-----------|
-| **Data calcul** | Data si ora efectuarii calculului |
-| **Tip calcul** | Metoda utilizata (diferenta DEM / DEM + poligon) |
-| **Arie (mp)** | Aria calculata in metri patrati |
-| **Volum (mc)** | Volumul calculat in metri cubi |
-| **Note** | Observatii suplimentare |
+| **DEM Pre** | Rasterul terenului înainte de săpătură |
+| **DEM Post** | Rasterul terenului după săpătură |
+| **Layer Poligono** | Opțional: poligonul zonei de intervenție, folosit ca **mască de decupare** |
+| **Ziduri / Structuri** | Opțional: poligoanele zidurilor și structurilor de **exclus** din volum |
+| **Calculează** | Execută calculul |
+| **Area (mq)**, **Volume (mc)** | Rezultate |
+| **Salvează** | Salvează rezultatul în istoric |
 
-<!-- IMAGINE: Tabelul istoric computo cu mai multe inregistrari -->
-> **Fig. 17**: Istoricul calculelor de computo metric cu mai multe inregistrari
+Listele enumeră straturile raster și poligonale ale proiectului QGIS și se **reîncarcă la fiecare clic pe Calculează**: un strat adăugat după deschiderea panoului apare imediat.
 
-Incepand cu versiunea 5.1, langa butonul **Calculeaza** sunt disponibile si butoanele **Afiseaza 2D**, **Afiseaza 3D** si **Creeaza plasa 3D**, pentru a vizualiza rezultatul calculului direct pe harta si intr-o vedere tridimensionala interactiva. Vezi sectiunea [Vizualizare 2D si 3D a Computo Metric](#vizualizare-2d-si-3d-a-computo-metric).
+### Procedura
+
+1. Încărcați în QGIS cele două DEM-uri (același sistem de referință)
+2. Deschideți **Panoul Șantier**, fila **Măsurători**
+3. Alegeți **DEM Pre** și **DEM Post**: trebuie să fie două rastere **diferite** (inclusiv ca fișiere pe disc), altfel calculul se oprește cu o avertizare
+4. Opțional: alegeți **Layer Poligono** și/sau **Ziduri / Structuri**
+5. Apăsați **Calculează**
+6. Citiți suprafața și volumul; apăsați **Salvează** pentru a le păstra în istoric
+
+### Ce calculează
+
+- Diferența este **DEM pre − DEM post** pe grila DEM-ului pre: valori **pozitive** = teren îndepărtat (săpătură), **negative** = teren adăugat (umplutură)
+- **Volume (mc)**: suma valorilor absolute ale diferenței înmulțită cu suprafața pixelului, adică mișcarea totală de pământ (săpătură + umplutură)
+- **Area (mq)**: suprafața celulelor în care diferența depășește **1 cm**
+
+### Poligonul de decupare
+
+Cu un **Layer Poligono** ales, ambele DEM-uri sunt decupate pe poligon **înainte** de diferență, pe aceeași grilă de pixeli a DEM-ului pre (astfel cele două decupaje rămân aliniate). DEM-urile decupate sunt adăugate în proiect. Rezultatul decupării (fișierele scrise, sau motivul eșecului: CRS diferit, nicio intersecție, fișier ilizibil) apare în **bara de mesaje a QGIS**.
+
+### Ziduri și structuri
+
+Cu un strat în **Ziduri / Structuri**, celulele acoperite de poligoanele zidurilor devin NODATA în rasterul diferenței și nu intră în volum. Bara de mesaje confirmă acest lucru (de ex. `walls masked: muri_trincea_42`).
+
+### Salvarea în istoric
+
+Calculul **nu** se salvează singur: o face **Salvează**, care înregistrează situl, numele „Calcolo aaaa-ll-zz hh:mm”, tipul `differenza_dem`, numele DEM-urilor și al poligonului, suprafața, volumul și data. Istoricul se actualizează imediat. Măsurătorile de tip `dem_poligono` salvate cu versiuni anterioare rămân vizibile în istoric, dar acest mod nu mai poate fi ales: poligonul servește doar la decupare.
+
+### Analiza costurilor
+
+Caseta **Analiza costurilor**, sub **Salvează**, are două valori de setat:
+
+- **Cost unitar** (€/m³)
+- **Productivitate** (m³ pe zi)
+
+și trei rezultate calculate pe volumul curent: **Cost total** (volum × cost unitar), **Zile estimate** (volum ÷ productivitate) și **Cost zilnic** (cost unitar × productivitate). Cele două valori sunt memorate **pentru fiecare sit** în setările QGIS (`pyArchInit/site_dashboard/costs/<sit>/…`) și reîncărcate când reveniți la acel sit.
+
+### Aplicații practice
+
+- **Volume de săpătură**: comparând DEM-urile a două campanii se obține volumul mișcat
+- **Sectoare**: cu poligonul de decupare calculul se limitează la o tranșee sau o zonă
+- **Structuri**: cu zidurile excluse, volumul este doar cel al pământului
+- **Documentare progresivă**: istoricul înregistrează avansarea în timp
+
+<!-- IMAGE: Linguetta Computo Metrico dopo un calcolo -->
+> **Fig. 10**: Fila Măsurători după un calcul, cu suprafață, volum și Analiza costurilor
 
 ---
 
-## Vizualizare 2D si 3D a Computo Metric
+## Vizualizarea 2D și 3D a măsurătorilor
 
-Incepand cu versiunea 5.1, dupa apasarea butonului **Calculeaza** din panoul Computo Metric, Panoul Santier nu se mai limiteaza la afisarea valorilor numerice (aria si volum): creeaza automat un set de straturi cartografice si pune la dispozitie o vedere 3D interactiva.
+### Ce se întâmplă când apăsați „Calculează”
 
-### Ce se intampla la apasarea butonului "Calculeaza"
+1. Rasterul diferenței este salvat ca GeoTIFF în `<PYARCHINIT_HOME>/site_dashboard/<nume sit>/`, unde rămân și decupajele, poligonul zonei și fișierele 2DM
+2. Este adăugat în proiect în grupul **„Site Dashboard - Computi”**
+3. Primește o rampă de culori divergentă centrată pe zero: **roșu** pentru săpătură (valori pozitive), **albastru** pentru umplutură (valori negative), aproape alb în jurul lui zero
+4. Celulele cu variație peste 1 cm devin un strat poligonal **„Cut area - <sit>”** (GeoPackage), cu umplere roșie semitransparentă, în același grup
+5. Harta se încadrează pe extinderea calculului
+6. Se activează butoanele **Vezi 2D**, **Vezi 3D** și **Export 2DM + 3D**
 
-La finalizarea unui calcul de diferenta DEM, Panoul Santier executa automat urmatorii pasi:
+### Vezi 2D
 
-1. **Salvare permanenta a rasterului diferenta**: rasterul rezultat (DEM post - DEM pre) este salvat ca GeoTIFF permanent in `<PYARCHINIT_HOME>/site_dashboard/<numele santierului>/`. Astfel, rasterul nu mai este pierdut la inchiderea QGIS si poate fi reutilizat oricand.
-2. **Adaugare la proiectul QGIS**: rasterul este adaugat in panoul Straturi intr-un grup dedicat numit **"Site Dashboard - Computi"**, pentru a pastra toate calculele organizate.
-3. **Stil automat**: rasterul primeste o **rampa de culori divergenta**:
-   - **Rosu** pentru zonele de sapatura (valori negative, pamant excavat)
-   - **Albastru** pentru zonele de umplutura (valori pozitive, pamant adaugat)
-   - **Transparent / neutru** pentru celulele cu variatie neglijabila (|diff| <= 1 cm)
-4. **Poligonizarea zonei de interventie**: celulele raster cu |diff| > 1 cm sunt convertite intr-un strat vectorial de poligoane, adaugat tot in grupul "Site Dashboard - Computi" cu un stil evidentiat, pentru a arata dintr-o privire extinderea totala a interventiei.
-5. **Zoom automat**: harta principala QGIS este centrata automat pe extinderea calculului.
-
-### Cerinte
-
-Pentru a folosi noile vizualizari 2D / 3D este necesar:
-
-- Sa aveti **doua straturi raster DEM** incarcate in proiectul QGIS (de obicei un DEM **pre** si un DEM **post** sapatura)
-- Sa le selectati corect in listele derulante **DEM Pre** si **DEM Post** din panoul Computo Metric
-- Sistemul de referinta (CRS) al celor doua rastere sa fie coerent
-
-### Butoane noi
-
-Langa butonul **Calculeaza** sunt acum disponibile trei butoane noi:
-
-| Buton | Descriere |
-|-------|-----------|
-| **Afiseaza 2D** | Recentreaza harta QGIS pe extinderea ultimului calcul. Util pentru a reveni rapid la Computo Metric activ dupa ce ati lucrat in alte zone. |
-| **Afiseaza 3D** | Deschide un dialog 3D interactiv care foloseste DEM **pre** ca suprafata de teren, cu rasterul diferenta suprapus. Include: un control pentru **exagerarea verticala**, casete de bifare pentru activarea / dezactivarea straturilor individuale si un buton **Reseteaza vederea**. |
-| **Creeaza plasa 3D** | Construieste plase TIN din DEM pre si post (prin algoritmii QGIS Processing). Plasele pot fi afisate in vizualizatorul 3D pentru a compara vizual cele doua suprafete si volumul dintre ele. |
-
-<!-- IMAGINE: Noile butoane Afiseaza 2D, Afiseaza 3D si Creeaza plasa 3D langa butonul Calculeaza -->
-> **Fig. 18**: Noile butoane **Afiseaza 2D**, **Afiseaza 3D** si **Creeaza plasa 3D** langa butonul **Calculeaza**
-
-<!-- IMAGINE: Dialog 3D interactiv cu DEM pre ca teren si rasterul diferenta suprapus -->
-> **Fig. 19**: Dialogul 3D interactiv al Computo Metric cu exagerare verticala si control al straturilor
-
-### Flux de lucru tipic
-
-1. Incarcati in proiectul QGIS cele doua rastere DEM (pre si post)
-2. Deschideti **Panoul Santier**
-3. In sectiunea **Computo Metric** selectati cele doua DEM-uri in **DEM Pre** si **DEM Post**
-4. Apasati **Calculeaza**: rasterul diferenta si poligonul de interventie sunt create automat, iar harta este centrata pe extindere
-5. Cititi valorile numerice (aria, volum, sapatura, umplutura) direct in panou
-6. Apasati **Afiseaza 3D** pentru a deschide vederea tridimensionala
-7. (Optional) Apasati **Creeaza plasa 3D** pentru a genera si afisa plasele TIN ale celor doua DEM-uri
-8. Apasati **Salveaza Computo** pentru a arhiva rezultatul in istoric
-
-### Organizare pe disc
-
-Toate rasterele si straturile generate de Computo Metric sunt salvate in:
-
-```
-<PYARCHINIT_HOME>/site_dashboard/<numele santierului>/
-```
-
-unde `<PYARCHINIT_HOME>` este folderul de lucru configurat in setarile PyArchInit, iar `<numele santierului>` este santierul curent selectat in panou. Astfel se pastreaza un istoric fizic al tuturor calculelor si straturile pot fi reutilizate si in alte proiecte QGIS.
-
-### Actualizare: "Afiseaza 2D" -- Dialog analitic de sectiune
-
-Incepand cu urmatoarea versiune, butonul **Afiseaza 2D** din panoul Computo Metric nu se mai limiteaza la recentrarea hartii pe ultimul calcul: deschide un **dialog analitic bazat pe matplotlib** care prezinta rezultatele sapaturii ca o sectiune arheologica clasica.
-
-Dialogul este disponibil **numai atunci cand calculul a fost efectuat in modul "Diferenta DEM"** (cu DEM pre si DEM post). Daca ati folosit modul **DEM + Poligon**, butonul se comporta ca inainte si doar face zoom pe harta QGIS la extinderea calculului.
-
-Cand este disponibil, dialogul contine urmatoarele panouri:
+Deschide fereastra **„DEM Sections - Quantity Surveying”** (matplotlib; cu QGIS în română textele ferestrei sunt în engleză):
 
 | Panou | Descriere |
 |-------|-----------|
-| **Harta termica a diferentei DEM** | Harta termica 2D a rasterului sapatura/umplutura cu o rampa de culori divergenta (rosu pentru sapatura, albastru pentru umplutura) |
-| **Histograma** | Distributia adancimilor de **sapatura** si a inaltimilor de **umplutura**, pentru a obtine imediat un rezumat statistic al volumului deplasat |
-| **Sectiune longitudinala (E-V)** | Sectiunea arheologica clasica: **DEM pre** este desenat in **albastru**, **DEM post** in **rosu**, iar volumul excavat este **umplut** intre cele doua linii |
-| **Sectiune transversala (N-S)** | Aceeasi logica ca si sectiunea E-V, dar pe directia Nord-Sud |
-| **Spinbox rand / coloana** | Permit deplasarea interactiva a pozitiei celor doua sectiuni pe raster, pentru a explora intreaga sapatura |
-| **Butonul "Salveaza PNG"** | Exporta intreaga figura (harta termica, histograma si ambele sectiuni) ca imagine PNG, gata de inclus in raportul de sapatura |
+| **DEM difference (pre - post)** | Hartă termică a diferenței |
+| **Cut / fill distribution** | Histograma adâncimilor de săpătură și a înălțimilor de umplutură |
+| **Longitudinal section (E-W)** | DEM pre și DEM post de-a lungul unui rând, cu volumul săpat umplut între cele două linii |
+| **Transverse section (N-S)** | Același lucru de-a lungul unei coloane |
+| **Row (0 = north)** / **Column (0 = west)** | Mută cele două secțiuni pe raster |
+| **Save PNG** | Salvează întreaga figură ca imagine |
 
-<!-- IMAGINE: Dialog analitic Afiseaza 2D cu harta termica, histograma si sectiuni E-V / N-S -->
-> **Fig. 20**: Noul dialog analitic **Afiseaza 2D** cu harta termica a diferentei DEM, histograma sapatura / umplutura si ambele sectiuni longitudinala si transversala (DEM pre in albastru, DEM post in rosu, volumul excavat umplut intre cele doua linii)
+Dacă fereastra nu se poate deschide, butonul doar încadrează harta pe rasterul diferenței.
 
-### Actualizare: "Afiseaza 3D" -- Rezerva matplotlib
+<!-- IMAGE: Finestra Sezioni DEM con mappa di calore, istogramma e sezioni -->
+> **Fig. 11**: Fereastra Vezi 2D cu harta termică, histograma și cele două secțiuni
 
-Butonul **Afiseaza 3D** gestioneaza acum automat doua scenarii in functie de versiunea de QGIS instalata:
+### Vezi 3D
 
-1. **QGIS cu modulul 3D nativ (Qt3D disponibil)**: ca si inainte, se deschide dialogul `Qgs3DMapCanvas` incorporat, cu teren construit din DEM pre, exagerare verticala si control al straturilor.
-2. **QGIS fara modulul 3D (eroare "QGIS 3D module not available")**: Panoul Santier trece automat la un **vizualizator 3D bazat pe matplotlib**. Deoarece matplotlib face parte din dependentele instalate deja de plugin, acest vizualizator **functioneaza intotdeauna**, chiar si pe build-uri QGIS minimale, compilate fara suport 3D.
+Deschide **„3D DEM View - Quantity Surveying”** alegând primul motor disponibil, în ordine:
 
-Vizualizatorul de rezerva ofera:
+1. **PyVista** (VTK)
+2. **Plotly** într-o vizualizare web (necesită Qt WebEngine)
+3. **Vizualizarea 3D a QGIS** (`Qgs3DMapCanvas`), cu DEM-ul pre ca teren și diferența drapată
+4. **matplotlib**, care funcționează întotdeauna (la marginile decupajului pot apărea vârfuri)
+
+Motorul folosit, sau motivul pentru care unul a fost sărit, apare în bara de mesaje a QGIS. În ferestrele PyVista, Plotly și matplotlib există:
 
 | Control | Descriere |
 |---------|-----------|
-| **Mod de afisare** | Trei moduri selectabile: **Pre + Post** (ambele suprafete suprapuse), **Doar diferenta** (numai suprafata de sapatura/umplutura), **Doar Pre** (DEM pre ca suprafata de referinta) |
-| **Exagerare verticala** | Un cursor pentru a accentua diferenta de cota dintre cele doua suprafete -- util cand sapatura este putin adanca |
-| **Rotatie interactiva** | Tragand cu mouse-ul, scena 3D poate fi rotita in timp real pentru a explora sapatura din orice unghi |
+| **Mode** | **Pre + Post**, **Difference only**, **Pre-DEM only** |
+| **Vertical exaggeration** | De la 0,1 la 20 (implicit 2) |
+| **Save PNG** / **Close** | Salvează imaginea / închide |
 
-<!-- IMAGINE: Vizualizator 3D matplotlib de rezerva in modul Pre + Post -->
-> **Fig. 21**: Vizualizatorul 3D matplotlib de rezerva, folosit atunci cand modulul Qt3D nativ al QGIS nu este disponibil: arata suprafetele pre si post cu exagerare verticala reglabila
+<!-- IMAGE: Vista 3D in modalità Pre + Post -->
+> **Fig. 12**: Vizualizarea 3D a măsurătorii în modul Pre + Post
 
-### Actualizare: "Creeaza plasa 3D" -- Stil automat de teren
+### Export 2DM + 3D
 
-Butonul **Creeaza plasa 3D** aplica acum automat o **rampa de culori de tip teren** grupului de seturi de date de elevatie al plasei (**Bed Elevation**). Anterior, plasa arata ca o suprafata plata, dificil de citit; acum devine imediat o harta expresiva a cotelor:
-
-- **Verde** pentru cotele cele mai joase
-- **Portocaliu** pentru cotele intermediare
-- **Maro** pentru cotele cele mai inalte
-
-Astfel, plasa este imediat vizibila si semnificativa in harta QGIS, chiar inainte de a deschide vederea 3D. Dupa ce ati construit-o, este suficient sa apasati **Afiseaza 3D** pentru a o vedea redata ca suprafata tridimensionala, fie prin modulul 3D nativ al QGIS, fie prin vizualizatorul matplotlib de rezerva descris mai sus.
-
-<!-- IMAGINE: Plasa 3D cu noua rampa verde / portocaliu / maro de tip teren -->
-> **Fig. 22**: Plasa 3D cu noua rampa de culori de tip teren aplicata automat pe setul de date de elevatie
-
-### Actualizare: poligon ca masca de decupare
-
-Daca in panoul Computo Metric, pe langa cele doua DEM-uri, selectati si un strat vectorial in combobox-ul **Strat Poligon** mentinand activa modalitatea **Diferenta DEM**, poligonul este folosit acum ca **masca de decupare**: ambele DEM-uri sunt decupate pe poligon inainte de calculul diferentei, astfel incat sectiunea analitica 2D, rezerva 3D matplotlib si plasa TIN lucreaza exclusiv pe zona de interventie. Fluxul tipic este: desenati un poligon in jurul sapaturii, selectati DEM-urile pre si post, alegeti poligonul in combobox-ul **Strat Poligon** si apasati **Calculeaza**. Cele doua rastere decupate sunt adaugate automat in grupul **"Cruscotto Cantiere - Computi"** din arborele de straturi, gata de reutilizare.
-
-### Actualizare: "Creeaza plasa 3D" -- fara blocari
-
-Versiunile anterioare puteau provoca blocari ale QGIS pe unele build-uri din cauza unui segfault C++ in interiorul algoritmilor de Processing folositi pentru construirea plasei. Generarea a fost rescrisa in **Python pur**: Panoul citeste DEM-ul cu GDAL si scrie direct un fisier 2DM cu o **plasa de patrulatere pe grila regulata**, fara a depinde de algoritmii nativi. Rezultatul este sigur pe orice versiune de QGIS. Plasele cu mai mult de aproximativ **15 000 de celule** sunt reesantionate automat pentru a mentine construirea rapida si fisierul usor, iar celulele cu valoare nodata sunt omise: atunci cand este activa o masca poligonala, plasa urmeaza deci exact forma zonei de interventie decupate. In rarul caz in care generarea esueaza din alte motive (disc plin, permisiuni), dialogul sugereaza acum sa deschideti direct **Afiseaza 3D**, care foloseste vizualizatorul matplotlib de rezerva si nu are nevoie de niciun strat plasa.
-
-### Actualizare: auto-reincarcarea combourilor la click pe "Calculeaza"
-
-Panoul Computo Metric **actualizeaza acum automat listele de DEM si de poligon de fiecare data cand se face click pe "Calculeaza"**: nu mai este necesar sa inchideti si sa redeschideti Panoul Santier dupa incarcarea unui nou raster sau dupa desenarea unui nou poligon in proiect. Este suficient sa adaugati stratul in QGIS, sa reveniti in panou si sa apasati **Calculeaza** -- combourile **DEM Pre**, **DEM Post** si **Strat Poligon** sunt repopulate instantaneu cu starea curenta a proiectului. Diagnosticul eventual al decuparii (succes, SRC incompatibil, intersectie vida) este afisat in **bara de mesaje a QGIS**, astfel incat sa fie mereu clar ce straturi au fost folosite efectiv in calcul.
-
-### Actualizare: buton redenumit "Exporta 2DM + 3D"
-
-Butonul numit anterior **Creeaza plasa 3D** a fost redenumit in **Exporta 2DM + 3D** pentru a reflecta noul sau comportament: **nu mai** incarca plasa ca strat in proiectul QGIS (API-ul nativ de mesh poate provoca blocari pe unele build-uri de QGIS) si, in schimb, efectueaza doua actiuni sigure si complementare. Scrie fisierele **2DM** pe disc pornind de la DEM-urile pre si post (utile pentru import in software extern de post-procesare) si deschide direct **vizualizarea 3D matplotlib** pe DEM-urile decupate, astfel incat rezultatul poate fi evaluat vizual imediat. In acest fel, riscul de blocare este eliminat complet, pentru ca API-ul de mesh al QGIS nu mai este apelat niciodata.
-
-### Actualizare: decuparea poligonului cu diagnostica vizibila
-
-Atunci cand selectati un strat in combobox-ul **Strat Poligon** impreuna cu cele doua DEM-uri, decuparea rasterelor pe poligon este acum **inregistrata in bara de mesaje a QGIS**: in caz de succes este afisata lista fisierelor decupate scrise pe disc, iar in caz de esec este indicat motivul concret (de exemplu poligon intr-un SRC diferit de cel al DEM-urilor, nicio intersectie geometrica intre poligon si raster, fisier sursa lipsa sau necitibil). Astfel este imediat clar de ce o decupare nu a fost aplicata si ce trebuie corectat (reproiectarea poligonului, mutarea lui peste zona DEM-urilor, verificarea caii fisierului), fara a fi nevoie sa deschideti log-uri sau consola Python.
-
-### Actualizare: decuparea poligonului si in modul "DEM pe Poligon"
-
-Decuparea poligonului functioneaza acum si atunci cand este selectat butonul radio **DEM pe Poligon** (modul zonal-stats cu un singur DEM): rasterul este decupat la extinderea poligonului **inainte** de a fi transmis vizualizatoarelor **Arata 2D**, **Arata 3D** si **Exporta 2DM + 3D**, astfel incat sectiunea si vederea 3D afiseaza doar zona de interventie in loc de intregul DEM, asa cum se intampla inainte. Mesajul de diagnostica al decuparii apare in **bara de mesaje a QGIS** exact ca in modul Diferenta DEM. In acest scenariu cu un singur DEM, vizualizatorul **Arata 2D** se adapteaza automat: heat-map-ul afiseaza cotele cu o rampa de culori **terrain**, histograma reprezinta distributia cotelor cu linia mediei, iar cele doua sectiuni longitudinala/transversala traseaza o singura linie de cota (fara umplere intre pre si post, pentru ca DEM-ul post nu exista).
-
-### Actualizare: Analiza Costurilor la Computo Metric
-
-In panoul Computo Metric al Panoului Santier a fost adaugat un nou bloc **Analiza Costurilor** cu doi parametri de intrare: **Cost unitar** (in euro/mc) si **Productivitate** (in mc/zi). La fiecare apasare a butonului **Calculeaza**, panoul actualizeaza automat trei valori derivate vizibile dintr-o privire: **Cost total** (volum x cost unitar), **Zile estimate** (volum / productivitate) si **Cost zilnic** (cost unitar x productivitate). Ambele intrari sunt salvate automat **pe santier** in setarile QGIS (chei `pyArchInit/site_dashboard/costs/<santier>/...`), astfel incat este suficient sa le introduceti o singura data pentru fiecare santier: la schimbarea santierului valorile salvate sunt reincarcate automat, iar cele trei totaluri sunt recalculate in timp real la fiecare nou calcul.
-
-### Actualizare: decupare pre/post aliniata
-
-Calculul diferentei DEM necesita ca cele doua DEM-uri (pre si post) sa fie perfect aliniate pe aceeasi grila de pixeli. In versiunile anterioare, atunci cand se folosea un poligon de decupare, cele doua DEM-uri decupate puteau ajunge pe grile usor diferite, iar calculul `pre - post` rezulta eronat sau gol. Acum ambele decupari folosesc **rezolutia nativa a DEM-ului pre** ca referinta (aceleasi `xRes` / `yRes` si aceeasi aliniere a grilei), astfel incat cele doua rastere decupate sunt intotdeauna aliniate la nivel de pixel, iar diferenta produce un rezultat valid. Chiar si transeele minime din care au fost scoase doar "10 galeti de pamant" (aproximativ 1 mc) sunt acum capturate corect de calculul cantitatilor.
-
-### Actualizare: noul combo "Ziduri / Structuri"
-
-In panoul Computo Metric a fost adaugat un al doilea combo **Ziduri / Structuri** care permite selectarea unui strat de poligoane reprezentand ziduri, structuri in elevatie, piloni sau alte parti construite care **nu trebuie luate in calcul** in cubajul de sapatura. Cand se apasa **Calculeaza**, poligoanele zidurilor sunt rasterizate ca NODATA pe rasterul de diferenta decupat, iar celulele lor sunt excluse din totalul de volum; mesajul de diagnostica apare in bara de mesaje a QGIS (de exemplu `walls masked: muri_trincea_42`). Flux de lucru arheologic tipic: incarca DEM pre + DEM post + poligonul zonei de sapatura + poligonul zidurilor descoperite, selecteaza-le pe ambele in cele doua combo-uri si apasa **Calculeaza** -- volumul sapat exclude automat volumul structurilor.
+Scrie pe disc, în dosarul sitului, un fișier **2DM** pentru DEM-ul pre și unul pentru DEM-ul post (rețea regulată de patrulatere; peste aproximativ **15 000 de celule** DEM-ul este reeșantionat, celulele NODATA sunt sărite și rețeaua urmează decupajul). Apoi deschide vizualizarea 3D (PyVista, altfel Plotly, altfel matplotlib). Fișierele 2DM **nu** sunt încărcate în proiectul QGIS: servesc pentru programe externe.
 
 ---
 
-## Export PDF si CSV al Panoului
+## Export PDF și CSV al panoului
 
-Panoul Santier permite exportul unui rezumat complet al datelor de gestiune in doua formate: **PDF** (document paginat, ideal pentru predare catre beneficiar sau pentru arhivare) si **CSV** (ideal pentru analize ulterioare in Excel sau alte foi de calcul).
+Butoanele se află în fila **Export** („Export panou:”). Este necesar un sit selectat. Fișierul propus este `site_dashboard_<sit>_<an>` în dosarul PyArchInit.
 
 ### Export PDF
 
-Butonul **Exporta PDF** genereaza un raport complet al santierului. Incepand cu versiunea 5.1, PDF-ul include:
+Raport A4 cu:
 
-- **Pagina de coperta reinnoita** cu numele santierului, anul de referinta si data generarii
-- **Rezumat buget** cu tabele detaliate pe categorii si totaluri (planificat vs efectiv)
-- **Rezumat personal** cu statistici de prezenta, ore lucrate si costuri
-- **Rezumat echipamente** cu starea inventarului si mentenanțe scadente
-- **Sectiune noua "Computo Metric"** care include:
-  - Un tabel detaliat cu toate calculele salvate
-  - **Totaluri**: aria totala (mp) si volumul total (mc)
-  - **Statistici**: volumul de sapatura, volumul de umplutura, aria afectata
-- **Sectiune noua "Analiza Costurilor"** (plasata intre **Computo Metric** si **Statistici**) cu o parameter card a valorilor configurate (cost unitar in euro/mc si productivitate in mc/zi), un tabel detaliat pe fiecare inregistrare (data, tip, volum, cost, zile estimate, cost zilnic) si un rand de **totaluri** la baza tabelului; blocul **Statistici** a fost extins cu **cost total** si **zile totale** de santier
-- **Suport complet pentru caractere speciale**: randarea PDF a fost corectata pentru toate limbile suportate, inclusiv literele cu diacritice din romana (**a**, **a**, **i**, **s**, **t**), caracterele **grecesti**, **arabe**, **portugheze** si **catalane**.
+- **Copertă** cu situl, anul și data generării
+- **Rezumat Buget** al sitului și anului: tabel Categorie / Descriere / Planificat / Realizat / Diferență cu total și grafic cu bare pe categorii
+- **Personal**: lista persoanelor sitului (Nume, Prenume, Rol, Contract, Email, Tarif Zilnic)
+- **Inventar Echipamente**: Cod, Nume, Categorie, Marcă, Model, Stare
+- **Măsurători**: toate măsurătorile salvate ale sitului, cu suprafața și volumul totale
+- **Analiza costurilor**: costul unitar și productivitatea setate, iar pentru fiecare măsurătoare volum, cost, zile și cost zilnic, cu totalurile
+- **Statistici**: total personal, total echipamente, planificat, realizat, variație, număr de măsurători, suprafața și volumul totale, săpătură și umplutură, cost total și zile
+
+În statistici **Săpare** însumează volumele măsurătorilor `differenza_dem`, iar **Umplere** pe cele ale celorlalte tipuri (vechile `dem_poligono`). PDF-ul folosește caractere Unicode, deci redă corect literele accentuate, greaca, araba, româna și poloneza.
 
 ### Export CSV
 
-Butonul **Exporta CSV** genereaza un fisier CSV compatibil cu principalele aplicatii de calcul tabelar. Incepand cu versiunea 5.1:
+- Codificare **UTF-8 cu BOM** și separator **`;`**, astfel încât Excel îl deschide corect
+- Secțiuni: `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- Bugetul include furnizorul, factura și data; personalul și telefonul; echipamentele și proprietatea
+- Antetele sunt în italiană sau în engleză (în engleză pentru toate celelalte limbi, deci și pentru română)
 
-- **Codificare UTF-8 cu BOM**: garanteaza ca Excel (in special versiunea europeana) deschide corect fisierul fara sa corupa literele cu diacritice si caracterele speciale
-- **Separator `;`** (punct si virgula): compatibil cu localizarea europeana a Excel-ului
-- **Sectiune COMPUTO METRICO**: include toate datele de computo metric, cu tipul, aria, volumul si notele fiecarui calcul
-- **Sectiune noua `=== ANALIZA COSTURILOR ===`**: incepe cu cei doi parametri (cost unitar in euro/mc si productivitate in mc/zi) si este urmata de tabelul detaliat pe fiecare inregistrare (data, tip, volum, cost, zile estimate, cost zilnic), gata pentru a fi filtrat sau agregat in Excel
-- **Bloc SUMMARY final extins**: un rezumat agregat cu totaluri si statistici, util pentru analize rapide fara a fi nevoie de formule; acum include si **Cost total** si **Zile totale** calculate pornind de la noua Analiza Costurilor
-
-<!-- IMAGINE: PDF exportat cu noua sectiune Computo Metric -->
-> **Fig. 20**: Exemplu de PDF exportat cu noua sectiune **Computo Metric** (tabel, totaluri si statistici)
-
-<!-- IMAGINE: CSV exportat deschis in Excel cu sectiunea COMPUTO METRICO si blocul SUMMARY -->
-> **Fig. 21**: Exemplu de CSV exportat deschis in Excel cu sectiunea **COMPUTO METRICO** si blocul **SUMMARY** final
+<!-- IMAGE: PDF esportato dal Cruscotto -->
+> **Fig. 13**: Exemplu de PDF exportat din Panoul Șantier
 
 ---
 
 ## Flux de lucru recomandat
 
-### Configurarea initiala a santierului
+### Faza inițială (înainte de săpătură)
 
-1. **Creati santierul** in Fisa Santier (Tutorial 02) daca nu exista deja
-2. **Adaugati personalul**: Deschideti fisa Personal si creati o inregistrare pentru fiecare membru al echipei
-3. **Inregistrati echipamentele**: Deschideti fisa Echipamente si adaugati toate instrumentele si dispozitivele
-4. **Planificati bugetul**: Deschideti fisa Buget si introduceti sumele planificate pe categorii
+1. **Configurați situl** în fișa Sit a PyArchInit (dacă nu există deja)
+2. **Introduceți personalul** cu rol, contract și tarife
+3. **Introduceți echipamentele** cu stare și date de întreținere
+4. **Definiți bugetul**: articolele planificate pentru campanie, cu anul și suma planificată
 
-### Operatiuni zilnice
+### Faza operativă (în timpul săpăturii)
 
-1. **Inregistrati prezentele** la inceputul si sfarsitul fiecarei zile de lucru
-2. **Verificati Panoul Santier** pentru a monitoriza situatia generala
-3. **Actualizati starea echipamentelor** cand se modifica (mentenanta, scos din uz etc.)
-4. **Inregistrati cheltuielile** in fisa Buget pe masura ce apar
+1. **Înregistrați prezențele în fiecare zi** (Înregistrează Azi, apoi Salvare)
+2. **Actualizați sumele efective** ale bugetului pe măsură ce se cheltuie
+3. **Actualizați starea echipamentelor** și întreținerile efectuate
+4. **Consultați Panoul** pentru evoluție
 
-### Monitorizare periodica
+### Faza de încheiere (sfârșitul săpăturii)
 
-1. Verificati **bara de progres a bugetului** in Panoul Santier
-2. Verificati **alertele de mentenanta** pentru echipamente
-3. Rulati calculul **Computo Metric** pentru a monitoriza volumele excavate
-4. Exportati rapoarte de situatie din Panoul Santier
+1. **Calculați volumele** cu măsurătorile și salvați-le cu **Salvează**
+2. **Verificați bugetul final** în fila Analiză
+3. **Închideți contractele**: Data Sfârșit și caseta Activ în fișa Personal
+4. **Exportați** PDF-ul sau CSV-ul Panoului
 
-<!-- IMAGINE: Schema fluxului de lucru recomandat -->
-> **Fig. 18**: Schema fluxului de lucru recomandat pentru utilizarea modulului Gestiune Santier
+```
+Început campanie        În timpul săpăturii        Sfârșit campanie
+ +-----------+          +----------------+         +-----------+
+ | Personal  |   --->   | Prezențe       |   --->  | Măsurători|
+ | Echipam.  |          | (zilnice)      |         | volume    |
+ | Buget     |          | Buget          |         | Buget     |
+ |(planific.)|          | (efectiv)      |         | (final)   |
+ +-----------+          +----------------+         +-----------+
+                              |
+                        Panou Șantier
+                        (monitorizare continuă)
+```
 
 ---
 
 ## Depanare
 
-### Panoul Santier nu afiseaza date
+### Panoul nu afișează date
 
-- Verificati ca ati selectat un santier valid din lista derulanta
-- Verificati conexiunea la baza de date
-- Faceti clic pe butonul **Actualizeaza** pentru a forta reincarcarea datelor
-- Asigurati-va ca exista inregistrari in tabelele de buget, prezente si echipamente pentru santierul selectat
+- Verificați **situl** selectat și apăsați **Actualizează**
+- Pentru buget verificați și **anul**: rezumatul ia în considerare doar articolele din acel an
+- Pe PostgreSQL, dacă apare „Acces Refuzat”, este necesar rolul admin sau responsabile
 
-### Fisa Personal / Prezente / Echipamente / Buget nu se deschide
+### „Prezenți” rămâne la zero
 
-- Verificati ca bara de instrumente "Gestiune Santier" este vizibila (Vizualizare --> Bare de instrumente)
-- Verificati conexiunea la baza de date din configurarea PyArchInit
-- Reporniti QGIS si reincarcati plugin-ul
+- Tipul de zi trebuie să fie „Lucrătoare” sau „Deplasare” (sau un echivalent în celelalte limbi); o valoare diferită scrisă de mână nu este numărată
+- „Permisiune” și „Odihnă” nu sunt numărate ca prezențe
 
-### Calculul Computo Metric esueaza
+### Graficul circular al bugetului este gol
 
-- Asigurati-va ca straturile DEM sunt incarcate in proiectul QGIS curent
-- Verificati ca straturile DEM au aceeasi proiectie si rezolutie
-- Pentru metoda DEM + Poligon, asigurati-va ca stratul poligon este valid si contine cel putin un poligon
+- Graficul folosește **sumele efective**: este necesar cel puțin un articol al sitului și anului cu sumă efectivă mai mare decât zero
 
-### Graficul circular nu se afiseaza
+### Avertizări de întreținere neașteptate
 
-- Verificati ca exista inregistrari buget cu categorii diferite
-- Verificati ca valorile numerice sunt corecte (numere pozitive)
+- O **Următoarea Întreținere** niciodată setată rămâne la 01/01/2000 și apare depășită: setați data reală
+- Pentru un echipament care nu mai este folosit setați starea **Scos din uz**
 
-### Alertele de mentenanta nu apar
+### Calculul DEM se oprește
 
-- Verificati ca datele de mentenanta sunt completate corect in fisa Echipamente
-- Asigurati-va ca formatul datei este corect (YYYY-MM-DD)
+- „Select both DEM layers”: alegeți ambele DEM-uri
+- DEM pre și DEM post sunt același strat sau același fișier: alegeți două rastere diferite
+- Decuparea nu este aplicată: citiți motivul în bara de mesaje a QGIS (CRS diferit de cel al DEM-urilor, poligon care nu atinge rasterele)
 
----
+### Persoana nu apare în lista Personal din Prezențe
 
-## Intrebari frecvente
-
-### Pot utiliza modulul Gestiune Santier fara conexiune la internet?
-
-**Da.** Modulul functioneaza complet offline, folosind baza de date locala SQLite sau PostgreSQL. Nu este necesara conexiune la internet pentru nicio functionalitate.
-
-### Cum se leaga prezentele de fisa Personal?
-
-Fiecare inregistrare de prezenta contine un camp **ID Personal** care face referinta la inregistrarea corespunzatoare din fisa Personal. Panoul Santier foloseste aceasta legatura pentru a calcula totalurile lunare.
-
-### Pot gestiona mai multe santiere simultan?
-
-Da, dar Panoul Santier afiseaza datele pentru **un singur santier la un moment dat**. Puteti comuta intre santiere folosind selectorul din partea superioara a panoului. Fiecare formular CRUD (Personal, Prezente, Echipamente, Buget) filtreaza automat datele in functie de santierul configurat in PyArchInit.
-
-### Cum functioneaza calculul volumului din Computo Metric?
-
-Calculul **Diferenta DEM** scade valorile de altitudine ale DEM-ului post-sapatura din DEM-ul pre-sapatura, pixel cu pixel. Suma diferentelor inmultita cu aria fiecarui pixel da volumul total in metri cubi. Metoda **DEM + Poligon** limiteaza acest calcul la zona acoperita de poligonul selectat.
-
-### Datele sunt compatibile atat cu PostgreSQL cat si cu SQLite?
-
-**Da.** Toate cele cinci formulare functioneaza cu ambele sisteme de baze de date suportate de PyArchInit. Datele sunt stocate in tabelele `personale_table`, `presenze_table`, `attrezzature_table`, `budget_table` si `computo_metrico`.
-
-### Pot exporta datele bugetului sau prezentelor?
-
-In prezent, datele pot fi vizualizate si gestionate din formularele CRUD. Exportul in format CSV sau PDF este planificat pentru versiunile viitoare. Puteti utiliza instrumentele de export standard ale bazei de date (pgAdmin pentru PostgreSQL, DB Browser for SQLite) pentru a exporta datele.
+- Lista afișează doar persoanele **sitului** selectat în fișa Prezențe
 
 ---
 
-## Note Tehnice
+## Întrebări frecvente
 
-| Element | Detalii |
-|---------|---------|
-| **Tabele baza de date** | `personale_table`, `presenze_table`, `attrezzature_table`, `budget_table`, `computo_metrico` |
-| **Controlere** | `tabs/Cantiere.py`, `tabs/Personale.py`, `tabs/Presenze.py`, `tabs/Attrezzature.py`, `tabs/Budget.py` |
-| **Fisiere UI** | `gui/ui/Cantiere.ui`, `gui/ui/Personale.ui`, `gui/ui/Presenze.ui`, `gui/ui/Attrezzature.ui`, `gui/ui/Budget.ui` |
-| **Mapper** | `PERSONALE`, `PRESENZE`, `ATTREZZATURE`, `BUDGET`, `COMPUTO_METRICO` |
-| **Bara de instrumente** | "pyArchInit - Gestione Cantiere" (objectName: `pyArchInitCantiere`) |
+### Modulul funcționează atât cu PostgreSQL, cât și cu SQLite?
+
+**Da.** Tabelele și valorile thesaurus-ului sunt create de actualizarea bazei de date pe ambele. Pe PostgreSQL accesul poate fi limitat după rol (vezi [Accesarea modulului](#accesarea-modulului)).
+
+### Pot gestiona mai multe șantiere?
+
+**Da.** Fiecare înregistrare aparține unui sit; Panoul afișează situl selectat.
+
+### Bugetul este legat de costurile personalului?
+
+Nu. Bugetul provine din fișa Buget, costul personalului din suma costurilor zilnice din Prezențe. Pentru a le compara este util un articol de buget din categoria „Personal”.
+
+### Categoriile de buget pot fi personalizate?
+
+**Da.** Se pot adăuga valori în thesaurus 14.7 sau se poate scrie o categorie de mână. Folosirea acelorași termeni face lizibile totalurile și graficele.
+
+### Calculele măsurătorilor se pierd la închiderea QGIS?
+
+Măsurătorile salvate cu **Salvează** rămân în baza de date; rasterele și poligoanele rămân în dosarul `site_dashboard` al sitului. Un calcul nesalvat nu apare în istoric.
+
+### Pot șterge o măsurătoare din istoric?
+
+Nu din Panou. Măsurătorile sunt rânduri ale tabelului `computo_metrico_table` și pot fi șterse cu o interogare SQL.
 
 ---
 
 *Documentatie PyArchInit - Gestiune Santier*
-*Versiune: 5.0.x*
-*Ultima actualizare: februarie 2026*
+*Versiune: 5.29*
+*Ultima actualizare: decembrie 2026*

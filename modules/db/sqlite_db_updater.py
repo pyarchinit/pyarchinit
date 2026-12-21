@@ -169,6 +169,25 @@ class SQLiteDBUpdater:
             self.log_message(f"Errore durante controllo database: {e}", Qgis.Critical if QGIS_AVAILABLE else None)
             return False
     
+    def ut_thesaurus_language_missing(self):
+        """True se il thesaurus della UT esiste ma una delle sue lingue
+        (ut_thesaurus.UT_THESAURUS) non ha nemmeno una voce."""
+        try:
+            from .ut_thesaurus import UT_THESAURUS
+        except ImportError:
+            from ut_thesaurus import UT_THESAURUS
+        try:
+            self.cursor.execute(
+                "SELECT DISTINCT lingua FROM pyarchinit_thesaurus_sigle "
+                "WHERE nome_tabella = 'ut_table'")
+            present = {str(r[0]) for r in self.cursor.fetchall()}
+        except Exception:
+            return False
+        if not present:
+            return False          # nessuna UT nel thesaurus: lo semina l'updater normale
+        wanted = {e[5] for e in UT_THESAURUS}
+        return bool(wanted - present)
+
     def needs_update(self):
         """Verifica se il database necessita di aggiornamento"""
         try:
@@ -325,7 +344,7 @@ class SQLiteDBUpdater:
                     self.log_message(f"Colonne di provenienza mancanti in {tbl}")
                     return True
 
-            # Fauna collegata alla US con il suo UUID (5.27.6): manca us_uuid →
+            # Fauna collegata alla US con il suo UUID (5.28.0): manca us_uuid →
             # aggiornamento, che ricostruisce anche id_us dei record vecchi
             self.cursor.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' AND name='fauna_table'")
@@ -334,6 +353,14 @@ class SQLiteDBUpdater:
                 if 'us_uuid' not in {column[1] for column in self.cursor.fetchall()}:
                     self.log_message("Colonna us_uuid mancante in fauna_table")
                     return True
+
+            # Thesaurus della UT in una lingua che non ne ha nessuna voce (pl,
+            # ro, pt, el dalla 5.29.0): aggiornamento, che aggiunge solo le
+            # voci che mancano. «Nessuna», non «meno del previsto»: una voce
+            # cancellata di proposito non torna a ogni avvio.
+            if self.ut_thesaurus_language_missing():
+                self.log_message("Thesaurus UT mancante in qualche lingua")
+                return True
 
             # Check if required tables exist (v5.0.5+)
             site_mgmt_tables = [
@@ -928,340 +955,44 @@ class SQLiteDBUpdater:
         except Exception as e:
             self.log_message(f"Errore aggiungendo voci thesaurus fauna: {e}", Qgis.Warning if QGIS_AVAILABLE else None)
 
+    def _seed_thesaurus(self, entries):
+        """Aggiunge a pyarchinit_thesaurus_sigle solo le voci predefinite che
+        mancano; ritorna quante ne ha scritte.
+
+        Ripetibile: una voce si salta se nella stessa lingua, tabella e codice
+        c'è già la stessa sigla O la stessa sigla estesa (i due vincoli unici
+        della tabella, che i DB vecchi possono non avere). Così le lingue
+        nuove arrivano anche ai DB già popolati, senza doppioni, e una voce
+        ritoccata a mano non si duplica né si sovrascrive."""
+        inserted = 0
+        for entry in entries:
+            try:
+                self.cursor.execute("""
+                    INSERT INTO pyarchinit_thesaurus_sigle
+                    (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+                    SELECT ?, ?, ?, ?, ?, ?
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM pyarchinit_thesaurus_sigle
+                        WHERE lingua = ? AND nome_tabella = ? AND tipologia_sigla = ?
+                          AND (sigla = ? OR sigla_estesa = ?))
+                """, tuple(entry) + (entry[5], entry[0], entry[4], entry[1], entry[2]))
+                if self.cursor.rowcount > 0:
+                    inserted += 1
+            except Exception:
+                pass  # una voce che non entra non ferma le altre
+        self.conn.commit()
+        return inserted
+
     def update_ut_thesaurus(self):
-        """Installa/aggiorna le voci thesaurus per la tabella ut_table in tutte le 7 lingue supportate (v4.9.68+)"""
+        """Voci del thesaurus della scheda UT (12.1-12.7), 11 lingue.
+
+        Stessa fonte di PostgreSQL (``ut_thesaurus``). Niente più uscita
+        quando c'erano già 100 voci: i DB vecchi non avrebbero mai ricevuto
+        le lingue nuove; ``_seed_thesaurus`` scrive solo quelle che mancano."""
         try:
-            # Check if UT thesaurus entries exist
-            self.cursor.execute("""
-                SELECT COUNT(*) FROM pyarchinit_thesaurus_sigle
-                WHERE nome_tabella = 'ut_table'
-            """)
-            ut_count = self.cursor.fetchone()[0]
+            from .ut_thesaurus import UT_THESAURUS
 
-            if ut_count >= 100:  # Expected ~150+ entries for all languages
-                self.log_message(f"Voci thesaurus ut_table già presenti ({ut_count} voci)")
-                return
-
-            self.log_message("Aggiunta voci thesaurus per ut_table in tutte le lingue...")
-
-            # UT thesaurus entries in all 7 languages
-            # Format: (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-            ut_entries = [
-                # ========== 12.1 - Survey Type (Tipo di ricognizione) ==========
-                # Italian
-                ('ut_table', 'intensive', 'Ricognizione intensiva', 'Ricognizione sistematica intensiva del territorio', '12.1', 'IT'),
-                ('ut_table', 'extensive', 'Ricognizione estensiva', 'Ricognizione estensiva a campionamento', '12.1', 'IT'),
-                ('ut_table', 'targeted', 'Ricognizione mirata', 'Indagine mirata su aree specifiche', '12.1', 'IT'),
-                ('ut_table', 'random', 'Campionamento casuale', 'Metodologia a campionamento casuale', '12.1', 'IT'),
-                # English
-                ('ut_table', 'intensive', 'Intensive Survey', 'Intensive systematic field walking survey', '12.1', 'en_US'),
-                ('ut_table', 'extensive', 'Extensive Survey', 'Extensive reconnaissance survey', '12.1', 'en_US'),
-                ('ut_table', 'targeted', 'Targeted Survey', 'Targeted investigation of specific areas', '12.1', 'en_US'),
-                ('ut_table', 'random', 'Random Sampling', 'Random sampling methodology', '12.1', 'en_US'),
-                # German
-                ('ut_table', 'intensive', 'Intensive Begehung', 'Intensive systematische Feldbegehung', '12.1', 'de_DE'),
-                ('ut_table', 'extensive', 'Extensive Begehung', 'Extensive Erkundungsbegehung', '12.1', 'de_DE'),
-                ('ut_table', 'targeted', 'Gezielte Untersuchung', 'Gezielte Untersuchung bestimmter Gebiete', '12.1', 'de_DE'),
-                ('ut_table', 'random', 'Zufallsstichprobe', 'Zufällige Stichprobenmethodik', '12.1', 'de_DE'),
-                # Spanish
-                ('ut_table', 'intensive', 'Prospección intensiva', 'Prospección sistemática intensiva del territorio', '12.1', 'es_ES'),
-                ('ut_table', 'extensive', 'Prospección extensiva', 'Prospección extensiva por muestreo', '12.1', 'es_ES'),
-                ('ut_table', 'targeted', 'Prospección dirigida', 'Investigación dirigida en áreas específicas', '12.1', 'es_ES'),
-                ('ut_table', 'random', 'Muestreo aleatorio', 'Metodología de muestreo aleatorio', '12.1', 'es_ES'),
-                # French
-                ('ut_table', 'intensive', 'Prospection intensive', 'Prospection pédestre systématique intensive', '12.1', 'fr_FR'),
-                ('ut_table', 'extensive', 'Prospection extensive', 'Prospection de reconnaissance extensive', '12.1', 'fr_FR'),
-                ('ut_table', 'targeted', 'Prospection ciblée', 'Investigation ciblée de zones spécifiques', '12.1', 'fr_FR'),
-                ('ut_table', 'random', 'Échantillonnage aléatoire', 'Méthodologie d\'échantillonnage aléatoire', '12.1', 'fr_FR'),
-                # Arabic
-                ('ut_table', 'intensive', 'مسح مكثف', 'مسح ميداني منهجي مكثف', '12.1', 'ar_LB'),
-                ('ut_table', 'extensive', 'مسح موسع', 'مسح استطلاعي موسع', '12.1', 'ar_LB'),
-                ('ut_table', 'targeted', 'مسح موجه', 'تحقيق موجه لمناطق محددة', '12.1', 'ar_LB'),
-                ('ut_table', 'random', 'عينة عشوائية', 'منهجية أخذ العينات العشوائية', '12.1', 'ar_LB'),
-                # Catalan
-                ('ut_table', 'intensive', 'Prospecció intensiva', 'Prospecció sistemàtica intensiva del territori', '12.1', 'ca_ES'),
-                ('ut_table', 'extensive', 'Prospecció extensiva', 'Prospecció extensiva per mostreig', '12.1', 'ca_ES'),
-                ('ut_table', 'targeted', 'Prospecció dirigida', 'Investigació dirigida en àrees específiques', '12.1', 'ca_ES'),
-                ('ut_table', 'random', 'Mostreig aleatori', 'Metodologia de mostreig aleatori', '12.1', 'ca_ES'),
-
-                # ========== 12.2 - Vegetation Coverage (Copertura vegetale) ==========
-                # Italian
-                ('ut_table', 'none', 'Assente', 'Terreno nudo senza vegetazione', '12.2', 'IT'),
-                ('ut_table', 'sparse', 'Rada', 'Copertura vegetale inferiore al 25%', '12.2', 'IT'),
-                ('ut_table', 'moderate', 'Moderata', 'Copertura vegetale tra 25% e 50%', '12.2', 'IT'),
-                ('ut_table', 'dense', 'Densa', 'Copertura vegetale tra 50% e 75%', '12.2', 'IT'),
-                ('ut_table', 'very_dense', 'Molto densa', 'Copertura vegetale superiore al 75%', '12.2', 'IT'),
-                # English
-                ('ut_table', 'none', 'No vegetation', 'Bare ground with no vegetation', '12.2', 'en_US'),
-                ('ut_table', 'sparse', 'Sparse vegetation', 'Less than 25% vegetation coverage', '12.2', 'en_US'),
-                ('ut_table', 'moderate', 'Moderate vegetation', '25-50% vegetation coverage', '12.2', 'en_US'),
-                ('ut_table', 'dense', 'Dense vegetation', '50-75% vegetation coverage', '12.2', 'en_US'),
-                ('ut_table', 'very_dense', 'Very dense vegetation', 'Over 75% vegetation coverage', '12.2', 'en_US'),
-                # German
-                ('ut_table', 'none', 'Keine Vegetation', 'Kahler Boden ohne Vegetation', '12.2', 'de_DE'),
-                ('ut_table', 'sparse', 'Spärliche Vegetation', 'Weniger als 25% Vegetationsbedeckung', '12.2', 'de_DE'),
-                ('ut_table', 'moderate', 'Mäßige Vegetation', '25-50% Vegetationsbedeckung', '12.2', 'de_DE'),
-                ('ut_table', 'dense', 'Dichte Vegetation', '50-75% Vegetationsbedeckung', '12.2', 'de_DE'),
-                ('ut_table', 'very_dense', 'Sehr dichte Vegetation', 'Über 75% Vegetationsbedeckung', '12.2', 'de_DE'),
-                # Spanish
-                ('ut_table', 'none', 'Sin vegetación', 'Suelo desnudo sin vegetación', '12.2', 'es_ES'),
-                ('ut_table', 'sparse', 'Vegetación dispersa', 'Cobertura vegetal inferior al 25%', '12.2', 'es_ES'),
-                ('ut_table', 'moderate', 'Vegetación moderada', 'Cobertura vegetal entre 25% y 50%', '12.2', 'es_ES'),
-                ('ut_table', 'dense', 'Vegetación densa', 'Cobertura vegetal entre 50% y 75%', '12.2', 'es_ES'),
-                ('ut_table', 'very_dense', 'Vegetación muy densa', 'Cobertura vegetal superior al 75%', '12.2', 'es_ES'),
-                # French
-                ('ut_table', 'none', 'Absente', 'Sol nu sans végétation', '12.2', 'fr_FR'),
-                ('ut_table', 'sparse', 'Clairsemée', 'Couverture végétale inférieure à 25%', '12.2', 'fr_FR'),
-                ('ut_table', 'moderate', 'Modérée', 'Couverture végétale entre 25% et 50%', '12.2', 'fr_FR'),
-                ('ut_table', 'dense', 'Dense', 'Couverture végétale entre 50% et 75%', '12.2', 'fr_FR'),
-                ('ut_table', 'very_dense', 'Très dense', 'Couverture végétale supérieure à 75%', '12.2', 'fr_FR'),
-                # Arabic
-                ('ut_table', 'none', 'لا نباتات', 'أرض جرداء بدون نباتات', '12.2', 'ar_LB'),
-                ('ut_table', 'sparse', 'نباتات متناثرة', 'تغطية نباتية أقل من 25%', '12.2', 'ar_LB'),
-                ('ut_table', 'moderate', 'نباتات معتدلة', 'تغطية نباتية بين 25% و50%', '12.2', 'ar_LB'),
-                ('ut_table', 'dense', 'نباتات كثيفة', 'تغطية نباتية بين 50% و75%', '12.2', 'ar_LB'),
-                ('ut_table', 'very_dense', 'نباتات كثيفة جداً', 'تغطية نباتية أكثر من 75%', '12.2', 'ar_LB'),
-                # Catalan
-                ('ut_table', 'none', 'Absent', 'Terreny nu sense vegetació', '12.2', 'ca_ES'),
-                ('ut_table', 'sparse', 'Escassa', 'Cobertura vegetal inferior al 25%', '12.2', 'ca_ES'),
-                ('ut_table', 'moderate', 'Moderada', 'Cobertura vegetal entre 25% i 50%', '12.2', 'ca_ES'),
-                ('ut_table', 'dense', 'Densa', 'Cobertura vegetal entre 50% i 75%', '12.2', 'ca_ES'),
-                ('ut_table', 'very_dense', 'Molt densa', 'Cobertura vegetal superior al 75%', '12.2', 'ca_ES'),
-
-                # ========== 12.3 - GPS Method (Metodo GPS) ==========
-                # Italian
-                ('ut_table', 'handheld', 'GPS portatile', 'Dispositivo GPS portatile', '12.3', 'IT'),
-                ('ut_table', 'dgps', 'GPS differenziale', 'DGPS con correzione da stazione base', '12.3', 'IT'),
-                ('ut_table', 'rtk', 'GPS RTK', 'GPS cinematico in tempo reale', '12.3', 'IT'),
-                ('ut_table', 'total_station', 'Stazione totale', 'Rilievo con stazione totale', '12.3', 'IT'),
-                # English
-                ('ut_table', 'handheld', 'Handheld GPS', 'Handheld GPS device', '12.3', 'en_US'),
-                ('ut_table', 'dgps', 'Differential GPS', 'DGPS with base station correction', '12.3', 'en_US'),
-                ('ut_table', 'rtk', 'RTK GPS', 'Real-time kinematic GPS', '12.3', 'en_US'),
-                ('ut_table', 'total_station', 'Total Station', 'Total station survey', '12.3', 'en_US'),
-                # German
-                ('ut_table', 'handheld', 'Hand-GPS', 'Tragbares GPS-Gerät', '12.3', 'de_DE'),
-                ('ut_table', 'dgps', 'Differentielles GPS', 'DGPS mit Basisstationskorrektur', '12.3', 'de_DE'),
-                ('ut_table', 'rtk', 'RTK-GPS', 'Echtzeit-kinematisches GPS', '12.3', 'de_DE'),
-                ('ut_table', 'total_station', 'Totalstation', 'Vermessung mit Totalstation', '12.3', 'de_DE'),
-                # Spanish
-                ('ut_table', 'handheld', 'GPS portátil', 'Dispositivo GPS portátil', '12.3', 'es_ES'),
-                ('ut_table', 'dgps', 'GPS diferencial', 'DGPS con corrección de estación base', '12.3', 'es_ES'),
-                ('ut_table', 'rtk', 'GPS RTK', 'GPS cinemático en tiempo real', '12.3', 'es_ES'),
-                ('ut_table', 'total_station', 'Estación total', 'Levantamiento con estación total', '12.3', 'es_ES'),
-                # French
-                ('ut_table', 'handheld', 'GPS portable', 'Appareil GPS portable', '12.3', 'fr_FR'),
-                ('ut_table', 'dgps', 'GPS différentiel', 'DGPS avec correction de station de base', '12.3', 'fr_FR'),
-                ('ut_table', 'rtk', 'GPS RTK', 'GPS cinématique en temps réel', '12.3', 'fr_FR'),
-                ('ut_table', 'total_station', 'Station totale', 'Levé avec station totale', '12.3', 'fr_FR'),
-                # Arabic
-                ('ut_table', 'handheld', 'GPS محمول', 'جهاز GPS محمول باليد', '12.3', 'ar_LB'),
-                ('ut_table', 'dgps', 'GPS تفاضلي', 'DGPS مع تصحيح محطة القاعدة', '12.3', 'ar_LB'),
-                ('ut_table', 'rtk', 'GPS RTK', 'GPS حركي في الوقت الحقيقي', '12.3', 'ar_LB'),
-                ('ut_table', 'total_station', 'محطة كاملة', 'مسح بالمحطة الكاملة', '12.3', 'ar_LB'),
-                # Catalan
-                ('ut_table', 'handheld', 'GPS portàtil', 'Dispositiu GPS portàtil', '12.3', 'ca_ES'),
-                ('ut_table', 'dgps', 'GPS diferencial', 'DGPS amb correcció d\'estació base', '12.3', 'ca_ES'),
-                ('ut_table', 'rtk', 'GPS RTK', 'GPS cinemàtic en temps real', '12.3', 'ca_ES'),
-                ('ut_table', 'total_station', 'Estació total', 'Aixecament amb estació total', '12.3', 'ca_ES'),
-
-                # ========== 12.4 - Surface Condition (Condizione del suolo) ==========
-                # Italian
-                ('ut_table', 'ploughed', 'Arato', 'Campo arato di recente', '12.4', 'IT'),
-                ('ut_table', 'stubble', 'Stoppie', 'Presenza di stoppie', '12.4', 'IT'),
-                ('ut_table', 'pasture', 'Pascolo', 'Terreno a pascolo/prato', '12.4', 'IT'),
-                ('ut_table', 'woodland', 'Bosco', 'Area boscata', '12.4', 'IT'),
-                ('ut_table', 'urban', 'Urbano', 'Area urbana/edificata', '12.4', 'IT'),
-                # English
-                ('ut_table', 'ploughed', 'Ploughed', 'Recently ploughed field', '12.4', 'en_US'),
-                ('ut_table', 'stubble', 'Stubble', 'Crop stubble present', '12.4', 'en_US'),
-                ('ut_table', 'pasture', 'Pasture', 'Grassland/pasture', '12.4', 'en_US'),
-                ('ut_table', 'woodland', 'Woodland', 'Wooded area', '12.4', 'en_US'),
-                ('ut_table', 'urban', 'Urban', 'Urban/built area', '12.4', 'en_US'),
-                # German
-                ('ut_table', 'ploughed', 'Gepflügt', 'Kürzlich gepflügtes Feld', '12.4', 'de_DE'),
-                ('ut_table', 'stubble', 'Stoppelfeld', 'Stoppeln vorhanden', '12.4', 'de_DE'),
-                ('ut_table', 'pasture', 'Weideland', 'Grünland/Weide', '12.4', 'de_DE'),
-                ('ut_table', 'woodland', 'Waldgebiet', 'Bewaldetes Gebiet', '12.4', 'de_DE'),
-                ('ut_table', 'urban', 'Städtisch', 'Städtisches/bebautes Gebiet', '12.4', 'de_DE'),
-                # Spanish
-                ('ut_table', 'ploughed', 'Arado', 'Campo arado recientemente', '12.4', 'es_ES'),
-                ('ut_table', 'stubble', 'Rastrojo', 'Presencia de rastrojo', '12.4', 'es_ES'),
-                ('ut_table', 'pasture', 'Pasto', 'Pradera/pastizal', '12.4', 'es_ES'),
-                ('ut_table', 'woodland', 'Bosque', 'Zona boscosa', '12.4', 'es_ES'),
-                ('ut_table', 'urban', 'Urbano', 'Zona urbana/edificada', '12.4', 'es_ES'),
-                # French
-                ('ut_table', 'ploughed', 'Labouré', 'Champ labouré récemment', '12.4', 'fr_FR'),
-                ('ut_table', 'stubble', 'Chaume', 'Présence de chaume', '12.4', 'fr_FR'),
-                ('ut_table', 'pasture', 'Pâturage', 'Prairie/pâturage', '12.4', 'fr_FR'),
-                ('ut_table', 'woodland', 'Boisé', 'Zone boisée', '12.4', 'fr_FR'),
-                ('ut_table', 'urban', 'Urbain', 'Zone urbaine/bâtie', '12.4', 'fr_FR'),
-                # Arabic
-                ('ut_table', 'ploughed', 'محروث', 'حقل محروث حديثاً', '12.4', 'ar_LB'),
-                ('ut_table', 'stubble', 'قش', 'وجود بقايا المحاصيل', '12.4', 'ar_LB'),
-                ('ut_table', 'pasture', 'مرعى', 'أرض عشبية/مرعى', '12.4', 'ar_LB'),
-                ('ut_table', 'woodland', 'غابة', 'منطقة حرجية', '12.4', 'ar_LB'),
-                ('ut_table', 'urban', 'حضري', 'منطقة حضرية/مبنية', '12.4', 'ar_LB'),
-                # Catalan
-                ('ut_table', 'ploughed', 'Llautat', 'Camp llautat recentment', '12.4', 'ca_ES'),
-                ('ut_table', 'stubble', 'Rostoll', 'Presència de rostoll', '12.4', 'ca_ES'),
-                ('ut_table', 'pasture', 'Pastura', 'Prat/pastura', '12.4', 'ca_ES'),
-                ('ut_table', 'woodland', 'Bosc', 'Àrea boscosa', '12.4', 'ca_ES'),
-                ('ut_table', 'urban', 'Urbà', 'Àrea urbana/edificada', '12.4', 'ca_ES'),
-
-                # ========== 12.5 - Accessibility (Accessibilità) ==========
-                # Italian
-                ('ut_table', 'easy', 'Facile accesso', 'Nessuna restrizione di accesso', '12.5', 'IT'),
-                ('ut_table', 'moderate_access', 'Accesso moderato', 'Alcune restrizioni o difficoltà', '12.5', 'IT'),
-                ('ut_table', 'difficult', 'Accesso difficile', 'Significativi problemi di accesso', '12.5', 'IT'),
-                ('ut_table', 'restricted', 'Accesso ristretto', 'Accesso solo su autorizzazione', '12.5', 'IT'),
-                # English
-                ('ut_table', 'easy', 'Easy access', 'No restrictions on access', '12.5', 'en_US'),
-                ('ut_table', 'moderate_access', 'Moderate access', 'Some restrictions or difficulties', '12.5', 'en_US'),
-                ('ut_table', 'difficult', 'Difficult access', 'Significant access problems', '12.5', 'en_US'),
-                ('ut_table', 'restricted', 'Restricted access', 'Access by permission only', '12.5', 'en_US'),
-                # German
-                ('ut_table', 'easy', 'Leichter Zugang', 'Keine Zugangsbeschränkungen', '12.5', 'de_DE'),
-                ('ut_table', 'moderate_access', 'Mäßiger Zugang', 'Einige Einschränkungen oder Schwierigkeiten', '12.5', 'de_DE'),
-                ('ut_table', 'difficult', 'Schwieriger Zugang', 'Erhebliche Zugangsprobleme', '12.5', 'de_DE'),
-                ('ut_table', 'restricted', 'Eingeschränkter Zugang', 'Zugang nur mit Genehmigung', '12.5', 'de_DE'),
-                # Spanish
-                ('ut_table', 'easy', 'Acceso fácil', 'Sin restricciones de acceso', '12.5', 'es_ES'),
-                ('ut_table', 'moderate_access', 'Acceso moderado', 'Algunas restricciones o dificultades', '12.5', 'es_ES'),
-                ('ut_table', 'difficult', 'Acceso difícil', 'Problemas significativos de acceso', '12.5', 'es_ES'),
-                ('ut_table', 'restricted', 'Acceso restringido', 'Acceso solo con permiso', '12.5', 'es_ES'),
-                # French
-                ('ut_table', 'easy', 'Accès facile', 'Aucune restriction d\'accès', '12.5', 'fr_FR'),
-                ('ut_table', 'moderate_access', 'Accès modéré', 'Quelques restrictions ou difficultés', '12.5', 'fr_FR'),
-                ('ut_table', 'difficult', 'Accès difficile', 'Problèmes d\'accès importants', '12.5', 'fr_FR'),
-                ('ut_table', 'restricted', 'Accès restreint', 'Accès sur autorisation uniquement', '12.5', 'fr_FR'),
-                # Arabic
-                ('ut_table', 'easy', 'وصول سهل', 'لا قيود على الوصول', '12.5', 'ar_LB'),
-                ('ut_table', 'moderate_access', 'وصول معتدل', 'بعض القيود أو الصعوبات', '12.5', 'ar_LB'),
-                ('ut_table', 'difficult', 'وصول صعب', 'مشاكل وصول كبيرة', '12.5', 'ar_LB'),
-                ('ut_table', 'restricted', 'وصول مقيد', 'الوصول بإذن فقط', '12.5', 'ar_LB'),
-                # Catalan
-                ('ut_table', 'easy', 'Accés fàcil', 'Sense restriccions d\'accés', '12.5', 'ca_ES'),
-                ('ut_table', 'moderate_access', 'Accés moderat', 'Algunes restriccions o dificultats', '12.5', 'ca_ES'),
-                ('ut_table', 'difficult', 'Accés difícil', 'Problemes significatius d\'accés', '12.5', 'ca_ES'),
-                ('ut_table', 'restricted', 'Accés restringit', 'Accés només amb permís', '12.5', 'ca_ES'),
-
-                # ========== 12.6 - Weather Conditions (Condizioni meteo) ==========
-                # Italian
-                ('ut_table', 'sunny', 'Soleggiato', 'Tempo sereno e soleggiato', '12.6', 'IT'),
-                ('ut_table', 'cloudy', 'Nuvoloso', 'Condizioni nuvolose', '12.6', 'IT'),
-                ('ut_table', 'rainy', 'Piovoso', 'Pioggia durante la ricognizione', '12.6', 'IT'),
-                ('ut_table', 'windy', 'Ventoso', 'Vento forte', '12.6', 'IT'),
-                # English
-                ('ut_table', 'sunny', 'Sunny', 'Clear and sunny weather', '12.6', 'en_US'),
-                ('ut_table', 'cloudy', 'Cloudy', 'Overcast conditions', '12.6', 'en_US'),
-                ('ut_table', 'rainy', 'Rainy', 'Rain during survey', '12.6', 'en_US'),
-                ('ut_table', 'windy', 'Windy', 'Strong winds', '12.6', 'en_US'),
-                # German
-                ('ut_table', 'sunny', 'Sonnig', 'Klares und sonniges Wetter', '12.6', 'de_DE'),
-                ('ut_table', 'cloudy', 'Bewölkt', 'Bedeckte Verhältnisse', '12.6', 'de_DE'),
-                ('ut_table', 'rainy', 'Regnerisch', 'Regen während der Begehung', '12.6', 'de_DE'),
-                ('ut_table', 'windy', 'Windig', 'Starker Wind', '12.6', 'de_DE'),
-                # Spanish
-                ('ut_table', 'sunny', 'Soleado', 'Tiempo despejado y soleado', '12.6', 'es_ES'),
-                ('ut_table', 'cloudy', 'Nublado', 'Condiciones nubladas', '12.6', 'es_ES'),
-                ('ut_table', 'rainy', 'Lluvioso', 'Lluvia durante la prospección', '12.6', 'es_ES'),
-                ('ut_table', 'windy', 'Ventoso', 'Vientos fuertes', '12.6', 'es_ES'),
-                # French
-                ('ut_table', 'sunny', 'Ensoleillé', 'Temps clair et ensoleillé', '12.6', 'fr_FR'),
-                ('ut_table', 'cloudy', 'Nuageux', 'Conditions nuageuses', '12.6', 'fr_FR'),
-                ('ut_table', 'rainy', 'Pluvieux', 'Pluie pendant la prospection', '12.6', 'fr_FR'),
-                ('ut_table', 'windy', 'Venteux', 'Vents forts', '12.6', 'fr_FR'),
-                # Arabic
-                ('ut_table', 'sunny', 'مشمس', 'طقس صافٍ ومشمس', '12.6', 'ar_LB'),
-                ('ut_table', 'cloudy', 'غائم', 'ظروف غائمة', '12.6', 'ar_LB'),
-                ('ut_table', 'rainy', 'ممطر', 'أمطار أثناء المسح', '12.6', 'ar_LB'),
-                ('ut_table', 'windy', 'عاصف', 'رياح قوية', '12.6', 'ar_LB'),
-                # Catalan
-                ('ut_table', 'sunny', 'Assolellat', 'Temps clar i assolellat', '12.6', 'ca_ES'),
-                ('ut_table', 'cloudy', 'Ennuvolat', 'Condicions ennuvolades', '12.6', 'ca_ES'),
-                ('ut_table', 'rainy', 'Plujós', 'Pluja durant la prospecció', '12.6', 'ca_ES'),
-                ('ut_table', 'windy', 'Ventós', 'Vents forts', '12.6', 'ca_ES'),
-
-                # ========== 12.7 - UT Definition (Definizione UT) ==========
-                # Italian
-                ('ut_table', 'scatter', 'Area di dispersione materiali', 'Concentrazione diffusa di materiali archeologici', '12.7', 'IT'),
-                ('ut_table', 'site', 'Sito archeologico', 'Area con evidenze strutturali o concentrazione significativa', '12.7', 'IT'),
-                ('ut_table', 'anomaly', 'Anomalia del terreno', 'Anomalia morfologica potenzialmente archeologica', '12.7', 'IT'),
-                ('ut_table', 'structure', 'Struttura affiorante', 'Resti di strutture visibili in superficie', '12.7', 'IT'),
-                ('ut_table', 'concentration', 'Concentrazione reperti', 'Alta densità di materiali in area circoscritta', '12.7', 'IT'),
-                ('ut_table', 'traces', 'Tracce antropiche', 'Evidenze di attività umana antica', '12.7', 'IT'),
-                ('ut_table', 'findspot', 'Rinvenimento sporadico', 'Materiale isolato senza contesto', '12.7', 'IT'),
-                ('ut_table', 'negative', 'Esito negativo', 'Area priva di evidenze archeologiche', '12.7', 'IT'),
-                # English
-                ('ut_table', 'scatter', 'Material scatter', 'Diffuse concentration of archaeological materials', '12.7', 'en_US'),
-                ('ut_table', 'site', 'Archaeological site', 'Area with structural evidence or significant concentration', '12.7', 'en_US'),
-                ('ut_table', 'anomaly', 'Terrain anomaly', 'Morphological anomaly potentially archaeological', '12.7', 'en_US'),
-                ('ut_table', 'structure', 'Outcropping structure', 'Visible structural remains on surface', '12.7', 'en_US'),
-                ('ut_table', 'concentration', 'Finds concentration', 'High density of materials in defined area', '12.7', 'en_US'),
-                ('ut_table', 'traces', 'Anthropic traces', 'Evidence of ancient human activity', '12.7', 'en_US'),
-                ('ut_table', 'findspot', 'Sporadic find', 'Isolated material without context', '12.7', 'en_US'),
-                ('ut_table', 'negative', 'Negative result', 'Area without archaeological evidence', '12.7', 'en_US'),
-                # German
-                ('ut_table', 'scatter', 'Fundstreuung', 'Diffuse Konzentration archäologischer Materialien', '12.7', 'de_DE'),
-                ('ut_table', 'site', 'Archäologische Fundstelle', 'Bereich mit Strukturnachweisen oder signifikanter Konzentration', '12.7', 'de_DE'),
-                ('ut_table', 'anomaly', 'Geländeanomalie', 'Möglicherweise archäologische morphologische Anomalie', '12.7', 'de_DE'),
-                ('ut_table', 'structure', 'Sichtbare Struktur', 'Auf der Oberfläche sichtbare Strukturreste', '12.7', 'de_DE'),
-                ('ut_table', 'concentration', 'Fundkonzentration', 'Hohe Funddichte in begrenztem Bereich', '12.7', 'de_DE'),
-                ('ut_table', 'traces', 'Anthropogene Spuren', 'Nachweise alter menschlicher Aktivität', '12.7', 'de_DE'),
-                ('ut_table', 'findspot', 'Einzelfund', 'Isoliertes Material ohne Kontext', '12.7', 'de_DE'),
-                ('ut_table', 'negative', 'Negativer Befund', 'Bereich ohne archäologische Nachweise', '12.7', 'de_DE'),
-                # Spanish
-                ('ut_table', 'scatter', 'Dispersión de materiales', 'Concentración difusa de materiales arqueológicos', '12.7', 'es_ES'),
-                ('ut_table', 'site', 'Yacimiento arqueológico', 'Área con evidencias estructurales o concentración significativa', '12.7', 'es_ES'),
-                ('ut_table', 'anomaly', 'Anomalía del terreno', 'Anomalía morfológica potencialmente arqueológica', '12.7', 'es_ES'),
-                ('ut_table', 'structure', 'Estructura aflorante', 'Restos de estructuras visibles en superficie', '12.7', 'es_ES'),
-                ('ut_table', 'concentration', 'Concentración de hallazgos', 'Alta densidad de materiales en área definida', '12.7', 'es_ES'),
-                ('ut_table', 'traces', 'Trazas antrópicas', 'Evidencias de actividad humana antigua', '12.7', 'es_ES'),
-                ('ut_table', 'findspot', 'Hallazgo esporádico', 'Material aislado sin contexto', '12.7', 'es_ES'),
-                ('ut_table', 'negative', 'Resultado negativo', 'Área sin evidencias arqueológicas', '12.7', 'es_ES'),
-                # French
-                ('ut_table', 'scatter', 'Épandage de matériel', 'Concentration diffuse de matériaux archéologiques', '12.7', 'fr_FR'),
-                ('ut_table', 'site', 'Site archéologique', 'Zone avec preuves structurelles ou concentration significative', '12.7', 'fr_FR'),
-                ('ut_table', 'anomaly', 'Anomalie de terrain', 'Anomalie morphologique potentiellement archéologique', '12.7', 'fr_FR'),
-                ('ut_table', 'structure', 'Structure affleurante', 'Restes de structures visibles en surface', '12.7', 'fr_FR'),
-                ('ut_table', 'concentration', 'Concentration de mobilier', 'Haute densité de matériaux dans une zone définie', '12.7', 'fr_FR'),
-                ('ut_table', 'traces', 'Traces anthropiques', 'Preuves d\'activité humaine ancienne', '12.7', 'fr_FR'),
-                ('ut_table', 'findspot', 'Découverte isolée', 'Matériel isolé sans contexte', '12.7', 'fr_FR'),
-                ('ut_table', 'negative', 'Résultat négatif', 'Zone sans preuves archéologiques', '12.7', 'fr_FR'),
-                # Arabic
-                ('ut_table', 'scatter', 'انتشار مواد', 'تركيز متفرق للمواد الأثرية', '12.7', 'ar_LB'),
-                ('ut_table', 'site', 'موقع أثري', 'منطقة بها أدلة هيكلية أو تركيز كبير', '12.7', 'ar_LB'),
-                ('ut_table', 'anomaly', 'شذوذ أرضي', 'شذوذ مورفولوجي محتمل أثرياً', '12.7', 'ar_LB'),
-                ('ut_table', 'structure', 'هيكل بارز', 'بقايا هياكل مرئية على السطح', '12.7', 'ar_LB'),
-                ('ut_table', 'concentration', 'تركيز لقى', 'كثافة عالية من المواد في منطقة محددة', '12.7', 'ar_LB'),
-                ('ut_table', 'traces', 'آثار بشرية', 'دليل على نشاط بشري قديم', '12.7', 'ar_LB'),
-                ('ut_table', 'findspot', 'اكتشاف متفرق', 'مادة معزولة بدون سياق', '12.7', 'ar_LB'),
-                ('ut_table', 'negative', 'نتيجة سلبية', 'منطقة بدون أدلة أثرية', '12.7', 'ar_LB'),
-                # Catalan
-                ('ut_table', 'scatter', 'Dispersió de materials', 'Concentració difusa de materials arqueològics', '12.7', 'ca_ES'),
-                ('ut_table', 'site', 'Jaciment arqueològic', 'Àrea amb evidències estructurals o concentració significativa', '12.7', 'ca_ES'),
-                ('ut_table', 'anomaly', 'Anomalia del terreny', 'Anomalia morfològica potencialment arqueològica', '12.7', 'ca_ES'),
-                ('ut_table', 'structure', 'Estructura aflorant', 'Restes d\'estructures visibles en superfície', '12.7', 'ca_ES'),
-                ('ut_table', 'concentration', 'Concentració de troballes', 'Alta densitat de materials en àrea definida', '12.7', 'ca_ES'),
-                ('ut_table', 'traces', 'Traces antròpiques', 'Evidències d\'activitat humana antiga', '12.7', 'ca_ES'),
-                ('ut_table', 'findspot', 'Troballa esporàdica', 'Material aïllat sense context', '12.7', 'ca_ES'),
-                ('ut_table', 'negative', 'Resultat negatiu', 'Àrea sense evidències arqueològiques', '12.7', 'ca_ES'),
-            ]
-
-            inserted_count = 0
-            for entry in ut_entries:
-                try:
-                    self.cursor.execute("""
-                        INSERT OR IGNORE INTO pyarchinit_thesaurus_sigle
-                        (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, entry)
-                    if self.cursor.rowcount > 0:
-                        inserted_count += 1
-                except Exception as e:
-                    pass  # Ignore duplicates
-
+            inserted_count = self._seed_thesaurus(UT_THESAURUS)
             if inserted_count > 0:
                 self.log_message(f"Voci thesaurus ut_table inserite ({inserted_count} voci)")
                 self.updates_made.append(f"ut_table thesaurus ({inserted_count} voci)")
@@ -1270,624 +1001,12 @@ class SQLiteDBUpdater:
             self.log_message(f"Errore aggiungendo voci thesaurus UT: {e}", Qgis.Warning if QGIS_AVAILABLE else None)
 
     def update_site_management_thesaurus(self):
-        """Seed thesaurus entries for site management (cantiere) tables.
-        7 codes (14.1-14.7) × 11 languages = ~510 entries."""
+        """Voci del thesaurus della gestione cantiere (14.1-14.7), 11 lingue,
+        dalla fonte comune con PostgreSQL (``site_management_thesaurus``)."""
         try:
-            self.cursor.execute("""
-                SELECT COUNT(*) FROM pyarchinit_thesaurus_sigle
-                WHERE tipologia_sigla LIKE '14.%'
-            """)
-            existing_count = self.cursor.fetchone()[0]
-            self.cursor.execute("""
-                SELECT COUNT(*) FROM pyarchinit_thesaurus_sigle
-                WHERE tipologia_sigla LIKE '14.%' AND lingua = 'pl_PL'
-            """)
-            polish_count = self.cursor.fetchone()[0]
+            from .site_management_thesaurus import SITE_MANAGEMENT_THESAURUS
 
-            if existing_count >= 400 and polish_count > 0:
-                return
-            # A database seeded before Polish (11th language) only gets the
-            # Polish rows: the others are there already.
-            only_polish = existing_count >= 400
-
-            self.log_message("Aggiunta voci thesaurus gestione cantiere (14.x)...")
-
-            # (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-            entries = [
-                # ── 14.1 ruolo (cantiere_personale_table) ──
-                # IT
-                ('cantiere_personale_table', 'direttore', 'Direttore', '', '14.1', 'IT'),
-                ('cantiere_personale_table', 'responsabile_area', 'Responsabile area', '', '14.1', 'IT'),
-                ('cantiere_personale_table', 'archeologo', 'Archeologo', '', '14.1', 'IT'),
-                ('cantiere_personale_table', 'tecnico', 'Tecnico', '', '14.1', 'IT'),
-                ('cantiere_personale_table', 'operaio', 'Operaio', '', '14.1', 'IT'),
-                ('cantiere_personale_table', 'restauratore', 'Restauratore', '', '14.1', 'IT'),
-                ('cantiere_personale_table', 'topografo', 'Topografo', '', '14.1', 'IT'),
-                ('cantiere_personale_table', 'disegnatore', 'Disegnatore', '', '14.1', 'IT'),
-                ('cantiere_personale_table', 'fotografo', 'Fotografo', '', '14.1', 'IT'),
-                ('cantiere_personale_table', 'studente', 'Studente', '', '14.1', 'IT'),
-                # EN
-                ('cantiere_personale_table', 'director', 'Director', '', '14.1', 'en_US'),
-                ('cantiere_personale_table', 'area_supervisor', 'Area Supervisor', '', '14.1', 'en_US'),
-                ('cantiere_personale_table', 'archaeologist', 'Archaeologist', '', '14.1', 'en_US'),
-                ('cantiere_personale_table', 'technician', 'Technician', '', '14.1', 'en_US'),
-                ('cantiere_personale_table', 'worker', 'Worker', '', '14.1', 'en_US'),
-                ('cantiere_personale_table', 'conservator', 'Conservator', '', '14.1', 'en_US'),
-                ('cantiere_personale_table', 'surveyor', 'Surveyor', '', '14.1', 'en_US'),
-                ('cantiere_personale_table', 'draftsperson', 'Draftsperson', '', '14.1', 'en_US'),
-                ('cantiere_personale_table', 'photographer', 'Photographer', '', '14.1', 'en_US'),
-                ('cantiere_personale_table', 'student', 'Student', '', '14.1', 'en_US'),
-                # DE
-                ('cantiere_personale_table', 'direktor', 'Direktor', '', '14.1', 'de_DE'),
-                ('cantiere_personale_table', 'bereichsleiter', 'Bereichsleiter', '', '14.1', 'de_DE'),
-                ('cantiere_personale_table', 'archaeologe', 'Archäologe', '', '14.1', 'de_DE'),
-                ('cantiere_personale_table', 'techniker', 'Techniker', '', '14.1', 'de_DE'),
-                ('cantiere_personale_table', 'arbeiter', 'Arbeiter', '', '14.1', 'de_DE'),
-                ('cantiere_personale_table', 'restaurator', 'Restaurator', '', '14.1', 'de_DE'),
-                ('cantiere_personale_table', 'vermesser', 'Vermesser', '', '14.1', 'de_DE'),
-                ('cantiere_personale_table', 'zeichner', 'Zeichner', '', '14.1', 'de_DE'),
-                ('cantiere_personale_table', 'fotograf', 'Fotograf', '', '14.1', 'de_DE'),
-                ('cantiere_personale_table', 'student_de', 'Student', '', '14.1', 'de_DE'),
-                # ES
-                ('cantiere_personale_table', 'director_es', 'Director', '', '14.1', 'es_ES'),
-                ('cantiere_personale_table', 'responsable_area', 'Responsable de área', '', '14.1', 'es_ES'),
-                ('cantiere_personale_table', 'arqueologo', 'Arqueólogo', '', '14.1', 'es_ES'),
-                ('cantiere_personale_table', 'tecnico_es', 'Técnico', '', '14.1', 'es_ES'),
-                ('cantiere_personale_table', 'obrero', 'Obrero', '', '14.1', 'es_ES'),
-                ('cantiere_personale_table', 'restaurador', 'Restaurador', '', '14.1', 'es_ES'),
-                ('cantiere_personale_table', 'topografo_es', 'Topógrafo', '', '14.1', 'es_ES'),
-                ('cantiere_personale_table', 'dibujante', 'Dibujante', '', '14.1', 'es_ES'),
-                ('cantiere_personale_table', 'fotografo_es', 'Fotógrafo', '', '14.1', 'es_ES'),
-                ('cantiere_personale_table', 'estudiante', 'Estudiante', '', '14.1', 'es_ES'),
-                # FR
-                ('cantiere_personale_table', 'directeur', 'Directeur', '', '14.1', 'fr_FR'),
-                ('cantiere_personale_table', 'responsable_secteur', 'Responsable de secteur', '', '14.1', 'fr_FR'),
-                ('cantiere_personale_table', 'archeologue', 'Archéologue', '', '14.1', 'fr_FR'),
-                ('cantiere_personale_table', 'technicien', 'Technicien', '', '14.1', 'fr_FR'),
-                ('cantiere_personale_table', 'ouvrier', 'Ouvrier', '', '14.1', 'fr_FR'),
-                ('cantiere_personale_table', 'restaurateur', 'Restaurateur', '', '14.1', 'fr_FR'),
-                ('cantiere_personale_table', 'geometre', 'Géomètre', '', '14.1', 'fr_FR'),
-                ('cantiere_personale_table', 'dessinateur', 'Dessinateur', '', '14.1', 'fr_FR'),
-                ('cantiere_personale_table', 'photographe', 'Photographe', '', '14.1', 'fr_FR'),
-                ('cantiere_personale_table', 'etudiant', 'Étudiant', '', '14.1', 'fr_FR'),
-                # AR
-                ('cantiere_personale_table', 'mudir', 'مدير', '', '14.1', 'ar_AR'),
-                ('cantiere_personale_table', 'masul_mantaqa', 'مسؤول منطقة', '', '14.1', 'ar_AR'),
-                ('cantiere_personale_table', 'athari', 'عالم آثار', '', '14.1', 'ar_AR'),
-                ('cantiere_personale_table', 'fanni', 'فني', '', '14.1', 'ar_AR'),
-                ('cantiere_personale_table', 'amil', 'عامل', '', '14.1', 'ar_AR'),
-                ('cantiere_personale_table', 'murammim', 'مرمم', '', '14.1', 'ar_AR'),
-                ('cantiere_personale_table', 'massah', 'مساح', '', '14.1', 'ar_AR'),
-                ('cantiere_personale_table', 'rassam', 'رسام', '', '14.1', 'ar_AR'),
-                ('cantiere_personale_table', 'musawwir', 'مصور', '', '14.1', 'ar_AR'),
-                ('cantiere_personale_table', 'talib', 'طالب', '', '14.1', 'ar_AR'),
-                # CA
-                ('cantiere_personale_table', 'director_ca', 'Director', '', '14.1', 'ca_ES'),
-                ('cantiere_personale_table', 'responsable_area_ca', "Responsable d'àrea", '', '14.1', 'ca_ES'),
-                ('cantiere_personale_table', 'arqueoleg', 'Arqueòleg', '', '14.1', 'ca_ES'),
-                ('cantiere_personale_table', 'tecnic', 'Tècnic', '', '14.1', 'ca_ES'),
-                ('cantiere_personale_table', 'obrer', 'Obrer', '', '14.1', 'ca_ES'),
-                ('cantiere_personale_table', 'restaurador_ca', 'Restaurador', '', '14.1', 'ca_ES'),
-                ('cantiere_personale_table', 'topograf', 'Topògraf', '', '14.1', 'ca_ES'),
-                ('cantiere_personale_table', 'dibuixant', 'Dibuixant', '', '14.1', 'ca_ES'),
-                ('cantiere_personale_table', 'fotograf_ca', 'Fotògraf', '', '14.1', 'ca_ES'),
-                ('cantiere_personale_table', 'estudiant', 'Estudiant', '', '14.1', 'ca_ES'),
-                # RO
-                ('cantiere_personale_table', 'director_ro', 'Director', '', '14.1', 'ro_RO'),
-                ('cantiere_personale_table', 'responsabil_zona', 'Responsabil zonă', '', '14.1', 'ro_RO'),
-                ('cantiere_personale_table', 'arheolog', 'Arheolog', '', '14.1', 'ro_RO'),
-                ('cantiere_personale_table', 'tehnician', 'Tehnician', '', '14.1', 'ro_RO'),
-                ('cantiere_personale_table', 'muncitor', 'Muncitor', '', '14.1', 'ro_RO'),
-                ('cantiere_personale_table', 'restaurator_ro', 'Restaurator', '', '14.1', 'ro_RO'),
-                ('cantiere_personale_table', 'topograf_ro', 'Topograf', '', '14.1', 'ro_RO'),
-                ('cantiere_personale_table', 'desenator', 'Desenator', '', '14.1', 'ro_RO'),
-                ('cantiere_personale_table', 'fotograf_ro', 'Fotograf', '', '14.1', 'ro_RO'),
-                ('cantiere_personale_table', 'student_ro', 'Student', '', '14.1', 'ro_RO'),
-                # PT
-                ('cantiere_personale_table', 'diretor', 'Diretor', '', '14.1', 'pt_PT'),
-                ('cantiere_personale_table', 'responsavel_area', 'Responsável de área', '', '14.1', 'pt_PT'),
-                ('cantiere_personale_table', 'arqueologo_pt', 'Arqueólogo', '', '14.1', 'pt_PT'),
-                ('cantiere_personale_table', 'tecnico_pt', 'Técnico', '', '14.1', 'pt_PT'),
-                ('cantiere_personale_table', 'operario', 'Operário', '', '14.1', 'pt_PT'),
-                ('cantiere_personale_table', 'restaurador_pt', 'Restaurador', '', '14.1', 'pt_PT'),
-                ('cantiere_personale_table', 'topografo_pt', 'Topógrafo', '', '14.1', 'pt_PT'),
-                ('cantiere_personale_table', 'desenhador', 'Desenhador', '', '14.1', 'pt_PT'),
-                ('cantiere_personale_table', 'fotografo_pt', 'Fotógrafo', '', '14.1', 'pt_PT'),
-                ('cantiere_personale_table', 'estudante', 'Estudante', '', '14.1', 'pt_PT'),
-                # EL
-                ('cantiere_personale_table', 'diefthyntis', 'Διευθυντής', '', '14.1', 'el_GR'),
-                ('cantiere_personale_table', 'ypefthynos_tomea', 'Υπεύθυνος τομέα', '', '14.1', 'el_GR'),
-                ('cantiere_personale_table', 'archaiologos', 'Αρχαιολόγος', '', '14.1', 'el_GR'),
-                ('cantiere_personale_table', 'technikos', 'Τεχνικός', '', '14.1', 'el_GR'),
-                ('cantiere_personale_table', 'ergatis', 'Εργάτης', '', '14.1', 'el_GR'),
-                ('cantiere_personale_table', 'syntiritis', 'Συντηρητής', '', '14.1', 'el_GR'),
-                ('cantiere_personale_table', 'topografos', 'Τοπογράφος', '', '14.1', 'el_GR'),
-                ('cantiere_personale_table', 'schediasitis', 'Σχεδιαστής', '', '14.1', 'el_GR'),
-                ('cantiere_personale_table', 'fotografos', 'Φωτογράφος', '', '14.1', 'el_GR'),
-                ('cantiere_personale_table', 'foititis', 'Φοιτητής', '', '14.1', 'el_GR'),
-                # PL
-                ('cantiere_personale_table', 'kierownik', 'Kierownik', '', '14.1', 'pl_PL'),
-                ('cantiere_personale_table', 'kierownik_obszaru', 'Kierownik obszaru', '', '14.1', 'pl_PL'),
-                ('cantiere_personale_table', 'archeolog', 'Archeolog', '', '14.1', 'pl_PL'),
-                ('cantiere_personale_table', 'technik', 'Technik', '', '14.1', 'pl_PL'),
-                ('cantiere_personale_table', 'robotnik', 'Robotnik', '', '14.1', 'pl_PL'),
-                ('cantiere_personale_table', 'konserwator', 'Konserwator', '', '14.1', 'pl_PL'),
-                ('cantiere_personale_table', 'geodeta', 'Geodeta', '', '14.1', 'pl_PL'),
-                ('cantiere_personale_table', 'rysownik', 'Rysownik', '', '14.1', 'pl_PL'),
-                ('cantiere_personale_table', 'fotograf_pl', 'Fotograf', '', '14.1', 'pl_PL'),
-                ('cantiere_personale_table', 'student_pl', 'Student', '', '14.1', 'pl_PL'),
-
-                # ── 14.2 tipo_contratto (cantiere_personale_table) ──
-                # IT
-                ('cantiere_personale_table', 'tempo_indeterminato', 'Tempo indeterminato', '', '14.2', 'IT'),
-                ('cantiere_personale_table', 'tempo_determinato', 'Tempo determinato', '', '14.2', 'IT'),
-                ('cantiere_personale_table', 'collaborazione', 'Collaborazione', '', '14.2', 'IT'),
-                ('cantiere_personale_table', 'partita_iva', 'Partita IVA', '', '14.2', 'IT'),
-                ('cantiere_personale_table', 'volontario', 'Volontario', '', '14.2', 'IT'),
-                ('cantiere_personale_table', 'stage_tirocinio', 'Stage/Tirocinio', '', '14.2', 'IT'),
-                # EN
-                ('cantiere_personale_table', 'permanent', 'Permanent', '', '14.2', 'en_US'),
-                ('cantiere_personale_table', 'fixed_term', 'Fixed-term', '', '14.2', 'en_US'),
-                ('cantiere_personale_table', 'collaboration', 'Collaboration', '', '14.2', 'en_US'),
-                ('cantiere_personale_table', 'freelance', 'Freelance', '', '14.2', 'en_US'),
-                ('cantiere_personale_table', 'volunteer', 'Volunteer', '', '14.2', 'en_US'),
-                ('cantiere_personale_table', 'internship', 'Internship', '', '14.2', 'en_US'),
-                # DE
-                ('cantiere_personale_table', 'unbefristet', 'Unbefristet', '', '14.2', 'de_DE'),
-                ('cantiere_personale_table', 'befristet', 'Befristet', '', '14.2', 'de_DE'),
-                ('cantiere_personale_table', 'zusammenarbeit', 'Zusammenarbeit', '', '14.2', 'de_DE'),
-                ('cantiere_personale_table', 'freiberuflich', 'Freiberuflich', '', '14.2', 'de_DE'),
-                ('cantiere_personale_table', 'ehrenamtlich', 'Ehrenamtlich', '', '14.2', 'de_DE'),
-                ('cantiere_personale_table', 'praktikum', 'Praktikum', '', '14.2', 'de_DE'),
-                # ES
-                ('cantiere_personale_table', 'indefinido', 'Indefinido', '', '14.2', 'es_ES'),
-                ('cantiere_personale_table', 'temporal', 'Temporal', '', '14.2', 'es_ES'),
-                ('cantiere_personale_table', 'colaboracion', 'Colaboración', '', '14.2', 'es_ES'),
-                ('cantiere_personale_table', 'autonomo', 'Autónomo', '', '14.2', 'es_ES'),
-                ('cantiere_personale_table', 'voluntario_es', 'Voluntario', '', '14.2', 'es_ES'),
-                ('cantiere_personale_table', 'practicas', 'Prácticas', '', '14.2', 'es_ES'),
-                # FR
-                ('cantiere_personale_table', 'cdi', 'CDI', '', '14.2', 'fr_FR'),
-                ('cantiere_personale_table', 'cdd', 'CDD', '', '14.2', 'fr_FR'),
-                ('cantiere_personale_table', 'collaboration_fr', 'Collaboration', '', '14.2', 'fr_FR'),
-                ('cantiere_personale_table', 'independant', 'Indépendant', '', '14.2', 'fr_FR'),
-                ('cantiere_personale_table', 'benevole', 'Bénévole', '', '14.2', 'fr_FR'),
-                ('cantiere_personale_table', 'stage', 'Stage', '', '14.2', 'fr_FR'),
-                # AR
-                ('cantiere_personale_table', 'daaim', 'دائم', '', '14.2', 'ar_AR'),
-                ('cantiere_personale_table', 'muaqqat', 'مؤقت', '', '14.2', 'ar_AR'),
-                ('cantiere_personale_table', 'taawun', 'تعاون', '', '14.2', 'ar_AR'),
-                ('cantiere_personale_table', 'amal_hurr', 'عمل حر', '', '14.2', 'ar_AR'),
-                ('cantiere_personale_table', 'mutawwi', 'متطوع', '', '14.2', 'ar_AR'),
-                ('cantiere_personale_table', 'tadrib', 'تدريب', '', '14.2', 'ar_AR'),
-                # CA
-                ('cantiere_personale_table', 'indefinit', 'Indefinit', '', '14.2', 'ca_ES'),
-                ('cantiere_personale_table', 'temporal_ca', 'Temporal', '', '14.2', 'ca_ES'),
-                ('cantiere_personale_table', 'collaboracio', 'Col·laboració', '', '14.2', 'ca_ES'),
-                ('cantiere_personale_table', 'autonom', 'Autònom', '', '14.2', 'ca_ES'),
-                ('cantiere_personale_table', 'voluntari', 'Voluntari', '', '14.2', 'ca_ES'),
-                ('cantiere_personale_table', 'practiques', 'Pràctiques', '', '14.2', 'ca_ES'),
-                # RO
-                ('cantiere_personale_table', 'nedeterminat', 'Nedeterminat', '', '14.2', 'ro_RO'),
-                ('cantiere_personale_table', 'determinat', 'Determinat', '', '14.2', 'ro_RO'),
-                ('cantiere_personale_table', 'colaborare', 'Colaborare', '', '14.2', 'ro_RO'),
-                ('cantiere_personale_table', 'liber_profesionist', 'Liber profesionist', '', '14.2', 'ro_RO'),
-                ('cantiere_personale_table', 'voluntar', 'Voluntar', '', '14.2', 'ro_RO'),
-                ('cantiere_personale_table', 'stagiu', 'Stagiu', '', '14.2', 'ro_RO'),
-                # PT
-                ('cantiere_personale_table', 'efetivo', 'Efetivo', '', '14.2', 'pt_PT'),
-                ('cantiere_personale_table', 'termo_certo', 'Termo certo', '', '14.2', 'pt_PT'),
-                ('cantiere_personale_table', 'colaboracao', 'Colaboração', '', '14.2', 'pt_PT'),
-                ('cantiere_personale_table', 'independente', 'Independente', '', '14.2', 'pt_PT'),
-                ('cantiere_personale_table', 'voluntario_pt', 'Voluntário', '', '14.2', 'pt_PT'),
-                ('cantiere_personale_table', 'estagio', 'Estágio', '', '14.2', 'pt_PT'),
-                # EL
-                ('cantiere_personale_table', 'aoristou', 'Αορίστου χρόνου', '', '14.2', 'el_GR'),
-                ('cantiere_personale_table', 'orismenou', 'Ορισμένου χρόνου', '', '14.2', 'el_GR'),
-                ('cantiere_personale_table', 'synergasia', 'Συνεργασία', '', '14.2', 'el_GR'),
-                ('cantiere_personale_table', 'eleftheros', 'Ελεύθερος επαγγελματίας', '', '14.2', 'el_GR'),
-                ('cantiere_personale_table', 'ethelontis', 'Εθελοντής', '', '14.2', 'el_GR'),
-                ('cantiere_personale_table', 'praktiki', 'Πρακτική', '', '14.2', 'el_GR'),
-                # PL
-                ('cantiere_personale_table', 'czas_nieokreslony', 'Umowa na czas nieokreślony', '', '14.2', 'pl_PL'),
-                ('cantiere_personale_table', 'czas_okreslony', 'Umowa na czas określony', '', '14.2', 'pl_PL'),
-                ('cantiere_personale_table', 'wspolpraca', 'Współpraca', '', '14.2', 'pl_PL'),
-                ('cantiere_personale_table', 'samozatrudnienie', 'Samozatrudnienie', '', '14.2', 'pl_PL'),
-                ('cantiere_personale_table', 'wolontariusz', 'Wolontariusz', '', '14.2', 'pl_PL'),
-                ('cantiere_personale_table', 'staz', 'Staż/Praktyka', '', '14.2', 'pl_PL'),
-
-                # ── 14.3 tipo_giornata (cantiere_presenze_table) ──
-                # IT
-                ('cantiere_presenze_table', 'lavorativa', 'Lavorativa', '', '14.3', 'IT'),
-                ('cantiere_presenze_table', 'ferie', 'Ferie', '', '14.3', 'IT'),
-                ('cantiere_presenze_table', 'malattia', 'Malattia', '', '14.3', 'IT'),
-                ('cantiere_presenze_table', 'permesso', 'Permesso', '', '14.3', 'IT'),
-                ('cantiere_presenze_table', 'riposo', 'Riposo', '', '14.3', 'IT'),
-                ('cantiere_presenze_table', 'trasferta', 'Trasferta', '', '14.3', 'IT'),
-                # EN
-                ('cantiere_presenze_table', 'working', 'Working', '', '14.3', 'en_US'),
-                ('cantiere_presenze_table', 'holiday', 'Holiday', '', '14.3', 'en_US'),
-                ('cantiere_presenze_table', 'sick_leave', 'Sick leave', '', '14.3', 'en_US'),
-                ('cantiere_presenze_table', 'leave', 'Leave', '', '14.3', 'en_US'),
-                ('cantiere_presenze_table', 'rest', 'Rest', '', '14.3', 'en_US'),
-                ('cantiere_presenze_table', 'travel', 'Travel', '', '14.3', 'en_US'),
-                # DE
-                ('cantiere_presenze_table', 'arbeitstag', 'Arbeitstag', '', '14.3', 'de_DE'),
-                ('cantiere_presenze_table', 'urlaub', 'Urlaub', '', '14.3', 'de_DE'),
-                ('cantiere_presenze_table', 'krankheit', 'Krankheit', '', '14.3', 'de_DE'),
-                ('cantiere_presenze_table', 'genehmigung', 'Genehmigung', '', '14.3', 'de_DE'),
-                ('cantiere_presenze_table', 'ruhetag', 'Ruhetag', '', '14.3', 'de_DE'),
-                ('cantiere_presenze_table', 'dienstreise', 'Dienstreise', '', '14.3', 'de_DE'),
-                # ES
-                ('cantiere_presenze_table', 'laborable', 'Laborable', '', '14.3', 'es_ES'),
-                ('cantiere_presenze_table', 'vacaciones', 'Vacaciones', '', '14.3', 'es_ES'),
-                ('cantiere_presenze_table', 'enfermedad', 'Enfermedad', '', '14.3', 'es_ES'),
-                ('cantiere_presenze_table', 'permiso', 'Permiso', '', '14.3', 'es_ES'),
-                ('cantiere_presenze_table', 'descanso', 'Descanso', '', '14.3', 'es_ES'),
-                ('cantiere_presenze_table', 'desplazamiento', 'Desplazamiento', '', '14.3', 'es_ES'),
-                # FR
-                ('cantiere_presenze_table', 'travail', 'Travail', '', '14.3', 'fr_FR'),
-                ('cantiere_presenze_table', 'conge', 'Congé', '', '14.3', 'fr_FR'),
-                ('cantiere_presenze_table', 'maladie', 'Maladie', '', '14.3', 'fr_FR'),
-                ('cantiere_presenze_table', 'autorisation', 'Autorisation', '', '14.3', 'fr_FR'),
-                ('cantiere_presenze_table', 'repos', 'Repos', '', '14.3', 'fr_FR'),
-                ('cantiere_presenze_table', 'deplacement', 'Déplacement', '', '14.3', 'fr_FR'),
-                # AR
-                ('cantiere_presenze_table', 'amal', 'عمل', '', '14.3', 'ar_AR'),
-                ('cantiere_presenze_table', 'ijaza', 'إجازة', '', '14.3', 'ar_AR'),
-                ('cantiere_presenze_table', 'marad', 'مرض', '', '14.3', 'ar_AR'),
-                ('cantiere_presenze_table', 'idhn', 'إذن', '', '14.3', 'ar_AR'),
-                ('cantiere_presenze_table', 'raha', 'راحة', '', '14.3', 'ar_AR'),
-                ('cantiere_presenze_table', 'safar', 'سفر', '', '14.3', 'ar_AR'),
-                # CA
-                ('cantiere_presenze_table', 'laborable_ca', 'Laborable', '', '14.3', 'ca_ES'),
-                ('cantiere_presenze_table', 'vacances', 'Vacances', '', '14.3', 'ca_ES'),
-                ('cantiere_presenze_table', 'malaltia', 'Malaltia', '', '14.3', 'ca_ES'),
-                ('cantiere_presenze_table', 'permis', 'Permís', '', '14.3', 'ca_ES'),
-                ('cantiere_presenze_table', 'descans', 'Descans', '', '14.3', 'ca_ES'),
-                ('cantiere_presenze_table', 'desplacament', 'Desplaçament', '', '14.3', 'ca_ES'),
-                # RO
-                ('cantiere_presenze_table', 'lucratoare', 'Lucrătoare', '', '14.3', 'ro_RO'),
-                ('cantiere_presenze_table', 'concediu', 'Concediu', '', '14.3', 'ro_RO'),
-                ('cantiere_presenze_table', 'boala', 'Boală', '', '14.3', 'ro_RO'),
-                ('cantiere_presenze_table', 'permisiune', 'Permisiune', '', '14.3', 'ro_RO'),
-                ('cantiere_presenze_table', 'odihna', 'Odihnă', '', '14.3', 'ro_RO'),
-                ('cantiere_presenze_table', 'deplasare', 'Deplasare', '', '14.3', 'ro_RO'),
-                # PT
-                ('cantiere_presenze_table', 'trabalho', 'Trabalho', '', '14.3', 'pt_PT'),
-                ('cantiere_presenze_table', 'ferias', 'Férias', '', '14.3', 'pt_PT'),
-                ('cantiere_presenze_table', 'doenca', 'Doença', '', '14.3', 'pt_PT'),
-                ('cantiere_presenze_table', 'licenca', 'Licença', '', '14.3', 'pt_PT'),
-                ('cantiere_presenze_table', 'descanso_pt', 'Descanso', '', '14.3', 'pt_PT'),
-                ('cantiere_presenze_table', 'deslocacao', 'Deslocação', '', '14.3', 'pt_PT'),
-                # EL
-                ('cantiere_presenze_table', 'ergasimi', 'Εργάσιμη', '', '14.3', 'el_GR'),
-                ('cantiere_presenze_table', 'adeia', 'Άδεια', '', '14.3', 'el_GR'),
-                ('cantiere_presenze_table', 'astheneia', 'Ασθένεια', '', '14.3', 'el_GR'),
-                ('cantiere_presenze_table', 'adeiopoiisi', 'Αδειοδότηση', '', '14.3', 'el_GR'),
-                ('cantiere_presenze_table', 'anapafsi', 'Ανάπαυση', '', '14.3', 'el_GR'),
-                ('cantiere_presenze_table', 'metakinisi', 'Μετακίνηση', '', '14.3', 'el_GR'),
-                # PL
-                ('cantiere_presenze_table', 'dzien_roboczy', 'Dzień roboczy', '', '14.3', 'pl_PL'),
-                ('cantiere_presenze_table', 'urlop', 'Urlop', '', '14.3', 'pl_PL'),
-                ('cantiere_presenze_table', 'zwolnienie_lekarskie', 'Zwolnienie lekarskie', '', '14.3', 'pl_PL'),
-                ('cantiere_presenze_table', 'zwolnienie_od_pracy', 'Zwolnienie od pracy', '', '14.3', 'pl_PL'),
-                ('cantiere_presenze_table', 'odpoczynek', 'Odpoczynek', '', '14.3', 'pl_PL'),
-                ('cantiere_presenze_table', 'delegacja', 'Delegacja', '', '14.3', 'pl_PL'),
-
-                # ── 14.4 categoria_attrezzature (cantiere_attrezzature_table) ──
-                # IT
-                ('cantiere_attrezzature_table', 'macchinario', 'Macchinario', '', '14.4', 'IT'),
-                ('cantiere_attrezzature_table', 'strumento_topografico', 'Strumento topografico', '', '14.4', 'IT'),
-                ('cantiere_attrezzature_table', 'strumento_fotografico', 'Strumento fotografico', '', '14.4', 'IT'),
-                ('cantiere_attrezzature_table', 'attrezzo_manuale', 'Attrezzo manuale', '', '14.4', 'IT'),
-                ('cantiere_attrezzature_table', 'attrezzatura_sicurezza', 'Attrezzatura di sicurezza', '', '14.4', 'IT'),
-                ('cantiere_attrezzature_table', 'attrezzatura_laboratorio', 'Attrezzatura di laboratorio', '', '14.4', 'IT'),
-                ('cantiere_attrezzature_table', 'veicolo', 'Veicolo', '', '14.4', 'IT'),
-                # EN
-                ('cantiere_attrezzature_table', 'machinery', 'Machinery', '', '14.4', 'en_US'),
-                ('cantiere_attrezzature_table', 'survey_instrument', 'Survey instrument', '', '14.4', 'en_US'),
-                ('cantiere_attrezzature_table', 'photographic_equipment', 'Photographic equipment', '', '14.4', 'en_US'),
-                ('cantiere_attrezzature_table', 'hand_tool', 'Hand tool', '', '14.4', 'en_US'),
-                ('cantiere_attrezzature_table', 'safety_equipment', 'Safety equipment', '', '14.4', 'en_US'),
-                ('cantiere_attrezzature_table', 'lab_equipment', 'Lab equipment', '', '14.4', 'en_US'),
-                ('cantiere_attrezzature_table', 'vehicle', 'Vehicle', '', '14.4', 'en_US'),
-                # DE
-                ('cantiere_attrezzature_table', 'maschine', 'Maschine', '', '14.4', 'de_DE'),
-                ('cantiere_attrezzature_table', 'vermessungsinstrument', 'Vermessungsinstrument', '', '14.4', 'de_DE'),
-                ('cantiere_attrezzature_table', 'fotoausruestung', 'Fotoausrüstung', '', '14.4', 'de_DE'),
-                ('cantiere_attrezzature_table', 'handwerkzeug', 'Handwerkzeug', '', '14.4', 'de_DE'),
-                ('cantiere_attrezzature_table', 'sicherheitsausruestung', 'Sicherheitsausrüstung', '', '14.4', 'de_DE'),
-                ('cantiere_attrezzature_table', 'laborausruestung', 'Laborausrüstung', '', '14.4', 'de_DE'),
-                ('cantiere_attrezzature_table', 'fahrzeug', 'Fahrzeug', '', '14.4', 'de_DE'),
-                # ES
-                ('cantiere_attrezzature_table', 'maquinaria', 'Maquinaria', '', '14.4', 'es_ES'),
-                ('cantiere_attrezzature_table', 'instrumento_topografico', 'Instrumento topográfico', '', '14.4', 'es_ES'),
-                ('cantiere_attrezzature_table', 'equipo_fotografico', 'Equipo fotográfico', '', '14.4', 'es_ES'),
-                ('cantiere_attrezzature_table', 'herramienta_manual', 'Herramienta manual', '', '14.4', 'es_ES'),
-                ('cantiere_attrezzature_table', 'equipo_seguridad', 'Equipo de seguridad', '', '14.4', 'es_ES'),
-                ('cantiere_attrezzature_table', 'equipo_laboratorio', 'Equipo de laboratorio', '', '14.4', 'es_ES'),
-                ('cantiere_attrezzature_table', 'vehiculo', 'Vehículo', '', '14.4', 'es_ES'),
-                # FR
-                ('cantiere_attrezzature_table', 'machine', 'Machine', '', '14.4', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'instrument_topographique', 'Instrument topographique', '', '14.4', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'equipement_photo', 'Équipement photographique', '', '14.4', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'outil_manuel', 'Outil manuel', '', '14.4', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'equipement_securite', 'Équipement de sécurité', '', '14.4', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'equipement_laboratoire', 'Équipement de laboratoire', '', '14.4', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'vehicule', 'Véhicule', '', '14.4', 'fr_FR'),
-                # AR
-                ('cantiere_attrezzature_table', 'aliya', 'آلية', '', '14.4', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'jihaaz_misaahi', 'جهاز مساحي', '', '14.4', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'muaddat_taswir', 'معدات تصوير', '', '14.4', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'adaat_yadawiya', 'أدوات يدوية', '', '14.4', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'muaddat_salama', 'معدات سلامة', '', '14.4', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'muaddat_mukhbar', 'معدات مختبر', '', '14.4', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'markaba', 'مركبة', '', '14.4', 'ar_AR'),
-                # CA
-                ('cantiere_attrezzature_table', 'maquinaria_ca', 'Maquinària', '', '14.4', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'instrument_topografic', 'Instrument topogràfic', '', '14.4', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'equip_fotografic', 'Equip fotogràfic', '', '14.4', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'eina_manual', 'Eina manual', '', '14.4', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'equip_seguretat', 'Equip de seguretat', '', '14.4', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'equip_laboratori', 'Equip de laboratori', '', '14.4', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'vehicle_ca', 'Vehicle', '', '14.4', 'ca_ES'),
-                # RO
-                ('cantiere_attrezzature_table', 'utilaj', 'Utilaj', '', '14.4', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'instrument_topografic_ro', 'Instrument topografic', '', '14.4', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'echipament_foto', 'Echipament fotografic', '', '14.4', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'unealta_manuala', 'Unealtă manuală', '', '14.4', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'echipament_siguranta', 'Echipament de siguranță', '', '14.4', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'echipament_laborator', 'Echipament de laborator', '', '14.4', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'vehicul', 'Vehicul', '', '14.4', 'ro_RO'),
-                # PT
-                ('cantiere_attrezzature_table', 'maquinaria_pt', 'Maquinaria', '', '14.4', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'instrumento_topografico_pt', 'Instrumento topográfico', '', '14.4', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'equipamento_fotografico', 'Equipamento fotográfico', '', '14.4', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'ferramenta_manual', 'Ferramenta manual', '', '14.4', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'equipamento_seguranca', 'Equipamento de segurança', '', '14.4', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'equipamento_laboratorio', 'Equipamento de laboratório', '', '14.4', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'veiculo', 'Veículo', '', '14.4', 'pt_PT'),
-                # EL
-                ('cantiere_attrezzature_table', 'michanima', 'Μηχάνημα', '', '14.4', 'el_GR'),
-                ('cantiere_attrezzature_table', 'topografiko_organo', 'Τοπογραφικό όργανο', '', '14.4', 'el_GR'),
-                ('cantiere_attrezzature_table', 'fotografikos_exoplismos', 'Φωτογραφικός εξοπλισμός', '', '14.4', 'el_GR'),
-                ('cantiere_attrezzature_table', 'cheirokinito_ergaleio', 'Χειροκίνητο εργαλείο', '', '14.4', 'el_GR'),
-                ('cantiere_attrezzature_table', 'exoplismos_asfaleias', 'Εξοπλισμός ασφαλείας', '', '14.4', 'el_GR'),
-                ('cantiere_attrezzature_table', 'exoplismos_ergastiriou', 'Εξοπλισμός εργαστηρίου', '', '14.4', 'el_GR'),
-                ('cantiere_attrezzature_table', 'ochima', 'Όχημα', '', '14.4', 'el_GR'),
-                # PL
-                ('cantiere_attrezzature_table', 'maszyny', 'Maszyny', '', '14.4', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'instrument_pomiarowy', 'Instrument pomiarowy', '', '14.4', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'sprzet_fotograficzny', 'Sprzęt fotograficzny', '', '14.4', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'narzedzie_reczne', 'Narzędzie ręczne', '', '14.4', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'sprzet_ochronny', 'Sprzęt ochronny', '', '14.4', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'sprzet_laboratoryjny', 'Sprzęt laboratoryjny', '', '14.4', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'pojazd', 'Pojazd', '', '14.4', 'pl_PL'),
-
-                # ── 14.5 stato (cantiere_attrezzature_table) ──
-                # IT
-                ('cantiere_attrezzature_table', 'in_uso', 'In uso', '', '14.5', 'IT'),
-                ('cantiere_attrezzature_table', 'in_manutenzione', 'In manutenzione', '', '14.5', 'IT'),
-                ('cantiere_attrezzature_table', 'fuori_servizio', 'Fuori servizio', '', '14.5', 'IT'),
-                ('cantiere_attrezzature_table', 'disponibile', 'Disponibile', '', '14.5', 'IT'),
-                # EN
-                ('cantiere_attrezzature_table', 'in_use', 'In use', '', '14.5', 'en_US'),
-                ('cantiere_attrezzature_table', 'under_maintenance', 'Under maintenance', '', '14.5', 'en_US'),
-                ('cantiere_attrezzature_table', 'out_of_service', 'Out of service', '', '14.5', 'en_US'),
-                ('cantiere_attrezzature_table', 'available', 'Available', '', '14.5', 'en_US'),
-                # DE
-                ('cantiere_attrezzature_table', 'in_benutzung', 'In Benutzung', '', '14.5', 'de_DE'),
-                ('cantiere_attrezzature_table', 'in_wartung', 'In Wartung', '', '14.5', 'de_DE'),
-                ('cantiere_attrezzature_table', 'ausser_betrieb', 'Außer Betrieb', '', '14.5', 'de_DE'),
-                ('cantiere_attrezzature_table', 'verfuegbar', 'Verfügbar', '', '14.5', 'de_DE'),
-                # ES
-                ('cantiere_attrezzature_table', 'en_uso', 'En uso', '', '14.5', 'es_ES'),
-                ('cantiere_attrezzature_table', 'en_mantenimiento', 'En mantenimiento', '', '14.5', 'es_ES'),
-                ('cantiere_attrezzature_table', 'fuera_servicio', 'Fuera de servicio', '', '14.5', 'es_ES'),
-                ('cantiere_attrezzature_table', 'disponible_es', 'Disponible', '', '14.5', 'es_ES'),
-                # FR
-                ('cantiere_attrezzature_table', 'en_utilisation', 'En utilisation', '', '14.5', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'en_maintenance', 'En maintenance', '', '14.5', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'hors_service', 'Hors service', '', '14.5', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'disponible_fr', 'Disponible', '', '14.5', 'fr_FR'),
-                # AR
-                ('cantiere_attrezzature_table', 'qaid_istikhdaam', 'قيد الاستخدام', '', '14.5', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'qaid_siyaana', 'قيد الصيانة', '', '14.5', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'kharij_khidma', 'خارج الخدمة', '', '14.5', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'mutaah', 'متاح', '', '14.5', 'ar_AR'),
-                # CA
-                ('cantiere_attrezzature_table', 'en_us', 'En ús', '', '14.5', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'en_manteniment', 'En manteniment', '', '14.5', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'fora_servei', 'Fora de servei', '', '14.5', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'disponible_ca', 'Disponible', '', '14.5', 'ca_ES'),
-                # RO
-                ('cantiere_attrezzature_table', 'in_utilizare', 'În utilizare', '', '14.5', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'in_mentenanta', 'În mentenanță', '', '14.5', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'scos_din_uz', 'Scos din uz', '', '14.5', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'disponibil', 'Disponibil', '', '14.5', 'ro_RO'),
-                # PT
-                ('cantiere_attrezzature_table', 'em_uso', 'Em uso', '', '14.5', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'em_manutencao', 'Em manutenção', '', '14.5', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'fora_servico', 'Fora de serviço', '', '14.5', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'disponivel', 'Disponível', '', '14.5', 'pt_PT'),
-                # EL
-                ('cantiere_attrezzature_table', 'se_chrisi', 'Σε χρήση', '', '14.5', 'el_GR'),
-                ('cantiere_attrezzature_table', 'se_syntirisi', 'Σε συντήρηση', '', '14.5', 'el_GR'),
-                ('cantiere_attrezzature_table', 'ektos_leitourgias', 'Εκτός λειτουργίας', '', '14.5', 'el_GR'),
-                ('cantiere_attrezzature_table', 'diathesimo', 'Διαθέσιμο', '', '14.5', 'el_GR'),
-                # PL
-                ('cantiere_attrezzature_table', 'w_uzyciu', 'W użyciu', '', '14.5', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'w_serwisie', 'W serwisie', '', '14.5', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'niesprawny', 'Niesprawny', '', '14.5', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'dostepny', 'Dostępny', '', '14.5', 'pl_PL'),
-
-                # ── 14.6 proprieta (cantiere_attrezzature_table) ──
-                # IT
-                ('cantiere_attrezzature_table', 'proprio', 'Proprio', '', '14.6', 'IT'),
-                ('cantiere_attrezzature_table', 'noleggio', 'Noleggio', '', '14.6', 'IT'),
-                ('cantiere_attrezzature_table', 'comodato', 'Comodato', '', '14.6', 'IT'),
-                ('cantiere_attrezzature_table', 'prestito', 'Prestito', '', '14.6', 'IT'),
-                # EN
-                ('cantiere_attrezzature_table', 'owned', 'Owned', '', '14.6', 'en_US'),
-                ('cantiere_attrezzature_table', 'rented', 'Rented', '', '14.6', 'en_US'),
-                ('cantiere_attrezzature_table', 'on_loan_free', 'On loan (free)', '', '14.6', 'en_US'),
-                ('cantiere_attrezzature_table', 'borrowed', 'Borrowed', '', '14.6', 'en_US'),
-                # DE
-                ('cantiere_attrezzature_table', 'eigentum', 'Eigentum', '', '14.6', 'de_DE'),
-                ('cantiere_attrezzature_table', 'miete', 'Miete', '', '14.6', 'de_DE'),
-                ('cantiere_attrezzature_table', 'leihe', 'Leihe', '', '14.6', 'de_DE'),
-                ('cantiere_attrezzature_table', 'ausleihe', 'Ausleihe', '', '14.6', 'de_DE'),
-                # ES
-                ('cantiere_attrezzature_table', 'propio', 'Propio', '', '14.6', 'es_ES'),
-                ('cantiere_attrezzature_table', 'alquiler', 'Alquiler', '', '14.6', 'es_ES'),
-                ('cantiere_attrezzature_table', 'comodato_es', 'Comodato', '', '14.6', 'es_ES'),
-                ('cantiere_attrezzature_table', 'prestamo', 'Préstamo', '', '14.6', 'es_ES'),
-                # FR
-                ('cantiere_attrezzature_table', 'propriete', 'Propriété', '', '14.6', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'location', 'Location', '', '14.6', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'pret_gratuit', 'Prêt gratuit', '', '14.6', 'fr_FR'),
-                ('cantiere_attrezzature_table', 'emprunt', 'Emprunt', '', '14.6', 'fr_FR'),
-                # AR
-                ('cantiere_attrezzature_table', 'milkiyya', 'ملكية', '', '14.6', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'ijar', 'إيجار', '', '14.6', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'iara_majjaniya', 'إعارة مجانية', '', '14.6', 'ar_AR'),
-                ('cantiere_attrezzature_table', 'iara', 'إعارة', '', '14.6', 'ar_AR'),
-                # CA
-                ('cantiere_attrezzature_table', 'propi', 'Propi', '', '14.6', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'lloguer', 'Lloguer', '', '14.6', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'comodat', 'Comodat', '', '14.6', 'ca_ES'),
-                ('cantiere_attrezzature_table', 'prestec', 'Préstec', '', '14.6', 'ca_ES'),
-                # RO
-                ('cantiere_attrezzature_table', 'propriu', 'Propriu', '', '14.6', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'inchiriere', 'Închiriere', '', '14.6', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'comodat_ro', 'Comodat', '', '14.6', 'ro_RO'),
-                ('cantiere_attrezzature_table', 'imprumut', 'Împrumut', '', '14.6', 'ro_RO'),
-                # PT
-                ('cantiere_attrezzature_table', 'proprio_pt', 'Próprio', '', '14.6', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'aluguer', 'Aluguer', '', '14.6', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'comodato_pt', 'Comodato', '', '14.6', 'pt_PT'),
-                ('cantiere_attrezzature_table', 'emprestimo', 'Empréstimo', '', '14.6', 'pt_PT'),
-                # EL
-                ('cantiere_attrezzature_table', 'idioktito', 'Ιδιόκτητο', '', '14.6', 'el_GR'),
-                ('cantiere_attrezzature_table', 'enoikiasi', 'Ενοικίαση', '', '14.6', 'el_GR'),
-                ('cantiere_attrezzature_table', 'chrisimodaneio', 'Χρησιδάνειο', '', '14.6', 'el_GR'),
-                ('cantiere_attrezzature_table', 'daneismo', 'Δανεισμός', '', '14.6', 'el_GR'),
-                # PL
-                ('cantiere_attrezzature_table', 'wlasny', 'Własny', '', '14.6', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'wynajety', 'Wynajęty', '', '14.6', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'uzyczenie', 'Użyczenie (bezpłatne)', '', '14.6', 'pl_PL'),
-                ('cantiere_attrezzature_table', 'wypozyczony', 'Wypożyczony', '', '14.6', 'pl_PL'),
-
-                # ── 14.7 categoria_budget (cantiere_budget_table) ──
-                # IT
-                ('cantiere_budget_table', 'personale_cat', 'Personale', '', '14.7', 'IT'),
-                ('cantiere_budget_table', 'materiali', 'Materiali', '', '14.7', 'IT'),
-                ('cantiere_budget_table', 'attrezzature_cat', 'Attrezzature', '', '14.7', 'IT'),
-                ('cantiere_budget_table', 'logistica', 'Logistica', '', '14.7', 'IT'),
-                ('cantiere_budget_table', 'documentazione', 'Documentazione', '', '14.7', 'IT'),
-                ('cantiere_budget_table', 'laboratorio', 'Laboratorio', '', '14.7', 'IT'),
-                ('cantiere_budget_table', 'altro', 'Altro', '', '14.7', 'IT'),
-                # EN
-                ('cantiere_budget_table', 'personnel', 'Personnel', '', '14.7', 'en_US'),
-                ('cantiere_budget_table', 'materials', 'Materials', '', '14.7', 'en_US'),
-                ('cantiere_budget_table', 'equipment', 'Equipment', '', '14.7', 'en_US'),
-                ('cantiere_budget_table', 'logistics', 'Logistics', '', '14.7', 'en_US'),
-                ('cantiere_budget_table', 'documentation', 'Documentation', '', '14.7', 'en_US'),
-                ('cantiere_budget_table', 'laboratory', 'Laboratory', '', '14.7', 'en_US'),
-                ('cantiere_budget_table', 'other', 'Other', '', '14.7', 'en_US'),
-                # DE
-                ('cantiere_budget_table', 'personal_de', 'Personal', '', '14.7', 'de_DE'),
-                ('cantiere_budget_table', 'materialien', 'Materialien', '', '14.7', 'de_DE'),
-                ('cantiere_budget_table', 'ausruestung', 'Ausrüstung', '', '14.7', 'de_DE'),
-                ('cantiere_budget_table', 'logistik', 'Logistik', '', '14.7', 'de_DE'),
-                ('cantiere_budget_table', 'dokumentation', 'Dokumentation', '', '14.7', 'de_DE'),
-                ('cantiere_budget_table', 'labor', 'Labor', '', '14.7', 'de_DE'),
-                ('cantiere_budget_table', 'sonstiges', 'Sonstiges', '', '14.7', 'de_DE'),
-                # ES
-                ('cantiere_budget_table', 'personal_es', 'Personal', '', '14.7', 'es_ES'),
-                ('cantiere_budget_table', 'materiales', 'Materiales', '', '14.7', 'es_ES'),
-                ('cantiere_budget_table', 'equipamiento', 'Equipamiento', '', '14.7', 'es_ES'),
-                ('cantiere_budget_table', 'logistica_es', 'Logística', '', '14.7', 'es_ES'),
-                ('cantiere_budget_table', 'documentacion', 'Documentación', '', '14.7', 'es_ES'),
-                ('cantiere_budget_table', 'laboratorio_es', 'Laboratorio', '', '14.7', 'es_ES'),
-                ('cantiere_budget_table', 'otro', 'Otro', '', '14.7', 'es_ES'),
-                # FR
-                ('cantiere_budget_table', 'personnel_fr', 'Personnel', '', '14.7', 'fr_FR'),
-                ('cantiere_budget_table', 'materiaux', 'Matériaux', '', '14.7', 'fr_FR'),
-                ('cantiere_budget_table', 'equipements', 'Équipements', '', '14.7', 'fr_FR'),
-                ('cantiere_budget_table', 'logistique', 'Logistique', '', '14.7', 'fr_FR'),
-                ('cantiere_budget_table', 'documentation_fr', 'Documentation', '', '14.7', 'fr_FR'),
-                ('cantiere_budget_table', 'laboratoire', 'Laboratoire', '', '14.7', 'fr_FR'),
-                ('cantiere_budget_table', 'autre', 'Autre', '', '14.7', 'fr_FR'),
-                # AR
-                ('cantiere_budget_table', 'muwazzafin', 'موظفون', '', '14.7', 'ar_AR'),
-                ('cantiere_budget_table', 'mawaadd', 'مواد', '', '14.7', 'ar_AR'),
-                ('cantiere_budget_table', 'muaddat', 'معدات', '', '14.7', 'ar_AR'),
-                ('cantiere_budget_table', 'laujistiyya', 'لوجستية', '', '14.7', 'ar_AR'),
-                ('cantiere_budget_table', 'tawthiq', 'توثيق', '', '14.7', 'ar_AR'),
-                ('cantiere_budget_table', 'mukhbar', 'مختبر', '', '14.7', 'ar_AR'),
-                ('cantiere_budget_table', 'akhar', 'أخرى', '', '14.7', 'ar_AR'),
-                # CA
-                ('cantiere_budget_table', 'personal_ca', 'Personal', '', '14.7', 'ca_ES'),
-                ('cantiere_budget_table', 'materials', 'Materials', '', '14.7', 'ca_ES'),
-                ('cantiere_budget_table', 'equipament', 'Equipament', '', '14.7', 'ca_ES'),
-                ('cantiere_budget_table', 'logistica_ca', 'Logística', '', '14.7', 'ca_ES'),
-                ('cantiere_budget_table', 'documentacio', 'Documentació', '', '14.7', 'ca_ES'),
-                ('cantiere_budget_table', 'laboratori', 'Laboratori', '', '14.7', 'ca_ES'),
-                ('cantiere_budget_table', 'altre', 'Altre', '', '14.7', 'ca_ES'),
-                # RO
-                ('cantiere_budget_table', 'personal_ro', 'Personal', '', '14.7', 'ro_RO'),
-                ('cantiere_budget_table', 'materiale', 'Materiale', '', '14.7', 'ro_RO'),
-                ('cantiere_budget_table', 'echipamente', 'Echipamente', '', '14.7', 'ro_RO'),
-                ('cantiere_budget_table', 'logistica_ro', 'Logistică', '', '14.7', 'ro_RO'),
-                ('cantiere_budget_table', 'documentatie', 'Documentație', '', '14.7', 'ro_RO'),
-                ('cantiere_budget_table', 'laborator', 'Laborator', '', '14.7', 'ro_RO'),
-                ('cantiere_budget_table', 'altele', 'Altele', '', '14.7', 'ro_RO'),
-                # PT
-                ('cantiere_budget_table', 'pessoal', 'Pessoal', '', '14.7', 'pt_PT'),
-                ('cantiere_budget_table', 'materiais', 'Materiais', '', '14.7', 'pt_PT'),
-                ('cantiere_budget_table', 'equipamentos', 'Equipamentos', '', '14.7', 'pt_PT'),
-                ('cantiere_budget_table', 'logistica_pt', 'Logística', '', '14.7', 'pt_PT'),
-                ('cantiere_budget_table', 'documentacao', 'Documentação', '', '14.7', 'pt_PT'),
-                ('cantiere_budget_table', 'laboratorio_pt', 'Laboratório', '', '14.7', 'pt_PT'),
-                ('cantiere_budget_table', 'outro', 'Outro', '', '14.7', 'pt_PT'),
-                # EL
-                ('cantiere_budget_table', 'prosopiko', 'Προσωπικό', '', '14.7', 'el_GR'),
-                ('cantiere_budget_table', 'ylika', 'Υλικά', '', '14.7', 'el_GR'),
-                ('cantiere_budget_table', 'exoplismos', 'Εξοπλισμός', '', '14.7', 'el_GR'),
-                ('cantiere_budget_table', 'logistiki', 'Εφοδιαστική', '', '14.7', 'el_GR'),
-                ('cantiere_budget_table', 'tekmiriosi', 'Τεκμηρίωση', '', '14.7', 'el_GR'),
-                ('cantiere_budget_table', 'ergastirio', 'Εργαστήριο', '', '14.7', 'el_GR'),
-                ('cantiere_budget_table', 'allo', 'Άλλο', '', '14.7', 'el_GR'),
-                # PL
-                ('cantiere_budget_table', 'personel', 'Personel', '', '14.7', 'pl_PL'),
-                ('cantiere_budget_table', 'materialy', 'Materiały', '', '14.7', 'pl_PL'),
-                ('cantiere_budget_table', 'sprzet', 'Sprzęt', '', '14.7', 'pl_PL'),
-                ('cantiere_budget_table', 'logistyka', 'Logistyka', '', '14.7', 'pl_PL'),
-                ('cantiere_budget_table', 'dokumentacja', 'Dokumentacja', '', '14.7', 'pl_PL'),
-                ('cantiere_budget_table', 'laboratorium', 'Laboratorium', '', '14.7', 'pl_PL'),
-                ('cantiere_budget_table', 'inne', 'Inne', '', '14.7', 'pl_PL'),
-            ]
-
-            if only_polish:
-                entries = [e for e in entries if e[5] == 'pl_PL']
-
-            inserted_count = 0
-            for entry in entries:
-                try:
-                    self.cursor.execute("""
-                        INSERT OR IGNORE INTO pyarchinit_thesaurus_sigle
-                        (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, entry)
-                    if self.cursor.rowcount > 0:
-                        inserted_count += 1
-                except Exception as e:
-                    pass
-
-            self.conn.commit()
-
+            inserted_count = self._seed_thesaurus(SITE_MANAGEMENT_THESAURUS)
             if inserted_count > 0:
                 self.log_message(f"Aggiunte {inserted_count} voci thesaurus gestione cantiere (14.x)")
                 self.updates_made.append(f"cantiere thesaurus ({inserted_count} voci)")

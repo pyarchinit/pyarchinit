@@ -51,7 +51,12 @@ def _terms(path=os.path.join(ROOT, 'tabs', 'Cantiere.py')):
 
 
 def _seed(updater):
+    """Le voci 14.x che l'updater scrive: le sue e, se lo importa, quelle
+    della fonte comune ``site_management_thesaurus.py`` (dal 5.28.0)."""
     src = open(os.path.join(ROOT, 'modules', 'db', updater), encoding='utf-8').read()
+    if 'site_management_thesaurus import SITE_MANAGEMENT_THESAURUS' in src:
+        src += open(os.path.join(ROOT, 'modules', 'db', 'site_management_thesaurus.py'),
+                    encoding='utf-8').read()
     return SEED.findall(src)
 
 
@@ -100,3 +105,14 @@ def test_equipment_form_skips_alert_when_out_of_service():
     body = ast.get_source_segment(src, fn)
     assert 'DECOMMISSIONED_TERMS' in body
     assert body.index('DECOMMISSIONED_TERMS') < body.index('QMessageBox.warning')
+
+
+def test_il_pdf_colora_gli_stati_con_gli_stessi_insiemi_della_dashboard():
+    # prima il PDF aveva liste sue: «In manutenzione» e «Fuori servizio»
+    # restavano senza colore
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[2] / "tabs" / "Cantiere.py").read_text(encoding="utf-8")
+    blocco = src[src.index("# Color-code status"):src.index("edata.append([", src.index("# Color-code status"))]
+    assert "self.IN_USE_TERMS" in blocco and "self.MAINTENANCE_TERMS" in blocco
+    assert "self.DECOMMISSIONED_TERMS" in blocco
+    assert "('in uso'," not in blocco

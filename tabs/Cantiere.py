@@ -1248,6 +1248,8 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         'en ús', 'în uz', 'em uso', 'σε χρήση',
         # Valori predefiniti 14.5
         'in benutzung', 'în utilizare', 'w użyciu',
+        # valori storici che il PDF colorava
+        'im einsatz',
     }
     MAINTENANCE_TERMS = {
         'in manutenzione', 'under maintenance', 'in wartung', 'en mantenimiento',
@@ -1255,6 +1257,8 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         'em manutenção', 'σε συντήρηση',
         # Valori predefiniti 14.5
         'în mentenanță', 'w serwisie',
+        # valori storici che il PDF colorava
+        'manutenzione', 'maintenance', 'wartung', 'mantenimiento', 'entretien',
     }
     DECOMMISSIONED_TERMS = {
         'dismessa', 'decommissioned', 'fuori_uso', 'fuori uso', 'außer betrieb',
@@ -1263,6 +1267,8 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
         # Valori predefiniti 14.5 «Fuori servizio»: senza di loro l'attrezzatura
         # fuori servizio dava l'avviso di manutenzione scaduta.
         'fuori servizio', 'out of service', 'niesprawny',
+        # valori storici che il PDF colorava
+        'dismesso', 'ausgemustert', 'dado de baja',
     }
 
     def refresh_personnel_summary(self, sito):
@@ -3217,11 +3223,13 @@ class pyarchinit_Cantiere(QDialog, MAIN_DIALOG_CLASS):
                     # Color-code status
                     status_str = str(r.stato or '')
                     status_lower = status_str.lower()
-                    if status_lower in ('in uso', 'in use', 'im einsatz', 'en uso', 'en utilisation'):
+                    # gli stessi insiemi della Dashboard (valori 14.5 in 11 lingue):
+                    # prima solo «In uso» si colorava
+                    if status_lower in self.IN_USE_TERMS:
                         status_str = f'<font color="#2e7d32">{status_str}</font>'
-                    elif status_lower in ('manutenzione', 'maintenance', 'wartung', 'mantenimiento', 'entretien'):
+                    elif status_lower in self.MAINTENANCE_TERMS:
                         status_str = f'<font color="#e65100">{status_str}</font>'
-                    elif status_lower in ('dismesso', 'decommissioned', 'ausgemustert', 'dado de baja', 'hors service'):
+                    elif status_lower in self.DECOMMISSIONED_TERMS:
                         status_str = f'<font color="#c62828">{status_str}</font>'
 
                     edata.append([

@@ -34,7 +34,8 @@ def _klass():
 
 
 def _seed():
-    src = open(os.path.join(ROOT, 'modules', 'db', 'sqlite_db_updater.py'),
+    # le voci 14.x stanno nella fonte comune degli updater (dal 5.28.0)
+    src = open(os.path.join(ROOT, 'modules', 'db', 'site_management_thesaurus.py'),
                encoding='utf-8').read()
     by_lang = {}
     for r in SEED.findall(src):

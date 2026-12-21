@@ -1,483 +1,567 @@
 # PyArchInit - Gestion de Obra (Site Management)
 
 ## Indice
-
-1. [Introduccion](#introduccion)
-2. [Acceso al modulo](#acceso-al-modulo)
-3. [Panel de Obra (Dashboard)](#panel-de-obra-dashboard)
-4. [Formulario de Personal](#formulario-de-personal)
-5. [Formulario de Asistencia](#formulario-de-asistencia)
-6. [Formulario de Equipamiento](#formulario-de-equipamiento)
-7. [Formulario de Presupuesto](#formulario-de-presupuesto)
-8. [Visualizacion 2D y 3D del Computo Metrico](#visualizacion-2d-y-3d-del-computo-metrico)
-9. [Exportacion PDF y CSV del Panel](#exportacion-pdf-y-csv-del-panel)
-10. [Flujo de trabajo operativo](#flujo-de-trabajo-operativo)
-11. [Preguntas frecuentes (FAQ)](#preguntas-frecuentes-faq)
-12. [Notas tecnicas](#notas-tecnicas)
-
----
-
-## Introduccion
-
-El modulo **Gestion de Obra** (*Gestione Cantiere*) es el componente de PyArchInit dedicado a la gestion administrativa y logistica de una excavacion arqueologica. Aborda los aspectos operativos del trabajo de campo: personal, asistencia, equipamiento y presupuesto.
-
-El modulo esta compuesto por **cinco herramientas** independientes pero interconectadas:
-
-| # | Herramienta | Funcion |
-|---|-------------|---------|
-| 1 | **Panel de Obra** | Dashboard central con resumen de presupuesto, personal, equipamiento y topografia |
-| 2 | **Personal** | Registro CRUD de los trabajadores del proyecto |
-| 3 | **Asistencia** | Registro CRUD de jornadas laborales, ausencias y costes diarios |
-| 4 | **Equipamiento** | Registro CRUD de maquinaria, instrumentos y herramientas |
-| 5 | **Presupuesto** | Registro CRUD de partidas presupuestarias (previstos vs. efectivos) |
-
-<!-- IMAGE: Vista general del modulo Gestion de Obra con los 5 iconos de la barra de herramientas -->
-> **Fig. 1**: Los cinco iconos del modulo Gestion de Obra en la barra de herramientas de PyArchInit
+1. [Introducción](#introducción)
+2. [Acceso al módulo](#acceso-al-módulo)
+3. [Panel de Obra](#panel-de-obra)
+4. [Personal](#personal)
+5. [Asistencia](#asistencia)
+6. [Equipamiento](#equipamiento)
+7. [Presupuesto](#presupuesto)
+8. [Mediciones y cálculo DEM](#mediciones-y-cálculo-dem)
+9. [Visualización 2D y 3D de las mediciones](#visualización-2d-y-3d-de-las-mediciones)
+10. [Exportación PDF y CSV del panel](#exportación-pdf-y-csv-del-panel)
+11. [Flujo de trabajo recomendado](#flujo-de-trabajo-recomendado)
+12. [Solución de problemas](#solución-de-problemas)
+13. [Preguntas frecuentes](#preguntas-frecuentes)
 
 ---
 
-## Acceso al modulo
+## Introducción
 
-El modulo se accede desde la barra de herramientas **Gestion de Obra**, que contiene **5 iconos**: Panel de Obra, Personal, Asistencia, Equipamiento y Presupuesto. Al abrir cualquier formulario por primera vez, las tablas necesarias se crean automaticamente en la base de datos.
+El módulo **Gestión de Obra** reúne las herramientas para la parte operativa y administrativa de una excavación: personal, asistencia diaria, equipamiento, presupuesto y mediciones de los volúmenes excavados a partir de dos DEM. Los datos se guardan en la base de datos de PyArchInit (PostgreSQL o SQLite) junto con los de la excavación, y cada registro pertenece a un **sitio**.
 
-<!-- IMAGE: Barra de herramientas Gestion de Obra con los 5 botones resaltados -->
-> **Fig. 2**: La barra de herramientas Gestion de Obra con los cinco botones de acceso
+<!-- VIDEO: Introducción al módulo Gestión de Obra -->
+> **Video tutorial**: [Insertar enlace al vídeo de introducción a la Gestión de Obra]
+
+### Componentes del módulo
+
+El módulo se compone de cinco ventanas:
+
+| Ventana | Descripción | Tabla |
+|---------|-------------|-------|
+| **Panel de Obra** | Resumen de presupuesto, personal y equipamiento, mediciones, exportación PDF/CSV | `budget_table`, `presenze_table`, `attrezzature_table`, `computo_metrico_table` (lectura e historial) |
+| **Personal** | Datos personales y contractuales de las personas de la obra | `personale_table` |
+| **Asistencia** | Registro diario de asistencia, vacaciones, enfermedades y horas trabajadas | `presenze_table` |
+| **Equipamiento** | Inventario del equipamiento con estado, asignación y mantenimientos | `attrezzature_table` |
+| **Presupuesto** | Partidas de gasto por año con importes previstos y efectivos, más una pestaña de análisis | `budget_table` |
+
+### Vocabularios (tesauro)
+
+Las listas desplegables principales de los formularios se rellenan desde el **Tesauro** con los códigos **14.1–14.7**. La actualización de la base de datos (SQLite y PostgreSQL) carga los valores predefinidos en 11 idiomas; el formulario muestra los del idioma de QGIS. Las listas son editables: también se puede escribir un valor a mano.
+
+| Código | Campo | Valores predefinidos (español) |
+|--------|-------|--------------------------------|
+| **14.1** | Personal › Rol | Director, Responsable de área, Arqueólogo, Técnico, Obrero, Restaurador, Topógrafo, Dibujante, Fotógrafo, Estudiante |
+| **14.2** | Personal › Tipo de Contrato | Indefinido, Temporal, Colaboración, Autónomo, Voluntario, Prácticas |
+| **14.3** | Asistencia › Tipo de Jornada | Laborable, Vacaciones, Enfermedad, Permiso, Descanso, Desplazamiento |
+| **14.4** | Equipamiento › Categoría | Maquinaria, Instrumento topográfico, Equipo fotográfico, Herramienta manual, Equipo de seguridad, Equipo de laboratorio, Vehículo |
+| **14.5** | Equipamiento › Estado | En uso, En mantenimiento, Fuera de servicio, Disponible |
+| **14.6** | Equipamiento › Propiedad | Propio, Alquiler, Comodato, Préstamo |
+| **14.7** | Presupuesto › Categoría | Personal, Materiales, Equipamiento, Logística, Documentación, Laboratorio, Otro |
 
 ---
 
-## Panel de Obra (Dashboard)
+## Acceso al módulo
 
-El **Panel de Obra** es el dashboard central del modulo. En la parte superior se encuentran los selectores de **Sitio** y **Ano** que filtran todos los indicadores.
+### Desde la barra de herramientas
 
-### Seccion Presupuesto
+El módulo tiene su propia barra de herramientas, **«pyArchInit - Gestione Cantiere»**, con cinco iconos (separados en tres grupos). En español los iconos llevan los nombres en inglés:
 
-| Indicador | Descripcion |
-|-----------|-------------|
-| **Importe previsto** | Suma total de las partidas planificadas |
-| **Importe efectivo** | Suma total del gasto ejecutado |
-| **Barra de progreso** | Porcentaje de ejecucion (verde <75%, amarillo 75-90%, rojo >90%) |
-| **Grafico de sectores** | Distribucion del gasto por categorias |
+1. **Site Dashboard** -- abre el panel de resumen
+2. **Personnel** -- abre el formulario del personal
+3. **Attendance** -- abre el formulario de asistencia
+4. **Equipment** -- abre el formulario del equipamiento
+5. **Budget** -- abre el formulario del presupuesto
 
-<!-- IMAGE: Seccion Presupuesto del dashboard con barra de progreso y grafico de sectores -->
-> **Fig. 3**: El resumen presupuestario con la barra de progreso y el grafico de sectores
+<!-- IMAGE: Barra de herramientas Gestión de Obra con los 5 iconos -->
+> **Fig. 1**: Los cinco iconos de la barra «pyArchInit - Gestione Cantiere»
 
-### Seccion Personal
+### Desde el menú
 
-| Indicador | Descripcion |
-|-----------|-------------|
-| **Presentes / Vacaciones / Baja** | Contadores de estado del personal en el dia actual |
-| **Horas mensuales** | Total de horas trabajadas en el mes en curso |
-| **Coste mensual** | Coste total del personal en el mes en curso |
+Las mismas cinco entradas se encuentran en el menú **Complementos › pyArchInit - Archaeological GIS Tools**.
 
-<!-- IMAGE: Seccion Personal del dashboard con los indicadores de presencia -->
-> **Fig. 4**: El resumen de personal con los contadores de presencia y los totales mensuales
+### Permisos
 
-### Seccion Equipamiento
+Con una base de datos **SQLite** el acceso es siempre libre. Con **PostgreSQL**, si existe la tabla de usuarios de pyArchInit (`pyarchinit_users`), las cinco ventanas solo se abren a los usuarios activos con rol **admin** o **responsabile** y al superusuario `postgres`; a los demás les aparece el mensaje **«Acceso Denegado»**. Un usuario que no figura en la tabla, o una base de datos sin esa tabla, tiene acceso libre.
 
-| Indicador | Descripcion |
-|-----------|-------------|
-| **Total / En uso / En mantenimiento** | Contadores de estado del inventario |
-| **Alertas de mantenimiento** | Equipos con mantenimiento vencido (resaltados en rojo) |
+---
 
-<!-- IMAGE: Seccion Equipamiento del dashboard con indicadores y alertas -->
-> **Fig. 5**: El resumen de equipamiento con los indicadores de estado y las alertas
+## Panel de Obra
 
-### Seccion Topografia (Computo Metrico)
+El **Panel de Obra** (título de la ventana «pyArchInit - Panel de Obra», controlador: `Cantiere.py`) es el panel de resumen del módulo. No se rellena: lee los datos de los demás formularios.
 
-| Metodo | Descripcion |
-|--------|-------------|
-| **Diferencia de DEM** | Volumen comparando dos DEM (antes y despues de la excavacion) |
-| **DEM + Poligono** | Volumen dentro de un area poligonal definida sobre un DEM |
+### Cabecera: Sitio, Año, Actualizar
 
-Procedimiento: seleccionar los rasters (y poligono si aplica), hacer clic en **Calcular** y el resultado se muestra en metros cubicos.
+Arriba, siempre visibles, están:
 
-A partir de la version 5.1, junto al boton **Calcular** estan tambien disponibles los botones **Mostrar 2D**, **Mostrar 3D** y **Crear malla 3D** para visualizar el resultado del calculo directamente en el mapa y en una vista tridimensional interactiva. Ver la seccion [Visualizacion 2D y 3D del Computo Metrico](#visualizacion-2d-y-3d-del-computo-metrico).
+| Control | Funcionamiento |
+|---------|----------------|
+| **Sitio** | Lista de los sitios del formulario Sitio. Si en la configuración hay un sitio de trabajo, se selecciona al abrir |
+| **Año** | El año en curso y los nueve anteriores. Vale **solo para el presupuesto**: personal, equipamiento e historial de mediciones no dependen del año |
+| **Actualizar** | Vuelve a leer los datos de la base de datos |
 
-<!-- IMAGE: Seccion Topografia con los dos metodos de calculo de volumenes y los botones 2D/3D -->
-> **Fig. 6**: Los dos metodos de computo metrico y los nuevos botones de visualizacion 2D / 3D
+Al cambiar de sitio o de año, el panel se actualiza solo.
 
-### Tabla de historial
+### Las tres pestañas
 
-En la parte inferior del panel, una tabla muestra los eventos recientes del proyecto con columnas: **Fecha**, **Tipo**, **Descripcion** y **Usuario**.
-
-<!-- IMAGE: Tabla de historial en la parte inferior del Panel de Obra -->
-> **Fig. 7**: La tabla de historial del Panel de Obra
-
-### Nuevo diseno por pestanas del Panel de Obra
-
-A partir de la version actual, la ventana **Panel de Obra** se ha reorganizado en **tres pestanas** para dar cabida al nuevo panel de **Analisis de Costes** sin recargar la vista. La fila de cabecera con **Sitio**, **Ano** y el boton **Actualizar** se mantiene visible encima de las pestanas, de modo que se puede cambiar de sitio o de ano en cualquier momento y todas las pestanas se actualizan automaticamente.
-
-| Pestana | Contenido |
+| Pestaña | Contenido |
 |---------|-----------|
-| **Resumen** | Es la vista que se muestra al abrir el panel. Arriba, a todo lo ancho, el **Resumen de Presupuesto** (barra de progreso y grafico de sectores); debajo, en paralelo, los resumenes de **Personal** y **Equipamiento** |
-| **Computo Metrico** | Agrupa todo el flujo de calculo DEM: combos **DEM Pre**, **DEM Post** y **Poligono**, radios **Diferencia de DEM** / **DEM sobre Poligono**, boton **Calcular**, etiquetas de **area** y **volumen**, el nuevo grupo **Analisis de Costes** (EUR/m3, m3/dia -> coste total, dias estimados, coste diario), boton **Guardar Registro**, botones **Mostrar 2D** / **Mostrar 3D** / **Exportar 2DM + 3D** y la **tabla de historial** abajo |
-| **Exportacion** | Los botones de **exportacion PDF** y **CSV** con una breve descripcion |
+| **Resumen** | Arriba el **Resumen de Presupuesto**; debajo, uno junto al otro, los resúmenes de **Personal** y **Equipamiento** |
+| **Mediciones** | Elección de los DEM y de los polígonos, **Calcular**, área y volumen, **Guardar**, el recuadro **Análisis de Costes**, los botones **Ver 2D**, **Ver 3D**, **Exportar 2DM + 3D** y la tabla del historial de mediciones |
+| **Exportar** | Los botones **Exportar PDF** y **Exportar CSV** |
 
-<!-- IMAGE: Nuevo diseno por pestanas del Panel de Obra (Resumen / Computo Metrico / Exportacion) -->
-> **Fig. 7a**: El nuevo diseno por pestanas del Panel de Obra con la cabecera Sitio / Ano / Actualizar siempre visible
+<!-- IMAGE: Pestañas Resumen / Mediciones / Exportar del Panel de Obra -->
+> **Fig. 2**: El Panel de Obra con la cabecera Sitio / Año / Actualizar y las tres pestañas
 
-**Fix**: los DEM ya no desaparecen al pulsar **Calcular** (regresion de la 5.0.13-alpha en la que la actualizacion automatica de los combos reiniciaba la seleccion actual).
+### Resumen de Presupuesto
 
----
+Tiene en cuenta las partidas de presupuesto del sitio y del año seleccionados:
 
-## Formulario de Personal
+- **Previsto**: suma de los importes previstos
+- **Gastado**: suma de los importes efectivos
+- **Barra de progreso**: porcentaje de lo gastado sobre lo previsto (se detiene en el 100 %; a cero si no hay previsto)
+- **Gráfico circular «Presupuesto por Categoría»**: importes **efectivos** agrupados por categoría (Plotly si está disponible, si no matplotlib). Las partidas sin categoría acaban en «Other». Si ninguna partida tiene importe efectivo, el gráfico no se dibuja
 
-Permite registrar los datos de trabajadores y colaboradores del proyecto.
+<!-- IMAGE: Resumen de presupuesto con barra de progreso y gráfico circular -->
+> **Fig. 3**: Resumen de presupuesto con barra de progreso y gráfico por categoría
 
-| Campo | Tipo | Obligatorio |
-|-------|------|-------------|
-| **Sitio** | ComboBox | Si |
-| **Nombre** | Texto | Si |
-| **Apellidos** | Texto | Si |
-| **Cualificacion** | ComboBox (arqueologo, tecnico, operario...) | No |
-| **Rol** | ComboBox (director, responsable de area, excavador...) | No |
-| **Fecha de contratacion** | Fecha | No |
-| **Fecha de fin** | Fecha (vacia si activo) | No |
-| **Coste diario** | Numerico (euros) | No |
-| **Notas** | Texto | No |
+### Resumen de Personal
 
-**Crear registro**: New record > completar campos > Save. **Buscar**: new search > criterios > search !!!
+Lee el formulario de Asistencia del sitio:
 
-<!-- IMAGE: Formulario de Personal con todos los campos visibles -->
-> **Fig. 8**: El formulario de Personal con los campos de registro
+| Indicador | Cómo se calcula |
+|-----------|-----------------|
+| **Presentes** | Filas con un tipo de jornada trabajada: «Laborable» o «Desplazamiento» (y sus equivalentes en los demás idiomas, además de valores de versiones anteriores como «Ordinaria», «Mezza giornata», «Formazione») |
+| **Vacaciones** | Filas con tipo de jornada «Vacaciones» |
+| **Baja** | Filas con tipo de jornada «Enfermedad» |
+| **Horas Totales** | Suma de horas ordinarias y extra del mes en curso |
+| **Coste Total** | Suma de los costes diarios del mes en curso |
 
----
+La comparación no distingue mayúsculas de minúsculas. «Permiso» y «Descanso» no entran en ningún contador. Atención a dos soluciones de respaldo:
 
-## Formulario de Asistencia
+- **Presentes / Vacaciones / Baja** cuentan la asistencia **de hoy**; si hoy no hay ningún registro, cuentan **todos** los registros del sitio.
+- **Horas Totales / Coste Total** suman el **mes en curso**; si en el mes no hay nada, suman **todos** los registros del sitio.
 
-Registra las jornadas laborales de cada trabajador.
+<!-- IMAGE: Resumen de personal del panel -->
+> **Fig. 4**: Resumen del personal en el Panel de Obra
 
-| Campo | Tipo | Obligatorio |
-|-------|------|-------------|
-| **Sitio** | ComboBox | Si |
-| **ID Personal** | ComboBox (vinculado a Personal) | Si |
-| **Fecha** | Fecha | Si |
-| **Tipo de jornada** | ComboBox: Laboral / Vacaciones / Baja / Permiso | Si |
-| **Horas ordinarias** | Numerico | No |
-| **Horas extra** | Numerico | No |
-| **Coste jornada** | Numerico (calculo automatico o manual) | No |
-| **Notas** | Texto | No |
+### Resumen de Equipamiento
 
-**Registrar jornada**: New record > seleccionar trabajador, fecha y tipo > insertar horas > Save. El coste puede calcularse automaticamente a partir del coste diario del trabajador.
+| Indicador | Cómo se calcula |
+|-----------|-----------------|
+| **Total** | Todo el equipamiento del sitio |
+| **En Uso** | Estado «En uso» (y los equivalentes en los demás idiomas) |
+| **En Mantenimiento** | Estado «En mantenimiento» |
+| **Aviso de mantenimiento** | En rojo **«⚠ N mantenimiento vencido!»** si hay equipos con **Próximo Mantenimiento** anterior a hoy; si no, en verde **«Sin vencimientos»** |
 
-<!-- IMAGE: Formulario de Asistencia con un registro de jornada laboral -->
-> **Fig. 9**: El formulario de Asistencia con un registro completado
+Los equipos **dados de baja** («Fuera de servicio», «Dismessa», «Fuori uso») no generan el aviso. Los estados «Fuera de servicio» y «Disponible» no tienen un contador propio: solo entran en **Total**.
 
----
+<!-- IMAGE: Resumen del equipamiento con aviso de mantenimiento vencido -->
+> **Fig. 5**: Resumen del equipamiento con el aviso de los mantenimientos vencidos
 
-## Formulario de Equipamiento
+### Historial de mediciones
 
-Gestiona el inventario de maquinaria e instrumentos.
-
-| Campo | Tipo | Obligatorio |
-|-------|------|-------------|
-| **Sitio** | ComboBox | Si |
-| **Nombre** | Texto | Si |
-| **Tipo** | ComboBox (maquinaria, instrumento topografico, herramienta...) | No |
-| **Marca** / **Modelo** | Texto | No |
-| **Estado** | ComboBox: `en_uso` / `mantenimiento` / `fuera_servicio` | Si |
-| **Fecha de compra** | Fecha | No |
-| **Coste** | Numerico (euros) | No |
-| **Fecha ultimo mantenimiento** | Fecha | No |
-| **Fecha proximo mantenimiento** | Fecha | No |
-| **Notas** | Texto | No |
-
-Cuando la fecha de proximo mantenimiento se supera, el **Panel de Obra** muestra una alerta en rojo.
-
-<!-- IMAGE: Formulario de Equipamiento con un registro de instrumento topografico -->
-> **Fig. 10**: El formulario de Equipamiento con un registro de estacion total
+Al final de la pestaña **Mediciones** una tabla enumera las mediciones **guardadas** para el sitio, con las columnas **Data**, **Tipo**, **Area (mq)**, **Volume (mc)** y **Note** (estos encabezados aparecen en italiano en la interfaz). El cálculo y el guardado se describen en la sección [Mediciones y cálculo DEM](#mediciones-y-cálculo-dem).
 
 ---
 
-## Formulario de Presupuesto
+## Personal
 
-Planifica y controla los costes del proyecto por ano y categoria.
+El formulario **Personal** (controlador: `Personale.py`) es el registro de las personas de la obra. Tiene la barra de herramientas DBMS estándar de PyArchInit (navegación, nuevo registro, guardar, eliminar, buscar, ordenar, mostrar todos).
 
-| Campo | Tipo | Obligatorio |
-|-------|------|-------------|
-| **Sitio** | ComboBox | Si |
-| **Ano** | Numerico | Si |
-| **Categoria** | ComboBox (Personal, Materiales, Equipamiento, Logistica, Documentacion, Laboratorio, Otros) | Si |
-| **Partida** | Texto (descripcion de la linea de gasto) | Si |
-| **Importe previsto** | Numerico (euros) | No |
-| **Importe efectivo** | Numerico (euros) | No |
-| **Notas** | Texto | No |
+### Campos del formulario
 
-**Crear partida**: New record > seleccionar sitio, ano y categoria > insertar partida e importe previsto > Save. Actualizar el importe efectivo cuando se conozca el gasto real.
+| Sección | Campo | Descripción |
+|---------|-------|-------------|
+| Cabecera | **Sitio** | Sitio de la obra. **Obligatorio** |
+| Datos Personales | **Nombre**, **Apellido** | **Obligatorios** |
+| Datos Personales | **Rol** | Lista del tesauro 14.1 |
+| Datos Personales | **Cualificación** | Título profesional, texto libre |
+| Datos Personales | **NIF** | Junto con el sitio forma la clave única: no puede haber dos personas con el mismo NIF en el mismo sitio |
+| Datos Personales | **Correo**, **Teléfono**, **Dirección** | Contactos |
+| Datos Personales | **Fecha de Nacimiento** | Calendario |
+| Contrato | **Tipo de Contrato** | Lista del tesauro 14.2 |
+| Contrato | **Fecha Inicio**, **Fecha Fin** | Periodo del contrato |
+| Contrato | **Tarifa Horaria** | Euros por hora |
+| Contrato | **Tarifa Diaria** | Euros por día; aparece en la lista del personal de las exportaciones del Panel |
+| Contrato | **IBAN** | Dato administrativo |
+| Estado | **Activo** | Casilla: marcada = en servicio. Es solo una información, no filtra los demás formularios |
+| Abajo | **Notas** | Texto libre |
 
-<!-- IMAGE: Formulario de Presupuesto con una partida registrada -->
-> **Fig. 11**: El formulario de Presupuesto con una partida presupuestaria registrada
+Las fechas que no se establecen se quedan en **01/01/2000** y se guardan así. Los importes se escriben con punto decimal; un valor no numérico se descarta.
+
+<!-- IMAGE: Formulario Personal con los campos rellenados -->
+> **Fig. 6**: El formulario Personal
 
 ---
 
-## Visualizacion 2D y 3D del Computo Metrico
+## Asistencia
 
-A partir de la version 5.1, despues de pulsar el boton **Calcular** en el panel Computo Metrico, el Panel de Obra no se limita a mostrar los valores numericos (area y volumen): crea automaticamente un conjunto de capas cartograficas y ofrece una vista 3D interactiva.
+El formulario **Asistencia** (controlador: `Presenze.py`) es el registro diario. Cada fila es única por **sitio, persona, fecha y turno**: se admiten dos turnos distintos de la misma persona el mismo día.
 
-### Que ocurre al pulsar "Calcular"
+### Campos del formulario
 
-Al finalizar un calculo de diferencia de DEM, el Panel de Obra realiza automaticamente los siguientes pasos:
-
-1. **Guardado permanente del raster diferencia**: el raster resultante (DEM post - DEM pre) se guarda como GeoTIFF permanente en `<PYARCHINIT_HOME>/site_dashboard/<nombre del sitio>/`. De esta manera el raster no se pierde al cerrar QGIS y puede reutilizarse en cualquier momento.
-2. **Anadido al proyecto QGIS**: el raster se anade al panel de capas dentro de un grupo dedicado llamado **"Site Dashboard - Computi"**, para mantener organizados todos los calculos.
-3. **Estilo automatico**: al raster se le aplica una **rampa de colores divergente**:
-   - **Rojo** para las zonas de excavacion (valores negativos, terreno retirado)
-   - **Azul** para las zonas de relleno (valores positivos, terreno anadido)
-   - **Transparente / neutro** para celdas con variacion despreciable (|diff| <= 1 cm)
-4. **Poligonalizacion del area de intervencion**: las celdas raster con |diff| > 1 cm se convierten en un layer vectorial de poligonos, anadido tambien al grupo "Site Dashboard - Computi" con un estilo destacado, para mostrar de un vistazo la extension total de la intervencion.
-5. **Zoom automatico**: el lienzo principal del mapa de QGIS se centra automaticamente en la extension del calculo.
-
-### Requisitos
-
-Para utilizar las nuevas visualizaciones 2D / 3D es necesario:
-
-- Tener **dos capas raster DEM** cargadas en el proyecto QGIS (tipicamente un DEM **pre** y un DEM **post** excavacion)
-- Seleccionarlas en los combos **DEM Pre** y **DEM Post** del panel Computo Metrico
-- El sistema de referencia (CRS) de los dos rasters debe ser coherente
-
-### Nuevos botones
-
-Junto al boton **Calcular** hay ahora tres nuevos botones:
-
-| Boton | Descripcion |
+| Campo | Descripción |
 |-------|-------------|
-| **Mostrar 2D** | Centra nuevamente el mapa de QGIS en la extension del ultimo calculo. Util para volver rapidamente al Computo Metrico activo despues de trabajar en otras areas. |
-| **Mostrar 3D** | Abre un dialogo 3D interactivo que usa el DEM **pre** como terreno y superpone el raster diferencia. Incluye: un control para la **exageracion vertical**, casillas para activar / desactivar capas individuales y un boton **Reiniciar vista**. |
-| **Crear malla 3D** | Construye mallas TIN a partir de los DEMs pre y post (a traves de los algoritmos de QGIS Processing). Las mallas pueden mostrarse dentro del visualizador 3D para comparar visualmente las dos superficies y el volumen entre ellas. |
+| **Sitio** | **Obligatorio** |
+| **Personal** | Lista con las personas del sitio en la forma «id - Nombre Apellido»; en la base de datos se guarda el número `id_personale` |
+| **Fecha** | **Obligatoria**: con la fecha predefinida 01/01/2000 el guardado se bloquea |
+| **Hora Entrada**, **Hora Salida** | Formato hh:mm |
+| **Horas Ordinarias**, **Horas Extra** | Números (punto decimal) |
+| **Tipo de Jornada** | Lista del tesauro 14.3 |
+| **Turno** | Texto libre (p. ej. «Mañana», «Tarde») |
+| **Área de Trabajo** | Texto libre |
+| **Coste Diario** | Euros, se escribe a mano |
+| **Notas** | Texto libre |
 
-<!-- IMAGE: Los nuevos botones Mostrar 2D, Mostrar 3D y Crear malla 3D junto al boton Calcular -->
-> **Fig. 14**: Los nuevos botones **Mostrar 2D**, **Mostrar 3D** y **Crear malla 3D** junto al boton **Calcular**
+Las horas y el coste **no** los calcula el formulario: se escriben a mano.
 
-<!-- IMAGE: Dialogo 3D interactivo con el DEM pre como terreno y el raster diferencia superpuesto -->
-> **Fig. 15**: El dialogo 3D interactivo del Computo Metrico con exageracion vertical y control de capas
+### Botones rápidos
 
-### Flujo de trabajo tipico
+| Botón | Efecto |
+|-------|--------|
+| **Registrar Hoy** | Fecha de hoy, **Tipo de Jornada = «Laborable»**, hora de entrada = hora actual, 8 horas ordinarias, 0 horas extra, **Turno = «Mañana»** |
+| **Vacaciones** / **Baja Médica** / **Permiso** | Fecha de hoy, el tipo de jornada correspondiente («Vacaciones», «Enfermedad», «Permiso»), horarios vaciados, horas y coste a 0 |
 
-1. Cargar en el proyecto QGIS los dos rasters DEM (pre y post)
-2. Abrir el **Panel de Obra**
-3. En la seccion **Computo Metrico** seleccionar los dos DEMs en **DEM Pre** y **DEM Post**
-4. Pulsar **Calcular**: se crean automaticamente el raster diferencia y el poligono de intervencion y el mapa se centra en la extension
-5. Leer los valores numericos (area, volumen, excavacion, relleno) directamente en el panel
-6. Pulsar **Mostrar 3D** para abrir la vista tridimensional
-7. (Opcional) Pulsar **Crear malla 3D** para generar y visualizar las mallas TIN de los dos DEMs
-8. Pulsar **Guardar Computo** para archivar el resultado en el historial
+El tipo de jornada se toma del tesauro en el idioma en uso («Laborable» en español, «Working» en inglés, «Arbeitstag» en alemán…); si el tesauro está vacío se usa el mismo valor predefinido. Si se estaba consultando un registro, el botón pasa antes a un **nuevo registro**. Después hay que guardar el registro con **Guardar**.
 
-### Organizacion en disco
+### Exportación
 
-Todos los rasters y capas generados por el Computo Metrico se almacenan en:
+- **Exportar PDF**: informe A4 horizontal de los registros actuales (los mostrados tras una búsqueda, o todos), con nombre y apellido en lugar del número de la persona
+- **Exportar Excel**: archivo **CSV** o **Excel (.xlsx)** de los registros actuales; la persona aparece como número `id_personale`
+
+<!-- IMAGE: Formulario Asistencia con los botones rápidos -->
+> **Fig. 7**: El formulario Asistencia con los botones Registrar Hoy, Vacaciones, Baja Médica, Permiso
+
+---
+
+## Equipamiento
+
+El formulario **Equipamiento** (controlador: `Attrezzature.py`) es el inventario de la obra. Cada equipo es único por **sitio y código de inventario**.
+
+### Campos del formulario
+
+| Sección | Campo | Descripción |
+|---------|-------|-------------|
+| Cabecera | **Sitio** | **Obligatorio** |
+| Identificación | **Código de Inventario** | Junto con el sitio forma la clave única |
+| Identificación | **Nombre** | **Obligatorio**, se escribe a mano |
+| Identificación | **Categoría** | Lista del tesauro 14.4 |
+| Identificación | **Marca**, **Modelo**, **Número de Serie** | Texto libre |
+| Propiedad y Costes | **Propiedad** | Lista del tesauro 14.6 |
+| Propiedad y Costes | **Fecha de Compra**, **Coste de Compra**, **Coste Alquiler/Día** | Fechas e importes en euros |
+| Estado y Asignación | **Estado** | Lista del tesauro 14.5 |
+| Estado y Asignación | **Asignado a** | Número identificativo de la persona (id del formulario Personal); solo acepta números, vacío si no está asignado |
+| Mantenimiento | **Último Mantenimiento**, **Próximo Mantenimiento** | Calendario |
+| Abajo | **Notas** | Texto libre |
+
+### Valores del estado
+
+| Valor | Efecto en el Panel |
+|-------|--------------------|
+| **En uso** | Contado en «En Uso» |
+| **En mantenimiento** | Contado en «En Mantenimiento» |
+| **Fuera de servicio** | Considerado dado de baja: ningún aviso de mantenimiento |
+| **Disponible** | Solo en el total |
+
+### Aviso de mantenimiento
+
+Al abrir un registro, si el **Próximo Mantenimiento** es **hoy o ya ha pasado**, el formulario muestra un aviso (en inglés) «Equipment '…' needs maintenance!», salvo para los equipos fuera de servicio. El Panel, en cambio, cuenta las fechas **anteriores a hoy**.
+
+Atención: un **Próximo Mantenimiento** nunca establecido se queda en el 01/01/2000 y, por lo tanto, resulta vencido. Después de cada intervención, actualizar tanto el último como el próximo mantenimiento.
+
+<!-- IMAGE: Formulario Equipamiento con los campos rellenados -->
+> **Fig. 8**: El formulario Equipamiento
+
+---
+
+## Presupuesto
+
+El formulario **Presupuesto** (controlador: `Budget.py`) tiene dos pestañas: **Datos** y **Análisis**.
+
+### Pestaña Datos
+
+| Sección | Campo | Descripción |
+|---------|-------|-------------|
+| Cabecera | **Sitio** | **Obligatorio** |
+| Cabecera | **Año** | **Obligatorio** y numérico |
+| Partida de Gasto | **Categoría** | Lista del tesauro 14.7; totales y gráficos agrupan por este valor |
+| Partida de Gasto | **Descripción** | Texto libre |
+| Partida de Gasto | **Proveedor**, **Número de Factura** | Texto libre |
+| Partida de Gasto | **Fecha de Gasto** | Usada por el gráfico mensual del Análisis |
+| Partida de Gasto | **Fecha de Registro** | Referencia administrativa |
+| Importes | **Importe Previsto**, **Importe Efectivo** | Euros, con punto decimal |
+| Abajo | **Notas** | Texto libre |
+
+Varias partidas pueden tener la misma categoría.
+
+### Pestaña Análisis
+
+Se actualiza al abrirla o con **Actualizar Análisis**; el filtro **Anno** (etiqueta en italiano en la interfaz; vacío = todos los años) restringe las partidas del sitio.
+
+- Cuatro recuadros: **Total Previsto**, **Total Efectivo**, **Desviación** (previsto − efectivo: verde si es positiva, roja si es negativa) y **Uso del Presupuesto** (barra verde hasta el 100 %, roja por encima)
+- Tabla por categoría: previsto, efectivo, desviación, porcentaje y estado **Bajo Presupuesto** / **En Presupuesto** / **Sobre Presupuesto**, con fila de totales
+- Gráficos **Gasto por Categoría**, **Tendencia Mensual de Gastos** (por mes de la Fecha de Gasto) y **Desviación por Categoría**
+- **Exportar PDF Análisis**: PDF del resumen
+
+### Ejemplo de estructura del presupuesto
+
+| Categoría | Descripción | Importe previsto | Importe efectivo |
+|-----------|-------------|:----------------:|:----------------:|
+| Personal | Honorarios de arqueólogos | 15000.00 | 12350.00 |
+| Personal | Salarios de obreros | 8000.00 | 7200.00 |
+| Equipamiento | Alquiler de estación total | 3000.00 | 3000.00 |
+| Materiales | Lonas de cobertura | 500.00 | 480.00 |
+| Logística | Combustible | 2000.00 | 1800.00 |
+| Documentación | Bolsas, etiquetas, fichas | 300.00 | 250.00 |
+
+<!-- IMAGE: Pestaña Análisis del formulario Presupuesto -->
+> **Fig. 9**: La pestaña Análisis del formulario Presupuesto
+
+---
+
+## Mediciones y cálculo DEM
+
+Las mediciones se hacen en la pestaña **Mediciones** del Panel y comparan **dos DEM** de la misma excavación: uno **antes** y uno **después**.
+
+### Los controles
+
+| Control | Uso |
+|---------|-----|
+| **DEM Pre** | Ráster del terreno antes de la excavación |
+| **DEM Post** | Ráster del terreno después de la excavación |
+| **Layer Poligono** | Opcional: polígono del área de intervención, usado como **máscara de recorte** |
+| **Muros / Estructuras** | Opcional: polígonos de muros y estructuras que se **excluyen** del volumen |
+| **Calcular** | Ejecuta el cálculo |
+| **Area (mq)**, **Volume (mc)** | Resultados |
+| **Guardar** | Guarda el resultado en el historial |
+
+Las etiquetas **DEM Pre**, **DEM Post**, **Layer Poligono**, **Area (mq)** y **Volume (mc)** aparecen en italiano en la interfaz. Las listas enumeran las capas ráster y poligonales del proyecto QGIS y se **recargan con cada clic en Calcular**: una capa añadida después de abrir el panel se encuentra enseguida.
+
+### Procedimiento
+
+1. Cargar en QGIS los dos DEM (mismo sistema de referencia)
+2. Abrir el **Panel de Obra**, pestaña **Mediciones**
+3. Elegir **DEM Pre** y **DEM Post**: deben ser dos rásteres **distintos** (también como archivos en disco); si no, el cálculo se detiene con un aviso
+4. Opcional: elegir el **Layer Poligono** y/o **Muros / Estructuras**
+5. Pulsar **Calcular**
+6. Leer área y volumen; pulsar **Guardar** para conservarlos en el historial
+
+### Qué calcula
+
+- La diferencia es **DEM pre − DEM post** sobre la cuadrícula del DEM pre: valores **positivos** = terreno retirado (excavación), **negativos** = terreno añadido (relleno)
+- **Volume (mc)**: suma de los valores absolutos de la diferencia por el área del píxel, es decir, el movimiento de tierra total (excavación + relleno)
+- **Area (mq)**: superficie de las celdas en las que la diferencia supera **1 cm**
+
+### Polígono de recorte
+
+Con un **Layer Poligono** elegido, ambos DEM se recortan sobre el polígono **antes** de la diferencia, sobre la misma cuadrícula de píxeles del DEM pre (así los dos recortes quedan alineados). Los DEM recortados se añaden al proyecto. El resultado del recorte (archivos escritos, o el motivo del fallo: SRC distinto, ninguna intersección, archivo ilegible) aparece en la **barra de mensajes de QGIS**.
+
+### Muros y estructuras
+
+Con una capa en **Muros / Estructuras**, las celdas cubiertas por los polígonos de los muros pasan a NODATA en el ráster de diferencia y no entran en el volumen. La barra de mensajes lo confirma (p. ej. `walls masked: muri_trincea_42`).
+
+### Guardado en el historial
+
+El cálculo **no** se guarda solo: lo hace **Guardar**, que registra sitio, nombre «Calcolo aaaa-mm-dd hh:mm», tipo `differenza_dem`, nombres de los DEM y del polígono, área, volumen y fecha. El historial se actualiza enseguida. Las mediciones de tipo `dem_poligono` guardadas con versiones anteriores siguen visibles en el historial, pero esta modalidad ya no se puede elegir: el polígono solo sirve de recorte.
+
+### Análisis de Costes
+
+El recuadro **Análisis de Costes**, debajo de **Guardar**, tiene dos valores que establecer:
+
+- **Coste unitario** (€/m³)
+- **Productividad** (m³ al día; el campo muestra «m³/day»)
+
+y tres resultados calculados sobre el volumen actual: **Coste total** (volumen × coste unitario), **Días estimados** (volumen ÷ productividad) y **Coste diario** (coste unitario × productividad). Los dos valores se recuerdan **por sitio** en la configuración de QGIS (`pyArchInit/site_dashboard/costs/<sitio>/…`) y se vuelven a cargar al volver a ese sitio.
+
+### Aplicaciones prácticas
+
+- **Volúmenes de excavación**: comparando los DEM de dos campañas se obtiene el volumen movido
+- **Sectores**: con el polígono de recorte el cálculo se limita a una zanja o a un área
+- **Estructuras**: con los muros excluidos, el volumen es solo el de la tierra
+- **Documentación progresiva**: el historial registra el avance en el tiempo
+
+<!-- IMAGE: Pestaña Mediciones tras un cálculo -->
+> **Fig. 10**: La pestaña Mediciones tras un cálculo, con área, volumen y Análisis de Costes
+
+---
+
+## Visualización 2D y 3D de las mediciones
+
+### Qué ocurre al pulsar «Calcular»
+
+1. El ráster de diferencia se guarda como GeoTIFF en `<PYARCHINIT_HOME>/site_dashboard/<nombre del sitio>/`, donde quedan también los recortes, el polígono del área y los archivos 2DM
+2. Se añade al proyecto en el grupo **«Site Dashboard - Computi»**
+3. Recibe una rampa de colores divergente centrada en cero: **rojo** para la excavación (valores positivos), **azul** para el relleno (valores negativos), casi blanco alrededor de cero
+4. Las celdas con una variación superior a 1 cm se convierten en una capa poligonal **«Cut area»** (GeoPackage, con el nombre «Cut area - <sitio>»), con relleno rojo semitransparente, en el mismo grupo
+5. El mapa se encuadra en la extensión del cálculo
+6. Se activan los botones **Ver 2D**, **Ver 3D** y **Exportar 2DM + 3D**
+
+### Ver 2D
+
+Abre la ventana **«DEM Sections - Quantity Surveying»** (matplotlib; sus textos están en inglés):
+
+| Panel | Descripción |
+|-------|-------------|
+| **DEM difference (pre - post)** | Mapa de calor de la diferencia |
+| **Cut / fill distribution** | Histograma de las profundidades de excavación y de las alturas de relleno |
+| **Longitudinal section (E-W)** | DEM pre y DEM post a lo largo de una fila, con el volumen excavado relleno entre las dos líneas |
+| **Transverse section (N-S)** | Lo mismo a lo largo de una columna |
+| **Row (0 = north)** / **Column (0 = west)** | Desplazan las dos secciones sobre el ráster |
+| **Save PNG** | Guarda la figura completa como imagen |
+
+Si la ventana no se puede abrir, el botón se limita a encuadrar el mapa en el ráster de diferencia.
+
+<!-- IMAGE: Ventana DEM Sections con mapa de calor, histograma y secciones -->
+> **Fig. 11**: La ventana de Ver 2D con mapa de calor, histograma y las dos secciones
+
+### Ver 3D
+
+Abre la **«3D DEM View - Quantity Surveying»** eligiendo el primer motor disponible, en este orden:
+
+1. **PyVista** (VTK)
+2. **Plotly** en una vista web (requiere Qt WebEngine)
+3. **Vista 3D de QGIS** (`Qgs3DMapCanvas`), con el DEM pre como terreno y la diferencia superpuesta
+4. **matplotlib**, que funciona siempre (en los bordes del recorte pueden aparecer picos)
+
+El motor usado, o el motivo por el que se ha descartado uno, aparece en la barra de mensajes de QGIS. En las ventanas PyVista, Plotly y matplotlib hay:
+
+| Control | Descripción |
+|---------|-------------|
+| **Mode** | **Pre + Post**, **Difference only**, **Pre-DEM only** |
+| **Vertical exaggeration** | De 0,1 a 20 (predeterminado 2) |
+| **Save PNG** / **Close** | Guarda la imagen / cierra |
+
+<!-- IMAGE: Vista 3D en modo Pre + Post -->
+> **Fig. 12**: La vista 3D de las mediciones en modo Pre + Post
+
+### Exportar 2DM + 3D
+
+Escribe en disco, en la carpeta del sitio, un archivo **2DM** para el DEM pre y otro para el DEM post (malla regular de cuadriláteros; por encima de unas **15 000 celdas** el DEM se remuestrea, las celdas NODATA se omiten y la malla sigue el recorte). Después abre la vista 3D (PyVista, si no Plotly, si no matplotlib). Los archivos 2DM **no** se cargan en el proyecto QGIS: sirven para programas externos.
+
+---
+
+## Exportación PDF y CSV del panel
+
+Los botones están en la pestaña **Exportar**. Hace falta un sitio seleccionado. El archivo propuesto es `site_dashboard_<sitio>_<año>` en la carpeta de PyArchInit.
+
+### Exportación PDF
+
+Informe A4 con:
+
+- **Portada** con sitio, año y fecha de generación
+- **Resumen Presupuesto** del sitio y del año: tabla Categoría / Descripción / Presupuestado / Real / Diferencia con total y gráfico de barras por categoría
+- **Personal**: lista de las personas del sitio (Nombre, Apellido, Rol, Contrato, Email, Tarifa Diaria)
+- **Inventario de Equipos**: Código, Nombre, Categoría, Marca, Modelo, Estado
+- **Mediciones**: todas las mediciones guardadas del sitio, con área y volumen totales
+- **Análisis de Costes**: coste unitario y productividad establecidos, y para cada medición volumen, coste, días y coste diario, con los totales
+- **Estadísticas**: total de personal, total de equipos, presupuestado, real, variación, número de mediciones, área y volumen totales, excavación y relleno, coste total y días
+
+En las estadísticas, **Excavación** suma los volúmenes de las mediciones `differenza_dem` y **Relleno** los de los demás tipos (los antiguos `dem_poligono`). El PDF usa caracteres Unicode, por lo que muestra correctamente las letras acentuadas, el griego, el árabe, el rumano y el polaco.
+
+### Exportación CSV
+
+- Codificación **UTF-8 con BOM** y separador **`;`**, para que Excel lo abra correctamente
+- Secciones: `=== METADATA ===`, `=== BUDGET ===`, `=== PERSONNEL ===`, `=== EQUIPMENT ===`, `=== QUANTITY SURVEYING ===`, `=== COST ANALYSIS ===`, `=== SUMMARY ===`
+- El presupuesto incluye proveedor, factura y fecha; el personal también el teléfono; el equipamiento también la propiedad
+- Los encabezados están en italiano o en inglés (en inglés para todos los demás idiomas, también el español)
+
+<!-- IMAGE: PDF exportado desde el panel -->
+> **Fig. 13**: Ejemplo de PDF exportado desde el Panel de Obra
+
+---
+
+## Flujo de trabajo recomendado
+
+### Fase inicial (antes de la excavación)
+
+1. **Configurar el sitio** en el formulario Sitio de PyArchInit (si todavía no existe)
+2. **Introducir el personal** con rol, contrato y tarifas
+3. **Introducir el equipamiento** con estado y fechas de mantenimiento
+4. **Definir el presupuesto**: las partidas previstas para la campaña, con el año y el importe previsto
+
+### Fase operativa (durante la excavación)
+
+1. **Registrar la asistencia cada día** (Registrar Hoy, después Guardar)
+2. **Actualizar los importes efectivos** del presupuesto a medida que se gasta
+3. **Actualizar el estado del equipamiento** y los mantenimientos realizados
+4. **Consultar el Panel** para seguir la evolución
+
+### Fase de cierre (fin de la excavación)
+
+1. **Calcular los volúmenes** con las mediciones y guardarlos con **Guardar**
+2. **Verificar el presupuesto final** en la pestaña Análisis
+3. **Cerrar los contratos**: Fecha Fin y casilla Activo en el formulario Personal
+4. **Exportar** el PDF o el CSV del Panel
 
 ```
-<PYARCHINIT_HOME>/site_dashboard/<nombre del sitio>/
+Inicio de campaña       Durante la excavación      Fin de campaña
+ +-----------+          +----------------+         +-----------+
+ | Personal  |   --->   | Asistencia     |   --->  | Mediciones|
+ | Equipam.  |          | (diaria)       |         |           |
+ | Presup.   |          | Presupuesto    |         | Presup.   |
+ | (previsto)|          | (efectivo)     |         | (final)   |
+ +-----------+          +----------------+         +-----------+
+                              |
+                        Panel de Obra
+                        (seguimiento continuo)
 ```
 
-donde `<PYARCHINIT_HOME>` es la carpeta de trabajo configurada en los ajustes de PyArchInit y `<nombre del sitio>` es el sitio actualmente seleccionado en el panel. Esto mantiene un historial fisico de todos los calculos y permite reutilizar las capas en otros proyectos de QGIS.
+---
 
-### Actualizacion: "Mostrar 2D" -- Dialogo de seccion analitica
+## Solución de problemas
 
-A partir de la proxima version, el boton **Mostrar 2D** del panel Computo Metrico ya no se limita a centrar el mapa sobre el ultimo calculo: ahora abre un **dialogo analitico basado en matplotlib** que presenta los resultados de la excavacion como una seccion arqueologica clasica.
+### El panel no muestra datos
 
-El dialogo esta disponible **solo cuando el calculo se ha realizado en modo "Diferencia DEM"** (con DEM pre y DEM post). Si se ha utilizado el modo **DEM + Poligono**, el boton se comporta como antes y simplemente hace zoom al lienzo de QGIS en la extension del calculo.
+- Verificar el **sitio** seleccionado y pulsar **Actualizar**
+- Para el presupuesto, verificar también el **año**: el resumen solo considera las partidas de ese año
+- En PostgreSQL, si aparece «Acceso Denegado», hace falta el rol admin o responsabile
 
-Cuando esta disponible, el dialogo contiene los siguientes paneles:
+### «Presentes» se queda en cero
 
-| Panel | Descripcion |
-|-------|-------------|
-| **Mapa de calor de diferencia DEM** | Mapa de calor 2D del raster de corte/relleno con una rampa de colores divergente (rojo para excavacion, azul para relleno) |
-| **Histograma** | Distribucion de profundidades de **excavacion** y alturas de **relleno**, para obtener de inmediato un resumen estadistico del volumen movido |
-| **Seccion longitudinal (E-O)** | La clasica seccion arqueologica: el **DEM pre** se dibuja en **azul**, el **DEM post** en **rojo** y el volumen excavado queda **relleno** entre ambas lineas |
-| **Seccion transversal (N-S)** | Misma idea que la seccion E-O pero a lo largo de la direccion Norte-Sur |
-| **Spinbox fila / columna** | Permiten desplazar interactivamente la posicion de ambas secciones sobre el raster para explorar toda la excavacion |
-| **Boton "Guardar PNG"** | Exporta la figura completa (mapa de calor, histograma y ambas secciones) como imagen PNG, lista para incluir en el informe de excavacion |
+- El tipo de jornada debe ser «Laborable» o «Desplazamiento» (o un equivalente en los demás idiomas); un valor distinto escrito a mano no se cuenta
+- «Permiso» y «Descanso» no se cuentan como asistencia
 
-<!-- IMAGE: Dialogo analitico Mostrar 2D con mapa de calor, histograma y secciones E-O / N-S -->
-> **Fig. 16**: El nuevo dialogo analitico **Mostrar 2D** con mapa de calor de diferencia DEM, histograma de excavacion / relleno y ambas secciones longitudinal y transversal (DEM pre en azul, DEM post en rojo, volumen excavado relleno entre las dos lineas)
+### El gráfico circular del presupuesto está vacío
 
-### Actualizacion: "Mostrar 3D" -- Fallback con matplotlib
+- El gráfico usa los **importes efectivos**: hace falta al menos una partida del sitio y del año con importe efectivo mayor que cero
 
-El boton **Mostrar 3D** gestiona ahora automaticamente dos escenarios segun la version de QGIS instalada:
+### Avisos de mantenimiento inesperados
 
-1. **QGIS con modulo 3D nativo (Qt3D disponible)**: como antes, se abre el dialogo `Qgs3DMapCanvas` embebido, con terreno basado en el DEM pre, exageracion vertical y control de capas.
-2. **QGIS sin modulo 3D (error "QGIS 3D module not available")**: el Panel de Obra pasa automaticamente a un **visualizador 3D basado en matplotlib**. Como matplotlib forma parte de las dependencias que ya instala el plugin, este visualizador **siempre funciona**, incluso en compilaciones de QGIS sin soporte 3D.
+- Un **Próximo Mantenimiento** nunca establecido se queda en el 01/01/2000 y resulta vencido: establecer la fecha real
+- Para un equipo que ya no se usa, poner el estado **Fuera de servicio**
 
-El visualizador de fallback ofrece:
+### El cálculo DEM se detiene
 
-| Control | Descripcion |
-|---------|-------------|
-| **Modo de visualizacion** | Tres modos seleccionables: **Pre + Post** (ambas superficies superpuestas), **Solo diferencia** (solo la superficie de corte/relleno), **Solo pre** (el DEM pre como superficie de referencia) |
-| **Exageracion vertical** | Un deslizador para enfatizar la diferencia de cota entre las dos superficies, util cuando la excavacion es poco profunda |
-| **Rotacion interactiva** | Arrastrando con el raton es posible rotar la escena 3D en tiempo real para explorar la excavacion desde cualquier angulo |
+- «Select both DEM layers»: elegir los dos DEM
+- DEM pre y DEM post son la misma capa o el mismo archivo: elegir dos rásteres distintos
+- El recorte no se aplica: leer el motivo en la barra de mensajes de QGIS (SRC distinto del de los DEM, polígono que no toca los rásteres)
 
-<!-- IMAGE: Visualizador 3D matplotlib de fallback en modo Pre + Post -->
-> **Fig. 17**: El visualizador 3D matplotlib de fallback cuando QGIS no dispone del modulo Qt3D nativo: muestra las superficies pre y post con exageracion vertical ajustable
+### La persona no aparece en la lista Personal de Asistencia
 
-### Actualizacion: "Crear malla 3D" -- Estilo automatico de terreno
-
-El boton **Crear malla 3D** aplica ahora automaticamente una **rampa de colores tipo terreno** al grupo de datasets de elevacion de la malla (**Bed Elevation**). Antes la malla se veia como una superficie plana y poco legible; ahora se convierte de inmediato en un mapa de cotas expresivo:
-
-- **Verde** para las cotas mas bajas
-- **Naranja** para las cotas intermedias
-- **Marron** para las cotas mas altas
-
-De este modo la malla resulta visible y significativa en el lienzo de QGIS incluso antes de abrir la vista 3D. Despues de construirla basta con pulsar **Mostrar 3D** para verla renderizada como superficie tridimensional, ya sea a traves del modulo 3D nativo de QGIS o del visualizador matplotlib de fallback descrito arriba.
-
-<!-- IMAGE: Malla 3D con la nueva rampa verde / naranja / marron tipo terreno -->
-> **Fig. 18**: La malla 3D con la nueva rampa de colores tipo terreno aplicada automaticamente a su dataset de elevacion
-
-### Actualizacion: poligono como mascara de recorte
-
-Si en el panel Computo Metrico, ademas de los dos DEMs, se selecciona tambien una capa vectorial en el combo **Capa Poligono** manteniendo activa la modalidad **Diferencia DEM**, el poligono se utiliza ahora como **mascara de recorte**: ambos DEMs se recortan sobre el poligono antes del calculo de la diferencia, de modo que la seccion analitica 2D, el fallback 3D con matplotlib y la malla TIN trabajan exclusivamente sobre el area de intervencion. El flujo tipico es: dibujar un poligono alrededor de la excavacion, seleccionar los DEMs pre y post, elegir el poligono en el combo **Capa Poligono** y pulsar **Calcular**. Los dos rasters recortados se anaden automaticamente al grupo **"Cruscotto Cantiere - Computi"** del arbol de capas, listos para ser reutilizados.
-
-### Actualizacion: "Crear malla 3D" -- se acabaron los crashes
-
-Las versiones anteriores podian provocar un crash de QGIS en algunas compilaciones debido a un segfault de C++ dentro de los algoritmos de Processing utilizados para construir la malla. La generacion se ha reescrito en **Python puro**: el Panel lee el DEM con GDAL y escribe directamente un archivo 2DM con una **malla de cuadrangulos en cuadricula regular**, sin depender de los algoritmos nativos. El resultado es seguro en cualquier version de QGIS. Las mallas con mas de unas **15 000 celdas** se remuestrean automaticamente para mantener la construccion rapida y el archivo ligero, mientras que las celdas con valor nodata se descartan: si hay una mascara poligonal activa, la malla sigue exactamente la forma del area de intervencion recortada. En el raro caso de que la generacion falle por otros motivos (disco lleno, permisos), el dialogo sugiere ahora abrir directamente **Mostrar 3D**, que utiliza el visualizador matplotlib de fallback y no necesita ninguna capa de malla.
-
-### Actualizacion: auto-refresco de los combos al pulsar "Calcular"
-
-El panel Computo Metrico ahora **actualiza automaticamente las listas de DEM y poligono cada vez que se pulsa "Calcular"**: ya no es necesario cerrar y reabrir el Panel de Obra despues de cargar un nuevo raster o dibujar un nuevo poligono en el proyecto. Basta con anadir la capa en QGIS, volver al panel y pulsar **Calcular** -- los combos **DEM Pre**, **DEM Post** y **Capa Poligono** se rellenan al vuelo con el estado actual del proyecto. La eventual diagnostica del recorte (exito, CRS no compatible, interseccion vacia) aparece en la **barra de mensajes de QGIS**, de modo que siempre quede claro que capas se han usado realmente en el calculo.
-
-### Actualizacion: boton renombrado "Exportar 2DM + 3D"
-
-El boton anteriormente llamado **Crear malla 3D** se ha renombrado a **Exportar 2DM + 3D** para reflejar su nuevo comportamiento: **ya no** carga la malla como capa en el proyecto QGIS (la API de malla nativa puede provocar crashes en algunas compilaciones de QGIS) y en su lugar realiza dos acciones seguras y complementarias. Escribe los archivos **2DM** en disco a partir de los DEMs pre y post (utiles para importar en software externo de post-procesado) y abre directamente la **vista 3D matplotlib** sobre los DEMs recortados, de manera que el resultado se puede valorar visualmente de inmediato. De este modo se elimina por completo el riesgo de crash, porque la API de malla de QGIS ya no se utiliza.
-
-### Actualizacion: recorte del poligono con diagnostica visible
-
-Cuando se selecciona una capa en el combo **Capa Poligono** junto con los dos DEMs, el recorte de los rasters sobre el poligono se **registra ahora en la barra de mensajes de QGIS**: en caso de exito se muestra la lista de los archivos recortados escritos en disco, mientras que en caso de fallo se indica el motivo concreto (por ejemplo poligono en un CRS distinto al de los DEMs, ninguna interseccion geometrica entre poligono y raster, archivo de origen no encontrado o ilegible). De este modo es inmediato comprender por que no se aplico un recorte y que corregir (reproyectar el poligono, moverlo sobre el area de los DEMs, revisar la ruta del archivo), sin tener que abrir logs ni la consola de Python.
-
-### Actualizacion: recorte del poligono tambien en modo "DEM sobre Poligono"
-
-El recorte del poligono funciona ahora tambien cuando se selecciona el radio button **DEM sobre Poligono** (modo zonal-stats con un solo DEM): el raster se recorta a la extension del poligono **antes** de ser pasado a los visores **Mostrar 2D**, **Mostrar 3D** y **Exportar 2DM + 3D**, de modo que la seccion y la vista 3D muestran unicamente el area de intervencion en lugar del DEM completo como ocurria antes. El mensaje de diagnostica del recorte aparece en la **barra de mensajes de QGIS** exactamente igual que en el modo Diferencia DEM. En este escenario con un solo DEM, el visor **Mostrar 2D** se adapta automaticamente: el heat-map muestra las cotas con una rampa de color **terrain**, el histograma representa la distribucion de cotas con la linea de la media, y las dos secciones longitudinal/transversal dibujan una sola linea de cota (sin relleno entre pre y post, porque no existe DEM post).
-
-### Actualizacion: Analisis de Costes del Computo Metrico
-
-En el panel Computo Metrico del Panel de Obra se ha anadido un nuevo bloque **Analisis de Costes** con dos parametros de entrada: **Coste unitario** (en euros/m3) y **Productividad** (en m3/dia). Cada vez que se pulsa **Calcular**, el panel actualiza automaticamente tres valores derivados visibles de un vistazo: **Coste total** (volumen x coste unitario), **Dias estimados** (volumen / productividad) y **Coste diario** (coste unitario x productividad). Ambos inputs se guardan automaticamente **por sitio** en la configuracion de QGIS (claves `pyArchInit/site_dashboard/costs/<sitio>/...`), por lo que solo es necesario introducirlos una vez para cada obra: al cambiar de sitio los valores guardados se recargan automaticamente, y los tres totales se recalculan en tiempo real con cada nuevo computo.
-
-### Actualizacion: recorte pre/post alineado
-
-El calculo de la diferencia DEM requiere que los dos DEM (pre y post) esten exactamente alineados sobre la misma cuadricula de pixeles. En versiones anteriores, al usar un poligono de recorte, los dos DEM recortados podian terminar en cuadriculas ligeramente diferentes y el calculo `pre - post` resultaba erroneo o vacio. Ahora ambos recortes utilizan la **resolucion nativa del DEM pre** como referencia (misma `xRes` / `yRes` y misma alineacion de cuadricula), de modo que los dos rasters recortados coinciden siempre a nivel de pixel y la diferencia produce un resultado valido. Incluso las trincheras minimas en las que se han retirado solo "10 cubos de tierra" (aproximadamente 1 m3) se capturan ahora correctamente en el computo.
-
-### Actualizacion: nuevo combo "Muros / Estructuras"
-
-En el panel Computo Metrico se ha anadido un segundo combo **Muros / Estructuras** que permite seleccionar una capa de poligonos que representan muros, estructuras en alzado, pilares u otras partes construidas que **no deben contarse** en el calculo de los metros cubicos de excavacion. Cuando se pulsa **Calcular**, los poligonos de los muros se rasterizan como NODATA sobre el raster de diferencia recortado y sus celdas se excluyen del total de volumen; la diagnostica aparece en la barra de mensajes de QGIS (por ejemplo `walls masked: muri_trincea_42`). Flujo de trabajo arqueologico tipico: cargar DEM pre + DEM post + poligono del area de excavacion + poligono de los muros hallados, seleccionarlos ambos en los dos combos y pulsar **Calcular** -- el volumen excavado excluye automaticamente el volumen de las estructuras.
+- La lista solo muestra las personas del **sitio** seleccionado en el formulario Asistencia
 
 ---
 
-## Exportacion PDF y CSV del Panel
+## Preguntas frecuentes
 
-El Panel de Obra permite exportar un resumen completo de los datos de gestion en dos formatos: **PDF** (documento paginado, ideal para entrega a cliente o archivo) y **CSV** (ideal para analisis posteriores en Excel u otras hojas de calculo).
+### ¿El módulo funciona tanto con PostgreSQL como con SQLite?
 
-### Exportacion PDF
+**Sí.** Las tablas y los valores del tesauro los crea la actualización de la base de datos en ambos. En PostgreSQL el acceso puede estar limitado por rol (véase [Acceso al módulo](#acceso-al-módulo)).
 
-El boton **Exportar PDF** genera un informe completo del estado de la obra. A partir de la version 5.1 el PDF incluye:
+### ¿Puedo gestionar varias obras?
 
-- **Portada renovada** con nombre del sitio, ano de referencia y fecha de generacion
-- **Resumen de presupuesto** con tablas detalladas por categoria y totales (previsto vs efectivo)
-- **Resumen de personal** con estadisticas de asistencia, horas trabajadas y costes
-- **Resumen de equipamiento** con estado del inventario y mantenimientos vencidos
-- **Nueva seccion "Computo Metrico"** con:
-  - Tabla detallada de todos los calculos guardados
-  - **Totales**: area total (m2) y volumen total (m3)
-  - **Estadisticas**: volumen de excavacion, volumen de relleno, area afectada
-- **Nueva seccion "Analisis de Costes"** (insertada entre **Computo Metrico** y **Estadisticas**) con una tarjeta de parametros de los valores configurados (coste unitario en euros/m3 y productividad en m3/dia), tabla detallada por registro (fecha, tipo, volumen, coste, dias estimados, coste diario) y fila de **totales** al final de la tabla; el bloque **Estadisticas** se ha extendido con **coste total** y **dias totales** de obra
-- **Soporte completo de caracteres especiales**: el renderizado del PDF ha sido corregido para todos los idiomas soportados, incluidas las letras acentuadas del rumano (**a**, **a**, **i**, **s**, **t**), los caracteres **griegos**, **arabes**, **portugueses** y **catalanes**.
+**Sí.** Cada registro pertenece a un sitio; el Panel muestra el sitio seleccionado.
 
-### Exportacion CSV
+### ¿El presupuesto está vinculado a los costes del personal?
 
-El boton **Exportar CSV** genera un archivo CSV compatible con las principales hojas de calculo. A partir de la version 5.1:
+No. El presupuesto viene del formulario Presupuesto; el coste del personal, de la suma de los costes diarios de la Asistencia. Para compararlos conviene una partida de presupuesto de la categoría «Personal».
 
-- **Codificacion UTF-8 con BOM**: garantiza que Excel (especialmente la version europea) abra el archivo correctamente sin corromper las letras acentuadas y los caracteres especiales
-- **Separador `;`** (punto y coma): compatible con la configuracion regional europea de Excel
-- **Seccion COMPUTO METRICO**: incluye todos los datos de computo metrico, con tipologia, area, volumen y notas de cada calculo
-- **Nueva seccion `=== ANALISIS DE COSTES ===`**: comienza con los dos parametros (coste unitario en euros/m3 y productividad en m3/dia) y a continuacion la tabla detallada por registro (fecha, tipo, volumen, coste, dias estimados, coste diario), lista para ser filtrada o agregada en Excel
-- **Bloque SUMMARY final ampliado**: un resumen agregado con totales y estadisticas, util para analisis rapidos sin tener que escribir formulas; ahora incluye tambien **Coste total** y **Dias totales** calculados a partir del nuevo Analisis de Costes
+### ¿Se pueden personalizar las categorías del presupuesto?
 
-<!-- IMAGE: PDF exportado con la nueva seccion Computo Metrico -->
-> **Fig. 16**: PDF exportado con la nueva seccion **Computo Metrico** (tabla, totales y estadisticas)
+**Sí.** Se pueden añadir valores al tesauro 14.7 o escribir una categoría a mano. Usar siempre los mismos términos hace legibles los totales y los gráficos.
 
-<!-- IMAGE: CSV exportado abierto en Excel con la seccion COMPUTO METRICO y el bloque SUMMARY -->
-> **Fig. 17**: CSV exportado abierto en Excel con la seccion **COMPUTO METRICO** y el bloque final **SUMMARY**
+### ¿Los cálculos de las mediciones se pierden al cerrar QGIS?
+
+Las mediciones guardadas con **Guardar** permanecen en la base de datos; los rásteres y los polígonos quedan en la carpeta `site_dashboard` del sitio. Un cálculo no guardado no aparece en el historial.
+
+### ¿Puedo eliminar una medición del historial?
+
+No desde el Panel. Las mediciones son filas de la tabla `computo_metrico_table` y se pueden eliminar con una consulta SQL.
 
 ---
 
-## Flujo de trabajo operativo
-
-### Configuracion inicial
-
-1. **Crear el sitio** en la Ficha de Sitio (ver [Tutorial Ficha de Sitio](02_ficha_sitio.md))
-2. **Registrar el personal**: abrir Personal, crear un registro por trabajador con cualificacion, rol y coste diario
-3. **Crear el presupuesto**: abrir Presupuesto, insertar las partidas con importes previstos
-4. **Registrar el equipamiento**: abrir Equipamiento, registrar cada equipo con estado y fechas de mantenimiento
-5. **Verificar en el Panel de Obra**: seleccionar sitio y ano, comprobar que los indicadores reflejan los datos
-
-### Gestion diaria
-
-- **Asistencia**: registrar la jornada de cada trabajador (tipo, horas, coste)
-- **Presupuesto**: actualizar el importe efectivo cuando se produce un gasto
-- **Equipamiento**: actualizar el estado cuando un equipo entra o sale de mantenimiento
-- **Panel de Obra**: consultar los indicadores para verificar el estado general del proyecto
-
-<!-- IMAGE: Diagrama del flujo de trabajo diario con los formularios interconectados -->
-> **Fig. 12**: El flujo de trabajo diario: asistencia, presupuesto y equipamiento
-
----
-
-## Preguntas frecuentes (FAQ)
-
-**P: Es necesario crear el sitio antes de usar el modulo?**
-R: Si. Todos los formularios requieren un sitio previamente registrado en la Ficha de Sitio.
-
-**P: Funciona con SQLite y PostgreSQL?**
-R: Si. Todas las funcionalidades estan disponibles en ambos motores de base de datos.
-
-**P: Como se vincula un registro de asistencia a un trabajador?**
-R: El campo **ID Personal** del formulario de Asistencia se vincula al identificador unico del registro en el formulario de Personal.
-
-**P: El coste de la jornada se calcula automaticamente?**
-R: Si, a partir del coste diario del trabajador y las horas registradas. Tambien se puede insertar manualmente.
-
-**P: Que sucede cuando un equipo tiene el mantenimiento vencido?**
-R: El Panel de Obra muestra una alerta en rojo en la seccion de Equipamiento.
-
-**P: Que ocurre si el importe efectivo supera el previsto?**
-R: La barra de progreso del Panel de Obra cambia a rojo, indicando sobrecosto.
-
-**P: Se puede tener presupuesto para varios anos?**
-R: Si. Cada partida tiene un campo de ano. Se filtran desde el selector del Panel de Obra.
-
----
-
-## Notas tecnicas
-
-### Tablas de base de datos
-
-| Formulario | Tabla |
-|------------|-------|
-| Personal | `cantiere_personale_table` |
-| Asistencia | `cantiere_presenze_table` |
-| Equipamiento | `cantiere_attrezzature_table` |
-| Presupuesto | `cantiere_budget_table` |
-
-### Archivos fuente
-
-| Archivo | Descripcion |
-|---------|-------------|
-| `tabs/Cantiere_Dashboard.py` | Controlador del Panel de Obra |
-| `tabs/Cantiere_Personale.py` | Controlador del formulario de Personal |
-| `tabs/Cantiere_Presenze.py` | Controlador del formulario de Asistencia |
-| `tabs/Cantiere_Attrezzature.py` | Controlador del formulario de Equipamiento |
-| `tabs/Cantiere_Budget.py` | Controlador del formulario de Presupuesto |
-| `gui/ui/Cantiere_*.ui` | Disenos de interfaz Qt Designer |
-
-### Compatibilidad
-
-| Componente | Version minima |
-|------------|---------------|
-| PyArchInit | 5.0.x |
-| QGIS | 3.22+ |
-| SQLite | 3.x |
-| PostgreSQL | 12+ |
-
----
-
-*Documentacion PyArchInit - Gestion de Obra*
-*Version: 5.0.x*
-*Ultima actualizacion: Febrero 2026*
+*Documentación PyArchInit - Gestión de Obra*
+*Versión: 5.29*
+*Última actualización: Diciembre 2026*

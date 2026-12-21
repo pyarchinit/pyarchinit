@@ -45,13 +45,24 @@ def test_every_polish_table_of_contents_link_lands_on_a_heading():
 
 
 def test_the_viewer_lists_the_polish_chapters_that_exist():
-    src = _source("tabs/Tutorial_viewer.py")
-    assert "'pl': 'Polski'" in src
-    block = src[src.index("'pl': [", src.index("TUTORIALS_METADATA")):]
-    block = block[:block.index("],")]
-    files = re.findall(r'\("([^"]+\.md)"', block)
+    assert "'pl': 'Polski'" in _source("tabs/Tutorial_viewer.py")
+    from modules.utility.tutorials_registry import TUTORIALS
+    files = [f for f, _title, _desc in TUTORIALS["pl"]]
     assert len(files) == 38
     assert all((DOCS / "pl" / f).exists() for f in files)
+
+
+def test_viewer_and_side_panel_share_one_list_of_every_language():
+    # il pannello laterale aveva una copia ferma a 34 capitoli e 7 lingue
+    from modules.utility.tutorials_registry import TUTORIALS
+    assert len(TUTORIALS) == 11
+    for lang, items in TUTORIALS.items():
+        assert len(items) == 38, lang
+        assert all((DOCS / lang / f).exists() for f, _t, _d in items), lang
+    for rel in ("tabs/Tutorial_viewer.py", "pyarchinitDockWidget.py"):
+        src = _source(rel)
+        assert "tutorials_registry import TUTORIALS" in src, rel
+        assert "(\"01_configurazione.md\"" not in src, rel     # nessuna copia rimasta
 
 
 def test_the_stratigraph_windows_speak_polish():

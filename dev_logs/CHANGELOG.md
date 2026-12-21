@@ -5,6 +5,33 @@
 
 ---
 
+## [feat] - 2026-12-21 — Il polacco come le altre lingue, thesaurus del cantiere su PostgreSQL — 5.29.0-alpha
+
+#### Changed / Modificato
+- **IT — Polacco come le altre lingue (11 lingue):** i nomi dei 163 codici del thesaurus (`tabs/Thesaurus.py`) hanno ora tutte le 11 lingue (prima polacco e catalano 13, rumeno/portoghese/greco 7: il resto in italiano); `supported_langs` con ro, pt, el. Voci della UT (12.x) anche in polacco, rumeno, portoghese e greco (`modules/db/ut_thesaurus.py`, 374 voci); lo script della fauna con PL/RO/PT/EL; la scheda Fauna cerca anche queste quattro lingue (prima cercava 'EN').
+- **IT — Guida nel pannello laterale:** un solo elenco dei tutorial (`modules/utility/tutorials_registry.py`) per il visualizzatore e il pannello. Il pannello aveva una copia ferma a 34 capitoli e 7 lingue: francese, spagnolo, arabo e catalano ricadevano sull'italiano.
+- **IT — Tutorial 35 (Gestione cantiere)** riscritto dal codice in 11 lingue, polacco compreso: campi veri di personale, presenze, attrezzature e budget, valori del thesaurus 14.1–14.7, «Registra Oggi», conteggi della Dashboard, computo metrico (pre − post, «Salva Computo», «Esporta 2DM + 3D»), PDF e CSV. Gli altri tutorial polacchi erano già allineati.
+- **EN** — Polish behaves like every other language (thesaurus code names in 11 languages, UT values in pl/ro/pt/el, Fauna lookups); one tutorial registry for viewer and side panel (all 11 languages, 38 chapters); tutorial 35 rewritten from the code in 11 languages.
+
+#### Fixed / Corretto
+- **IT — Thesaurus del cantiere su PostgreSQL:** le voci 14.x non entravano mai (`_execute_sql(sql, {…})` invece di `**params`: TypeError nascosto da `except: pass`), e 14.4–14.7 c'erano solo in IT/en_US. Ora una sola fonte (`modules/db/site_management_thesaurus.py`, 484 voci in 11 lingue) per SQLite e PostgreSQL, inserita con `_seed_thesaurus`: aggiunge solo le voci che mancano (stessa sigla o stessa sigla estesa nella stessa lingua), non duplica e non sovrascrive le voci ritoccate; su PostgreSQL id da MAX + 1 e contatore rimesso in pari.
+- **IT — Le voci nuove arrivano ai database vecchi:** tolte le uscite «ci sono già abbastanza voci» (UT ≥ 100, cantiere ≥ 400); su SQLite l'aggiornamento parte anche quando una lingua non ha nessuna voce UT (non quando ne manca una cancellata di proposito).
+- **IT — Gerarchia TMA nel Thesaurus:** il nome della tabella si confrontava con «TMA materiali archeologici» invece di `tma_materiali_archeologici`, in tre punti: le tendine «Località parent» e «Area parent» non comparivano. Livelli Località 1, Area 2, Settore 3 in inserimento e modifica; il genitore si aggiorna solo se cambia; ripristino nell'ordine giusto; `fill_fields` non perde più il codice cambiando tabella. Nessuna scrittura sui dati esistenti (i lettori filtrano per `parent_sigla`).
+- **IT — PDF della Dashboard del cantiere:** gli stati delle attrezzature si colorano con gli stessi insiemi della Dashboard (prima solo «In uso»); aggiunti agli insiemi i valori storici che il PDF riconosceva.
+- **EN** — Site-management thesaurus never reached PostgreSQL (hidden TypeError) and is now seeded from one source on both backends without duplicates; new language rows reach existing databases; TMA hierarchy in the Thesaurus form works (table-name typo); dashboard PDF state colours.
+
+#### Rinviato / Deferred
+- **IT — s3dgraphy resta alla 1.6.0.dev197.** Provata la dev219 (quella di stratigraph-server) su una copia del codice senza `ext_libs`: 6 test in più falliscono, per due scelte della libreria. I grafi di un sito prendono uno slug (MICRO-PT81: `scavo_archeologico`, `scavo|saggio_a`): la riesportazione non ritrova il suo em.json e una stanza già riempita rischia un secondo grafo dello stesso sito. La mappatura US esclude `inclusi`, `attivita`, `struttura` (MICRO-PT68): dalla stanza non tornerebbero. Il passaggio aspetta il mapping pyArchInit di Emanuel e una prova su una stanza del dev-stack. Nota: le prove precedenti «dev197 contro dev219» nell'albero del plugin usavano sempre la libreria di `ext_libs` (i test la mettono davanti): vanno fatte in una copia senza `ext_libs`.
+- **EN** — s3dgraphy stays at 1.6.0.dev197: dev219 renames a site's graphs to slugs and drops three US columns from the mapping; waiting for Emanuel's pyArchInit mapping.
+
+#### Database vecchi / Old databases
+- Nessuna colonna nuova. PostgreSQL: alla connessione entrano le voci 14.x in 11 lingue (prima nessuna) e quelle UT in pl/ro/pt/el. SQLite: alla prima apertura, se una lingua non ha voci UT. Mai doppioni, mai voci ritoccate sovrascritte; la gerarchia TMA esistente resta com'è finché non si cambia il genitore dalla scheda.
+
+#### Test
+- Nuovi: `test_site_management_thesaurus_pg.py`, `test_thesaurus_tma_hierarchy.py`, `test_thesaurus_languages.py`, `test_ut_thesaurus_language_trigger.py`; aggiornati `test_polish_language.py`, `test_cantiere_default_terms.py`, `test_presenze_quick_register.py`. PostgreSQL provato su `localhost:5433`.
+
+---
+
 ## [fix] - 2026-12-21 — Nove difetti delle schede trovati scrivendo il dizionario dei campi — 5.28.0-alpha
 
 Trovati compilando il dizionario dei campi di 26 tabelle (un Excel per tabella, fuori dal repository). Archeozoologia esclusa: non è più attiva, la sostituisce Fauna.

@@ -51,6 +51,27 @@ from ..modules.utility.record_compare import records_equal
 MAIN_DIALOG_CLASS, _ = loadUiType(os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Thesaurus.ui'))
 
 
+# Gerarchia TMA: Località (10.3) → Area (10.7) → Settore (10.15). I livelli
+# sono quelli degli script di import (scripts/insert_*_from_excel.py) e
+# dell'inserimento dalla scheda. Nessuno li usa per filtrare: Tma.py e le
+# tendine dei genitori cercano per parent_sigla.
+TMA_TABLE = 'tma_materiali_archeologici'
+TMA_HIERARCHY_LEVELS = {'10.3': 1, '10.7': 2, '10.15': 3}
+
+
+def is_tma_table(name):
+    """Vero per il nome di tabella e per il vecchio nome visualizzato
+    ('TMA materiali archeologici') che gli script scrivevano in nome_tabella:
+    il confronto col solo nome visualizzato non riusciva mai."""
+    return str(name or '').strip().lower().replace(' ', '_') == TMA_TABLE
+
+
+def tma_parent_sigla(text):
+    """La sigla da «SIGLA - Sigla estesa» delle tendine dei genitori."""
+    text = str(text or '')
+    return text.split(' - ')[0].strip() if ' - ' in text else ''
+
+
 class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
     L=QgsSettings().value("locale/userLocale", "it", type=str)[:2]
     if L=='it':
@@ -1002,194 +1023,194 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
         # Define code descriptions for each table - multilingual support
         code_descriptions = {
             'site_table': {
-                '1.1': {'it': 'Definizione sito', 'en': 'Site definition', 'de': 'Fundortdefinition', 'es': 'Definición del sitio', 'fr': 'Définition du site', 'ar': 'تعريف الموقع'},
+                '1.1': {'it': 'Definizione sito', 'en': 'Site definition', 'de': 'Fundortdefinition', 'es': 'Definición del sitio', 'fr': 'Définition du site', 'ar': 'تعريف الموقع', 'ca': 'Definició del jaciment', 'ro': 'Definiția sitului', 'pt': 'Definição do sítio', 'el': 'Ορισμός θέσης', 'pl': 'Definicja stanowiska'},
                 # i toponimi della scheda sito (17 ottobre 2026)
-                '1.2': {'it': 'Nazione', 'en': 'Nation', 'de': 'Staat', 'es': 'Nación', 'fr': 'Nation', 'ar': 'الدولة'},
-                '1.3': {'it': 'Regione', 'en': 'Region', 'de': 'Region', 'es': 'Región', 'fr': 'Région', 'ar': 'الإقليم'},
-                '1.4': {'it': 'Provincia', 'en': 'Province', 'de': 'Provinz', 'es': 'Provincia', 'fr': 'Province', 'ar': 'المحافظة'},
-                '1.5': {'it': 'Comune', 'en': 'Municipality', 'de': 'Gemeinde', 'es': 'Municipio', 'fr': 'Commune', 'ar': 'البلدية'}
+                '1.2': {'it': 'Nazione', 'en': 'Nation', 'de': 'Staat', 'es': 'Nación', 'fr': 'Nation', 'ar': 'الدولة', 'ca': 'Nació', 'ro': 'Țară', 'pt': 'Nação', 'el': 'Κράτος', 'pl': 'Państwo'},
+                '1.3': {'it': 'Regione', 'en': 'Region', 'de': 'Region', 'es': 'Región', 'fr': 'Région', 'ar': 'الإقليم', 'ca': 'Regió', 'ro': 'Regiune', 'pt': 'Região', 'el': 'Περιφέρεια', 'pl': 'Region'},
+                '1.4': {'it': 'Provincia', 'en': 'Province', 'de': 'Provinz', 'es': 'Provincia', 'fr': 'Province', 'ar': 'المحافظة', 'ca': 'Província', 'ro': 'Județ', 'pt': 'Província', 'el': 'Νομός', 'pl': 'Prowincja'},
+                '1.5': {'it': 'Comune', 'en': 'Municipality', 'de': 'Gemeinde', 'es': 'Municipio', 'fr': 'Commune', 'ar': 'البلدية', 'ca': 'Municipi', 'ro': 'Comună', 'pt': 'Município', 'el': 'Δήμος', 'pl': 'Gmina'}
             },
             'us_table': {
-                '2.1': {'it': 'Settore', 'en': 'Sector', 'de': 'Sektor', 'es': 'Sector', 'fr': 'Secteur', 'ar': 'القطاع'},
-                '2.2': {'it': 'Soprintendenza', 'en': 'Superintendence', 'de': 'Aufsichtsbehörde', 'es': 'Superintendencia', 'fr': 'Surintendance', 'ar': 'الإشراف'},
-                '2.43': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة'},
-                '2.3': {'it': 'Definizione stratigrafica', 'en': 'Stratigraphic definition', 'de': 'Stratigraphische Definition', 'es': 'Definición estratigráfica', 'fr': 'Définition stratigraphique', 'ar': 'التعريف الطبقي'},
-                '2.4': {'it': 'Definizione interpretata', 'en': 'Interpreted definition', 'de': 'Interpretierte Definition', 'es': 'Definición interpretada', 'fr': 'Définition interprétée', 'ar': 'التعريف المفسر'},
-                '2.5': {'it': 'Funzione statica', 'en': 'Static function', 'de': 'Statische Funktion', 'es': 'Función estática', 'fr': 'Fonction statique', 'ar': 'الوظيفة الثابتة'},
-                '2.6': {'it': 'Consistenza legante usm', 'en': 'USM binder consistency', 'de': 'USM Bindemittelkonsistenz', 'es': 'Consistencia del aglutinante USM', 'fr': 'Consistance du liant USM', 'ar': 'اتساق رابط USM'},
-                '2.7': {'it': 'Consistenza/texture', 'en': 'Consistency/texture', 'de': 'Konsistenz/Textur', 'es': 'Consistencia/textura', 'fr': 'Consistance/texture', 'ar': 'الاتساق/الملمس'},
-                '2.8': {'it': 'Metodo di scavo', 'en': 'Excavation method', 'de': 'Grabungsmethode', 'es': 'Método de excavación', 'fr': 'Méthode de fouille', 'ar': 'طريقة الحفر'},
-                '2.9': {'it': 'Formazione', 'en': 'Formation', 'de': 'Formation', 'es': 'Formación', 'fr': 'Formation', 'ar': 'التكوين'},
-                '2.10': {'it': 'Modo formazione', 'en': 'Formation mode', 'de': 'Bildungsmodus', 'es': 'Modo de formación', 'fr': 'Mode de formation', 'ar': 'نمط التكوين'},
-                '2.11': {'it': 'Consistenza', 'en': 'Consistency', 'de': 'Konsistenz', 'es': 'Consistencia', 'fr': 'Consistance', 'ar': 'الاتساق'},
-                '2.12': {'it': 'Stato di conservazione', 'en': 'Conservation state', 'de': 'Erhaltungszustand', 'es': 'Estado de conservación', 'fr': 'État de conservation', 'ar': 'حالة الحفظ'},
-                '2.13': {'it': 'Campioni', 'en': 'Samples', 'de': 'Proben', 'es': 'Muestras', 'fr': 'Échantillons', 'ar': 'العينات'},
-                '2.14': {'it': 'Componenti organici', 'en': 'Organic components', 'de': 'Organische Komponenten', 'es': 'Componentes orgánicos', 'fr': 'Composants organiques', 'ar': 'المكونات العضوية'},
-                '2.15': {'it': 'Componenti inorganici', 'en': 'Inorganic components', 'de': 'Anorganische Komponenten', 'es': 'Componentes inorgánicos', 'fr': 'Composants inorganiques', 'ar': 'المكونات غير العضوية'},
-                '2.16': {'it': 'Schedatore', 'en': 'Recorder', 'de': 'Erfasser', 'es': 'Registrador', 'fr': 'Enregistreur', 'ar': 'المسجل'},
-                '2.17': {'it': 'Direttore us', 'en': 'SU director', 'de': 'SE Direktor', 'es': 'Director US', 'fr': 'Directeur US', 'ar': 'مدير الوحدة'},
-                '2.18': {'it': 'Responsabile us', 'en': 'SU responsible', 'de': 'SE Verantwortlicher', 'es': 'Responsable US', 'fr': 'Responsable US', 'ar': 'المسؤول عن الوحدة'},
-                '2.19': {'it': 'Tipo documentazione', 'en': 'Documentation type', 'de': 'Dokumentationstyp', 'es': 'Tipo de documentación', 'fr': 'Type de documentation', 'ar': 'نوع التوثيق'},
-                '2.20': {'it': 'Tipologia dell\'opera', 'en': 'Work typology', 'de': 'Werktypologie', 'es': 'Tipología de la obra', 'fr': 'Typologie de l\'ouvrage', 'ar': 'تصنيف العمل'},
-                '2.21': {'it': 'Sezione muraria', 'en': 'Wall section', 'de': 'Mauerquerschnitt', 'es': 'Sección de muro', 'fr': 'Section murale', 'ar': 'مقطع الجدار'},
-                '2.22': {'it': 'Superficie analizzata', 'en': 'Analyzed surface', 'de': 'Analysierte Oberfläche', 'es': 'Superficie analizada', 'fr': 'Surface analysée', 'ar': 'السطح المحلل'},
-                '2.23': {'it': 'Orientamento', 'en': 'Orientation', 'de': 'Orientierung', 'es': 'Orientación', 'fr': 'Orientation', 'ar': 'التوجه'},
-                '2.24': {'it': 'Materiali laterizi', 'en': 'Brick materials', 'de': 'Ziegelmaterialien', 'es': 'Materiales de ladrillo', 'fr': 'Matériaux en brique', 'ar': 'مواد الطوب'},
-                '2.25': {'it': 'Lavorazione laterizi', 'en': 'Brick processing', 'de': 'Ziegelbearbeitung', 'es': 'Procesamiento de ladrillos', 'fr': 'Traitement des briques', 'ar': 'معالجة الطوب'},
-                '2.26': {'it': 'Consistenza laterizi', 'en': 'Brick consistency', 'de': 'Ziegelkonsistenz', 'es': 'Consistencia de ladrillos', 'fr': 'Consistance des briques', 'ar': 'اتساق الطوب'},
-                '2.27': {'it': 'Forma laterizi', 'en': 'Brick shape', 'de': 'Ziegelform', 'es': 'Forma de ladrillos', 'fr': 'Forme des briques', 'ar': 'شكل الطوب'},
-                '2.28': {'it': 'Colore laterizi', 'en': 'Brick color', 'de': 'Ziegelfarbe', 'es': 'Color de ladrillos', 'fr': 'Couleur des briques', 'ar': 'لون الطوب'},
-                '2.29': {'it': 'Impasto laterizi', 'en': 'Brick fabric', 'de': 'Ziegelteig', 'es': 'Pasta de ladrillos', 'fr': 'Pâte des briques', 'ar': 'عجينة الطوب'},
-                '2.30': {'it': 'Materiali litici', 'en': 'Lithic materials', 'de': 'Steinmaterialien', 'es': 'Materiales líticos', 'fr': 'Matériaux lithiques', 'ar': 'المواد الحجرية'},
-                '2.31': {'it': 'Consistenza materiali litici', 'en': 'Lithic materials consistency', 'de': 'Steinmaterialkonsistenz', 'es': 'Consistencia de materiales líticos', 'fr': 'Consistance des matériaux lithiques', 'ar': 'اتساق المواد الحجرية'},
-                '2.32': {'it': 'Forma materiali litici', 'en': 'Lithic materials shape', 'de': 'Steinmaterialform', 'es': 'Forma de materiales líticos', 'fr': 'Forme des matériaux lithiques', 'ar': 'شكل المواد الحجرية'},
-                '2.33': {'it': 'Colore materiali litici', 'en': 'Lithic materials color', 'de': 'Steinmaterialfarbe', 'es': 'Color de materiales líticos', 'fr': 'Couleur des matériaux lithiques', 'ar': 'لون المواد الحجرية'},
-                '2.34': {'it': 'Taglio', 'en': 'Cut', 'de': 'Schnitt', 'es': 'Corte', 'fr': 'Coupe', 'ar': 'القطع'},
-                '2.35': {'it': 'Posa opera materiali litici', 'en': 'Lithic materials laying', 'de': 'Steinmaterialverlegung', 'es': 'Colocación de materiales líticos', 'fr': 'Pose des matériaux lithiques', 'ar': 'وضع المواد الحجرية'},
-                '2.36': {'it': 'Posa in opera laterizi', 'en': 'Brick laying', 'de': 'Ziegelverlegung', 'es': 'Colocación de ladrillos', 'fr': 'Pose des briques', 'ar': 'وضع الطوب'},
-                '2.37': {'it': 'Tecniche costruttive', 'en': 'Construction techniques', 'de': 'Bautechniken', 'es': 'Técnicas constructivas', 'fr': 'Techniques de construction', 'ar': 'تقنيات البناء'},
-                '2.38': {'it': 'Modulo', 'en': 'Module', 'de': 'Modul', 'es': 'Módulo', 'fr': 'Module', 'ar': 'الوحدة'},
-                '2.39': {'it': 'Inerti', 'en': 'Aggregates', 'de': 'Zuschlagstoffe', 'es': 'Áridos', 'fr': 'Agrégats', 'ar': 'الركام'},
-                '2.40': {'it': 'Tipologia legante', 'en': 'Binder typology', 'de': 'Bindemitteltypologie', 'es': 'Tipología del aglutinante', 'fr': 'Typologie du liant', 'ar': 'تصنيف الرابط'},
-                '2.41': {'it': 'Rifinitura', 'en': 'Finishing', 'de': 'Endbearbeitung', 'es': 'Acabado', 'fr': 'Finition', 'ar': 'التشطيب'},
-                '2.42': {'it': 'Lavorazione litica', 'en': 'Lithic processing', 'de': 'Steinbearbeitung', 'es': 'Procesamiento lítico', 'fr': 'Traitement lithique', 'ar': 'المعالجة الحجرية'},
-                '201.201': {'it': 'Colore legante', 'en': 'Binder color', 'de': 'Bindemittelfarbe', 'es': 'Color del aglutinante', 'fr': 'Couleur du liant', 'ar': 'لون الرابط'},
-                '202.202': {'it': 'Inclusi', 'en': 'Inclusions', 'de': 'Einschlüsse', 'es': 'Inclusiones', 'fr': 'Inclusions', 'ar': 'الشوائب'},
-                '203.203': {'it': 'Valori sì/no', 'en': 'Yes/No values', 'de': 'Ja/Nein-Werte', 'es': 'Valores sí/no', 'fr': 'Valeurs oui/non', 'ar': 'قيم نعم/لا'}
+                '2.1': {'it': 'Settore', 'en': 'Sector', 'de': 'Sektor', 'es': 'Sector', 'fr': 'Secteur', 'ar': 'القطاع', 'ca': 'Sector', 'ro': 'Sector', 'pt': 'Setor', 'el': 'Τομέας', 'pl': 'Sektor'},
+                '2.2': {'it': 'Soprintendenza', 'en': 'Superintendence', 'de': 'Aufsichtsbehörde', 'es': 'Superintendencia', 'fr': 'Surintendance', 'ar': 'الإشراف', 'ca': 'Superintendència', 'ro': 'Direcția pentru patrimoniu', 'pt': 'Superintendência', 'el': 'Εφορεία Αρχαιοτήτων', 'pl': 'Urząd konserwatorski'},
+                '2.43': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة', 'ca': 'Àrea', 'ro': 'Zonă', 'pt': 'Área', 'el': 'Περιοχή', 'pl': 'Obszar'},
+                '2.3': {'it': 'Definizione stratigrafica', 'en': 'Stratigraphic definition', 'de': 'Stratigraphische Definition', 'es': 'Definición estratigráfica', 'fr': 'Définition stratigraphique', 'ar': 'التعريف الطبقي', 'ca': 'Definició estratigràfica', 'ro': 'Definiție stratigrafică', 'pt': 'Definição estratigráfica', 'el': 'Στρωματογραφικός ορισμός', 'pl': 'Definicja stratygraficzna'},
+                '2.4': {'it': 'Definizione interpretata', 'en': 'Interpreted definition', 'de': 'Interpretierte Definition', 'es': 'Definición interpretada', 'fr': 'Définition interprétée', 'ar': 'التعريف المفسر', 'ca': 'Definició interpretada', 'ro': 'Definiție interpretativă', 'pt': 'Definição interpretada', 'el': 'Ερμηνευτικός ορισμός', 'pl': 'Definicja interpretacyjna'},
+                '2.5': {'it': 'Funzione statica', 'en': 'Static function', 'de': 'Statische Funktion', 'es': 'Función estática', 'fr': 'Fonction statique', 'ar': 'الوظيفة الثابتة', 'ca': 'Funció estàtica', 'ro': 'Funcție statică', 'pt': 'Função estática', 'el': 'Στατική λειτουργία', 'pl': 'Funkcja statyczna'},
+                '2.6': {'it': 'Consistenza legante usm', 'en': 'USM binder consistency', 'de': 'USM Bindemittelkonsistenz', 'es': 'Consistencia del aglutinante USM', 'fr': 'Consistance du liant USM', 'ar': 'اتساق رابط USM', 'ca': 'Consistència del lligant UEM', 'ro': 'Consistența liantului USZ', 'pt': 'Consistência do ligante UEM', 'el': 'Συνοχή συνδετικού ΤΜΜ', 'pl': 'Konsystencja spoiwa JSM'},
+                '2.7': {'it': 'Consistenza/texture', 'en': 'Consistency/texture', 'de': 'Konsistenz/Textur', 'es': 'Consistencia/textura', 'fr': 'Consistance/texture', 'ar': 'الاتساق/الملمس', 'ca': 'Consistència/textura', 'ro': 'Consistență/textură', 'pt': 'Consistência/textura', 'el': 'Συνεκτικότητα/υφή', 'pl': 'Konsystencja/tekstura'},
+                '2.8': {'it': 'Metodo di scavo', 'en': 'Excavation method', 'de': 'Grabungsmethode', 'es': 'Método de excavación', 'fr': 'Méthode de fouille', 'ar': 'طريقة الحفر', 'ca': "Mètode d'excavació", 'ro': 'Metodă de săpătură', 'pt': 'Método de escavação', 'el': 'Μέθοδος ανασκαφής', 'pl': 'Metoda eksploracji'},
+                '2.9': {'it': 'Formazione', 'en': 'Formation', 'de': 'Formation', 'es': 'Formación', 'fr': 'Formation', 'ar': 'التكوين', 'ca': 'Formació', 'ro': 'Formare', 'pt': 'Formação', 'el': 'Σχηματισμός', 'pl': 'Formowanie'},
+                '2.10': {'it': 'Modo formazione', 'en': 'Formation mode', 'de': 'Bildungsmodus', 'es': 'Modo de formación', 'fr': 'Mode de formation', 'ar': 'نمط التكوين', 'ca': 'Mode de formació', 'ro': 'Mod de formare', 'pt': 'Modo de formação', 'el': 'Τρόπος σχηματισμού', 'pl': 'Sposób powstania'},
+                '2.11': {'it': 'Consistenza', 'en': 'Consistency', 'de': 'Konsistenz', 'es': 'Consistencia', 'fr': 'Consistance', 'ar': 'الاتساق', 'ca': 'Consistència', 'ro': 'Consistență', 'pt': 'Consistência', 'el': 'Συνεκτικότητα', 'pl': 'Konsystencja'},
+                '2.12': {'it': 'Stato di conservazione', 'en': 'Conservation state', 'de': 'Erhaltungszustand', 'es': 'Estado de conservación', 'fr': 'État de conservation', 'ar': 'حالة الحفظ', 'ca': 'Estat de conservació', 'ro': 'Stare de conservare', 'pt': 'Estado de conservação', 'el': 'Κατάσταση διατήρησης', 'pl': 'Stan zachowania'},
+                '2.13': {'it': 'Campioni', 'en': 'Samples', 'de': 'Proben', 'es': 'Muestras', 'fr': 'Échantillons', 'ar': 'العينات', 'ca': 'Mostres', 'ro': 'Probe', 'pt': 'Amostras', 'el': 'Δείγματα', 'pl': 'Próbki'},
+                '2.14': {'it': 'Componenti organici', 'en': 'Organic components', 'de': 'Organische Komponenten', 'es': 'Componentes orgánicos', 'fr': 'Composants organiques', 'ar': 'المكونات العضوية', 'ca': 'Components orgànics', 'ro': 'Componente organice', 'pt': 'Componentes orgânicos', 'el': 'Οργανικά συστατικά', 'pl': 'Składniki organiczne'},
+                '2.15': {'it': 'Componenti inorganici', 'en': 'Inorganic components', 'de': 'Anorganische Komponenten', 'es': 'Componentes inorgánicos', 'fr': 'Composants inorganiques', 'ar': 'المكونات غير العضوية', 'ca': 'Components inorgànics', 'ro': 'Componente anorganice', 'pt': 'Componentes inorgânicos', 'el': 'Ανόργανα συστατικά', 'pl': 'Składniki nieorganiczne'},
+                '2.16': {'it': 'Schedatore', 'en': 'Recorder', 'de': 'Erfasser', 'es': 'Registrador', 'fr': 'Enregistreur', 'ar': 'المسجل', 'ca': 'Fitxador', 'ro': 'Autorul fișei', 'pt': 'Autor da ficha', 'el': 'Συντάκτης δελτίου', 'pl': 'Autor karty'},
+                '2.17': {'it': 'Direttore us', 'en': 'SU director', 'de': 'SE Direktor', 'es': 'Director US', 'fr': 'Directeur US', 'ar': 'مدير الوحدة', 'ca': 'Director UE', 'ro': 'Director US', 'pt': 'Diretor UE', 'el': 'Διευθυντής ΣΜ', 'pl': 'Kierownik JS'},
+                '2.18': {'it': 'Responsabile us', 'en': 'SU responsible', 'de': 'SE Verantwortlicher', 'es': 'Responsable US', 'fr': 'Responsable US', 'ar': 'المسؤول عن الوحدة', 'ca': 'Responsable UE', 'ro': 'Responsabil US', 'pt': 'Responsável UE', 'el': 'Υπεύθυνος ΣΜ', 'pl': 'Odpowiedzialny za JS'},
+                '2.19': {'it': 'Tipo documentazione', 'en': 'Documentation type', 'de': 'Dokumentationstyp', 'es': 'Tipo de documentación', 'fr': 'Type de documentation', 'ar': 'نوع التوثيق', 'ca': 'Tipus de documentació', 'ro': 'Tip de documentație', 'pt': 'Tipo de documentação', 'el': 'Τύπος τεκμηρίωσης', 'pl': 'Typ dokumentacji'},
+                '2.20': {'it': 'Tipologia dell\'opera', 'en': 'Work typology', 'de': 'Werktypologie', 'es': 'Tipología de la obra', 'fr': 'Typologie de l\'ouvrage', 'ar': 'تصنيف العمل', 'ca': "Tipologia de l'obra", 'ro': 'Tipologia lucrării', 'pt': 'Tipologia da obra', 'el': 'Τυπολογία κατασκευής', 'pl': 'Typologia konstrukcji'},
+                '2.21': {'it': 'Sezione muraria', 'en': 'Wall section', 'de': 'Mauerquerschnitt', 'es': 'Sección de muro', 'fr': 'Section murale', 'ar': 'مقطع الجدار', 'ca': 'Secció del mur', 'ro': 'Secțiune de zid', 'pt': 'Secção do muro', 'el': 'Τομή τοιχοποιίας', 'pl': 'Przekrój muru'},
+                '2.22': {'it': 'Superficie analizzata', 'en': 'Analyzed surface', 'de': 'Analysierte Oberfläche', 'es': 'Superficie analizada', 'fr': 'Surface analysée', 'ar': 'السطح المحلل', 'ca': 'Superfície analitzada', 'ro': 'Suprafață analizată', 'pt': 'Superfície analisada', 'el': 'Εξεταζόμενη επιφάνεια', 'pl': 'Analizowana powierzchnia'},
+                '2.23': {'it': 'Orientamento', 'en': 'Orientation', 'de': 'Orientierung', 'es': 'Orientación', 'fr': 'Orientation', 'ar': 'التوجه', 'ca': 'Orientació', 'ro': 'Orientare', 'pt': 'Orientação', 'el': 'Προσανατολισμός', 'pl': 'Orientacja'},
+                '2.24': {'it': 'Materiali laterizi', 'en': 'Brick materials', 'de': 'Ziegelmaterialien', 'es': 'Materiales de ladrillo', 'fr': 'Matériaux en brique', 'ar': 'مواد الطوب', 'ca': 'Materials ceràmics de construcció', 'ro': 'Materiale ceramice de construcție', 'pt': 'Materiais cerâmicos de construção', 'el': 'Οπτόπλινθοι (υλικά)', 'pl': 'Materiały ceglane'},
+                '2.25': {'it': 'Lavorazione laterizi', 'en': 'Brick processing', 'de': 'Ziegelbearbeitung', 'es': 'Procesamiento de ladrillos', 'fr': 'Traitement des briques', 'ar': 'معالجة الطوب', 'ca': 'Treball dels maons', 'ro': 'Prelucrarea cărămizilor', 'pt': 'Trabalho dos tijolos', 'el': 'Κατεργασία οπτόπλινθων', 'pl': 'Obróbka cegieł'},
+                '2.26': {'it': 'Consistenza laterizi', 'en': 'Brick consistency', 'de': 'Ziegelkonsistenz', 'es': 'Consistencia de ladrillos', 'fr': 'Consistance des briques', 'ar': 'اتساق الطوب', 'ca': 'Consistència dels maons', 'ro': 'Consistența cărămizilor', 'pt': 'Consistência dos tijolos', 'el': 'Συνοχή οπτόπλινθων', 'pl': 'Konsystencja cegieł'},
+                '2.27': {'it': 'Forma laterizi', 'en': 'Brick shape', 'de': 'Ziegelform', 'es': 'Forma de ladrillos', 'fr': 'Forme des briques', 'ar': 'شكل الطوب', 'ca': 'Forma dels maons', 'ro': 'Forma cărămizilor', 'pt': 'Forma dos tijolos', 'el': 'Σχήμα οπτόπλινθων', 'pl': 'Kształt cegieł'},
+                '2.28': {'it': 'Colore laterizi', 'en': 'Brick color', 'de': 'Ziegelfarbe', 'es': 'Color de ladrillos', 'fr': 'Couleur des briques', 'ar': 'لون الطوب', 'ca': 'Color dels maons', 'ro': 'Culoarea cărămizilor', 'pt': 'Cor dos tijolos', 'el': 'Χρώμα οπτόπλινθων', 'pl': 'Barwa cegieł'},
+                '2.29': {'it': 'Impasto laterizi', 'en': 'Brick fabric', 'de': 'Ziegelteig', 'es': 'Pasta de ladrillos', 'fr': 'Pâte des briques', 'ar': 'عجينة الطوب', 'ca': 'Pasta dels maons', 'ro': 'Pasta cărămizilor', 'pt': 'Pasta dos tijolos', 'el': 'Πηλός οπτόπλινθων', 'pl': 'Masa ceglana'},
+                '2.30': {'it': 'Materiali litici', 'en': 'Lithic materials', 'de': 'Steinmaterialien', 'es': 'Materiales líticos', 'fr': 'Matériaux lithiques', 'ar': 'المواد الحجرية', 'ca': 'Materials lítics', 'ro': 'Materiale litice', 'pt': 'Materiais líticos', 'el': 'Λίθινα υλικά', 'pl': 'Materiały kamienne'},
+                '2.31': {'it': 'Consistenza materiali litici', 'en': 'Lithic materials consistency', 'de': 'Steinmaterialkonsistenz', 'es': 'Consistencia de materiales líticos', 'fr': 'Consistance des matériaux lithiques', 'ar': 'اتساق المواد الحجرية', 'ca': 'Consistència dels materials lítics', 'ro': 'Consistența materialelor litice', 'pt': 'Consistência dos materiais líticos', 'el': 'Συνοχή λίθινων υλικών', 'pl': 'Konsystencja materiałów kamiennych'},
+                '2.32': {'it': 'Forma materiali litici', 'en': 'Lithic materials shape', 'de': 'Steinmaterialform', 'es': 'Forma de materiales líticos', 'fr': 'Forme des matériaux lithiques', 'ar': 'شكل المواد الحجرية', 'ca': 'Forma dels materials lítics', 'ro': 'Forma materialelor litice', 'pt': 'Forma dos materiais líticos', 'el': 'Σχήμα λίθινων υλικών', 'pl': 'Kształt materiałów kamiennych'},
+                '2.33': {'it': 'Colore materiali litici', 'en': 'Lithic materials color', 'de': 'Steinmaterialfarbe', 'es': 'Color de materiales líticos', 'fr': 'Couleur des matériaux lithiques', 'ar': 'لون المواد الحجرية', 'ca': 'Color dels materials lítics', 'ro': 'Culoarea materialelor litice', 'pt': 'Cor dos materiais líticos', 'el': 'Χρώμα λίθινων υλικών', 'pl': 'Barwa materiałów kamiennych'},
+                '2.34': {'it': 'Taglio', 'en': 'Cut', 'de': 'Schnitt', 'es': 'Corte', 'fr': 'Coupe', 'ar': 'القطع', 'ca': 'Tall', 'ro': 'Tăiere', 'pt': 'Corte', 'el': 'Τομή (λάξευση)', 'pl': 'Obróbka cięcia'},
+                '2.35': {'it': 'Posa opera materiali litici', 'en': 'Lithic materials laying', 'de': 'Steinmaterialverlegung', 'es': 'Colocación de materiales líticos', 'fr': 'Pose des matériaux lithiques', 'ar': 'وضع المواد الحجرية', 'ca': 'Posada en obra dels materials lítics', 'ro': 'Punerea în operă a materialelor litice', 'pt': 'Assentamento dos materiais líticos', 'el': 'Τοποθέτηση λίθινων υλικών', 'pl': 'Układanie materiałów kamiennych'},
+                '2.36': {'it': 'Posa in opera laterizi', 'en': 'Brick laying', 'de': 'Ziegelverlegung', 'es': 'Colocación de ladrillos', 'fr': 'Pose des briques', 'ar': 'وضع الطوب', 'ca': 'Posada en obra dels maons', 'ro': 'Punerea în operă a cărămizilor', 'pt': 'Assentamento dos tijolos', 'el': 'Τοποθέτηση οπτόπλινθων', 'pl': 'Układanie cegieł'},
+                '2.37': {'it': 'Tecniche costruttive', 'en': 'Construction techniques', 'de': 'Bautechniken', 'es': 'Técnicas constructivas', 'fr': 'Techniques de construction', 'ar': 'تقنيات البناء', 'ca': 'Tècniques constructives', 'ro': 'Tehnici de construcție', 'pt': 'Técnicas construtivas', 'el': 'Κατασκευαστικές τεχνικές', 'pl': 'Techniki budowlane'},
+                '2.38': {'it': 'Modulo', 'en': 'Module', 'de': 'Modul', 'es': 'Módulo', 'fr': 'Module', 'ar': 'الوحدة', 'ca': 'Mòdul', 'ro': 'Modul', 'pt': 'Módulo', 'el': 'Μονάδα (module)', 'pl': 'Moduł'},
+                '2.39': {'it': 'Inerti', 'en': 'Aggregates', 'de': 'Zuschlagstoffe', 'es': 'Áridos', 'fr': 'Agrégats', 'ar': 'الركام', 'ca': 'Àrids', 'ro': 'Agregate', 'pt': 'Agregados', 'el': 'Αδρανή', 'pl': 'Kruszywa'},
+                '2.40': {'it': 'Tipologia legante', 'en': 'Binder typology', 'de': 'Bindemitteltypologie', 'es': 'Tipología del aglutinante', 'fr': 'Typologie du liant', 'ar': 'تصنيف الرابط', 'ca': 'Tipologia del lligant', 'ro': 'Tipologia liantului', 'pt': 'Tipologia do ligante', 'el': 'Τυπολογία συνδετικού', 'pl': 'Typologia spoiwa'},
+                '2.41': {'it': 'Rifinitura', 'en': 'Finishing', 'de': 'Endbearbeitung', 'es': 'Acabado', 'fr': 'Finition', 'ar': 'التشطيب', 'ca': 'Acabat', 'ro': 'Finisaj', 'pt': 'Acabamento', 'el': 'Τελείωμα', 'pl': 'Wykończenie'},
+                '2.42': {'it': 'Lavorazione litica', 'en': 'Lithic processing', 'de': 'Steinbearbeitung', 'es': 'Procesamiento lítico', 'fr': 'Traitement lithique', 'ar': 'المعالجة الحجرية', 'ca': 'Treball lític', 'ro': 'Prelucrare litică', 'pt': 'Trabalho lítico', 'el': 'Λιθοτεχνία', 'pl': 'Obróbka kamienia'},
+                '201.201': {'it': 'Colore legante', 'en': 'Binder color', 'de': 'Bindemittelfarbe', 'es': 'Color del aglutinante', 'fr': 'Couleur du liant', 'ar': 'لون الرابط', 'ca': 'Color del lligant', 'ro': 'Culoarea liantului', 'pt': 'Cor do ligante', 'el': 'Χρώμα συνδετικού', 'pl': 'Barwa spoiwa'},
+                '202.202': {'it': 'Inclusi', 'en': 'Inclusions', 'de': 'Einschlüsse', 'es': 'Inclusiones', 'fr': 'Inclusions', 'ar': 'الشوائب', 'ca': 'Inclusions', 'ro': 'Incluziuni', 'pt': 'Inclusões', 'el': 'Εγκλείσματα', 'pl': 'Wtręty'},
+                '203.203': {'it': 'Valori sì/no', 'en': 'Yes/No values', 'de': 'Ja/Nein-Werte', 'es': 'Valores sí/no', 'fr': 'Valeurs oui/non', 'ar': 'قيم نعم/لا', 'ca': 'Valors sí/no', 'ro': 'Valori da/nu', 'pt': 'Valores sim/não', 'el': 'Τιμές ναι/όχι', 'pl': 'Wartości tak/nie'}
             },
             'inventario_materiali_table': {
-                '3.1': {'it': 'Tipo reperto', 'en': 'Find type', 'de': 'Fundtyp', 'es': 'Tipo de hallazgo', 'fr': 'Type de trouvaille', 'ar': 'نوع المكتشف'},
-                '3.2': {'it': 'Classe materiale', 'en': 'Material class', 'de': 'Materialklasse', 'es': 'Clase de material', 'fr': 'Classe de matériau', 'ar': 'فئة المادة'},
-                '3.3': {'it': 'Definizione reperto', 'en': 'Find definition', 'de': 'Funddefinition', 'es': 'Definición del hallazgo', 'fr': 'Définition de la trouvaille', 'ar': 'تعريف المكتشف'},
-                '3.4': {'it': 'Elemento rinvenuto', 'en': 'Found element', 'de': 'Gefundenes Element', 'es': 'Elemento encontrado', 'fr': 'Élément trouvé', 'ar': 'العنصر المكتشف'},
-                '3.5': {'it': 'Tipo di misura', 'en': 'Measurement type', 'de': 'Messungstyp', 'es': 'Tipo de medida', 'fr': 'Type de mesure', 'ar': 'نوع القياس'},
-                '3.6': {'it': 'Misurazioni - Unità di misura', 'en': 'Measurements - Unit of measure', 'de': 'Messungen - Maßeinheit', 'es': 'Mediciones - Unidad de medida', 'fr': 'Mesures - Unité de mesure', 'ar': 'القياسات - وحدة القياس'},
-                '3.7': {'it': 'Tipo tecnologia', 'en': 'Technology type', 'de': 'Technologietyp', 'es': 'Tipo de tecnología', 'fr': 'Type de technologie', 'ar': 'نوع التقنية'},
-                '3.8': {'it': 'Posizione', 'en': 'Position', 'de': 'Position', 'es': 'Posición', 'fr': 'Position', 'ar': 'الموقع'},
-                '3.9': {'it': 'Tipo quantità', 'en': 'Quantity type', 'de': 'Mengentyp', 'es': 'Tipo de cantidad', 'fr': 'Type de quantité', 'ar': 'نوع الكمية'},
-                '3.10': {'it': 'Tecnologie - Unità di misura', 'en': 'Technologies - Unit of measure', 'de': 'Technologien - Maßeinheit', 'es': 'Tecnologías - Unidad de medida', 'fr': 'Technologies - Unité de mesure', 'ar': 'التقنيات - وحدة القياس'},
-                '3.11': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة'},
-                '3.41': {'it': 'Tipologia', 'en': 'Typology', 'de': 'Typologie', 'es': 'Tipología', 'fr': 'Typologie', 'ar': 'التصنيف'},
-                '3.13': {'it': 'Anno', 'en': 'Year', 'de': 'Jahr', 'es': 'Año', 'fr': 'Année', 'ar': 'السنة'},
-                '301.301': {'it': 'Valori sì/no', 'en': 'Yes/No values', 'de': 'Ja/Nein-Werte', 'es': 'Valores sí/no', 'fr': 'Valeurs oui/non', 'ar': 'قيم نعم/لا'}
+                '3.1': {'it': 'Tipo reperto', 'en': 'Find type', 'de': 'Fundtyp', 'es': 'Tipo de hallazgo', 'fr': 'Type de trouvaille', 'ar': 'نوع المكتشف', 'ca': 'Tipus de troballa', 'ro': 'Tip de descoperire', 'pt': 'Tipo de achado', 'el': 'Τύπος ευρήματος', 'pl': 'Typ zabytku'},
+                '3.2': {'it': 'Classe materiale', 'en': 'Material class', 'de': 'Materialklasse', 'es': 'Clase de material', 'fr': 'Classe de matériau', 'ar': 'فئة المادة', 'ca': 'Classe de material', 'ro': 'Clasa materialului', 'pt': 'Classe de material', 'el': 'Κατηγορία υλικού', 'pl': 'Klasa materiału'},
+                '3.3': {'it': 'Definizione reperto', 'en': 'Find definition', 'de': 'Funddefinition', 'es': 'Definición del hallazgo', 'fr': 'Définition de la trouvaille', 'ar': 'تعريف المكتشف', 'ca': 'Definició de la troballa', 'ro': 'Definiția descoperirii', 'pt': 'Definição do achado', 'el': 'Ορισμός ευρήματος', 'pl': 'Definicja zabytku'},
+                '3.4': {'it': 'Elemento rinvenuto', 'en': 'Found element', 'de': 'Gefundenes Element', 'es': 'Elemento encontrado', 'fr': 'Élément trouvé', 'ar': 'العنصر المكتشف', 'ca': 'Element trobat', 'ro': 'Element descoperit', 'pt': 'Elemento encontrado', 'el': 'Σωζόμενο τμήμα', 'pl': 'Zachowany element'},
+                '3.5': {'it': 'Tipo di misura', 'en': 'Measurement type', 'de': 'Messungstyp', 'es': 'Tipo de medida', 'fr': 'Type de mesure', 'ar': 'نوع القياس', 'ca': 'Tipus de mesura', 'ro': 'Tip de măsurătoare', 'pt': 'Tipo de medida', 'el': 'Τύπος μέτρησης', 'pl': 'Typ pomiaru'},
+                '3.6': {'it': 'Misurazioni - Unità di misura', 'en': 'Measurements - Unit of measure', 'de': 'Messungen - Maßeinheit', 'es': 'Mediciones - Unidad de medida', 'fr': 'Mesures - Unité de mesure', 'ar': 'القياسات - وحدة القياس', 'ca': 'Mesures - Unitat de mesura', 'ro': 'Măsurători - Unitate de măsură', 'pt': 'Medições - Unidade de medida', 'el': 'Μετρήσεις - Μονάδα μέτρησης', 'pl': 'Pomiary - Jednostka miary'},
+                '3.7': {'it': 'Tipo tecnologia', 'en': 'Technology type', 'de': 'Technologietyp', 'es': 'Tipo de tecnología', 'fr': 'Type de technologie', 'ar': 'نوع التقنية', 'ca': 'Tipus de tecnologia', 'ro': 'Tip de tehnologie', 'pt': 'Tipo de tecnologia', 'el': 'Τύπος τεχνολογίας', 'pl': 'Typ technologii'},
+                '3.8': {'it': 'Posizione', 'en': 'Position', 'de': 'Position', 'es': 'Posición', 'fr': 'Position', 'ar': 'الموقع', 'ca': 'Posició', 'ro': 'Poziție', 'pt': 'Posição', 'el': 'Θέση', 'pl': 'Położenie'},
+                '3.9': {'it': 'Tipo quantità', 'en': 'Quantity type', 'de': 'Mengentyp', 'es': 'Tipo de cantidad', 'fr': 'Type de quantité', 'ar': 'نوع الكمية', 'ca': 'Tipus de quantitat', 'ro': 'Tip de cantitate', 'pt': 'Tipo de quantidade', 'el': 'Τύπος ποσότητας', 'pl': 'Typ ilości'},
+                '3.10': {'it': 'Tecnologie - Unità di misura', 'en': 'Technologies - Unit of measure', 'de': 'Technologien - Maßeinheit', 'es': 'Tecnologías - Unidad de medida', 'fr': 'Technologies - Unité de mesure', 'ar': 'التقنيات - وحدة القياس', 'ca': 'Tecnologies - Unitat de mesura', 'ro': 'Tehnologii - Unitate de măsură', 'pt': 'Tecnologias - Unidade de medida', 'el': 'Τεχνολογίες - Μονάδα μέτρησης', 'pl': 'Technologie - Jednostka miary'},
+                '3.11': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة', 'ca': 'Àrea', 'ro': 'Zonă', 'pt': 'Área', 'el': 'Περιοχή', 'pl': 'Obszar'},
+                '3.41': {'it': 'Tipologia', 'en': 'Typology', 'de': 'Typologie', 'es': 'Tipología', 'fr': 'Typologie', 'ar': 'التصنيف', 'ca': 'Tipologia', 'ro': 'Tipologie', 'pt': 'Tipologia', 'el': 'Τυπολογία', 'pl': 'Typologia'},
+                '3.13': {'it': 'Anno', 'en': 'Year', 'de': 'Jahr', 'es': 'Año', 'fr': 'Année', 'ar': 'السنة', 'ca': 'Any', 'ro': 'An', 'pt': 'Ano', 'el': 'Έτος', 'pl': 'Rok'},
+                '301.301': {'it': 'Valori sì/no', 'en': 'Yes/No values', 'de': 'Ja/Nein-Werte', 'es': 'Valores sí/no', 'fr': 'Valeurs oui/non', 'ar': 'قيم نعم/لا', 'ca': 'Valors sí/no', 'ro': 'Valori da/nu', 'pt': 'Valores sim/não', 'el': 'Τιμές ναι/όχι', 'pl': 'Wartości tak/nie'}
             },
             'campioni_table': {
-                '4.1': {'it': 'Tipo campione', 'en': 'Sample type', 'de': 'Probentyp', 'es': 'Tipo de muestra', 'fr': 'Type d\'échantillon', 'ar': 'نوع العينة'}
+                '4.1': {'it': 'Tipo campione', 'en': 'Sample type', 'de': 'Probentyp', 'es': 'Tipo de muestra', 'fr': 'Type d\'échantillon', 'ar': 'نوع العينة', 'ca': 'Tipus de mostra', 'ro': 'Tip de probă', 'pt': 'Tipo de amostra', 'el': 'Τύπος δείγματος', 'pl': 'Typ próbki'}
             },
             'inventario_lapidei_table': {
-                '5.1': {'it': 'Tipologia', 'en': 'Typology', 'de': 'Typologie', 'es': 'Tipología', 'fr': 'Typologie', 'ar': 'التصنيف'},
-                '5.2': {'it': 'Materiale', 'en': 'Material', 'de': 'Material', 'es': 'Material', 'fr': 'Matériau', 'ar': 'المادة'},
-                '5.3': {'it': 'Oggetto', 'en': 'Object', 'de': 'Objekt', 'es': 'Objeto', 'fr': 'Objet', 'ar': 'الكائن'}
+                '5.1': {'it': 'Tipologia', 'en': 'Typology', 'de': 'Typologie', 'es': 'Tipología', 'fr': 'Typologie', 'ar': 'التصنيف', 'ca': 'Tipologia', 'ro': 'Tipologie', 'pt': 'Tipologia', 'el': 'Τυπολογία', 'pl': 'Typologia'},
+                '5.2': {'it': 'Materiale', 'en': 'Material', 'de': 'Material', 'es': 'Material', 'fr': 'Matériau', 'ar': 'المادة', 'ca': 'Material', 'ro': 'Material', 'pt': 'Material', 'el': 'Υλικό', 'pl': 'Materiał'},
+                '5.3': {'it': 'Oggetto', 'en': 'Object', 'de': 'Objekt', 'es': 'Objeto', 'fr': 'Objet', 'ar': 'الكائن', 'ca': 'Objecte', 'ro': 'Obiect', 'pt': 'Objeto', 'el': 'Αντικείμενο', 'pl': 'Obiekt'}
             },
             'struttura_table': {
-                '6.1': {'it': 'Sigla struttura', 'en': 'Structure code', 'de': 'Strukturkürzel', 'es': 'Código estructura', 'fr': 'Code structure', 'ar': 'رمز الهيكل'},
-                '6.2': {'it': 'Categoria', 'en': 'Category', 'de': 'Kategorie', 'es': 'Categoría', 'fr': 'Catégorie', 'ar': 'الفئة'},
-                '6.3': {'it': 'Tipologia', 'en': 'Typology', 'de': 'Typologie', 'es': 'Tipología', 'fr': 'Typologie', 'ar': 'التصنيف'},
-                '6.4': {'it': 'Definizione', 'en': 'Definition', 'de': 'Definition', 'es': 'Definición', 'fr': 'Définition', 'ar': 'التعريف'},
-                '6.5': {'it': 'Materiali impiegati', 'en': 'Materials used', 'de': 'Verwendete Materialien', 'es': 'Materiales utilizados', 'fr': 'Matériaux utilisés', 'ar': 'المواد المستخدمة'},
-                '6.6': {'it': 'Tipologia elemento strutturale', 'en': 'Structural element type', 'de': 'Strukturelementtyp', 'es': 'Tipo de elemento estructural', 'fr': 'Type d\'élément structurel', 'ar': 'نوع العنصر الهيكلي'},
-                '6.7': {'it': 'Tipo misura', 'en': 'Measurement type', 'de': 'Messungstyp', 'es': 'Tipo de medida', 'fr': 'Type de mesure', 'ar': 'نوع القياس'},
-                '6.8': {'it': 'Unità di misura', 'en': 'Unit of measure', 'de': 'Maßeinheit', 'es': 'Unidad de medida', 'fr': 'Unité de mesure', 'ar': 'وحدة القياس'},
-                '6.9': {'it': 'Elementi architettonici AR', 'en': 'AR architectural elements', 'de': 'AR architektonische Elemente', 'es': 'Elementos arquitectónicos AR', 'fr': 'Éléments architecturaux AR', 'ar': 'العناصر المعمارية AR'},
-                '6.10': {'it': 'Fattori agenti', 'en': 'Acting factors', 'de': 'Einwirkende Faktoren', 'es': 'Factores agentes', 'fr': 'Facteurs agissants', 'ar': 'العوامل المؤثرة'},
-                '6.11': {'it': 'Prospetto ingresso', 'en': 'Entrance facade', 'de': 'Eingangsfassade', 'es': 'Fachada de entrada', 'fr': 'Façade d\'entrée', 'ar': 'واجهة المدخل'},
-                '6.12': {'it': 'Elementi costitutivi', 'en': 'Constituent elements', 'de': 'Bauteile', 'es': 'Elementos constitutivos', 'fr': 'Éléments constitutifs', 'ar': 'العناصر المكونة'},
-                '6.13': {'it': 'Manufatti', 'en': 'Artifacts', 'de': 'Artefakte', 'es': 'Artefactos', 'fr': 'Artefacts', 'ar': 'القطع الأثرية'},
-                '6.14': {'it': 'Definizione fasi funzionali', 'en': 'Functional phases definition', 'de': 'Funktionsphasen Definition', 'es': 'Definición fases funcionales', 'fr': 'Définition phases fonctionnelles', 'ar': 'تعريف المراحل الوظيفية'},
-                '6.15': {'it': 'Sviluppo planimetrico', 'en': 'Planimetric development', 'de': 'Planimetrische Entwicklung', 'es': 'Desarrollo planimétrico', 'fr': 'Développement planimétrique', 'ar': 'التطور المستوي'}
+                '6.1': {'it': 'Sigla struttura', 'en': 'Structure code', 'de': 'Strukturkürzel', 'es': 'Código estructura', 'fr': 'Code structure', 'ar': 'رمز الهيكل', 'ca': "Sigla de l'estructura", 'ro': 'Cod structură', 'pt': 'Sigla da estrutura', 'el': 'Κωδικός κατασκευής', 'pl': 'Oznaczenie struktury'},
+                '6.2': {'it': 'Categoria', 'en': 'Category', 'de': 'Kategorie', 'es': 'Categoría', 'fr': 'Catégorie', 'ar': 'الفئة', 'ca': 'Categoria', 'ro': 'Categorie', 'pt': 'Categoria', 'el': 'Κατηγορία', 'pl': 'Kategoria'},
+                '6.3': {'it': 'Tipologia', 'en': 'Typology', 'de': 'Typologie', 'es': 'Tipología', 'fr': 'Typologie', 'ar': 'التصنيف', 'ca': 'Tipologia', 'ro': 'Tipologie', 'pt': 'Tipologia', 'el': 'Τυπολογία', 'pl': 'Typologia'},
+                '6.4': {'it': 'Definizione', 'en': 'Definition', 'de': 'Definition', 'es': 'Definición', 'fr': 'Définition', 'ar': 'التعريف', 'ca': 'Definició', 'ro': 'Definiție', 'pt': 'Definição', 'el': 'Ορισμός', 'pl': 'Definicja'},
+                '6.5': {'it': 'Materiali impiegati', 'en': 'Materials used', 'de': 'Verwendete Materialien', 'es': 'Materiales utilizados', 'fr': 'Matériaux utilisés', 'ar': 'المواد المستخدمة', 'ca': 'Materials emprats', 'ro': 'Materiale folosite', 'pt': 'Materiais utilizados', 'el': 'Χρησιμοποιούμενα υλικά', 'pl': 'Użyte materiały'},
+                '6.6': {'it': 'Tipologia elemento strutturale', 'en': 'Structural element type', 'de': 'Strukturelementtyp', 'es': 'Tipo de elemento estructural', 'fr': 'Type d\'élément structurel', 'ar': 'نوع العنصر الهيكلي', 'ca': "Tipologia de l'element estructural", 'ro': 'Tipul elementului structural', 'pt': 'Tipologia do elemento estrutural', 'el': 'Τύπος δομικού στοιχείου', 'pl': 'Typ elementu konstrukcyjnego'},
+                '6.7': {'it': 'Tipo misura', 'en': 'Measurement type', 'de': 'Messungstyp', 'es': 'Tipo de medida', 'fr': 'Type de mesure', 'ar': 'نوع القياس', 'ca': 'Tipus de mesura', 'ro': 'Tip de măsurătoare', 'pt': 'Tipo de medida', 'el': 'Τύπος μέτρησης', 'pl': 'Typ pomiaru'},
+                '6.8': {'it': 'Unità di misura', 'en': 'Unit of measure', 'de': 'Maßeinheit', 'es': 'Unidad de medida', 'fr': 'Unité de mesure', 'ar': 'وحدة القياس', 'ca': 'Unitat de mesura', 'ro': 'Unitate de măsură', 'pt': 'Unidade de medida', 'el': 'Μονάδα μέτρησης', 'pl': 'Jednostka miary'},
+                '6.9': {'it': 'Elementi architettonici AR', 'en': 'AR architectural elements', 'de': 'AR architektonische Elemente', 'es': 'Elementos arquitectónicos AR', 'fr': 'Éléments architecturaux AR', 'ar': 'العناصر المعمارية AR', 'ca': 'Elements arquitectònics AR', 'ro': 'Elemente arhitecturale AR', 'pt': 'Elementos arquitetónicos AR', 'el': 'Αρχιτεκτονικά στοιχεία AR', 'pl': 'Elementy architektoniczne AR'},
+                '6.10': {'it': 'Fattori agenti', 'en': 'Acting factors', 'de': 'Einwirkende Faktoren', 'es': 'Factores agentes', 'fr': 'Facteurs agissants', 'ar': 'العوامل المؤثرة', 'ca': 'Factors actuants', 'ro': 'Factori de acțiune', 'pt': 'Fatores atuantes', 'el': 'Παράγοντες επίδρασης', 'pl': 'Czynniki oddziałujące'},
+                '6.11': {'it': 'Prospetto ingresso', 'en': 'Entrance facade', 'de': 'Eingangsfassade', 'es': 'Fachada de entrada', 'fr': 'Façade d\'entrée', 'ar': 'واجهة المدخل', 'ca': "Façana d'entrada", 'ro': 'Fațada intrării', 'pt': 'Fachada de entrada', 'el': 'Πρόσοψη εισόδου', 'pl': 'Elewacja wejściowa'},
+                '6.12': {'it': 'Elementi costitutivi', 'en': 'Constituent elements', 'de': 'Bauteile', 'es': 'Elementos constitutivos', 'fr': 'Éléments constitutifs', 'ar': 'العناصر المكونة', 'ca': 'Elements constitutius', 'ro': 'Elemente constitutive', 'pt': 'Elementos constitutivos', 'el': 'Συστατικά στοιχεία', 'pl': 'Elementy składowe'},
+                '6.13': {'it': 'Manufatti', 'en': 'Artifacts', 'de': 'Artefakte', 'es': 'Artefactos', 'fr': 'Artefacts', 'ar': 'القطع الأثرية', 'ca': 'Artefactes', 'ro': 'Artefacte', 'pt': 'Artefactos', 'el': 'Τεχνουργήματα', 'pl': 'Artefakty'},
+                '6.14': {'it': 'Definizione fasi funzionali', 'en': 'Functional phases definition', 'de': 'Funktionsphasen Definition', 'es': 'Definición fases funcionales', 'fr': 'Définition phases fonctionnelles', 'ar': 'تعريف المراحل الوظيفية', 'ca': 'Definició de les fases funcionals', 'ro': 'Definirea fazelor funcționale', 'pt': 'Definição das fases funcionais', 'el': 'Ορισμός λειτουργικών φάσεων', 'pl': 'Definicja faz funkcjonalnych'},
+                '6.15': {'it': 'Sviluppo planimetrico', 'en': 'Planimetric development', 'de': 'Planimetrische Entwicklung', 'es': 'Desarrollo planimétrico', 'fr': 'Développement planimétrique', 'ar': 'التطور المستوي', 'ca': 'Desenvolupament planimètric', 'ro': 'Dezvoltare planimetrică', 'pt': 'Desenvolvimento planimétrico', 'el': 'Κατοψική ανάπτυξη', 'pl': 'Układ planu'}
             },
             'tomba_table': {
-                '7.1': {'it': 'Tipo rituale', 'en': 'Ritual type', 'de': 'Ritualtyp', 'es': 'Tipo de ritual', 'fr': 'Type de rituel', 'ar': 'نوع الطقس'},
-                '7.2': {'it': 'Stato di conservazione', 'en': 'Conservation state', 'de': 'Erhaltungszustand', 'es': 'Estado de conservación', 'fr': 'État de conservation', 'ar': 'حالة الحفظ'},
-                '7.3': {'it': 'Tipo copertura', 'en': 'Cover type', 'de': 'Abdeckungstyp', 'es': 'Tipo de cubierta', 'fr': 'Type de couverture', 'ar': 'نوع الغطاء'},
-                '7.4': {'it': 'Tipo tomba', 'en': 'Tomb type', 'de': 'Grabtyp', 'es': 'Tipo de tumba', 'fr': 'Type de tombe', 'ar': 'نوع القبر'},
-                '7.5': {'it': 'Corredo', 'en': 'Grave goods', 'de': 'Grabbeigaben', 'es': 'Ajuar funerario', 'fr': 'Mobilier funéraire', 'ar': 'المرفقات الجنائزية'},
-                '7.6': {'it': 'Tipo deposizione', 'en': 'Deposition type', 'de': 'Bestattungstyp', 'es': 'Tipo de deposición', 'fr': 'Type de dépôt', 'ar': 'نوع الإيداع'},
-                '7.7': {'it': 'Tipo sepoltura', 'en': 'Burial type', 'de': 'Bestattungsart', 'es': 'Tipo de sepultura', 'fr': 'Type de sépulture', 'ar': 'نوع الدفن'},
-                '7.8': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة'},
-                '701.701': {'it': 'Segnacoli / Canale libatorio', 'en': 'Markers / Libation channel', 'de': 'Markierungen / Libationskanal', 'es': 'Señalizadores / Canal de libación', 'fr': 'Marqueurs / Canal de libation', 'ar': 'العلامات / قناة السكب'},
-                '702.702': {'it': 'Presenza Corredo', 'en': 'Grave goods presence', 'de': 'Grabbeigaben vorhanden', 'es': 'Presencia de ajuar', 'fr': 'Présence de mobilier', 'ar': 'وجود المرفقات'}
+                '7.1': {'it': 'Tipo rituale', 'en': 'Ritual type', 'de': 'Ritualtyp', 'es': 'Tipo de ritual', 'fr': 'Type de rituel', 'ar': 'نوع الطقس', 'ca': 'Tipus de ritual', 'ro': 'Tip de ritual', 'pt': 'Tipo de ritual', 'el': 'Τύπος τελετουργίας', 'pl': 'Typ obrządku'},
+                '7.2': {'it': 'Stato di conservazione', 'en': 'Conservation state', 'de': 'Erhaltungszustand', 'es': 'Estado de conservación', 'fr': 'État de conservation', 'ar': 'حالة الحفظ', 'ca': 'Estat de conservació', 'ro': 'Stare de conservare', 'pt': 'Estado de conservação', 'el': 'Κατάσταση διατήρησης', 'pl': 'Stan zachowania'},
+                '7.3': {'it': 'Tipo copertura', 'en': 'Cover type', 'de': 'Abdeckungstyp', 'es': 'Tipo de cubierta', 'fr': 'Type de couverture', 'ar': 'نوع الغطاء', 'ca': 'Tipus de coberta', 'ro': 'Tip de acoperire', 'pt': 'Tipo de cobertura', 'el': 'Τύπος κάλυψης', 'pl': 'Typ przykrycia'},
+                '7.4': {'it': 'Tipo tomba', 'en': 'Tomb type', 'de': 'Grabtyp', 'es': 'Tipo de tumba', 'fr': 'Type de tombe', 'ar': 'نوع القبر', 'ca': 'Tipus de tomba', 'ro': 'Tip de mormânt', 'pt': 'Tipo de sepultura', 'el': 'Τύπος τάφου', 'pl': 'Typ grobu'},
+                '7.5': {'it': 'Corredo', 'en': 'Grave goods', 'de': 'Grabbeigaben', 'es': 'Ajuar funerario', 'fr': 'Mobilier funéraire', 'ar': 'المرفقات الجنائزية', 'ca': 'Aixovar', 'ro': 'Inventar funerar', 'pt': 'Espólio funerário', 'el': 'Κτερίσματα', 'pl': 'Wyposażenie grobowe'},
+                '7.6': {'it': 'Tipo deposizione', 'en': 'Deposition type', 'de': 'Bestattungstyp', 'es': 'Tipo de deposición', 'fr': 'Type de dépôt', 'ar': 'نوع الإيداع', 'ca': 'Tipus de deposició', 'ro': 'Tip de depunere', 'pt': 'Tipo de deposição', 'el': 'Τύπος απόθεσης', 'pl': 'Typ depozycji'},
+                '7.7': {'it': 'Tipo sepoltura', 'en': 'Burial type', 'de': 'Bestattungsart', 'es': 'Tipo de sepultura', 'fr': 'Type de sépulture', 'ar': 'نوع الدفن', 'ca': "Tipus d'enterrament", 'ro': 'Tip de înmormântare', 'pt': 'Tipo de enterramento', 'el': 'Τύπος ταφής', 'pl': 'Typ pochówku'},
+                '7.8': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة', 'ca': 'Àrea', 'ro': 'Zonă', 'pt': 'Área', 'el': 'Περιοχή', 'pl': 'Obszar'},
+                '701.701': {'it': 'Segnacoli / Canale libatorio', 'en': 'Markers / Libation channel', 'de': 'Markierungen / Libationskanal', 'es': 'Señalizadores / Canal de libación', 'fr': 'Marqueurs / Canal de libation', 'ar': 'العلامات / قناة السكب', 'ca': 'Senyals / Canal de libació', 'ro': 'Marcaje / Canal de libație', 'pt': 'Marcadores / Canal de libação', 'el': 'Σήματα / Αγωγός σπονδών', 'pl': 'Oznaczenia / Kanał libacyjny'},
+                '702.702': {'it': 'Presenza Corredo', 'en': 'Grave goods presence', 'de': 'Grabbeigaben vorhanden', 'es': 'Presencia de ajuar', 'fr': 'Présence de mobilier', 'ar': 'وجود المرفقات', 'ca': "Presència d'aixovar", 'ro': 'Prezența inventarului funerar', 'pt': 'Presença de espólio', 'el': 'Παρουσία κτερισμάτων', 'pl': 'Obecność wyposażenia'}
             },
             'individui_table': {
                 # 8.1–8.5 portavano i nomi copiati dalla tomba (Tipo rituale,
                 # Corredo…), ma la scheda Individui ci tiene le posizioni del
                 # corpo: i nomi seguono quello che le liste contengono
                 # (dizionario dei campi, 2026-12-21).
-                '8.1': {'it': 'Posizione del cranio', 'en': 'Skull position', 'de': 'Schädellage', 'es': 'Posición del cráneo', 'fr': 'Position du crâne', 'ar': 'وضعية الجمجمة'},
-                '8.2': {'it': 'Posizione dello scheletro', 'en': 'Skeleton position', 'de': 'Skelettlage', 'es': 'Posición del esqueleto', 'fr': 'Position du squelette', 'ar': 'وضعية الهيكل العظمي'},
-                '8.3': {'it': "Orientamento dell'asse", 'en': 'Body axis orientation', 'de': 'Ausrichtung der Körperachse', 'es': 'Orientación del eje', 'fr': "Orientation de l'axe", 'ar': 'اتجاه المحور'},
-                '8.4': {'it': 'Posizione degli arti superiori', 'en': 'Upper limbs position', 'de': 'Lage der oberen Gliedmaßen', 'es': 'Posición de los miembros superiores', 'fr': 'Position des membres supérieurs', 'ar': 'وضعية الأطراف العلوية'},
-                '8.5': {'it': 'Posizione degli arti inferiori', 'en': 'Lower limbs position', 'de': 'Lage der unteren Gliedmaßen', 'es': 'Posición de los miembros inferiores', 'fr': 'Position des membres inférieurs', 'ar': 'وضعية الأطراف السفلية'},
-                '8.6': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة'},
+                '8.1': {'it': 'Posizione del cranio', 'en': 'Skull position', 'de': 'Schädellage', 'es': 'Posición del cráneo', 'fr': 'Position du crâne', 'ar': 'وضعية الجمجمة', 'ca': 'Posició del crani', 'ro': 'Poziția craniului', 'pt': 'Posição do crânio', 'el': 'Θέση κρανίου', 'pl': 'Położenie czaszki'},
+                '8.2': {'it': 'Posizione dello scheletro', 'en': 'Skeleton position', 'de': 'Skelettlage', 'es': 'Posición del esqueleto', 'fr': 'Position du squelette', 'ar': 'وضعية الهيكل العظمي', 'ca': "Posició de l'esquelet", 'ro': 'Poziția scheletului', 'pt': 'Posição do esqueleto', 'el': 'Θέση σκελετού', 'pl': 'Położenie szkieletu'},
+                '8.3': {'it': "Orientamento dell'asse", 'en': 'Body axis orientation', 'de': 'Ausrichtung der Körperachse', 'es': 'Orientación del eje', 'fr': "Orientation de l'axe", 'ar': 'اتجاه المحور', 'ca': "Orientació de l'eix", 'ro': 'Orientarea axei', 'pt': 'Orientação do eixo', 'el': 'Προσανατολισμός άξονα', 'pl': 'Orientacja osi'},
+                '8.4': {'it': 'Posizione degli arti superiori', 'en': 'Upper limbs position', 'de': 'Lage der oberen Gliedmaßen', 'es': 'Posición de los miembros superiores', 'fr': 'Position des membres supérieurs', 'ar': 'وضعية الأطراف العلوية', 'ca': 'Posició de les extremitats superiors', 'ro': 'Poziția membrelor superioare', 'pt': 'Posição dos membros superiores', 'el': 'Θέση άνω άκρων', 'pl': 'Położenie kończyn górnych'},
+                '8.5': {'it': 'Posizione degli arti inferiori', 'en': 'Lower limbs position', 'de': 'Lage der unteren Gliedmaßen', 'es': 'Posición de los miembros inferiores', 'fr': 'Position des membres inférieurs', 'ar': 'وضعية الأطراف السفلية', 'ca': 'Posició de les extremitats inferiors', 'ro': 'Poziția membrelor inferioare', 'pt': 'Posição dos membros inferiores', 'el': 'Θέση κάτω άκρων', 'pl': 'Położenie kończyn dolnych'},
+                '8.6': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة', 'ca': 'Àrea', 'ro': 'Zonă', 'pt': 'Área', 'el': 'Περιοχή', 'pl': 'Obszar'},
                 # 801.801: completo / disturbato / in connessione, valori Sì/No
-                '801.801': {'it': 'Valori sì/no', 'en': 'Yes/no values', 'de': 'Ja/Nein-Werte', 'es': 'Valores sí/no', 'fr': 'Valeurs oui/non', 'ar': 'قيم نعم/لا'}
+                '801.801': {'it': 'Valori sì/no', 'en': 'Yes/no values', 'de': 'Ja/Nein-Werte', 'es': 'Valores sí/no', 'fr': 'Valeurs oui/non', 'ar': 'قيم نعم/لا', 'ca': 'Valors sí/no', 'ro': 'Valori da/nu', 'pt': 'Valores sim/não', 'el': 'Τιμές ναι/όχι', 'pl': 'Wartości tak/nie'}
             },
             'documentazione_table': {
-                '9.1': {'it': 'Tipo Documentazione', 'en': 'Documentation type', 'de': 'Dokumentationstyp', 'es': 'Tipo de documentación', 'fr': 'Type de documentation', 'ar': 'نوع التوثيق'},
-                '9.2': {'it': 'Sorgente', 'en': 'Source', 'de': 'Quelle', 'es': 'Fuente', 'fr': 'Source', 'ar': 'المصدر'}
+                '9.1': {'it': 'Tipo Documentazione', 'en': 'Documentation type', 'de': 'Dokumentationstyp', 'es': 'Tipo de documentación', 'fr': 'Type de documentation', 'ar': 'نوع التوثيق', 'ca': 'Tipus de documentació', 'ro': 'Tip de documentație', 'pt': 'Tipo de documentação', 'el': 'Τύπος τεκμηρίωσης', 'pl': 'Typ dokumentacji'},
+                '9.2': {'it': 'Sorgente', 'en': 'Source', 'de': 'Quelle', 'es': 'Fuente', 'fr': 'Source', 'ar': 'المصدر', 'ca': 'Font', 'ro': 'Sursă', 'pt': 'Fonte', 'el': 'Πηγή', 'pl': 'Źródło'}
             },
             'tma_materiali_archeologici': {
-                '10.1': {'it': 'Denominazione collocazione', 'en': 'Location name', 'de': 'Standortbezeichnung', 'es': 'Nombre de ubicación', 'fr': 'Nom de l\'emplacement', 'ar': 'اسم الموقع'},
-                '10.2': {'it': 'Tipologia Collocazione', 'en': 'Location typology', 'de': 'Standorttypologie', 'es': 'Tipología de ubicación', 'fr': 'Typologie d\'emplacement', 'ar': 'تصنيف الموقع'},
-                '10.3': {'it': 'Località', 'en': 'Locality', 'de': 'Ortschaft', 'es': 'Localidad', 'fr': 'Localité', 'ar': 'المحلية'},
-                '10.4': {'it': 'Fascia Cronologica', 'en': 'Chronological range', 'de': 'Chronologischer Bereich', 'es': 'Rango cronológico', 'fr': 'Plage chronologique', 'ar': 'النطاق الزمني'},
-                '10.5': {'it': 'Denominazione Scavo', 'en': 'Excavation name', 'de': 'Grabungsbezeichnung', 'es': 'Nombre de excavación', 'fr': 'Nom de la fouille', 'ar': 'اسم الحفرية'},
-                '10.6': {'it': 'Tipologia Acquisizione', 'en': 'Acquisition typology', 'de': 'Erwerbstypologie', 'es': 'Tipología de adquisición', 'fr': 'Typologie d\'acquisition', 'ar': 'تصنيف الاستحواذ'},
-                '10.7': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة'},
-                '10.8': {'it': 'Tipo foto', 'en': 'Photo type', 'de': 'Fototyp', 'es': 'Tipo de foto', 'fr': 'Type de photo', 'ar': 'نوع الصورة'},
-                '10.9': {'it': 'Tipo disegno', 'en': 'Drawing type', 'de': 'Zeichnungstyp', 'es': 'Tipo de dibujo', 'fr': 'Type de dessin', 'ar': 'نوع الرسم'},
-                '10.15': {'it': 'Settore', 'en': 'Sector', 'de': 'Sektor', 'es': 'Sector', 'fr': 'Secteur', 'ar': 'القطاع'}
+                '10.1': {'it': 'Denominazione collocazione', 'en': 'Location name', 'de': 'Standortbezeichnung', 'es': 'Nombre de ubicación', 'fr': 'Nom de l\'emplacement', 'ar': 'اسم الموقع', 'ca': 'Denominació de la ubicació', 'ro': 'Denumirea amplasării', 'pt': 'Denominação da localização', 'el': 'Ονομασία θέσης φύλαξης', 'pl': 'Nazwa miejsca przechowywania'},
+                '10.2': {'it': 'Tipologia Collocazione', 'en': 'Location typology', 'de': 'Standorttypologie', 'es': 'Tipología de ubicación', 'fr': 'Typologie d\'emplacement', 'ar': 'تصنيف الموقع', 'ca': 'Tipologia de la ubicació', 'ro': 'Tipologia amplasării', 'pt': 'Tipologia da localização', 'el': 'Τυπολογία θέσης φύλαξης', 'pl': 'Typ miejsca przechowywania'},
+                '10.3': {'it': 'Località', 'en': 'Locality', 'de': 'Ortschaft', 'es': 'Localidad', 'fr': 'Localité', 'ar': 'المحلية', 'ca': 'Localitat', 'ro': 'Localitate', 'pt': 'Localidade', 'el': 'Τοποθεσία', 'pl': 'Miejscowość'},
+                '10.4': {'it': 'Fascia Cronologica', 'en': 'Chronological range', 'de': 'Chronologischer Bereich', 'es': 'Rango cronológico', 'fr': 'Plage chronologique', 'ar': 'النطاق الزمني', 'ca': 'Franja cronològica', 'ro': 'Interval cronologic', 'pt': 'Intervalo cronológico', 'el': 'Χρονολογικό εύρος', 'pl': 'Przedział chronologiczny'},
+                '10.5': {'it': 'Denominazione Scavo', 'en': 'Excavation name', 'de': 'Grabungsbezeichnung', 'es': 'Nombre de excavación', 'fr': 'Nom de la fouille', 'ar': 'اسم الحفرية', 'ca': "Denominació de l'excavació", 'ro': 'Denumirea săpăturii', 'pt': 'Denominação da escavação', 'el': 'Ονομασία ανασκαφής', 'pl': 'Nazwa badań wykopaliskowych'},
+                '10.6': {'it': 'Tipologia Acquisizione', 'en': 'Acquisition typology', 'de': 'Erwerbstypologie', 'es': 'Tipología de adquisición', 'fr': 'Typologie d\'acquisition', 'ar': 'تصنيف الاستحواذ', 'ca': "Tipologia d'adquisició", 'ro': 'Tipologia achiziției', 'pt': 'Tipologia de aquisição', 'el': 'Τυπολογία απόκτησης', 'pl': 'Typ pozyskania'},
+                '10.7': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة', 'ca': 'Àrea', 'ro': 'Zonă', 'pt': 'Área', 'el': 'Περιοχή', 'pl': 'Obszar'},
+                '10.8': {'it': 'Tipo foto', 'en': 'Photo type', 'de': 'Fototyp', 'es': 'Tipo de foto', 'fr': 'Type de photo', 'ar': 'نوع الصورة', 'ca': 'Tipus de foto', 'ro': 'Tip de fotografie', 'pt': 'Tipo de fotografia', 'el': 'Τύπος φωτογραφίας', 'pl': 'Typ zdjęcia'},
+                '10.9': {'it': 'Tipo disegno', 'en': 'Drawing type', 'de': 'Zeichnungstyp', 'es': 'Tipo de dibujo', 'fr': 'Type de dessin', 'ar': 'نوع الرسم', 'ca': 'Tipus de dibuix', 'ro': 'Tip de desen', 'pt': 'Tipo de desenho', 'el': 'Τύπος σχεδίου', 'pl': 'Typ rysunku'},
+                '10.15': {'it': 'Settore', 'en': 'Sector', 'de': 'Sektor', 'es': 'Sector', 'fr': 'Secteur', 'ar': 'القطاع', 'ca': 'Sector', 'ro': 'Sector', 'pt': 'Setor', 'el': 'Τομέας', 'pl': 'Sektor'}
             },
             'tma_materiali_ripetibili': {
-                '10.10': {'it': 'Categoria', 'en': 'Category', 'de': 'Kategorie', 'es': 'Categoría', 'fr': 'Catégorie', 'ar': 'الفئة'},
-                '10.11': {'it': 'Classe', 'en': 'Class', 'de': 'Klasse', 'es': 'Clase', 'fr': 'Classe', 'ar': 'الصنف'},
-                '10.12': {'it': 'Precisazione tipologica', 'en': 'Typological specification', 'de': 'Typologische Präzisierung', 'es': 'Precisión tipológica', 'fr': 'Précision typologique', 'ar': 'التحديد التصنيفي'},
-                '10.13': {'it': 'Definizione', 'en': 'Definition', 'de': 'Definition', 'es': 'Definición', 'fr': 'Définition', 'ar': 'التعريف'},
-                '10.4': {'it': 'Cronologia', 'en': 'Chronology', 'de': 'Chronologie', 'es': 'Cronología', 'fr': 'Chronologie', 'ar': 'التسلسل الزمني'}
+                '10.10': {'it': 'Categoria', 'en': 'Category', 'de': 'Kategorie', 'es': 'Categoría', 'fr': 'Catégorie', 'ar': 'الفئة', 'ca': 'Categoria', 'ro': 'Categorie', 'pt': 'Categoria', 'el': 'Κατηγορία', 'pl': 'Kategoria'},
+                '10.11': {'it': 'Classe', 'en': 'Class', 'de': 'Klasse', 'es': 'Clase', 'fr': 'Classe', 'ar': 'الصنف', 'ca': 'Classe', 'ro': 'Clasă', 'pt': 'Classe', 'el': 'Κλάση', 'pl': 'Klasa'},
+                '10.12': {'it': 'Precisazione tipologica', 'en': 'Typological specification', 'de': 'Typologische Präzisierung', 'es': 'Precisión tipológica', 'fr': 'Précision typologique', 'ar': 'التحديد التصنيفي', 'ca': 'Precisió tipològica', 'ro': 'Precizare tipologică', 'pt': 'Precisão tipológica', 'el': 'Τυπολογική εξειδίκευση', 'pl': 'Uszczegółowienie typologiczne'},
+                '10.13': {'it': 'Definizione', 'en': 'Definition', 'de': 'Definition', 'es': 'Definición', 'fr': 'Définition', 'ar': 'التعريف', 'ca': 'Definició', 'ro': 'Definiție', 'pt': 'Definição', 'el': 'Ορισμός', 'pl': 'Definicja'},
+                '10.4': {'it': 'Cronologia', 'en': 'Chronology', 'de': 'Chronologie', 'es': 'Cronología', 'fr': 'Chronologie', 'ar': 'التسلسل الزمني', 'ca': 'Cronologia', 'ro': 'Cronologie', 'pt': 'Cronologia', 'el': 'Χρονολόγηση', 'pl': 'Chronologia'}
             },
             'pottery_table': {
-                '11.1': {'it': 'Impasto', 'en': 'Fabric', 'de': 'Ton', 'es': 'Pasta', 'fr': 'Pâte', 'ar': 'العجينة'},
-                '11.2': {'it': 'Percentuale', 'en': 'Percent', 'de': 'Prozent', 'es': 'Porcentaje', 'fr': 'Pourcentage', 'ar': 'النسبة المئوية'},
-                '11.3': {'it': 'Materiale', 'en': 'Material', 'de': 'Material', 'es': 'Material', 'fr': 'Matériau', 'ar': 'المادة'},
-                '11.4': {'it': 'Forma', 'en': 'Form', 'de': 'Form', 'es': 'Forma', 'fr': 'Forme', 'ar': 'الشكل'},
-                '11.5': {'it': 'Forma specifica', 'en': 'Specific form/part', 'de': 'Spezifische Form/Teil', 'es': 'Forma específica', 'fr': 'Forme spécifique', 'ar': 'الشكل المحدد'},
-                '11.6': {'it': 'Tipo ceramica', 'en': 'Ware type', 'de': 'Keramiktyp', 'es': 'Tipo de cerámica', 'fr': 'Type de céramique', 'ar': 'نوع الفخار'},
-                '11.7': {'it': 'Colore Munsell', 'en': 'Munsell color', 'de': 'Munsell-Farbe', 'es': 'Color Munsell', 'fr': 'Couleur Munsell', 'ar': 'لون مونسل'},
-                '11.8': {'it': 'Trattamento superficie', 'en': 'Surface treatment', 'de': 'Oberflächenbehandlung', 'es': 'Tratamiento de superficie', 'fr': 'Traitement de surface', 'ar': 'معالجة السطح'},
-                '11.9': {'it': 'Decorazione esterna', 'en': 'External decoration', 'de': 'Außendekoration', 'es': 'Decoración externa', 'fr': 'Décoration externe', 'ar': 'الزخرفة الخارجية'},
-                '11.10': {'it': 'Decorazione interna', 'en': 'Internal decoration', 'de': 'Innendekoration', 'es': 'Decoración interna', 'fr': 'Décoration interne', 'ar': 'الزخرفة الداخلية'},
-                '11.11': {'it': 'Tornio', 'en': 'Wheel made', 'de': 'Drehscheibe', 'es': 'Torno', 'fr': 'Tour', 'ar': 'الدولاب'},
-                '11.12': {'it': 'Forma specifica', 'en': 'Specific shape', 'de': 'Spezifische Form', 'es': 'Forma específica', 'fr': 'Forme spécifique', 'ar': 'الشكل المحدد'},
-                '11.13': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة'},
-                '11.14': {'it': 'Tipo decorazione', 'en': 'Decoration type', 'de': 'Dekorationstyp', 'es': 'Tipo de decoración', 'fr': 'Type de décoration', 'ar': 'نوع الزخرفة'},
-                '11.15': {'it': 'Motivo decorazione', 'en': 'Decoration motif', 'de': 'Dekorationsmotiv', 'es': 'Motivo de decoración', 'fr': 'Motif de décoration', 'ar': 'زخرفة الزخرفة'},
-                '11.16': {'it': 'Posizione decorazione', 'en': 'Decoration position', 'de': 'Dekorationsposition', 'es': 'Posición de decoración', 'fr': 'Position de décoration', 'ar': 'موقع الزخرفة'}
+                '11.1': {'it': 'Impasto', 'en': 'Fabric', 'de': 'Ton', 'es': 'Pasta', 'fr': 'Pâte', 'ar': 'العجينة', 'ca': 'Pasta', 'ro': 'Pastă', 'pt': 'Pasta', 'el': 'Πηλός', 'pl': 'Masa ceramiczna'},
+                '11.2': {'it': 'Percentuale', 'en': 'Percent', 'de': 'Prozent', 'es': 'Porcentaje', 'fr': 'Pourcentage', 'ar': 'النسبة المئوية', 'ca': 'Percentatge', 'ro': 'Procent', 'pt': 'Percentagem', 'el': 'Ποσοστό', 'pl': 'Procent'},
+                '11.3': {'it': 'Materiale', 'en': 'Material', 'de': 'Material', 'es': 'Material', 'fr': 'Matériau', 'ar': 'المادة', 'ca': 'Material', 'ro': 'Material', 'pt': 'Material', 'el': 'Υλικό', 'pl': 'Materiał'},
+                '11.4': {'it': 'Forma', 'en': 'Form', 'de': 'Form', 'es': 'Forma', 'fr': 'Forme', 'ar': 'الشكل', 'ca': 'Forma', 'ro': 'Formă', 'pt': 'Forma', 'el': 'Σχήμα', 'pl': 'Forma'},
+                '11.5': {'it': 'Forma specifica', 'en': 'Specific form/part', 'de': 'Spezifische Form/Teil', 'es': 'Forma específica', 'fr': 'Forme spécifique', 'ar': 'الشكل المحدد', 'ca': 'Forma específica', 'ro': 'Formă specifică', 'pt': 'Forma específica', 'el': 'Ειδικό σχήμα/τμήμα', 'pl': 'Forma szczegółowa/część'},
+                '11.6': {'it': 'Tipo ceramica', 'en': 'Ware type', 'de': 'Keramiktyp', 'es': 'Tipo de cerámica', 'fr': 'Type de céramique', 'ar': 'نوع الفخار', 'ca': 'Tipus de ceràmica', 'ro': 'Tip de ceramică', 'pt': 'Tipo de cerâmica', 'el': 'Τύπος κεραμικής', 'pl': 'Typ ceramiki'},
+                '11.7': {'it': 'Colore Munsell', 'en': 'Munsell color', 'de': 'Munsell-Farbe', 'es': 'Color Munsell', 'fr': 'Couleur Munsell', 'ar': 'لون مونسل', 'ca': 'Color Munsell', 'ro': 'Culoare Munsell', 'pt': 'Cor Munsell', 'el': 'Χρώμα Munsell', 'pl': 'Barwa Munsell'},
+                '11.8': {'it': 'Trattamento superficie', 'en': 'Surface treatment', 'de': 'Oberflächenbehandlung', 'es': 'Tratamiento de superficie', 'fr': 'Traitement de surface', 'ar': 'معالجة السطح', 'ca': 'Tractament de superfície', 'ro': 'Tratamentul suprafeței', 'pt': 'Tratamento de superfície', 'el': 'Επεξεργασία επιφάνειας', 'pl': 'Opracowanie powierzchni'},
+                '11.9': {'it': 'Decorazione esterna', 'en': 'External decoration', 'de': 'Außendekoration', 'es': 'Decoración externa', 'fr': 'Décoration externe', 'ar': 'الزخرفة الخارجية', 'ca': 'Decoració externa', 'ro': 'Decor exterior', 'pt': 'Decoração externa', 'el': 'Εξωτερική διακόσμηση', 'pl': 'Zdobienie zewnętrzne'},
+                '11.10': {'it': 'Decorazione interna', 'en': 'Internal decoration', 'de': 'Innendekoration', 'es': 'Decoración interna', 'fr': 'Décoration interne', 'ar': 'الزخرفة الداخلية', 'ca': 'Decoració interna', 'ro': 'Decor interior', 'pt': 'Decoração interna', 'el': 'Εσωτερική διακόσμηση', 'pl': 'Zdobienie wewnętrzne'},
+                '11.11': {'it': 'Tornio', 'en': 'Wheel made', 'de': 'Drehscheibe', 'es': 'Torno', 'fr': 'Tour', 'ar': 'الدولاب', 'ca': 'Torn', 'ro': 'Roată olărească', 'pt': 'Torno', 'el': 'Τροχός', 'pl': 'Koło garncarskie'},
+                '11.12': {'it': 'Forma specifica', 'en': 'Specific shape', 'de': 'Spezifische Form', 'es': 'Forma específica', 'fr': 'Forme spécifique', 'ar': 'الشكل المحدد', 'ca': 'Forma específica', 'ro': 'Formă specifică', 'pt': 'Forma específica', 'el': 'Ειδικό σχήμα', 'pl': 'Kształt szczegółowy'},
+                '11.13': {'it': 'Area', 'en': 'Area', 'de': 'Bereich', 'es': 'Área', 'fr': 'Zone', 'ar': 'المنطقة', 'ca': 'Àrea', 'ro': 'Zonă', 'pt': 'Área', 'el': 'Περιοχή', 'pl': 'Obszar'},
+                '11.14': {'it': 'Tipo decorazione', 'en': 'Decoration type', 'de': 'Dekorationstyp', 'es': 'Tipo de decoración', 'fr': 'Type de décoration', 'ar': 'نوع الزخرفة', 'ca': 'Tipus de decoració', 'ro': 'Tip de decor', 'pt': 'Tipo de decoração', 'el': 'Τύπος διακόσμησης', 'pl': 'Typ zdobienia'},
+                '11.15': {'it': 'Motivo decorazione', 'en': 'Decoration motif', 'de': 'Dekorationsmotiv', 'es': 'Motivo de decoración', 'fr': 'Motif de décoration', 'ar': 'زخرفة الزخرفة', 'ca': 'Motiu decoratiu', 'ro': 'Motiv decorativ', 'pt': 'Motivo decorativo', 'el': 'Διακοσμητικό μοτίβο', 'pl': 'Motyw zdobniczy'},
+                '11.16': {'it': 'Posizione decorazione', 'en': 'Decoration position', 'de': 'Dekorationsposition', 'es': 'Posición de decoración', 'fr': 'Position de décoration', 'ar': 'موقع الزخرفة', 'ca': 'Posició de la decoració', 'ro': 'Poziția decorului', 'pt': 'Posição da decoração', 'el': 'Θέση διακόσμησης', 'pl': 'Położenie zdobienia'}
             },
             'ut_table': {
-                '12.1': {'it': 'Tipo ricognizione', 'en': 'Survey type', 'de': 'Prospektionstyp', 'es': 'Tipo de prospección', 'fr': 'Type de prospection', 'ar': 'نوع المسح'},
-                '12.2': {'it': 'Copertura vegetazione', 'en': 'Vegetation coverage', 'de': 'Vegetationsbedeckung', 'es': 'Cobertura de vegetación', 'fr': 'Couverture végétale', 'ar': 'الغطاء النباتي'},
-                '12.3': {'it': 'Metodo GPS', 'en': 'GPS method', 'de': 'GPS-Methode', 'es': 'Método GPS', 'fr': 'Méthode GPS', 'ar': 'طريقة GPS'},
-                '12.4': {'it': 'Condizione superficie', 'en': 'Surface condition', 'de': 'Oberflächenzustand', 'es': 'Condición de superficie', 'fr': 'État de surface', 'ar': 'حالة السطح'},
-                '12.5': {'it': 'Accessibilità', 'en': 'Accessibility', 'de': 'Zugänglichkeit', 'es': 'Accesibilidad', 'fr': 'Accessibilité', 'ar': 'إمكانية الوصول'},
-                '12.6': {'it': 'Condizioni meteo', 'en': 'Weather conditions', 'de': 'Wetterbedingungen', 'es': 'Condiciones meteorológicas', 'fr': 'Conditions météorologiques', 'ar': 'الظروف الجوية'}
+                '12.1': {'it': 'Tipo ricognizione', 'en': 'Survey type', 'de': 'Prospektionstyp', 'es': 'Tipo de prospección', 'fr': 'Type de prospection', 'ar': 'نوع المسح', 'ca': 'Tipus de prospecció', 'ro': 'Tip de prospecțiune', 'pt': 'Tipo de prospeção', 'el': 'Τύπος επιφανειακής έρευνας', 'pl': 'Typ prospekcji'},
+                '12.2': {'it': 'Copertura vegetazione', 'en': 'Vegetation coverage', 'de': 'Vegetationsbedeckung', 'es': 'Cobertura de vegetación', 'fr': 'Couverture végétale', 'ar': 'الغطاء النباتي', 'ca': 'Cobertura vegetal', 'ro': 'Acoperire cu vegetație', 'pt': 'Cobertura vegetal', 'el': 'Κάλυψη βλάστησης', 'pl': 'Pokrycie roślinnością'},
+                '12.3': {'it': 'Metodo GPS', 'en': 'GPS method', 'de': 'GPS-Methode', 'es': 'Método GPS', 'fr': 'Méthode GPS', 'ar': 'طريقة GPS', 'ca': 'Mètode GPS', 'ro': 'Metodă GPS', 'pt': 'Método GPS', 'el': 'Μέθοδος GPS', 'pl': 'Metoda GPS'},
+                '12.4': {'it': 'Condizione superficie', 'en': 'Surface condition', 'de': 'Oberflächenzustand', 'es': 'Condición de superficie', 'fr': 'État de surface', 'ar': 'حالة السطح', 'ca': 'Condició de la superfície', 'ro': 'Starea suprafeței', 'pt': 'Condição da superfície', 'el': 'Κατάσταση επιφάνειας', 'pl': 'Stan powierzchni'},
+                '12.5': {'it': 'Accessibilità', 'en': 'Accessibility', 'de': 'Zugänglichkeit', 'es': 'Accesibilidad', 'fr': 'Accessibilité', 'ar': 'إمكانية الوصول', 'ca': 'Accessibilitat', 'ro': 'Accesibilitate', 'pt': 'Acessibilidade', 'el': 'Προσβασιμότητα', 'pl': 'Dostępność'},
+                '12.6': {'it': 'Condizioni meteo', 'en': 'Weather conditions', 'de': 'Wetterbedingungen', 'es': 'Condiciones meteorológicas', 'fr': 'Conditions météorologiques', 'ar': 'الظروف الجوية', 'ca': 'Condicions meteorològiques', 'ro': 'Condiții meteo', 'pt': 'Condições meteorológicas', 'el': 'Καιρικές συνθήκες', 'pl': 'Warunki pogodowe'}
             },
             'fauna_table': {
-                '13.1': {'it': 'Contesto', 'en': 'Context', 'de': 'Kontext', 'es': 'Contexto', 'fr': 'Contexte', 'ar': 'السياق'},
-                '13.2': {'it': 'Metodologia Recupero', 'en': 'Recovery methodology', 'de': 'Bergungsmethodik', 'es': 'Metodología de recuperación', 'fr': 'Méthodologie de récupération', 'ar': 'منهجية الاسترداد'},
-                '13.3': {'it': 'Tipologia Accumulo', 'en': 'Accumulation type', 'de': 'Akkumulationstyp', 'es': 'Tipo de acumulación', 'fr': 'Type d\'accumulation', 'ar': 'نوع التراكم'},
-                '13.4': {'it': 'Deposizione', 'en': 'Deposition', 'de': 'Ablagerung', 'es': 'Deposición', 'fr': 'Dépôt', 'ar': 'الترسب'},
-                '13.5': {'it': 'Stato Frammentazione', 'en': 'Fragmentation state', 'de': 'Fragmentierungszustand', 'es': 'Estado de fragmentación', 'fr': 'État de fragmentation', 'ar': 'حالة التجزئة'},
-                '13.6': {'it': 'Stato Conservazione', 'en': 'Conservation state', 'de': 'Erhaltungszustand', 'es': 'Estado de conservación', 'fr': 'État de conservation', 'ar': 'حالة الحفظ'},
-                '13.7': {'it': 'Affidabilità Stratigrafica', 'en': 'Stratigraphic reliability', 'de': 'Stratigraphische Zuverlässigkeit', 'es': 'Fiabilidad estratigráfica', 'fr': 'Fiabilité stratigraphique', 'ar': 'الموثوقية الطبقية'},
-                '13.8': {'it': 'Tracce Combustione', 'en': 'Burning traces', 'de': 'Verbrennungsspuren', 'es': 'Trazas de combustión', 'fr': 'Traces de combustion', 'ar': 'آثار الاحتراق'},
-                '13.9': {'it': 'Tipo Combustione', 'en': 'Combustion type', 'de': 'Verbrennungstyp', 'es': 'Tipo de combustión', 'fr': 'Type de combustion', 'ar': 'نوع الاحتراق'},
-                '13.10': {'it': 'Connessione Anatomica', 'en': 'Anatomical connection', 'de': 'Anatomische Verbindung', 'es': 'Conexión anatómica', 'fr': 'Connexion anatomique', 'ar': 'الاتصال التشريحي'},
-                '13.11': {'it': 'Specie', 'en': 'Species', 'de': 'Spezies', 'es': 'Especie', 'fr': 'Espèce', 'ar': 'النوع', 'ca': 'Espècie', 'pl': 'Gatunek'},
-                '13.12': {'it': 'Parti Scheletriche (PSI)', 'en': 'Skeletal Parts (PSI)', 'de': 'Skelettteile (PSI)', 'es': 'Partes esqueléticas (PSI)', 'fr': 'Parties squelettiques (PSI)', 'ar': 'أجزاء الهيكل العظمي', 'ca': 'Parts esquelètiques (PSI)', 'pl': 'Części szkieletu (PSI)'},
-                '13.13': {'it': 'Elemento Anatomico', 'en': 'Anatomical Element', 'de': 'Anatomisches Element', 'es': 'Elemento anatómico', 'fr': 'Élément anatomique', 'ar': 'العنصر التشريحي', 'ca': 'Element anatòmic', 'pl': 'Element anatomiczny'},
-                '13.14': {'it': 'Segni Tafonomici', 'en': 'Taphonomic Signs', 'de': 'Taphonomische Zeichen', 'es': 'Signos tafonómicos', 'fr': 'Signes taphonomiques', 'ar': 'علامات التافونومية', 'ca': 'Signes tafonòmics', 'pl': 'Ślady tafonomiczne'},
-                '13.15': {'it': 'Caratterizzazione Tafonomica', 'en': 'Taphonomic Characterization', 'de': 'Taphonomische Charakterisierung', 'es': 'Caracterización tafonómica', 'fr': 'Caractérisation taphonomique', 'ar': 'وصف التافونومية', 'ca': 'Caracterització tafonòmica', 'pl': 'Charakterystyka tafonomiczna'},
-                '13.16': {'it': 'Numero Stimato Resti', 'en': 'Estimated Number of Remains', 'de': 'Geschätzte Anzahl der Reste', 'es': 'Número estimado de restos', 'fr': 'Nombre estimé de restes', 'ar': 'العدد المقدر للبقايا', 'ca': 'Nombre estimat de restes', 'pl': 'Szacowana liczba szczątków'}
+                '13.1': {'it': 'Contesto', 'en': 'Context', 'de': 'Kontext', 'es': 'Contexto', 'fr': 'Contexte', 'ar': 'السياق', 'ca': 'Context', 'ro': 'Context', 'pt': 'Contexto', 'el': 'Πλαίσιο', 'pl': 'Kontekst'},
+                '13.2': {'it': 'Metodologia Recupero', 'en': 'Recovery methodology', 'de': 'Bergungsmethodik', 'es': 'Metodología de recuperación', 'fr': 'Méthodologie de récupération', 'ar': 'منهجية الاسترداد', 'ca': 'Metodologia de recuperació', 'ro': 'Metodologia de recuperare', 'pt': 'Metodologia de recuperação', 'el': 'Μεθοδολογία περισυλλογής', 'pl': 'Metoda pozyskania'},
+                '13.3': {'it': 'Tipologia Accumulo', 'en': 'Accumulation type', 'de': 'Akkumulationstyp', 'es': 'Tipo de acumulación', 'fr': 'Type d\'accumulation', 'ar': 'نوع التراكم', 'ca': "Tipologia d'acumulació", 'ro': 'Tipul acumulării', 'pt': 'Tipologia de acumulação', 'el': 'Τύπος συσσώρευσης', 'pl': 'Typ akumulacji'},
+                '13.4': {'it': 'Deposizione', 'en': 'Deposition', 'de': 'Ablagerung', 'es': 'Deposición', 'fr': 'Dépôt', 'ar': 'الترسب', 'ca': 'Deposició', 'ro': 'Depunere', 'pt': 'Deposição', 'el': 'Απόθεση', 'pl': 'Depozycja'},
+                '13.5': {'it': 'Stato Frammentazione', 'en': 'Fragmentation state', 'de': 'Fragmentierungszustand', 'es': 'Estado de fragmentación', 'fr': 'État de fragmentation', 'ar': 'حالة التجزئة', 'ca': 'Estat de fragmentació', 'ro': 'Stare de fragmentare', 'pt': 'Estado de fragmentação', 'el': 'Κατάσταση θρυμματισμού', 'pl': 'Stan fragmentacji'},
+                '13.6': {'it': 'Stato Conservazione', 'en': 'Conservation state', 'de': 'Erhaltungszustand', 'es': 'Estado de conservación', 'fr': 'État de conservation', 'ar': 'حالة الحفظ', 'ca': 'Estat de conservació', 'ro': 'Stare de conservare', 'pt': 'Estado de conservação', 'el': 'Κατάσταση διατήρησης', 'pl': 'Stan zachowania'},
+                '13.7': {'it': 'Affidabilità Stratigrafica', 'en': 'Stratigraphic reliability', 'de': 'Stratigraphische Zuverlässigkeit', 'es': 'Fiabilidad estratigráfica', 'fr': 'Fiabilité stratigraphique', 'ar': 'الموثوقية الطبقية', 'ca': 'Fiabilitat estratigràfica', 'ro': 'Fiabilitate stratigrafică', 'pt': 'Fiabilidade estratigráfica', 'el': 'Στρωματογραφική αξιοπιστία', 'pl': 'Wiarygodność stratygraficzna'},
+                '13.8': {'it': 'Tracce Combustione', 'en': 'Burning traces', 'de': 'Verbrennungsspuren', 'es': 'Trazas de combustión', 'fr': 'Traces de combustion', 'ar': 'آثار الاحتراق', 'ca': 'Traces de combustió', 'ro': 'Urme de ardere', 'pt': 'Vestígios de combustão', 'el': 'Ίχνη καύσης', 'pl': 'Ślady przepalenia'},
+                '13.9': {'it': 'Tipo Combustione', 'en': 'Combustion type', 'de': 'Verbrennungstyp', 'es': 'Tipo de combustión', 'fr': 'Type de combustion', 'ar': 'نوع الاحتراق', 'ca': 'Tipus de combustió', 'ro': 'Tip de ardere', 'pt': 'Tipo de combustão', 'el': 'Τύπος καύσης', 'pl': 'Typ przepalenia'},
+                '13.10': {'it': 'Connessione Anatomica', 'en': 'Anatomical connection', 'de': 'Anatomische Verbindung', 'es': 'Conexión anatómica', 'fr': 'Connexion anatomique', 'ar': 'الاتصال التشريحي', 'ca': 'Connexió anatòmica', 'ro': 'Conexiune anatomică', 'pt': 'Conexão anatómica', 'el': 'Ανατομική σύνδεση', 'pl': 'Układ anatomiczny'},
+                '13.11': {'it': 'Specie', 'en': 'Species', 'de': 'Spezies', 'es': 'Especie', 'fr': 'Espèce', 'ar': 'النوع', 'ca': 'Espècie', 'pl': 'Gatunek', 'ro': 'Specie', 'pt': 'Espécie', 'el': 'Είδος'},
+                '13.12': {'it': 'Parti Scheletriche (PSI)', 'en': 'Skeletal Parts (PSI)', 'de': 'Skelettteile (PSI)', 'es': 'Partes esqueléticas (PSI)', 'fr': 'Parties squelettiques (PSI)', 'ar': 'أجزاء الهيكل العظمي', 'ca': 'Parts esquelètiques (PSI)', 'pl': 'Części szkieletu (PSI)', 'ro': 'Părți scheletice (PSI)', 'pt': 'Partes esqueléticas (PSI)', 'el': 'Σκελετικά μέρη (PSI)'},
+                '13.13': {'it': 'Elemento Anatomico', 'en': 'Anatomical Element', 'de': 'Anatomisches Element', 'es': 'Elemento anatómico', 'fr': 'Élément anatomique', 'ar': 'العنصر التشريحي', 'ca': 'Element anatòmic', 'pl': 'Element anatomiczny', 'ro': 'Element anatomic', 'pt': 'Elemento anatómico', 'el': 'Ανατομικό στοιχείο'},
+                '13.14': {'it': 'Segni Tafonomici', 'en': 'Taphonomic Signs', 'de': 'Taphonomische Zeichen', 'es': 'Signos tafonómicos', 'fr': 'Signes taphonomiques', 'ar': 'علامات التافونومية', 'ca': 'Signes tafonòmics', 'pl': 'Ślady tafonomiczne', 'ro': 'Urme tafonomice', 'pt': 'Sinais tafonómicos', 'el': 'Ταφονομικά ίχνη'},
+                '13.15': {'it': 'Caratterizzazione Tafonomica', 'en': 'Taphonomic Characterization', 'de': 'Taphonomische Charakterisierung', 'es': 'Caracterización tafonómica', 'fr': 'Caractérisation taphonomique', 'ar': 'وصف التافونومية', 'ca': 'Caracterització tafonòmica', 'pl': 'Charakterystyka tafonomiczna', 'ro': 'Caracterizare tafonomică', 'pt': 'Caracterização tafonómica', 'el': 'Ταφονομικός χαρακτηρισμός'},
+                '13.16': {'it': 'Numero Stimato Resti', 'en': 'Estimated Number of Remains', 'de': 'Geschätzte Anzahl der Reste', 'es': 'Número estimado de restos', 'fr': 'Nombre estimé de restes', 'ar': 'العدد المقدر للبقايا', 'ca': 'Nombre estimat de restes', 'pl': 'Szacowana liczba szczątków', 'ro': 'Număr estimat de resturi', 'pt': 'Número estimado de restos', 'el': 'Εκτιμώμενος αριθμός καταλοίπων'}
             },
             'cantiere_personale_table': {
                 '14.1': {'it': 'Ruolo', 'en': 'Role', 'de': 'Rolle', 'es': 'Rol', 'fr': 'Rôle', 'ar': 'الدور', 'ca': 'Rol', 'ro': 'Rol', 'pt': 'Função', 'el': 'Ρόλος', 'pl': 'Rola'},
@@ -1220,7 +1241,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             # Map QGIS locale to PyArchInit supported languages
             lang = self.L.lower() if hasattr(self, 'L') else 'it'
             # Fallback to 'it' if language not supported
-            supported_langs = ['it', 'en', 'de', 'es', 'fr', 'ar', 'ca', 'pl']
+            supported_langs = ['it', 'en', 'de', 'es', 'fr', 'ar', 'ca', 'ro', 'pt', 'el', 'pl']
             if lang not in supported_langs:
                 lang = 'it'
 
@@ -1239,7 +1260,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                 self.comboBox_tipologia_sigla.setItemData(index, description, Qt.ItemDataRole.ToolTipRole)
                 
         # Show hierarchy management widgets for TMA materials
-        if current_table == 'TMA materiali archeologici':
+        if is_tma_table(current_table):
             self.setup_tma_hierarchy_widgets()
     
     def setup_tma_hierarchy_widgets(self):
@@ -1869,9 +1890,10 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             parent_sigla = None
             hierarchy_level = 0
             
-            if table_name == 'tma_materiali_archeologici':
+            if is_tma_table(table_name):
                 tipologia = str(self.comboBox_tipologia_sigla.currentText())
-                
+                hierarchy_level = TMA_HIERARCHY_LEVELS.get(tipologia, 0)
+
                 if tipologia == '10.7':  # Area
                     # Show dialog to select parent località
                     self.show_area_parent_dialog()
@@ -1925,7 +1947,6 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                                 QgsMessageLog.logMessage(f"Found parent without language constraint, setting id_parent to: {id_parent}", "PyArchInit", Qgis.Info)
                             else:
                                 QgsMessageLog.logMessage(f"Still no parent record found for sigla: {parent_sigla}", "PyArchInit", Qgis.Warning)
-                        hierarchy_level = 2
                         
                 elif tipologia == '10.15':  # Settore
                     # Show dialog to select parent area
@@ -1980,7 +2001,6 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                                     QgsMessageLog.logMessage(f"Found area parent without language constraint, setting id_parent to: {id_parent}", "PyArchInit", Qgis.Info)
                                 else:
                                     QgsMessageLog.logMessage(f"Still no area parent record found for sigla: {parent_sigla}", "PyArchInit", Qgis.Warning)
-                            hierarchy_level = 3
             
             # Create data with hierarchy fields - use actual table name for nome_tabella
             data = self.DB_MANAGER.insert_values_thesaurus(
@@ -2731,56 +2751,77 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
 
         str(self.comboBox_sigla.setEditText(self.DATA_LIST[self.rec_num].sigla))  # 1 - Sigla
         str(self.comboBox_sigla_estesa.setEditText(self.DATA_LIST[self.rec_num].sigla_estesa))  # 2 - Sigla estesa
-        str(self.comboBox_tipologia_sigla.setEditText(
-            self.DATA_LIST[self.rec_num].tipologia_sigla))  # 3 - tipologia sigla
+        # Prima la tabella, poi il codice: cambiare la tabella ricarica la
+        # lista dei codici (charge_n_sigla) e cancellava il codice appena
+        # scritto, passando a un record di un'altra tabella.
         # Convert table name to display name when loading
         display_name = self.get_display_name_from_table(self.DATA_LIST[self.rec_num].nome_tabella)
         str(self.comboBox_nome_tabella.setEditText(display_name))  # 4 - nome tabella
+        str(self.comboBox_tipologia_sigla.setEditText(
+            self.DATA_LIST[self.rec_num].tipologia_sigla))  # 3 - tipologia sigla
         str(str(
             self.textEdit_descrizione_sigla.setText(self.DATA_LIST[self.rec_num].descrizione)))  # 5 - descrizione sigla
         str(self.comboBox_lingua.setEditText(self.DATA_LIST[self.rec_num].lingua))  # 6 - lingua
-        
+
+        # I genitori del record precedente non devono restare nelle tendine:
+        # set_LIST_REC_TEMP li leggerebbe come una modifica.
+        self._clear_parent_selections()
+
         # Handle hierarchy fields for TMA materials
         if hasattr(self.DATA_LIST[self.rec_num], 'parent_sigla') and self.DATA_LIST[self.rec_num].parent_sigla:
             # Let the tipologia change handler create the widgets and populate them
             # This will trigger on_comboBox_tipologia_sigla_currentIndexChanged which creates the widgets
             # Then we need to set the parent values
             QTimer.singleShot(100, lambda: self._restore_parent_selections(n))
-    
+
+    def _clear_parent_selections(self):
+        """Svuota la scelta di Località/Area parent (le voci restano)."""
+        for name in ('comboBox_parent_area', 'comboBox_parent_localita'):
+            combo = getattr(self, name, None)
+            if combo is not None:
+                if combo.count():
+                    combo.setCurrentIndex(0)  # la voce vuota in testa
+                else:
+                    combo.setEditText('')
+
+    @staticmethod
+    def _select_parent(combo, sigla):
+        """Seleziona «SIGLA - …» nella tendina; False se non c'è."""
+        for i in range(combo.count()):
+            if combo.itemText(i).startswith(sigla + ' - '):
+                combo.setCurrentIndex(i)
+                return True
+        return False
+
     def _restore_parent_selections(self, n):
         """Restore parent selections after widgets are created."""
         try:
             record = self.DATA_LIST[n]
             table_name = record.nome_tabella
             tipologia = record.tipologia_sigla
-            
-            if table_name == 'TMA materiali archeologici' and hasattr(record, 'parent_sigla') and record.parent_sigla:
-                if tipologia == '10.7' and hasattr(self, 'comboBox_parent_localita'):  # Area
-                    # Find and select the parent località
-                    for i in range(self.comboBox_parent_localita.count()):
-                        if self.comboBox_parent_localita.itemText(i).startswith(record.parent_sigla + ' - '):
-                            self.comboBox_parent_localita.setCurrentIndex(i)
-                            break
-                elif tipologia == '10.15' and hasattr(self, 'comboBox_parent_area'):  # Settore
-                    # Find and select the parent area
-                    for i in range(self.comboBox_parent_area.count()):
-                        if self.comboBox_parent_area.itemText(i).startswith(record.parent_sigla + ' - '):
-                            self.comboBox_parent_area.setCurrentIndex(i)
-                            break
-                    # Also need to populate the parent località combobox
-                    if hasattr(self, 'comboBox_parent_localita') and record.hierarchy_level >= 2:
-                        # Get the parent area's parent (località)
-                        search_dict = {
-                            'nome_tabella': "'" + table_name + "'",
-                            'sigla': "'" + record.parent_sigla + "'",
-                            'tipologia_sigla': "'10.7'"
-                        }
-                        parent_area = self.DB_MANAGER.query_bool(search_dict, self.MAPPER_TABLE_CLASS)
-                        if parent_area and hasattr(parent_area[0], 'parent_sigla') and parent_area[0].parent_sigla:
-                            for i in range(self.comboBox_parent_localita.count()):
-                                if self.comboBox_parent_localita.itemText(i).startswith(parent_area[0].parent_sigla + ' - '):
-                                    self.comboBox_parent_localita.setCurrentIndex(i)
-                                    break
+            parent_sigla = getattr(record, 'parent_sigla', None)
+
+            if not (is_tma_table(table_name) and parent_sigla):
+                return
+            if tipologia == '10.7' and hasattr(self, 'comboBox_parent_localita'):  # Area
+                self._select_parent(self.comboBox_parent_localita, parent_sigla)
+            elif tipologia == '10.15' and hasattr(self, 'comboBox_parent_area'):  # Settore
+                # Prima la località dell'area: è la sua scelta che carica le
+                # aree (on_parent_localita_changed); poi l'area. Il livello
+                # non conta: basta il codice 10.15.
+                if hasattr(self, 'comboBox_parent_localita'):
+                    search_dict = {
+                        'nome_tabella': "'" + table_name + "'",
+                        'sigla': "'" + parent_sigla + "'",
+                        'tipologia_sigla': "'10.7'"
+                    }
+                    parent_area = self.DB_MANAGER.query_bool(search_dict, self.MAPPER_TABLE_CLASS)
+                    if parent_area and getattr(parent_area[0], 'parent_sigla', None):
+                        self._select_parent(self.comboBox_parent_localita, parent_area[0].parent_sigla)
+                if not self._select_parent(self.comboBox_parent_area, parent_sigla):
+                    # la località era già quella: le aree non si sono ricaricate
+                    self.on_parent_localita_changed()
+                    self._select_parent(self.comboBox_parent_area, parent_sigla)
         except Exception as e:
             QgsMessageLog.logMessage(f"Error restoring parent selections: {e}", "PyArchInit", Qgis.Warning)
 
@@ -2789,6 +2830,28 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
         self.rec_corr = c
         self.label_rec_tot.setText(str(self.rec_tot))
         self.label_rec_corrente.setText(str(self.rec_corr))
+
+    def _tma_parent_from_combo(self, tipologia, table_name):
+        """(parent_sigla, id_parent) scelti nelle tendine per un'Area o un
+        Settore TMA, o None se la tendina non dice niente."""
+        if tipologia == '10.7':  # Area: genitore = Località
+            combo, parent_code = getattr(self, 'comboBox_parent_localita', None), '10.3'
+        elif tipologia == '10.15':  # Settore: genitore = Area
+            combo, parent_code = getattr(self, 'comboBox_parent_area', None), '10.7'
+        else:
+            return None
+        if combo is None:
+            return None
+        sigla = tma_parent_sigla(combo.currentText())
+        if not sigla:
+            return None
+        search_dict = {
+            'nome_tabella': "'" + table_name + "'",
+            'sigla': "'" + sigla + "'",
+            'tipologia_sigla': "'" + parent_code + "'"
+        }
+        parent_records = self.DB_MANAGER.query_bool(search_dict, self.MAPPER_TABLE_CLASS)
+        return sigla, (parent_records[0].id_thesaurus_sigle if parent_records else None)
 
     def set_LIST_REC_TEMP(self):
         # Get lingua - use the text directly from combobox (it should match what's in DB)
@@ -2810,43 +2873,17 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             id_parent = getattr(current_record, 'id_parent', None)
             parent_sigla = getattr(current_record, 'parent_sigla', None)
             hierarchy_level = getattr(current_record, 'hierarchy_level', None)
-            
-            # Update if hierarchy widgets are visible and this is TMA
-            if table_name == 'TMA materiali archeologici' and hasattr(self, 'comboBox_parent_localita'):
+
+            # Se nelle tendine c'è un altro genitore, la gerarchia cambia:
+            # nuovo parent, suo id e livello come all'inserimento. Se è lo
+            # stesso non si tocca niente (nemmeno un livello vecchio), così
+            # sfogliare non segna il record come modificato.
+            if is_tma_table(table_name):
                 tipologia = str(self.comboBox_tipologia_sigla.currentText())
-                
-                if tipologia == '10.7':  # Area
-                    # Get parent località from combobox
-                    if hasattr(self, 'comboBox_parent_localita') and self.comboBox_parent_localita.currentText():
-                        parent_text = self.comboBox_parent_localita.currentText()
-                        if ' - ' in parent_text:
-                            parent_sigla = parent_text.split(' - ')[0]
-                        # Find parent ID
-                        search_dict = {
-                            'nome_tabella': "'" + table_name + "'",
-                            'sigla': "'" + parent_sigla + "'",
-                            'tipologia_sigla': "'10.3'"  # Località
-                        }
-                        parent_records = self.DB_MANAGER.query_bool(search_dict, self.MAPPER_TABLE_CLASS)
-                        if parent_records:
-                            id_parent = parent_records[0].id_thesaurus_sigle
-                        hierarchy_level = 1
-                elif tipologia == '10.15':  # Settore
-                    # Get parent area from combobox
-                    if hasattr(self, 'comboBox_parent_area') and self.comboBox_parent_area.currentText():
-                        parent_text = self.comboBox_parent_area.currentText()
-                        if ' - ' in parent_text:
-                            parent_sigla = parent_text.split(' - ')[0]
-                        # Find parent ID
-                        search_dict = {
-                            'nome_tabella': "'" + table_name + "'",
-                            'sigla': "'" + parent_sigla + "'",
-                            'tipologia_sigla': "'10.7'"  # Area
-                        }
-                        parent_records = self.DB_MANAGER.query_bool(search_dict, self.MAPPER_TABLE_CLASS)
-                        if parent_records:
-                            id_parent = parent_records[0].id_thesaurus_sigle
-                        hierarchy_level = 2
+                scelto = self._tma_parent_from_combo(tipologia, table_name)
+                if scelto and scelto[0] != parent_sigla:
+                    parent_sigla, id_parent = scelto
+                    hierarchy_level = TMA_HIERARCHY_LEVELS[tipologia]
         
         self.DATA_LIST_REC_TEMP = [
             table_name,  # 1 - Nome tabella

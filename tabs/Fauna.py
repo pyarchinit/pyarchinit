@@ -742,7 +742,13 @@ class pyarchinit_Fauna(QDialog):
             'es': "'ES'",
             'fr': "'FR'",
             'ar': "'AR'",
-            'ca': "'CA'"
+            'ca': "'CA'",
+            # le quattro lingue aggiunte dopo (pl dalla 5.25.0): senza, la
+            # scheda cercava 'EN' e non usava le voci PL/RO/PT/EL
+            'ro': "'RO'",
+            'pt': "'PT'",
+            'el': "'EL'",
+            'pl': "'PL'",
         }
         lang = lang_mapping.get(self.L, "'EN'")
 
