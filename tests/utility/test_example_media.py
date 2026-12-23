@@ -522,7 +522,8 @@ def test_ogni_cassetta_tma_ha_i_suoi_materiali(conn):
     ("localita", "10.3", "tma_materiali_archeologici"),
     ("dtzg", "10.4", "tma_materiali_archeologici"),
     ("aint", "10.6", "tma_materiali_archeologici"),
-    ("ftap", "10.9", "tma_materiali_archeologici"),
+    ("ftap", "10.8", "tma_materiali_archeologici"),
+    ("scan", "10.5", "tma_materiali_archeologici"),
     ("settore", "10.15", "tma_materiali_archeologici"),
 ])
 def test_i_campi_della_tma_mostrano_voci_del_vocabolario(conn, colonna, sigla,

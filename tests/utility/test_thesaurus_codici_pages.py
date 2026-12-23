@@ -55,7 +55,7 @@ def test_le_etichette_italiane_sono_quelle_dei_campi():
         "3.1": "Tipo reperto", "3.2": "Classe materiale", "3.3": "Definizione", "3.11": "Area",
         "7.2": "Stato di conservazione", "7.7": "Sepoltura", "7.8": "Area", "9.2": "Sorgente",
         "10.2": "Tipologia collocazione (LDCT)", "10.3": "Località",
-        "10.4": "Fascia cronologica (DTZG)", "10.5": "Tipo di intervento (SCAN)",
+        "10.4": "Fascia cronologica (DTZG)", "10.5": "Denominazione scavo (SCAN)",
         "10.6": "Tipo di acquisizione (AINT)", "10.12": "Precisazione tipologica", "10.15": "Settore",
     }
     assert {c: righe.get(c) for c in attese} == attese

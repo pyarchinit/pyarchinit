@@ -2332,22 +2332,8 @@
 ],
 [
 "site_table",
-"Trp",
-"Tranșee preventive",
-"Tipul intervenției/sitului.",
-"1.1"
-],
-[
-"site_table",
 "Son",
 "Sondaj preventiv",
-"Tipul intervenției/sitului.",
-"1.1"
-],
-[
-"site_table",
-"Sop",
-"Sondaje preventive",
 "Tipul intervenției/sitului.",
 "1.1"
 ],
@@ -3248,11 +3234,11 @@
 "6.6"
 ],
 [
-"struttura_table",
+"tomba_table",
 "TNT",
 "Groapă în pământ",
 "Groapă în pământ",
-"6.6"
+"7.4"
 ],
 [
 "struttura_table",
@@ -3280,13 +3266,6 @@
 "CL",
 "Canal pentru libații",
 "Canal pentru libații",
-"6.6"
-],
-[
-"struttura_table",
-"CAP",
-"Acoperiș în două ape",
-"Acoperiș în două ape",
 "6.6"
 ],
 [
@@ -3572,34 +3551,6 @@
 [
 "tma_materiali_archeologici",
 "SCA",
-"Săpătură arheologică",
-"Denumirea săpăturii — Săpătură arheologică",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SAG",
-"Sondaj de verificare",
-"Denumirea săpăturii — Sondaj de verificare",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"ASS",
-"Supraveghere arheologică",
-"Denumirea săpăturii — Supraveghere arheologică",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"RIC",
-"Cercetare de suprafață",
-"Denumirea săpăturii — Cercetare de suprafață",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SCA",
 "Săpătură stratigrafică",
 "Mod de achiziție — Săpătură stratigrafică",
 "10.6"
@@ -3651,14 +3602,14 @@
 "FOT",
 "Fotografie digitală",
 "Tip de fotografie — Fotografie digitală",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "MAC",
 "Macrofotografie",
 "Tip de fotografie — Macrofotografie",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -4652,7 +4603,7 @@
 "SM",
 "Structură de zidărie",
 "Structură de zidărie",
-"2.3"
+"2.4"
 ],
 [
 "us_table",
@@ -4770,8 +4721,8 @@
 "us_table",
 "Stm",
 "Strat de dărâmături",
-"Tip de definiție stratigrafică",
-"2.3"
+"Strat de dărâmături",
+"2.4"
 ],
 [
 "us_table",
@@ -4903,8 +4854,8 @@
 "us_table",
 "Ass",
 "Podea de scânduri",
-"Tip de definiție stratigrafică",
-"2.3"
+"Podea de scânduri",
+"2.4"
 ],
 [
 "us_table",
@@ -4966,8 +4917,8 @@
 "us_table",
 "Blo",
 "Bloc de mortar",
-"Tip de definiție stratigrafică",
-"2.3"
+"Bloc de mortar",
+"2.4"
 ],
 [
 "us_table",
@@ -5341,13 +5292,6 @@
 "203.203"
 ],
 [
-"struttura_table",
-"CLT",
-"Cistă din cărămidă",
-"",
-"6.6"
-],
-[
 "us_table",
 "SAF",
 "Strat de asfalt",
@@ -5657,38 +5601,31 @@
 ],
 [
 "tma_materiali_archeologici",
-"SEM",
-"Săpătură de salvare",
-"",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
 "FDE",
 "Fotografie de detaliu",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FIN",
 "Fotografie de ansamblu",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FPI",
 "Fotoplan",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FCA",
 "Fotografie de șantier",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -5752,5 +5689,103 @@
 "Lespezi de piatră",
 "",
 "7.3"
+],
+[
+"us_table",
+"MOT",
+"Foarte tenace",
+"Gradul de consistență și textura unei USM.",
+"2.7"
+],
+[
+"us_table",
+"ABT",
+"Destul de tenace",
+"Gradul de consistență și textura unei USM.",
+"2.7"
+],
+[
+"us_table",
+"POT",
+"Puțin tenace",
+"Gradul de consistență și textura unei USM.",
+"2.7"
+],
+[
+"us_table",
+"FRI",
+"Friabilă",
+"Gradul de consistență și textura unei USM.",
+"2.7"
+],
+[
+"us_table",
+"COM",
+"Compactă",
+"Gradul de consistență și textura unei USM.",
+"2.7"
+],
+[
+"us_table",
+"POR",
+"Poroasă",
+"Gradul de consistență și textura unei USM.",
+"2.7"
+],
+[
+"us_table",
+"GRA",
+"Granulară",
+"Gradul de consistență și textura unei USM.",
+"2.7"
+],
+[
+"us_table",
+"CRO",
+"Dărâmătură",
+"Dărâmătură",
+"2.3"
+],
+[
+"tma_materiali_archeologici",
+"PIA",
+"Plan",
+"Tipul desenului",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SEZ",
+"Secțiune",
+"Tipul desenului",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Elevație",
+"Tipul desenului",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"ASN",
+"Axonometrie",
+"Tipul desenului",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"DET",
+"Detaliu",
+"Tipul desenului",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SCH",
+"Schiță",
+"Tipul desenului",
+"10.9"
 ]
 ]

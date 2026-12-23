@@ -394,9 +394,14 @@ def test_le_voci_d_esempio_stanno_nella_lista_giusta():
                       "FROM pyarchinit_thesaurus_sigle").fetchall()
     conn.close()
     us, inv = "us_table", "inventario_materiali_table"
-    fuori = {(us, "2.3"): {"Rec", "Rep", "Reb", "ROS", "Rel", "Reo", "Reu", "Cav", "Mat", "Elc"},
-             (us, "2.14"): {"MAN"}, (inv, "3.1"): {"Sia", "Med"}}
-    dentro = {(us, "2.4"): {"Cav", "Mat", "Elc"}, (us, "2.15"): {"MAN"}, (inv, "3.2"): {"Med", "TSA"}}
+    interpretate = {"Cav", "Mat", "Elc", "Blo", "Ass", "SM", "Stm"}
+    fuori = {(us, "2.3"): {"Rec", "Rep", "Reb", "ROS", "Rel", "Reo", "Reu"} | interpretate,
+             (us, "2.14"): {"MAN"}, (inv, "3.1"): {"Sia", "Med"},
+             ("struttura_table", "6.6"): {"CAP", "CLT", "TNT"}, ("site_table", "1.1"): {"Sop", "Trp"}}
+    dentro = {(us, "2.3"): {"CRO"}, (us, "2.4"): interpretate, (us, "2.15"): {"MAN"},
+              (us, "2.7"): {"TeN", "MOT", "ABT", "POT", "FRI", "COM", "POR", "GRA"},
+              (inv, "3.2"): {"Med", "TSA"}, ("tomba_table", "7.4"): {"CAP", "CAS", "TNT"},
+              ("site_table", "1.1"): {"Son", "Tri"}, ("tma_materiali_archeologici", "10.8"): {"FOT"}}
     lingue = {l for _, _, l, _ in db}
     assert len(lingue) == 11
     for l in lingue:
@@ -406,3 +411,41 @@ def test_le_voci_d_esempio_stanno_nella_lista_giusta():
         assert all(v <= sigle(k) for k, v in dentro.items()), l
     for k, v in fuori.items():
         assert not any(v & {e[1] for _, e in voci} for voci in catalogue()[k].values())
+
+
+@pytest.mark.parametrize("piene, foto, disegni", [
+    ({"10.8": ["diapositiva"], "10.9": ["Rilievo"]}, ["diapositiva"], ["Rilievo"]),   # come a Festòs
+    ({"10.9": ["Fotopiano"]}, ["Fotopiano"], None),           # riempito prima della 5.33.3
+    ({}, None, None)])
+def test_la_tma_legge_foto_da_10_8_e_disegni_da_10_9(monkeypatch, piene, foto, disegni):
+    import ast
+    src = (_ROOT / "tabs" / "Tma.py").read_text(encoding="utf-8")
+    fun = next(n for n in ast.walk(ast.parse(src))
+               if isinstance(n, ast.FunctionDef) and n.name == "setup_documentation_delegates")
+    fun.body = [n for n in fun.body if "self.tableWidget_materiali" not in ast.unparse(n)
+                or "Delegate()" in ast.unparse(n)]
+    from modules.utility import thesaurus_voci
+    monkeypatch.setattr(thesaurus_voci, "voci_vocabolario", lambda m, t, c, lingua=None: piene.get(c, []))
+
+    class Delegate:
+        def def_values(self, v):
+            self.v = v
+
+        def def_editable(self, v):
+            pass
+
+    class Tabella:
+        scelte = None
+
+        def setItemDelegateForColumn(self, n, d):
+            self.scelte = d.v
+
+    class Scheda:
+        DB_MANAGER, L = object(), "it"
+        tableWidget_foto, tableWidget_disegni = Tabella(), Tabella()
+    ns = {"ComboBoxDelegate": Delegate}
+    exec(compile(ast.Module([fun], []), "Tma", "exec"), ns)
+    Scheda.tableWidget_foto, Scheda.tableWidget_disegni = Tabella(), Tabella()
+    ns["setup_documentation_delegates"](Scheda())
+    assert Scheda.tableWidget_foto.scelte == foto
+    assert (Scheda.tableWidget_disegni.scelte == disegni) if disegni else "pianta" in Scheda.tableWidget_disegni.scelte

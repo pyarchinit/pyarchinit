@@ -2332,22 +2332,8 @@
 ],
 [
 "site_table",
-"Trp",
-"Rases preventives",
-"Tipologia d'intervenció/jaciment.",
-"1.1"
-],
-[
-"site_table",
 "Son",
 "Sondeig preventiu",
-"Tipologia d'intervenció/jaciment.",
-"1.1"
-],
-[
-"site_table",
-"Sop",
-"Sondejos preventius",
 "Tipologia d'intervenció/jaciment.",
 "1.1"
 ],
@@ -3248,11 +3234,11 @@
 "6.6"
 ],
 [
-"struttura_table",
+"tomba_table",
 "TNT",
 "Retall a la terra nua",
 "Retall a la terra nua",
-"6.6"
+"7.4"
 ],
 [
 "struttura_table",
@@ -3280,13 +3266,6 @@
 "CL",
 "Canal de libació",
 "Canal de libació",
-"6.6"
-],
-[
-"struttura_table",
-"CAP",
-"Coberta de teules a doble vessant",
-"Coberta de teules a doble vessant",
 "6.6"
 ],
 [
@@ -3572,34 +3551,6 @@
 [
 "tma_materiali_archeologici",
 "SCA",
-"Excavació arqueològica",
-"Denominació de l'excavació — Excavació arqueològica",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SAG",
-"Sondeig de verificació",
-"Denominació de l'excavació — Sondeig de verificació",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"ASS",
-"Seguiment arqueològic",
-"Denominació de l'excavació — Seguiment arqueològic",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"RIC",
-"Prospecció superficial",
-"Denominació de l'excavació — Prospecció superficial",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SCA",
 "Excavació estratigràfica",
 "Tipus d'adquisició — Excavació estratigràfica",
 "10.6"
@@ -3651,14 +3602,14 @@
 "FOT",
 "Fotografia digital",
 "Tipus de fotografia — Fotografia digital",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "MAC",
 "Macrofotografia",
 "Tipus de fotografia — Macrofotografia",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -4652,7 +4603,7 @@
 "SM",
 "Estructura d'obra",
 "Estructura d'obra",
-"2.3"
+"2.4"
 ],
 [
 "us_table",
@@ -4770,8 +4721,8 @@
 "us_table",
 "Stm",
 "Estrat de runa",
-"Tipologia de definició estratigràfica",
-"2.3"
+"Estrat de runa",
+"2.4"
 ],
 [
 "us_table",
@@ -4903,8 +4854,8 @@
 "us_table",
 "Ass",
 "Entaulat de fusta",
-"Tipologia de definició estratigràfica",
-"2.3"
+"Entaulat de fusta",
+"2.4"
 ],
 [
 "us_table",
@@ -4966,8 +4917,8 @@
 "us_table",
 "Blo",
 "Bloc de morter",
-"Tipologia de definició estratigràfica",
-"2.3"
+"Bloc de morter",
+"2.4"
 ],
 [
 "us_table",
@@ -5341,13 +5292,6 @@
 "203.203"
 ],
 [
-"struttura_table",
-"CLT",
-"Caixa de maó",
-"",
-"6.6"
-],
-[
 "us_table",
 "SAF",
 "Estrat d'asfalt",
@@ -5657,38 +5601,31 @@
 ],
 [
 "tma_materiali_archeologici",
-"SEM",
-"Excavació d'urgència",
-"",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
 "FDE",
 "Fotografia de detall",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FIN",
 "Fotografia de conjunt",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FPI",
 "Fotoplànol",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FCA",
 "Fotografia d'obra",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -5752,5 +5689,103 @@
 "Lloses de pedra",
 "",
 "7.3"
+],
+[
+"us_table",
+"MOT",
+"Molt tenaç",
+"Grau de consistència i textura d'una UEM.",
+"2.7"
+],
+[
+"us_table",
+"ABT",
+"Força tenaç",
+"Grau de consistència i textura d'una UEM.",
+"2.7"
+],
+[
+"us_table",
+"POT",
+"Poc tenaç",
+"Grau de consistència i textura d'una UEM.",
+"2.7"
+],
+[
+"us_table",
+"FRI",
+"Friable",
+"Grau de consistència i textura d'una UEM.",
+"2.7"
+],
+[
+"us_table",
+"COM",
+"Compacta",
+"Grau de consistència i textura d'una UEM.",
+"2.7"
+],
+[
+"us_table",
+"POR",
+"Porosa",
+"Grau de consistència i textura d'una UEM.",
+"2.7"
+],
+[
+"us_table",
+"GRA",
+"Granulosa",
+"Grau de consistència i textura d'una UEM.",
+"2.7"
+],
+[
+"us_table",
+"CRO",
+"Enderroc",
+"Enderroc",
+"2.3"
+],
+[
+"tma_materiali_archeologici",
+"PIA",
+"Planta",
+"Tipus de dibuix",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SEZ",
+"Secció",
+"Tipus de dibuix",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Alçat",
+"Tipus de dibuix",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"ASN",
+"Axonometria",
+"Tipus de dibuix",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"DET",
+"Detall",
+"Tipus de dibuix",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SCH",
+"Croquis",
+"Tipus de dibuix",
+"10.9"
 ]
 ]

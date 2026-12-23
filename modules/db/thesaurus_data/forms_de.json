@@ -2332,22 +2332,8 @@
 ],
 [
 "site_table",
-"Trp",
-"Präventive Suchschnitte",
-"Art der Maßnahme/des Fundorts.",
-"1.1"
-],
-[
-"site_table",
 "Son",
 "Präventive Sondage",
-"Art der Maßnahme/des Fundorts.",
-"1.1"
-],
-[
-"site_table",
-"Sop",
-"Präventive Sondagen",
 "Art der Maßnahme/des Fundorts.",
 "1.1"
 ],
@@ -3248,11 +3234,11 @@
 "6.6"
 ],
 [
-"struttura_table",
+"tomba_table",
 "TNT",
 "In die Erde eingetieft",
 "In die Erde eingetieft",
-"6.6"
+"7.4"
 ],
 [
 "struttura_table",
@@ -3280,13 +3266,6 @@
 "CL",
 "Libationskanal",
 "Libationskanal",
-"6.6"
-],
-[
-"struttura_table",
-"CAP",
-"Dachziegelabdeckung (a cappuccina)",
-"Dachziegelabdeckung (a cappuccina)",
 "6.6"
 ],
 [
@@ -3572,34 +3551,6 @@
 [
 "tma_materiali_archeologici",
 "SCA",
-"Archäologische Ausgrabung",
-"Bezeichnung der Grabung — Archäologische Ausgrabung",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SAG",
-"Prüfschnitt",
-"Bezeichnung der Grabung — Prüfschnitt",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"ASS",
-"Archäologische Begleitung",
-"Bezeichnung der Grabung — Archäologische Begleitung",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"RIC",
-"Oberflächenbegehung",
-"Bezeichnung der Grabung — Oberflächenbegehung",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SCA",
 "Stratigraphische Ausgrabung",
 "Erwerbsart — Stratigraphische Ausgrabung",
 "10.6"
@@ -3651,14 +3602,14 @@
 "FOT",
 "Digitalfotografie",
 "Fotoart — Digitalfotografie",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "MAC",
 "Makrofotografie",
 "Fotoart — Makrofotografie",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -4652,7 +4603,7 @@
 "SM",
 "Gemauerte Struktur",
 "Gemauerte Struktur",
-"2.3"
+"2.4"
 ],
 [
 "us_table",
@@ -4770,8 +4721,8 @@
 "us_table",
 "Stm",
 "Schuttschicht",
-"Art der stratigraphischen Definition",
-"2.3"
+"Schuttschicht",
+"2.4"
 ],
 [
 "us_table",
@@ -4903,8 +4854,8 @@
 "us_table",
 "Ass",
 "Holzbohlenbelag",
-"Art der stratigraphischen Definition",
-"2.3"
+"Holzbohlenbelag",
+"2.4"
 ],
 [
 "us_table",
@@ -4966,8 +4917,8 @@
 "us_table",
 "Blo",
 "Mörtelblock",
-"Art der stratigraphischen Definition",
-"2.3"
+"Mörtelblock",
+"2.4"
 ],
 [
 "us_table",
@@ -5341,13 +5292,6 @@
 "203.203"
 ],
 [
-"struttura_table",
-"CLT",
-"Ziegelkiste",
-"",
-"6.6"
-],
-[
 "us_table",
 "SAF",
 "Asphaltschicht",
@@ -5657,38 +5601,31 @@
 ],
 [
 "tma_materiali_archeologici",
-"SEM",
-"Notgrabung",
-"",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
 "FDE",
 "Detailaufnahme",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FIN",
 "Gesamtaufnahme",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FPI",
 "Bildplan",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FCA",
 "Baustellenfoto",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -5752,5 +5689,103 @@
 "Steinplatten",
 "",
 "7.3"
+],
+[
+"us_table",
+"MOT",
+"Sehr fest",
+"Festigkeitsgrad und Textur einer MSE.",
+"2.7"
+],
+[
+"us_table",
+"ABT",
+"Ziemlich fest",
+"Festigkeitsgrad und Textur einer MSE.",
+"2.7"
+],
+[
+"us_table",
+"POT",
+"Wenig fest",
+"Festigkeitsgrad und Textur einer MSE.",
+"2.7"
+],
+[
+"us_table",
+"FRI",
+"Bröckelig",
+"Festigkeitsgrad und Textur einer MSE.",
+"2.7"
+],
+[
+"us_table",
+"COM",
+"Kompakt",
+"Festigkeitsgrad und Textur einer MSE.",
+"2.7"
+],
+[
+"us_table",
+"POR",
+"Porös",
+"Festigkeitsgrad und Textur einer MSE.",
+"2.7"
+],
+[
+"us_table",
+"GRA",
+"Körnig",
+"Festigkeitsgrad und Textur einer MSE.",
+"2.7"
+],
+[
+"us_table",
+"CRO",
+"Versturz",
+"Versturz",
+"2.3"
+],
+[
+"tma_materiali_archeologici",
+"PIA",
+"Grundriss",
+"Art der Zeichnung",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SEZ",
+"Schnitt",
+"Art der Zeichnung",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Ansicht",
+"Art der Zeichnung",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"ASN",
+"Axonometrie",
+"Art der Zeichnung",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"DET",
+"Detail",
+"Art der Zeichnung",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SCH",
+"Skizze",
+"Art der Zeichnung",
+"10.9"
 ]
 ]

@@ -701,7 +701,7 @@ def tma(rif, conn=None) -> list:
             "ldcn": _voce(conn, "10.1", i, "Deposito di scavo"),
             "vecchia_collocazione": "Deposito comunale, scaffale %d" % (i % 4 + 1),
             "cassetta": "C%02d" % (i % 5 + 1),
-            "scan": _voce(conn, "10.5", i, "Scavo archeologico"),
+            "scan": _voce(conn, "10.5", i, "Scavi Volterra 2021"),
             "saggio": ["I", "II", "III", "IV"][i % 4],
             "vano_locus": "Vano %d" % (i % 3 + 1),
             "dscd": "2021-05-%02d" % (10 + i),
@@ -714,7 +714,7 @@ def tma(rif, conn=None) -> list:
             "deso": "Cassetta con materiali dal riempimento, lavati e "
                     "siglati; selezione dei diagnostici in corso.",
             "nsc": "%04d" % (2100 + n),
-            "ftap": _voce(conn, "10.9", i, "Fotografia digitale"),
+            "ftap": _voce(conn, "10.8", i, "Fotografia digitale"),
             "ftan": "FOTO_TMA_%03d" % n,
             "drat": "Disegno al tratto",
             "dran": "DIS_TMA_%03d" % n,

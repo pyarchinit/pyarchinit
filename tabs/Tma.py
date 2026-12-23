@@ -4497,32 +4497,27 @@ class pyarchinit_Tma(QDialog, MAIN_DIALOG_CLASS):
     def setup_documentation_delegates(self):
         """Setup delegates for photo and drawing documentation tables."""
         
-        # Load photo types from thesaurus
-        ftap_values = []
+        # 10.8 = tipo di foto, 10.9 = tipo di disegno. Fino alla 5.33.2 le foto
+        # si leggevano dalla 10.9: chi ha riempito solo quella le ritrova qui.
+        ftap_values, drat_values = [], []
         if self.DB_MANAGER and self.DB_MANAGER != "":
-            # La lingua nel thesaurus è **maiuscola** (`IT`): questa
-            # copia la chiedeva minuscola e il menu non si riempiva mai.
             from modules.utility.thesaurus_voci import voci_vocabolario
+            lingua = self.L if hasattr(self, 'L') else 'it'
             ftap_values = voci_vocabolario(
-                self.DB_MANAGER, 'tma_materiali_archeologici', '10.9',
-                lingua=self.L if hasattr(self, 'L') else 'it')
-        
+                self.DB_MANAGER, 'tma_materiali_archeologici', '10.8', lingua=lingua)
+            drat_values = voci_vocabolario(
+                self.DB_MANAGER, 'tma_materiali_archeologici', '10.9', lingua=lingua)
+            if not ftap_values:
+                ftap_values, drat_values = drat_values, []
+            drat_values = drat_values or [
+                "pianta", "sezione", "prospetto", "assonometria", "dettaglio", "schizzo"]
+
         # If we have photo types, set delegate for first column of photo table
         if ftap_values and hasattr(self, 'tableWidget_foto'):
             self.delegateFotoTipo = ComboBoxDelegate()
             self.delegateFotoTipo.def_values(ftap_values)
             self.delegateFotoTipo.def_editable('True')
             self.tableWidget_foto.setItemDelegateForColumn(0, self.delegateFotoTipo)
-        
-        # For drawings, we might need drawing types from thesaurus too
-        # Currently using free text, but could be enhanced
-        
-        # Load drawing types from thesaurus if available
-        drat_values = []
-        if self.DB_MANAGER and self.DB_MANAGER != "":
-            # Assumiamo che ci sia un tipo per i disegni (es. 10.16)
-            # Per ora usiamo valori predefiniti
-            drat_values = ["pianta", "sezione", "prospetto", "assonometria", "dettaglio", "schizzo"]
         
         # Set delegate for drawing type column if we have values
         if drat_values and hasattr(self, 'tableWidget_disegni'):

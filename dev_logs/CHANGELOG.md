@@ -5,6 +5,21 @@
 
 ---
 
+## [fix] - 2026-12-23 — Vocabolario d'esempio, secondo giro; liste foto e disegni della TMA — 5.33.3-alpha
+
+#### Fixed / Corretto
+- **IT — Scheda TMA**: il tipo di foto si legge dalla lista 10.8 e il tipo di disegno dalla 10.9, come nel progetto di Festòs. Prima le foto venivano dalla 10.9 e i disegni da un elenco fisso, che ora è anche nel vocabolario d'esempio in 11 lingue. Chi ha riempito solo la 10.9 ritrova lì le foto. I nomi delle due liste, scambiati per errore nella 5.33.2, tornano quelli di prima.
+- **IT — US 2.3 → 2.4**: «Blocco di malta», «Assito di legno», «Struttura in muratura» e «Strato di macerie» sono definizioni interpretate; in 2.3 entra «Crollo».
+- **IT — US 2.7 Consistenza/texture**: completata (molto, abbastanza e poco tenace, friabile, compatta, porosa, granulosa).
+- **IT — Struttura 6.6 → Tomba 7.4**: «Taglio nuda terra»; «Cappuccina» e «Cassa laterizia» c'erano già in 7.4.
+- **IT — Sito 1.1**: sondaggio e trincea solo al singolare.
+- **IT — TMA 10.5 Denominazione scavo**: contiene nomi di scavo, che ogni progetto ha i suoi: fuori dal vocabolario comune; nel database d'esempio «Scavi Acropoli 2021» e simili. Pagine dei codici corrette in 11 lingue (10.5, 10.8, 10.9).
+- **EN** — TMA form: photo types now come from list 10.8 and drawing types from 10.9. Example vocabulary: more interpretive terms moved to 2.4, "Collapse" added to 2.3, list 2.7 completed, grave types moved to 7.4, list 10.5 holds excavation names (project data, no longer in the shared vocabulary).
+
+I thesaurus dei progetti restano com'erano / Project thesauri are untouched.
+
+---
+
 ## [fix] - 2026-12-23 — Vocabolario d'esempio: voci nella lista giusta — 5.33.2-alpha
 
 #### Fixed / Corretto

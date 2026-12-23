@@ -2332,22 +2332,8 @@
 ],
 [
 "site_table",
-"Trp",
-"Rowy sondażowe",
-"Rodzaj interwencji/stanowiska.",
-"1.1"
-],
-[
-"site_table",
 "Son",
 "Sondaż rozpoznawczy",
-"Rodzaj interwencji/stanowiska.",
-"1.1"
-],
-[
-"site_table",
-"Sop",
-"Sondaże rozpoznawcze",
 "Rodzaj interwencji/stanowiska.",
 "1.1"
 ],
@@ -3248,11 +3234,11 @@
 "6.6"
 ],
 [
-"struttura_table",
+"tomba_table",
 "TNT",
 "Wkop w gołej ziemi",
 "Wkop w gołej ziemi",
-"6.6"
+"7.4"
 ],
 [
 "struttura_table",
@@ -3280,13 +3266,6 @@
 "CL",
 "Kanał libacyjny",
 "Kanał libacyjny",
-"6.6"
-],
-[
-"struttura_table",
-"CAP",
-"Cappuccina",
-"Cappuccina",
 "6.6"
 ],
 [
@@ -3572,34 +3551,6 @@
 [
 "tma_materiali_archeologici",
 "SCA",
-"Wykopaliska archeologiczne",
-"Nazwa badań — Wykopaliska archeologiczne",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SAG",
-"Wykop sondażowy",
-"Nazwa badań — Wykop sondażowy",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"ASS",
-"Nadzór archeologiczny",
-"Nazwa badań — Nadzór archeologiczny",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"RIC",
-"Prospekcja powierzchniowa",
-"Nazwa badań — Prospekcja powierzchniowa",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SCA",
 "Wykopaliska stratygraficzne",
 "Sposób pozyskania — Wykopaliska stratygraficzne",
 "10.6"
@@ -3651,14 +3602,14 @@
 "FOT",
 "Fotografia cyfrowa",
 "Rodzaj fotografii — Fotografia cyfrowa",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "MAC",
 "Makrofotografia",
 "Rodzaj fotografii — Makrofotografia",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -4652,7 +4603,7 @@
 "SM",
 "Konstrukcja murowana",
 "Konstrukcja murowana",
-"2.3"
+"2.4"
 ],
 [
 "us_table",
@@ -4770,8 +4721,8 @@
 "us_table",
 "Stm",
 "Warstwa gruzu",
-"Typ definicji stratygraficznej",
-"2.3"
+"Warstwa gruzu",
+"2.4"
 ],
 [
 "us_table",
@@ -4903,8 +4854,8 @@
 "us_table",
 "Ass",
 "Podłoga z desek",
-"Typ definicji stratygraficznej",
-"2.3"
+"Podłoga z desek",
+"2.4"
 ],
 [
 "us_table",
@@ -4966,8 +4917,8 @@
 "us_table",
 "Blo",
 "Blok zaprawy",
-"Typ definicji stratygraficznej",
-"2.3"
+"Blok zaprawy",
+"2.4"
 ],
 [
 "us_table",
@@ -5341,13 +5292,6 @@
 "203.203"
 ],
 [
-"struttura_table",
-"CLT",
-"Skrzynia ceglana",
-"",
-"6.6"
-],
-[
 "us_table",
 "SAF",
 "Warstwa asfaltu",
@@ -5657,38 +5601,31 @@
 ],
 [
 "tma_materiali_archeologici",
-"SEM",
-"Wykopaliska ratownicze",
-"",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
 "FDE",
 "Fotografia szczegółu",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FIN",
 "Fotografia ogólna",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FPI",
 "Fotoplan",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FCA",
 "Fotografia z terenu prac",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -5752,5 +5689,103 @@
 "Płyty kamienne",
 "",
 "7.3"
+],
+[
+"us_table",
+"MOT",
+"Bardzo zwięzła",
+"Stopień zwięzłości i tekstura JSM.",
+"2.7"
+],
+[
+"us_table",
+"ABT",
+"Dość zwięzła",
+"Stopień zwięzłości i tekstura JSM.",
+"2.7"
+],
+[
+"us_table",
+"POT",
+"Mało zwięzła",
+"Stopień zwięzłości i tekstura JSM.",
+"2.7"
+],
+[
+"us_table",
+"FRI",
+"Krucha",
+"Stopień zwięzłości i tekstura JSM.",
+"2.7"
+],
+[
+"us_table",
+"COM",
+"Zwarta",
+"Stopień zwięzłości i tekstura JSM.",
+"2.7"
+],
+[
+"us_table",
+"POR",
+"Porowata",
+"Stopień zwięzłości i tekstura JSM.",
+"2.7"
+],
+[
+"us_table",
+"GRA",
+"Ziarnista",
+"Stopień zwięzłości i tekstura JSM.",
+"2.7"
+],
+[
+"us_table",
+"CRO",
+"Rumowisko",
+"Rumowisko",
+"2.3"
+],
+[
+"tma_materiali_archeologici",
+"PIA",
+"Rzut",
+"Typ rysunku",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SEZ",
+"Przekrój",
+"Typ rysunku",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Elewacja",
+"Typ rysunku",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"ASN",
+"Aksonometria",
+"Typ rysunku",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"DET",
+"Detal",
+"Typ rysunku",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SCH",
+"Szkic",
+"Typ rysunku",
+"10.9"
 ]
 ]

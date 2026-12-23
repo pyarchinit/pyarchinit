@@ -2332,22 +2332,8 @@
 ],
 [
 "site_table",
-"Trp",
-"Tranchées de diagnostic",
-"Type d'intervention/de site.",
-"1.1"
-],
-[
-"site_table",
 "Son",
 "Sondage de diagnostic",
-"Type d'intervention/de site.",
-"1.1"
-],
-[
-"site_table",
-"Sop",
-"Sondages de diagnostic",
 "Type d'intervention/de site.",
 "1.1"
 ],
@@ -3248,11 +3234,11 @@
 "6.6"
 ],
 [
-"struttura_table",
+"tomba_table",
 "TNT",
 "Creusement en pleine terre",
 "Creusement en pleine terre",
-"6.6"
+"7.4"
 ],
 [
 "struttura_table",
@@ -3280,13 +3266,6 @@
 "CL",
 "Conduit à libations",
 "Conduit à libations",
-"6.6"
-],
-[
-"struttura_table",
-"CAP",
-"Tombe en bâtière",
-"Tombe en bâtière",
 "6.6"
 ],
 [
@@ -3572,34 +3551,6 @@
 [
 "tma_materiali_archeologici",
 "SCA",
-"Fouille archéologique",
-"Dénomination de la fouille — Fouille archéologique",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SAG",
-"Sondage de vérification",
-"Dénomination de la fouille — Sondage de vérification",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"ASS",
-"Suivi archéologique",
-"Dénomination de la fouille — Suivi archéologique",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"RIC",
-"Prospection de surface",
-"Dénomination de la fouille — Prospection de surface",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SCA",
 "Fouille stratigraphique",
 "Mode d'acquisition — Fouille stratigraphique",
 "10.6"
@@ -3651,14 +3602,14 @@
 "FOT",
 "Photographie numérique",
 "Type de photographie — Photographie numérique",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "MAC",
 "Macrophotographie",
 "Type de photographie — Macrophotographie",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -4652,7 +4603,7 @@
 "SM",
 "Structure maçonnée",
 "Structure maçonnée",
-"2.3"
+"2.4"
 ],
 [
 "us_table",
@@ -4770,8 +4721,8 @@
 "us_table",
 "Stm",
 "Couche de démolition",
-"Type de définition stratigraphique",
-"2.3"
+"Couche de démolition",
+"2.4"
 ],
 [
 "us_table",
@@ -4903,8 +4854,8 @@
 "us_table",
 "Ass",
 "Plancher en bois",
-"Type de définition stratigraphique",
-"2.3"
+"Plancher en bois",
+"2.4"
 ],
 [
 "us_table",
@@ -4966,8 +4917,8 @@
 "us_table",
 "Blo",
 "Bloc de mortier",
-"Type de définition stratigraphique",
-"2.3"
+"Bloc de mortier",
+"2.4"
 ],
 [
 "us_table",
@@ -5341,13 +5292,6 @@
 "203.203"
 ],
 [
-"struttura_table",
-"CLT",
-"Coffre en briques",
-"",
-"6.6"
-],
-[
 "us_table",
 "SAF",
 "Couche d'asphalte",
@@ -5657,38 +5601,31 @@
 ],
 [
 "tma_materiali_archeologici",
-"SEM",
-"Fouille de sauvetage",
-"",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
 "FDE",
 "Photographie de détail",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FIN",
 "Photographie d'ensemble",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FPI",
 "Photoplan",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FCA",
 "Photographie de chantier",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -5752,5 +5689,103 @@
 "Dalles de pierre",
 "",
 "7.3"
+],
+[
+"us_table",
+"MOT",
+"Très tenace",
+"Degré de consistance et texture d'une USM.",
+"2.7"
+],
+[
+"us_table",
+"ABT",
+"Assez tenace",
+"Degré de consistance et texture d'une USM.",
+"2.7"
+],
+[
+"us_table",
+"POT",
+"Peu tenace",
+"Degré de consistance et texture d'une USM.",
+"2.7"
+],
+[
+"us_table",
+"FRI",
+"Friable",
+"Degré de consistance et texture d'une USM.",
+"2.7"
+],
+[
+"us_table",
+"COM",
+"Compacte",
+"Degré de consistance et texture d'une USM.",
+"2.7"
+],
+[
+"us_table",
+"POR",
+"Poreuse",
+"Degré de consistance et texture d'une USM.",
+"2.7"
+],
+[
+"us_table",
+"GRA",
+"Granuleuse",
+"Degré de consistance et texture d'une USM.",
+"2.7"
+],
+[
+"us_table",
+"CRO",
+"Effondrement",
+"Effondrement",
+"2.3"
+],
+[
+"tma_materiali_archeologici",
+"PIA",
+"Plan",
+"Type de dessin",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SEZ",
+"Coupe",
+"Type de dessin",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Élévation",
+"Type de dessin",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"ASN",
+"Axonométrie",
+"Type de dessin",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"DET",
+"Détail",
+"Type de dessin",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SCH",
+"Croquis",
+"Type de dessin",
+"10.9"
 ]
 ]

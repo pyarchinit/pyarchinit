@@ -2332,22 +2332,8 @@
 ],
 [
 "site_table",
-"Trp",
-"Zanjas preventivas",
-"Tipología de intervención/sitio.",
-"1.1"
-],
-[
-"site_table",
 "Son",
 "Sondeo preventivo",
-"Tipología de intervención/sitio.",
-"1.1"
-],
-[
-"site_table",
-"Sop",
-"Sondeos preventivos",
 "Tipología de intervención/sitio.",
 "1.1"
 ],
@@ -3248,11 +3234,11 @@
 "6.6"
 ],
 [
-"struttura_table",
+"tomba_table",
 "TNT",
 "Fosa excavada en la tierra",
 "Fosa excavada en la tierra",
-"6.6"
+"7.4"
 ],
 [
 "struttura_table",
@@ -3280,13 +3266,6 @@
 "CL",
 "Canal libatorio",
 "Canal libatorio",
-"6.6"
-],
-[
-"struttura_table",
-"CAP",
-"Tumba de cappuccina",
-"Tumba de cappuccina",
 "6.6"
 ],
 [
@@ -3572,34 +3551,6 @@
 [
 "tma_materiali_archeologici",
 "SCA",
-"Excavación arqueológica",
-"Denominación de la excavación — Excavación arqueológica",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SAG",
-"Sondeo de comprobación",
-"Denominación de la excavación — Sondeo de comprobación",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"ASS",
-"Seguimiento arqueológico",
-"Denominación de la excavación — Seguimiento arqueológico",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"RIC",
-"Prospección de superficie",
-"Denominación de la excavación — Prospección de superficie",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SCA",
 "Excavación estratigráfica",
 "Tipo de adquisición — Excavación estratigráfica",
 "10.6"
@@ -3651,14 +3602,14 @@
 "FOT",
 "Fotografía digital",
 "Tipo de fotografía — Fotografía digital",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "MAC",
 "Macrofotografía",
 "Tipo de fotografía — Macrofotografía",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -4652,7 +4603,7 @@
 "SM",
 "Estructura de mampostería",
 "Estructura de mampostería",
-"2.3"
+"2.4"
 ],
 [
 "us_table",
@@ -4770,8 +4721,8 @@
 "us_table",
 "Stm",
 "Estrato de escombros",
-"Tipología de definición estratigráfica",
-"2.3"
+"Estrato de escombros",
+"2.4"
 ],
 [
 "us_table",
@@ -4903,8 +4854,8 @@
 "us_table",
 "Ass",
 "Entablado de madera",
-"Tipología de definición estratigráfica",
-"2.3"
+"Entablado de madera",
+"2.4"
 ],
 [
 "us_table",
@@ -4966,8 +4917,8 @@
 "us_table",
 "Blo",
 "Bloque de mortero",
-"Tipología de definición estratigráfica",
-"2.3"
+"Bloque de mortero",
+"2.4"
 ],
 [
 "us_table",
@@ -5341,13 +5292,6 @@
 "203.203"
 ],
 [
-"struttura_table",
-"CLT",
-"Caja de ladrillo",
-"",
-"6.6"
-],
-[
 "us_table",
 "SAF",
 "Estrato de asfalto",
@@ -5657,38 +5601,31 @@
 ],
 [
 "tma_materiali_archeologici",
-"SEM",
-"Excavación de urgencia",
-"",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
 "FDE",
 "Fotografía de detalle",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FIN",
 "Fotografía de conjunto",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FPI",
 "Fotoplano",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FCA",
 "Fotografía de obra",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -5752,5 +5689,103 @@
 "Losas de piedra",
 "",
 "7.3"
+],
+[
+"us_table",
+"MOT",
+"Muy tenaz",
+"Grado de consistencia y textura de una UEM.",
+"2.7"
+],
+[
+"us_table",
+"ABT",
+"Bastante tenaz",
+"Grado de consistencia y textura de una UEM.",
+"2.7"
+],
+[
+"us_table",
+"POT",
+"Poco tenaz",
+"Grado de consistencia y textura de una UEM.",
+"2.7"
+],
+[
+"us_table",
+"FRI",
+"Friable",
+"Grado de consistencia y textura de una UEM.",
+"2.7"
+],
+[
+"us_table",
+"COM",
+"Compacta",
+"Grado de consistencia y textura de una UEM.",
+"2.7"
+],
+[
+"us_table",
+"POR",
+"Porosa",
+"Grado de consistencia y textura de una UEM.",
+"2.7"
+],
+[
+"us_table",
+"GRA",
+"Granulosa",
+"Grado de consistencia y textura de una UEM.",
+"2.7"
+],
+[
+"us_table",
+"CRO",
+"Derrumbe",
+"Derrumbe",
+"2.3"
+],
+[
+"tma_materiali_archeologici",
+"PIA",
+"Planta",
+"Tipo de dibujo",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SEZ",
+"Sección",
+"Tipo de dibujo",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Alzado",
+"Tipo de dibujo",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"ASN",
+"Axonometría",
+"Tipo de dibujo",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"DET",
+"Detalle",
+"Tipo de dibujo",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SCH",
+"Croquis",
+"Tipo de dibujo",
+"10.9"
 ]
 ]

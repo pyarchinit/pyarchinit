@@ -2332,22 +2332,8 @@
 ],
 [
 "site_table",
-"Trp",
-"Evaluation trenches",
-"Type of intervention/site.",
-"1.1"
-],
-[
-"site_table",
 "Son",
 "Evaluation test pit",
-"Type of intervention/site.",
-"1.1"
-],
-[
-"site_table",
-"Sop",
-"Evaluation test pits",
 "Type of intervention/site.",
 "1.1"
 ],
@@ -3248,11 +3234,11 @@
 "6.6"
 ],
 [
-"struttura_table",
+"tomba_table",
 "TNT",
 "Cut in bare earth",
 "Cut in bare earth",
-"6.6"
+"7.4"
 ],
 [
 "struttura_table",
@@ -3280,13 +3266,6 @@
 "CL",
 "Libation channel",
 "Libation channel",
-"6.6"
-],
-[
-"struttura_table",
-"CAP",
-"Cappuccina (tile cover)",
-"Cappuccina (tile cover)",
 "6.6"
 ],
 [
@@ -3572,34 +3551,6 @@
 [
 "tma_materiali_archeologici",
 "SCA",
-"Archaeological excavation",
-"Excavation name — Archaeological excavation",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SAG",
-"Test trench",
-"Excavation name — Test trench",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"ASS",
-"Archaeological watching brief",
-"Excavation name — Archaeological watching brief",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"RIC",
-"Surface survey",
-"Excavation name — Surface survey",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SCA",
 "Stratigraphic excavation",
 "Acquisition type — Stratigraphic excavation",
 "10.6"
@@ -3651,14 +3602,14 @@
 "FOT",
 "Digital photograph",
 "Photograph type — Digital photograph",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "MAC",
 "Macrophotography",
 "Photograph type — Macrophotography",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -4652,7 +4603,7 @@
 "SM",
 "Masonry structure",
 "Masonry structure",
-"2.3"
+"2.4"
 ],
 [
 "us_table",
@@ -4770,8 +4721,8 @@
 "us_table",
 "Stm",
 "Rubble layer",
-"Type of stratigraphic definition",
-"2.3"
+"Rubble layer",
+"2.4"
 ],
 [
 "us_table",
@@ -4903,8 +4854,8 @@
 "us_table",
 "Ass",
 "Wooden planking",
-"Type of stratigraphic definition",
-"2.3"
+"Wooden planking",
+"2.4"
 ],
 [
 "us_table",
@@ -4966,8 +4917,8 @@
 "us_table",
 "Blo",
 "Mortar block",
-"Type of stratigraphic definition",
-"2.3"
+"Mortar block",
+"2.4"
 ],
 [
 "us_table",
@@ -5341,13 +5292,6 @@
 "203.203"
 ],
 [
-"struttura_table",
-"CLT",
-"Brick cist",
-"",
-"6.6"
-],
-[
 "us_table",
 "SAF",
 "Asphalt layer",
@@ -5657,38 +5601,31 @@
 ],
 [
 "tma_materiali_archeologici",
-"SEM",
-"Rescue excavation",
-"",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
 "FDE",
 "Detail photograph",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FIN",
 "Overall photograph",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FPI",
 "Photoplan",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FCA",
 "Site photograph",
 "",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -5752,5 +5689,103 @@
 "Stone slabs",
 "",
 "7.3"
+],
+[
+"us_table",
+"MOT",
+"Very hard",
+"Degree of consistency and texture of a WSU.",
+"2.7"
+],
+[
+"us_table",
+"ABT",
+"Fairly hard",
+"Degree of consistency and texture of a WSU.",
+"2.7"
+],
+[
+"us_table",
+"POT",
+"Slightly hard",
+"Degree of consistency and texture of a WSU.",
+"2.7"
+],
+[
+"us_table",
+"FRI",
+"Friable",
+"Degree of consistency and texture of a WSU.",
+"2.7"
+],
+[
+"us_table",
+"COM",
+"Compact",
+"Degree of consistency and texture of a WSU.",
+"2.7"
+],
+[
+"us_table",
+"POR",
+"Porous",
+"Degree of consistency and texture of a WSU.",
+"2.7"
+],
+[
+"us_table",
+"GRA",
+"Granular",
+"Degree of consistency and texture of a WSU.",
+"2.7"
+],
+[
+"us_table",
+"CRO",
+"Collapse",
+"Collapse",
+"2.3"
+],
+[
+"tma_materiali_archeologici",
+"PIA",
+"Plan",
+"Type of drawing",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SEZ",
+"Section",
+"Type of drawing",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Elevation",
+"Type of drawing",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"ASN",
+"Axonometric drawing",
+"Type of drawing",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"DET",
+"Detail",
+"Type of drawing",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SCH",
+"Sketch",
+"Type of drawing",
+"10.9"
 ]
 ]

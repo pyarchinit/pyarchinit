@@ -2332,22 +2332,8 @@
 ],
 [
 "site_table",
-"Trp",
-"Trincee preventive",
-"Tipologia di intervento/sito.",
-"1.1"
-],
-[
-"site_table",
 "Son",
 "Sondaggio preventivo",
-"Tipologia di intervento/sito.",
-"1.1"
-],
-[
-"site_table",
-"Sop",
-"Sondaggi preventivi",
 "Tipologia di intervento/sito.",
 "1.1"
 ],
@@ -3248,11 +3234,11 @@
 "6.6"
 ],
 [
-"struttura_table",
+"tomba_table",
 "TNT",
 "Taglio nuda terra",
 "Taglio nuda terra",
-"6.6"
+"7.4"
 ],
 [
 "struttura_table",
@@ -3280,13 +3266,6 @@
 "CL",
 "Canale libatorio",
 "Canale libatorio",
-"6.6"
-],
-[
-"struttura_table",
-"CAP",
-"Cappuccina",
-"Cappuccina",
 "6.6"
 ],
 [
@@ -3572,34 +3551,6 @@
 [
 "tma_materiali_archeologici",
 "SCA",
-"Scavo archeologico",
-"Denominazione scavo — Scavo archeologico",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SAG",
-"Saggio di verifica",
-"Denominazione scavo — Saggio di verifica",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"ASS",
-"Assistenza archeologica",
-"Denominazione scavo — Assistenza archeologica",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"RIC",
-"Ricognizione di superficie",
-"Denominazione scavo — Ricognizione di superficie",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
-"SCA",
 "Scavo stratigrafico",
 "Tipo di acquisizione — Scavo stratigrafico",
 "10.6"
@@ -3651,14 +3602,14 @@
 "FOT",
 "Fotografia digitale",
 "Tipo di fotografia — Fotografia digitale",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "MAC",
 "Macrofotografia",
 "Tipo di fotografia — Macrofotografia",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -4652,7 +4603,7 @@
 "SM",
 "Struttura in muratura",
 "Struttura in muratura",
-"2.3"
+"2.4"
 ],
 [
 "us_table",
@@ -4770,8 +4721,8 @@
 "us_table",
 "Stm",
 "Strato di macerie",
-"Tipologia di definizione stratigrafica",
-"2.3"
+"Strato di macerie",
+"2.4"
 ],
 [
 "us_table",
@@ -4903,8 +4854,8 @@
 "us_table",
 "Ass",
 "Assito di legno",
-"Tipologia di definizione stratigrafica",
-"2.3"
+"Assito di legno",
+"2.4"
 ],
 [
 "us_table",
@@ -4966,8 +4917,8 @@
 "us_table",
 "Blo",
 "Blocco di malta",
-"Tipologia di definizione stratigrafica",
-"2.3"
+"Blocco di malta",
+"2.4"
 ],
 [
 "us_table",
@@ -5341,13 +5292,6 @@
 "203.203"
 ],
 [
-"struttura_table",
-"CLT",
-"Cassa laterizia",
-"Cassa laterizia",
-"6.6"
-],
-[
 "us_table",
 "SAF",
 "Strato di asfalto",
@@ -5657,38 +5601,31 @@
 ],
 [
 "tma_materiali_archeologici",
-"SEM",
-"Scavo d'emergenza",
-"Denominazione scavo — Scavo d'emergenza",
-"10.5"
-],
-[
-"tma_materiali_archeologici",
 "FDE",
 "Fotografia di dettaglio",
 "Tipo di fotografia — Fotografia di dettaglio",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FIN",
 "Fotografia d'insieme",
 "Tipo di fotografia — Fotografia d'insieme",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FPI",
 "Fotopiano",
 "Tipo di fotografia — Fotopiano",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_archeologici",
 "FCA",
 "Fotografia di cantiere",
 "Tipo di fotografia — Fotografia di cantiere",
-"10.9"
+"10.8"
 ],
 [
 "tma_materiali_ripetibili",
@@ -5752,5 +5689,103 @@
 "Lastre litiche",
 "Tipo di copertura — Lastre litiche",
 "7.3"
+],
+[
+"us_table",
+"MOT",
+"Molto tenace",
+"Grado di consistenza e texture di un'USM.",
+"2.7"
+],
+[
+"us_table",
+"ABT",
+"Abbastanza tenace",
+"Grado di consistenza e texture di un'USM.",
+"2.7"
+],
+[
+"us_table",
+"POT",
+"Poco tenace",
+"Grado di consistenza e texture di un'USM.",
+"2.7"
+],
+[
+"us_table",
+"FRI",
+"Friabile",
+"Grado di consistenza e texture di un'USM.",
+"2.7"
+],
+[
+"us_table",
+"COM",
+"Compatta",
+"Grado di consistenza e texture di un'USM.",
+"2.7"
+],
+[
+"us_table",
+"POR",
+"Porosa",
+"Grado di consistenza e texture di un'USM.",
+"2.7"
+],
+[
+"us_table",
+"GRA",
+"Granulosa",
+"Grado di consistenza e texture di un'USM.",
+"2.7"
+],
+[
+"us_table",
+"CRO",
+"Crollo",
+"Crollo",
+"2.3"
+],
+[
+"tma_materiali_archeologici",
+"PIA",
+"Pianta",
+"Tipo di disegno",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SEZ",
+"Sezione",
+"Tipo di disegno",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"PRO",
+"Prospetto",
+"Tipo di disegno",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"ASN",
+"Assonometria",
+"Tipo di disegno",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"DET",
+"Dettaglio",
+"Tipo di disegno",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"SCH",
+"Schizzo",
+"Tipo di disegno",
+"10.9"
 ]
 ]
