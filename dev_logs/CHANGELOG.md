@@ -5,6 +5,14 @@
 
 ---
 
+## [fix] - 2026-12-23 — Scheda Thesaurus: tolta la ricerca su vast-lab.org — 5.33.1-alpha
+
+#### Removed / Tolto
+- **IT —** La scheda cercava da sola il termine su vast-lab.org a ogni voce mostrata e a ogni lettera scritta; il sito ora rifiuta le richieste del plugin e usciva l'errore «403 Forbidden». La ricerca è tolta (`find_text`). Il riquadro in basso resta per i suggerimenti e per l'elenco delle sigle.
+- **EN** — Thesaurus form: removed the automatic vast-lab.org lookup, which ran on every record and keystroke and now fails with "403 Forbidden".
+
+---
+
 ## [feat] - 2026-12-23 — «Importa da SKOS» nella scheda Thesaurus — 5.33.0-alpha
 
 #### Added / Aggiunto

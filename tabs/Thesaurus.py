@@ -404,7 +404,10 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             self.on_pushButton_connect_pressed()
         except Exception as e:
             QMessageBox.warning(self, "Connection system", str(e), QMessageBox.StandardButton.Ok)
-        self.comboBox_sigla_estesa.editTextChanged.connect(self.find_text)
+        # quello che si scrive non entra da solo nell'elenco dei termini
+        self.comboBox_sigla_estesa.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        if self.comboBox_sigla_estesa.completer():
+            self.comboBox_sigla_estesa.completer().setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
         self.check_db()
 
     def read_api_key(self, path):
@@ -565,25 +568,6 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             self.webview()
         else:
             pass
-    def find_text(self):
-
-        if self.comboBox_sigla_estesa.currentText()=='':
-            uri= 'https://vast-lab.org/thesaurus/ra/vocab/index.php?'
-        else:
-
-            uri= 'https://vast-lab.org/thesaurus/ra/vocab/index.php?ws=t&xstring='+ self.comboBox_sigla_estesa.currentText()+'&hasTopTerm=&hasNote=NA&fromDate=&termDeep=&boton=Conferma&xsearch=1#xstring'
-            self.comboBox_sigla_estesa.completer().setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
-            self.comboBox_sigla_estesa.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-        # Load URL content in the internal webView_adarte widget
-        try:
-            response = requests.get(uri, timeout=10)
-            response.raise_for_status()
-            self.webView_adarte.setHtml(response.text)
-            self.webView_adarte.show()
-        except requests.RequestException as e:
-            QMessageBox.warning(self, "Thesaurus", f"Errore nel caricamento: {str(e)}", QMessageBox.StandardButton.Ok)
-    
-
     def  on_pushButton_import_csvthesaurus_pressed(self):
         '''funzione valida solo per sqlite'''
         

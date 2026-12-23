@@ -377,3 +377,9 @@ def test_una_sigla_con_due_termini_non_ne_nasconde_uno():
     assert _show(rows, "EN") == [("Black gloss", "en"), ("Vernice rossa", "it")]
     assert [r.sigla_estesa for r in tl.translations(rows[0], rows)] == ["Black gloss"]
     assert tl.translations(rows[1], rows) == []
+
+
+def test_la_scheda_thesaurus_non_cerca_da_sola_in_rete():
+    """Mostrare una voce non deve chiamare un sito (vast-lab.org → 403)."""
+    src = (_ROOT / "tabs" / "Thesaurus.py").read_text(encoding="utf-8")
+    assert "vast-lab" not in src and "find_text" not in src
