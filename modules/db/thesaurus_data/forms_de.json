@@ -1884,17 +1884,10 @@
 ],
 [
 "inventario_materiali_table",
-"Sia",
-"Afrikanische Sigillata",
-"Fundtyp",
-"3.1"
-],
-[
-"inventario_materiali_table",
 "Med",
 "Mitteladriatische Ware",
-"Fundtyp",
-"3.1"
+"Med",
+"3.2"
 ],
 [
 "inventario_materiali_table",
@@ -4323,7 +4316,7 @@
 "MAN",
 "Manganknollen",
 "Manganknollen",
-"2.14"
+"2.15"
 ],
 [
 "us_table",
@@ -4859,13 +4852,6 @@
 ],
 [
 "us_table",
-"Rel",
-"Lithischer Fund",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
 "Spc",
 "Schicht aus Steinen und Geröllen",
 "Art der stratigraphischen Definition",
@@ -4910,15 +4896,8 @@
 "us_table",
 "Cav",
 "Kabel",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Rep",
-"Allgemeiner Fund",
-"Art der stratigraphischen Definition",
-"2.3"
+"Kabel",
+"2.4"
 ],
 [
 "us_table",
@@ -4931,8 +4910,8 @@
 "us_table",
 "Mat",
 "Gemischtes Material",
-"Art der stratigraphischen Definition",
-"2.3"
+"Gemischtes Material",
+"2.4"
 ],
 [
 "us_table",
@@ -4980,48 +4959,13 @@
 "us_table",
 "Elc",
 "Betonelement",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"ROS",
-"Knochenartefakt",
-"Art der stratigraphischen Definition",
-"2.3"
+"Betonelement",
+"2.4"
 ],
 [
 "us_table",
 "Blo",
 "Mörtelblock",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Reb",
-"Bronzefund",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Reo",
-"Osteologischer Fund",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Reu",
-"Menschlicher osteologischer Fund",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Rec",
-"Keramikfund",
 "Art der stratigraphischen Definition",
 "2.3"
 ],

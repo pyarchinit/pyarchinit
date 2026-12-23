@@ -1884,17 +1884,10 @@
 ],
 [
 "inventario_materiali_table",
-"Sia",
-"Sigilată africană",
-"Tipologia piesei",
-"3.1"
-],
-[
-"inventario_materiali_table",
 "Med",
 "Medio-adriatică",
-"Tipologia piesei",
-"3.1"
+"Med",
+"3.2"
 ],
 [
 "inventario_materiali_table",
@@ -4323,7 +4316,7 @@
 "MAN",
 "Concrețiuni de mangan",
 "Concrețiuni de mangan",
-"2.14"
+"2.15"
 ],
 [
 "us_table",
@@ -4859,13 +4852,6 @@
 ],
 [
 "us_table",
-"Rel",
-"Piesă litică",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
 "Spc",
 "Strat de pietre și galeți",
 "Tip de definiție stratigrafică",
@@ -4910,15 +4896,8 @@
 "us_table",
 "Cav",
 "Cabluri",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Rep",
-"Piesă generică",
-"Tip de definiție stratigrafică",
-"2.3"
+"Cabluri",
+"2.4"
 ],
 [
 "us_table",
@@ -4931,8 +4910,8 @@
 "us_table",
 "Mat",
 "Materiale eterogene",
-"Tip de definiție stratigrafică",
-"2.3"
+"Materiale eterogene",
+"2.4"
 ],
 [
 "us_table",
@@ -4980,48 +4959,13 @@
 "us_table",
 "Elc",
 "Element din ciment",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"ROS",
-"Piesă din os",
-"Tip de definiție stratigrafică",
-"2.3"
+"Element din ciment",
+"2.4"
 ],
 [
 "us_table",
 "Blo",
 "Bloc de mortar",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Reb",
-"Piesă din bronz",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Reo",
-"Rest osteologic",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Reu",
-"Rest osteologic uman",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Rec",
-"Piesă ceramică",
 "Tip de definiție stratigrafică",
 "2.3"
 ],

@@ -1884,17 +1884,10 @@
 ],
 [
 "inventario_materiali_table",
-"Sia",
-"African sigillata",
-"Find type",
-"3.1"
-],
-[
-"inventario_materiali_table",
 "Med",
 "Mid-Adriatic ware",
-"Find type",
-"3.1"
+"Med",
+"3.2"
 ],
 [
 "inventario_materiali_table",
@@ -4323,7 +4316,7 @@
 "MAN",
 "Manganese nodules",
 "Manganese nodules",
-"2.14"
+"2.15"
 ],
 [
 "us_table",
@@ -4859,13 +4852,6 @@
 ],
 [
 "us_table",
-"Rel",
-"Lithic find",
-"Type of stratigraphic definition",
-"2.3"
-],
-[
-"us_table",
 "Spc",
 "Layer of stones and cobbles",
 "Type of stratigraphic definition",
@@ -4910,15 +4896,8 @@
 "us_table",
 "Cav",
 "Cables",
-"Type of stratigraphic definition",
-"2.3"
-],
-[
-"us_table",
-"Rep",
-"Generic find",
-"Type of stratigraphic definition",
-"2.3"
+"Cables",
+"2.4"
 ],
 [
 "us_table",
@@ -4931,8 +4910,8 @@
 "us_table",
 "Mat",
 "Mixed materials",
-"Type of stratigraphic definition",
-"2.3"
+"Mixed materials",
+"2.4"
 ],
 [
 "us_table",
@@ -4980,48 +4959,13 @@
 "us_table",
 "Elc",
 "Concrete element",
-"Type of stratigraphic definition",
-"2.3"
-],
-[
-"us_table",
-"ROS",
-"Bone object",
-"Type of stratigraphic definition",
-"2.3"
+"Concrete element",
+"2.4"
 ],
 [
 "us_table",
 "Blo",
 "Mortar block",
-"Type of stratigraphic definition",
-"2.3"
-],
-[
-"us_table",
-"Reb",
-"Bronze find",
-"Type of stratigraphic definition",
-"2.3"
-],
-[
-"us_table",
-"Reo",
-"Osteological find",
-"Type of stratigraphic definition",
-"2.3"
-],
-[
-"us_table",
-"Reu",
-"Human osteological find",
-"Type of stratigraphic definition",
-"2.3"
-],
-[
-"us_table",
-"Rec",
-"Ceramic find",
 "Type of stratigraphic definition",
 "2.3"
 ],

@@ -1884,17 +1884,10 @@
 ],
 [
 "inventario_materiali_table",
-"Sia",
-"Sigillata africana",
-"Tipologia do artefacto",
-"3.1"
-],
-[
-"inventario_materiali_table",
 "Med",
 "Medio-adriática",
-"Tipologia do artefacto",
-"3.1"
+"Med",
+"3.2"
 ],
 [
 "inventario_materiali_table",
@@ -4323,7 +4316,7 @@
 "MAN",
 "Nódulos de manganês",
 "Nódulos de manganês",
-"2.14"
+"2.15"
 ],
 [
 "us_table",
@@ -4859,13 +4852,6 @@
 ],
 [
 "us_table",
-"Rel",
-"Artefacto lítico",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
 "Spc",
 "Camada de pedras e seixos",
 "Tipo de definição estratigráfica",
@@ -4910,15 +4896,8 @@
 "us_table",
 "Cav",
 "Cabos",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Rep",
-"Artefacto genérico",
-"Tipo de definição estratigráfica",
-"2.3"
+"Cabos",
+"2.4"
 ],
 [
 "us_table",
@@ -4931,8 +4910,8 @@
 "us_table",
 "Mat",
 "Materiais heterogéneos",
-"Tipo de definição estratigráfica",
-"2.3"
+"Materiais heterogéneos",
+"2.4"
 ],
 [
 "us_table",
@@ -4980,48 +4959,13 @@
 "us_table",
 "Elc",
 "Elemento em cimento",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"ROS",
-"Artefacto em osso",
-"Tipo de definição estratigráfica",
-"2.3"
+"Elemento em cimento",
+"2.4"
 ],
 [
 "us_table",
 "Blo",
 "Bloco de argamassa",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Reb",
-"Artefacto em bronze",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Reo",
-"Resto osteológico",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Reu",
-"Resto osteológico humano",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Rec",
-"Artefacto cerâmico",
 "Tipo de definição estratigráfica",
 "2.3"
 ],

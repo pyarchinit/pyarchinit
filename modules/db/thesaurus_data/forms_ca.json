@@ -1884,17 +1884,10 @@
 ],
 [
 "inventario_materiali_table",
-"Sia",
-"Sigil·lata africana",
-"Tipologia de material",
-"3.1"
-],
-[
-"inventario_materiali_table",
 "Med",
 "Adriàtica central",
-"Tipologia de material",
-"3.1"
+"Med",
+"3.2"
 ],
 [
 "inventario_materiali_table",
@@ -4323,7 +4316,7 @@
 "MAN",
 "Grumolls de manganès",
 "Grumolls de manganès",
-"2.14"
+"2.15"
 ],
 [
 "us_table",
@@ -4859,13 +4852,6 @@
 ],
 [
 "us_table",
-"Rel",
-"Material lític",
-"Tipologia de definició estratigràfica",
-"2.3"
-],
-[
-"us_table",
 "Spc",
 "Estrat de pedres i còdols",
 "Tipologia de definició estratigràfica",
@@ -4910,15 +4896,8 @@
 "us_table",
 "Cav",
 "Cables",
-"Tipologia de definició estratigràfica",
-"2.3"
-],
-[
-"us_table",
-"Rep",
-"Material genèric",
-"Tipologia de definició estratigràfica",
-"2.3"
+"Cables",
+"2.4"
 ],
 [
 "us_table",
@@ -4931,8 +4910,8 @@
 "us_table",
 "Mat",
 "Materials heterogenis",
-"Tipologia de definició estratigràfica",
-"2.3"
+"Materials heterogenis",
+"2.4"
 ],
 [
 "us_table",
@@ -4980,48 +4959,13 @@
 "us_table",
 "Elc",
 "Element de ciment",
-"Tipologia de definició estratigràfica",
-"2.3"
-],
-[
-"us_table",
-"ROS",
-"Objecte d'os",
-"Tipologia de definició estratigràfica",
-"2.3"
+"Element de ciment",
+"2.4"
 ],
 [
 "us_table",
 "Blo",
 "Bloc de morter",
-"Tipologia de definició estratigràfica",
-"2.3"
-],
-[
-"us_table",
-"Reb",
-"Objecte de bronze",
-"Tipologia de definició estratigràfica",
-"2.3"
-],
-[
-"us_table",
-"Reo",
-"Resta osteològica",
-"Tipologia de definició estratigràfica",
-"2.3"
-],
-[
-"us_table",
-"Reu",
-"Resta osteològica humana",
-"Tipologia de definició estratigràfica",
-"2.3"
-],
-[
-"us_table",
-"Rec",
-"Material ceràmic",
 "Tipologia de definició estratigràfica",
 "2.3"
 ],

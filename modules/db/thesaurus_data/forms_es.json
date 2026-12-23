@@ -1884,17 +1884,10 @@
 ],
 [
 "inventario_materiali_table",
-"Sia",
-"Sigillata africana",
-"Tipología de hallazgo",
-"3.1"
-],
-[
-"inventario_materiali_table",
 "Med",
 "Medioadriática",
-"Tipología de hallazgo",
-"3.1"
+"Med",
+"3.2"
 ],
 [
 "inventario_materiali_table",
@@ -4323,7 +4316,7 @@
 "MAN",
 "Grumos de manganeso",
 "Grumos de manganeso",
-"2.14"
+"2.15"
 ],
 [
 "us_table",
@@ -4859,13 +4852,6 @@
 ],
 [
 "us_table",
-"Rel",
-"Hallazgo lítico",
-"Tipología de definición estratigráfica",
-"2.3"
-],
-[
-"us_table",
 "Spc",
 "Estrato de piedras y cantos rodados",
 "Tipología de definición estratigráfica",
@@ -4910,15 +4896,8 @@
 "us_table",
 "Cav",
 "Cables",
-"Tipología de definición estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Rep",
-"Hallazgo genérico",
-"Tipología de definición estratigráfica",
-"2.3"
+"Cables",
+"2.4"
 ],
 [
 "us_table",
@@ -4931,8 +4910,8 @@
 "us_table",
 "Mat",
 "Materiales heterogéneos",
-"Tipología de definición estratigráfica",
-"2.3"
+"Materiales heterogéneos",
+"2.4"
 ],
 [
 "us_table",
@@ -4980,48 +4959,13 @@
 "us_table",
 "Elc",
 "Elemento de cemento",
-"Tipología de definición estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"ROS",
-"Hallazgo de hueso",
-"Tipología de definición estratigráfica",
-"2.3"
+"Elemento de cemento",
+"2.4"
 ],
 [
 "us_table",
 "Blo",
 "Bloque de mortero",
-"Tipología de definición estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Reb",
-"Hallazgo de bronce",
-"Tipología de definición estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Reo",
-"Resto osteológico",
-"Tipología de definición estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Reu",
-"Resto osteológico humano",
-"Tipología de definición estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Rec",
-"Hallazgo cerámico",
 "Tipología de definición estratigráfica",
 "2.3"
 ],

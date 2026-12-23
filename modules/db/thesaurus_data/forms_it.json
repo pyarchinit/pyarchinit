@@ -1884,17 +1884,10 @@
 ],
 [
 "inventario_materiali_table",
-"Sia",
-"Sigillata africana",
-"Tipologia di reperto",
-"3.1"
-],
-[
-"inventario_materiali_table",
 "Med",
 "Medioadriatica",
-"Tipologia di reperto",
-"3.1"
+"Med",
+"3.2"
 ],
 [
 "inventario_materiali_table",
@@ -1997,14 +1990,14 @@
 [
 "inventario_materiali_table",
 "TSI",
-"Terra Siggillata Italica",
+"Terra Sigillata Italica",
 "TSI",
 "3.2"
 ],
 [
 "inventario_materiali_table",
 "TSA",
-"Terra Siggillata Africana",
+"Terra Sigillata Africana",
 "TSA",
 "3.2"
 ],
@@ -2312,7 +2305,7 @@
 [
 "site_table",
 "VPA",
-"Verifica preventiva dell'interessa archeologico",
+"Verifica preventiva dell'interesse archeologico",
 "Tipologia di intervento/sito.",
 "1.1"
 ],
@@ -4323,7 +4316,7 @@
 "MAN",
 "Grumi di manganese",
 "Grumi di manganese",
-"2.14"
+"2.15"
 ],
 [
 "us_table",
@@ -4859,13 +4852,6 @@
 ],
 [
 "us_table",
-"Rel",
-"Reperto litico",
-"Tipologia di definizione stratigrafica",
-"2.3"
-],
-[
-"us_table",
 "Spc",
 "Strato di pietre e ciottoli",
 "Tipologia di definizione stratigrafica",
@@ -4910,15 +4896,8 @@
 "us_table",
 "Cav",
 "Cavi",
-"Tipologia di definizione stratigrafica",
-"2.3"
-],
-[
-"us_table",
-"Rep",
-"Reperto generico",
-"Tipologia di definizione stratigrafica",
-"2.3"
+"Cavi",
+"2.4"
 ],
 [
 "us_table",
@@ -4931,8 +4910,8 @@
 "us_table",
 "Mat",
 "Materiali eterogenei",
-"Tipologia di definizione stratigrafica",
-"2.3"
+"Materiali eterogenei",
+"2.4"
 ],
 [
 "us_table",
@@ -4980,48 +4959,13 @@
 "us_table",
 "Elc",
 "Elemento in cemento",
-"Tipologia di definizione stratigrafica",
-"2.3"
-],
-[
-"us_table",
-"ROS",
-"Reperto in osso",
-"Tipologia di definizione stratigrafica",
-"2.3"
+"Elemento in cemento",
+"2.4"
 ],
 [
 "us_table",
 "Blo",
 "Blocco di malta",
-"Tipologia di definizione stratigrafica",
-"2.3"
-],
-[
-"us_table",
-"Reb",
-"Reperto in bronzo",
-"Tipologia di definizione stratigrafica",
-"2.3"
-],
-[
-"us_table",
-"Reo",
-"Reperto osteologico",
-"Tipologia di definizione stratigrafica",
-"2.3"
-],
-[
-"us_table",
-"Reu",
-"Reperto osteologico umano",
-"Tipologia di definizione stratigrafica",
-"2.3"
-],
-[
-"us_table",
-"Rec",
-"Reperto ceramico",
 "Tipologia di definizione stratigrafica",
 "2.3"
 ],
@@ -5336,7 +5280,7 @@
 [
 "us_table",
 "Blu",
-"Blu'",
+"Blu",
 "Colore di una US",
 "201.201"
 ],

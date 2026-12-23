@@ -5,6 +5,20 @@
 
 ---
 
+## [fix] - 2026-12-23 — Vocabolario d'esempio: voci nella lista giusta — 5.33.2-alpha
+
+#### Fixed / Corretto
+- **IT — US, 2.3 Definizione stratigrafica**: tolti i sette «Reperto …» (vanno nei materiali); «Cavi», «Materiali eterogenei» ed «Elemento in cemento» passano a 2.4 Definizione interpretata.
+- **IT — US**: «Grumi di manganese» passa dai componenti organici (2.14) agli inorganici (2.15).
+- **IT — Inventario materiali**: «Medioadriatica» passa da Tipo reperto (3.1) a Classe materiale (3.2); tolta «Sigillata africana» da 3.1, perché in 3.2 c'è già «Terra Sigillata Africana».
+- **IT — Refusi in italiano**: «Siggillata», «interessa archeologico», «Blu'»; tolte tre soprintendenze scritte due volte.
+- **IT — Scheda Thesaurus**: la lista TMA 10.9 riempie il tipo di foto, ma si chiamava «Tipo disegno»: scambiati i nomi di 10.8 e 10.9.
+- **EN** — Example vocabulary: finds removed from the stratigraphic definitions, interpretive terms moved to 2.4, manganese nodules to inorganic components, pottery classes to list 3.2; Italian typos fixed; names of TMA lists 10.8 and 10.9 swapped (10.9 is the photo type).
+
+Cambia solo il vocabolario d'esempio, in 11 lingue: i thesaurus dei progetti restano com'erano / Only the example vocabulary changes; project thesauri are untouched.
+
+---
+
 ## [fix] - 2026-12-23 — Scheda Thesaurus: tolta la ricerca su vast-lab.org — 5.33.1-alpha
 
 #### Removed / Tolto

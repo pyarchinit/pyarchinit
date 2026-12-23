@@ -383,3 +383,26 @@ def test_la_scheda_thesaurus_non_cerca_da_sola_in_rete():
     """Mostrare una voce non deve chiamare un sito (vast-lab.org → 403)."""
     src = (_ROOT / "tabs" / "Thesaurus.py").read_text(encoding="utf-8")
     assert "vast-lab" not in src and "find_text" not in src
+
+
+def test_le_voci_d_esempio_stanno_nella_lista_giusta():
+    """Un reperto non è una definizione stratigrafica (5.33.2)."""
+    import sqlite3
+    from modules.db.thesaurus_example import catalogue
+    conn = sqlite3.connect((_ROOT / "resources/dbfiles/pyarchinit_db.sqlite").as_uri() + "?mode=ro", uri=True)
+    db = conn.execute("SELECT nome_tabella, tipologia_sigla, UPPER(SUBSTR(lingua, 1, 2)), sigla "
+                      "FROM pyarchinit_thesaurus_sigle").fetchall()
+    conn.close()
+    us, inv = "us_table", "inventario_materiali_table"
+    fuori = {(us, "2.3"): {"Rec", "Rep", "Reb", "ROS", "Rel", "Reo", "Reu", "Cav", "Mat", "Elc"},
+             (us, "2.14"): {"MAN"}, (inv, "3.1"): {"Sia", "Med"}}
+    dentro = {(us, "2.4"): {"Cav", "Mat", "Elc"}, (us, "2.15"): {"MAN"}, (inv, "3.2"): {"Med", "TSA"}}
+    lingue = {l for _, _, l, _ in db}
+    assert len(lingue) == 11
+    for l in lingue:
+        def sigle(k):
+            return {s for t, c, x, s in db if (t, c) == k and x == l}
+        assert all(not v & sigle(k) for k, v in fuori.items()), l
+        assert all(v <= sigle(k) for k, v in dentro.items()), l
+    for k, v in fuori.items():
+        assert not any(v & {e[1] for _, e in voci} for voci in catalogue()[k].values())

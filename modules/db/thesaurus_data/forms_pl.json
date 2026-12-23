@@ -1884,17 +1884,10 @@
 ],
 [
 "inventario_materiali_table",
-"Sia",
-"Sigillata afrykańska",
-"Typ zabytku",
-"3.1"
-],
-[
-"inventario_materiali_table",
 "Med",
 "Środkowoadriatycka",
-"Typ zabytku",
-"3.1"
+"Med",
+"3.2"
 ],
 [
 "inventario_materiali_table",
@@ -4323,7 +4316,7 @@
 "MAN",
 "Grudki manganu",
 "Grudki manganu",
-"2.14"
+"2.15"
 ],
 [
 "us_table",
@@ -4859,13 +4852,6 @@
 ],
 [
 "us_table",
-"Rel",
-"Zabytek kamienny",
-"Typ definicji stratygraficznej",
-"2.3"
-],
-[
-"us_table",
 "Spc",
 "Warstwa kamieni i otoczaków",
 "Typ definicji stratygraficznej",
@@ -4910,15 +4896,8 @@
 "us_table",
 "Cav",
 "Kable",
-"Typ definicji stratygraficznej",
-"2.3"
-],
-[
-"us_table",
-"Rep",
-"Zabytek (ogólnie)",
-"Typ definicji stratygraficznej",
-"2.3"
+"Kable",
+"2.4"
 ],
 [
 "us_table",
@@ -4931,8 +4910,8 @@
 "us_table",
 "Mat",
 "Materiały różnorodne",
-"Typ definicji stratygraficznej",
-"2.3"
+"Materiały różnorodne",
+"2.4"
 ],
 [
 "us_table",
@@ -4980,48 +4959,13 @@
 "us_table",
 "Elc",
 "Element betonowy",
-"Typ definicji stratygraficznej",
-"2.3"
-],
-[
-"us_table",
-"ROS",
-"Wyrób z kości",
-"Typ definicji stratygraficznej",
-"2.3"
+"Element betonowy",
+"2.4"
 ],
 [
 "us_table",
 "Blo",
 "Blok zaprawy",
-"Typ definicji stratygraficznej",
-"2.3"
-],
-[
-"us_table",
-"Reb",
-"Wyrób z brązu",
-"Typ definicji stratygraficznej",
-"2.3"
-],
-[
-"us_table",
-"Reo",
-"Szczątek kostny",
-"Typ definicji stratygraficznej",
-"2.3"
-],
-[
-"us_table",
-"Reu",
-"Szczątek kostny ludzki",
-"Typ definicji stratygraficznej",
-"2.3"
-],
-[
-"us_table",
-"Rec",
-"Zabytek ceramiczny",
 "Typ definicji stratygraficznej",
 "2.3"
 ],

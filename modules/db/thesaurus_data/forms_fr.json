@@ -1884,17 +1884,10 @@
 ],
 [
 "inventario_materiali_table",
-"Sia",
-"Sigillée africaine",
-"Type de mobilier",
-"3.1"
-],
-[
-"inventario_materiali_table",
 "Med",
 "Médio-adriatique",
-"Type de mobilier",
-"3.1"
+"Med",
+"3.2"
 ],
 [
 "inventario_materiali_table",
@@ -4323,7 +4316,7 @@
 "MAN",
 "Nodules de manganèse",
 "Nodules de manganèse",
-"2.14"
+"2.15"
 ],
 [
 "us_table",
@@ -4859,13 +4852,6 @@
 ],
 [
 "us_table",
-"Rel",
-"Objet lithique",
-"Type de définition stratigraphique",
-"2.3"
-],
-[
-"us_table",
 "Spc",
 "Couche de pierres et de galets",
 "Type de définition stratigraphique",
@@ -4910,15 +4896,8 @@
 "us_table",
 "Cav",
 "Câbles",
-"Type de définition stratigraphique",
-"2.3"
-],
-[
-"us_table",
-"Rep",
-"Objet générique",
-"Type de définition stratigraphique",
-"2.3"
+"Câbles",
+"2.4"
 ],
 [
 "us_table",
@@ -4931,8 +4910,8 @@
 "us_table",
 "Mat",
 "Matériaux hétérogènes",
-"Type de définition stratigraphique",
-"2.3"
+"Matériaux hétérogènes",
+"2.4"
 ],
 [
 "us_table",
@@ -4980,48 +4959,13 @@
 "us_table",
 "Elc",
 "Élément en ciment",
-"Type de définition stratigraphique",
-"2.3"
-],
-[
-"us_table",
-"ROS",
-"Objet en os",
-"Type de définition stratigraphique",
-"2.3"
+"Élément en ciment",
+"2.4"
 ],
 [
 "us_table",
 "Blo",
 "Bloc de mortier",
-"Type de définition stratigraphique",
-"2.3"
-],
-[
-"us_table",
-"Reb",
-"Objet en bronze",
-"Type de définition stratigraphique",
-"2.3"
-],
-[
-"us_table",
-"Reo",
-"Reste ostéologique",
-"Type de définition stratigraphique",
-"2.3"
-],
-[
-"us_table",
-"Reu",
-"Reste ostéologique humain",
-"Type de définition stratigraphique",
-"2.3"
-],
-[
-"us_table",
-"Rec",
-"Objet céramique",
 "Type de définition stratigraphique",
 "2.3"
 ],
