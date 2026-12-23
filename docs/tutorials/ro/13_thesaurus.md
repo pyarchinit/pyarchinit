@@ -177,6 +177,17 @@ Thesaurusul aparține proiectului. O bază de date nouă este **goală**; intră
 
 **Un cod pentru fiecare termen.** Dacă doi termeni din aceeași listă au același cod, traducerile lor nu pot fi legate.
 
+### Importă din SKOS
+
+Butonul **Importă din SKOS** aduce în thesaurusul dumneavoastră termenii pyArchInit publicați în depozitul de vocabulare Extended Matrix. Este util pentru o bază de date nouă, care pornește goală.
+
+1. Alegeți fișa și apăsați **Descarcă din depozit** sau deschideți un fișier `.ttl` cu **Deschide fișier…**.
+2. Alegeți listele și limbile. Lângă fiecare limbă apare numărul de termeni din sursă.
+3. Verificați previzualizarea și debifați ce nu doriți.
+4. Apăsați **Importă** și confirmați.
+
+Nu se scrie nimic până nu confirmați, iar intrările dumneavoastră rămân neschimbate. **Diferită de a dumneavoastră**: intrarea nu este selectată; dacă o selectați, textul sursei îl înlocuiește pe al dumneavoastră. **Siglă ambiguă**: sigla desemnează mai mulți termeni, iar intrarea nu se importă. Traducerile iau sigla pe care o folosiți deja. O intrare ștearsă este propusă din nou ca nouă.
+
 ### Sugestii GPT
 
 Butonul „Sugestii" folosește OpenAI GPT pentru:

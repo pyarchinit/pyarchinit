@@ -393,6 +393,8 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
         self.currentLayerId = None
         self.pushButton_add_translation.setText(th_text(self.L, 'button'))
         self.pushButton_add_translation.setToolTip(th_text(self.L, 'tooltip'))
+        self.pushButton_import_skos.setText(th_text(self.L, 'skos_button'))
+        self.pushButton_import_skos.setToolTip(th_text(self.L, 'skos_tooltip'))
         
         # Create hierarchy widgets after UI setup
         self.create_hierarchy_widgets()
@@ -1021,11 +1023,9 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                     return display
         return table_name
     
-    def charge_n_sigla(self):    
-        self.comboBox_tipologia_sigla.clear()
-        self.comboBox_tipologia_sigla.update()
-        
-        # Define code descriptions for each table - multilingual support
+    @staticmethod
+    def list_names():
+        """{tabella: {codice: {lingua: nome della lista}}}, in 11 lingue."""
         code_descriptions = {
             'site_table': {
                 '1.1': {'it': 'Definizione sito', 'en': 'Site definition', 'de': 'Fundortdefinition', 'es': 'Definición del sitio', 'fr': 'Définition du site', 'ar': 'تعريف الموقع', 'ca': 'Definició del jaciment', 'ro': 'Definiția sitului', 'pt': 'Definição do sítio', 'el': 'Ορισμός θέσης', 'pl': 'Definicja stanowiska'},
@@ -1233,14 +1233,20 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                 '14.7': {'it': 'Categoria', 'en': 'Category', 'de': 'Kategorie', 'es': 'Categoría', 'fr': 'Catégorie', 'ar': 'الفئة', 'ca': 'Categoria', 'ro': 'Categorie', 'pt': 'Categoria', 'el': 'Κατηγορία', 'pl': 'Kategoria'}
             }
         }
+        return code_descriptions
+
+    def charge_n_sigla(self):
+        self.comboBox_tipologia_sigla.clear()
+        self.comboBox_tipologia_sigla.update()
+        list_names = self.list_names()
 
         # Convert display name to actual table name
         display_name = self.comboBox_nome_tabella.currentText()
         current_table = self.get_table_name_from_display(display_name)
 
-        if current_table in code_descriptions:
+        if current_table in list_names:
             self.comboBox_tipologia_sigla.clear()
-            codes = list(code_descriptions[current_table].keys())
+            codes = list(list_names[current_table].keys())
 
             # Get current language - use self.L which is set from QGIS locale
             # Map QGIS locale to PyArchInit supported languages
@@ -1254,7 +1260,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             for code in codes:
                 self.comboBox_tipologia_sigla.addItem(code)
                 index = self.comboBox_tipologia_sigla.count() - 1
-                desc_value = code_descriptions[current_table][code]
+                desc_value = list_names[current_table][code]
 
                 # Handle both old format (string) and new format (dict with language keys)
                 if isinstance(desc_value, dict):
@@ -2293,6 +2299,39 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             return
         if dialog.exec():
             self.add_translation(row, *dialog.values())
+
+    def on_pushButton_import_skos_pressed(self):
+        """Anteprima e importazione da un vocabolario SKOS; si scrive solo ciò
+        che l'utente seleziona e conferma."""
+        if self.BROWSE_STATUS == 'b' and self.DATA_LIST and self.check_record_state() == 1:
+            return
+        from ..gui.thesaurus_skos_dialog import ThesaurusSkosDialog
+        dialog = ThesaurusSkosDialog(self.DB_MANAGER, self.L, self.list_names(),
+                                     self.get_display_name_from_table, self)
+        dialog.exec()
+        if dialog.imported:
+            self._show_after_import()
+
+    def _show_after_import(self):
+        """Ricarica l'elenco e resta sulla voce aperta. Una voce nuova che si
+        sta scrivendo non si tocca: l'elenco si ricarica al salvataggio."""
+        browsing = self.BROWSE_STATUS == 'b' and bool(self.DATA_LIST)
+        if not browsing and str(self.comboBox_sigla_estesa.currentText()).strip():
+            return
+        row_id = getattr(self.DATA_LIST[self.REC_CORR], self.ID_TABLE) if browsing else None
+        self.charge_records()
+        self.BROWSE_STATUS = 'b'
+        self.label_status.setText(self.STATUS_ITEMS[self.BROWSE_STATUS])
+        self.label_sort.setText(self.SORTED_ITEMS["n"])
+        self.REC_TOT = len(self.DATA_LIST)
+        self.REC_CORR = next((i for i, r in enumerate(self.DATA_LIST)
+                              if getattr(r, self.ID_TABLE) == row_id), 0)
+        if not browsing:
+            for name in ('sigla', 'sigla_estesa', 'tipologia_sigla', 'nome_tabella', 'lingua'):
+                self.setComboBoxEnable(["self.comboBox_%s" % name], "False")
+            self.enable_button(1)
+        self.fill_fields(self.REC_CORR)
+        self.set_rec_counter(self.REC_TOT, self.REC_CORR + 1)
 
     def add_translation(self, row, code, text, description):
         """Scrive la voce nella lingua ``code`` con la stessa sigla (e gli

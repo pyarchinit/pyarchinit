@@ -177,6 +177,17 @@ Der Thesaurus gehört zum Projekt. Eine neue Datenbank ist zunächst **leer**; d
 
 **Ein Kürzel pro Begriff.** Haben zwei Begriffe derselben Liste dasselbe Kürzel, lassen sich ihre Übersetzungen nicht verbinden.
 
+### Aus SKOS importieren
+
+Die Schaltfläche **Aus SKOS importieren** übernimmt die im Vokabular-Repository von Extended Matrix veröffentlichten pyArchInit-Begriffe in Ihren Thesaurus. Das ist praktisch für eine neue Datenbank, die leer beginnt.
+
+1. Wählen Sie das Formular und drücken Sie **Aus dem Repository laden**, oder öffnen Sie mit **Datei öffnen…** eine `.ttl`-Datei.
+2. Wählen Sie Listen und Sprachen. Neben jeder Sprache steht, wie viele Begriffe die Quelle enthält.
+3. Prüfen Sie die Vorschau und entfernen Sie die Häkchen bei unerwünschten Einträgen.
+4. Drücken Sie **Importieren** und bestätigen Sie.
+
+Vor der Bestätigung wird nichts geschrieben, und Ihre Einträge bleiben unverändert. **Anders als Ihrer**: Der Eintrag ist nicht ausgewählt; wählen Sie ihn aus, ersetzt der Text der Quelle Ihren. **Mehrdeutiges Kürzel**: Das Kürzel steht für mehrere Begriffe, der Eintrag wird nicht importiert. Übersetzungen erhalten das Kürzel, das Sie bereits verwenden. Ein gelöschter Eintrag wird wieder als neu vorgeschlagen.
+
 ### GPT-Vorschläge
 
 Die Schaltfläche "Vorschläge" verwendet OpenAI GPT für:

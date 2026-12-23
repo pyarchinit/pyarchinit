@@ -177,6 +177,17 @@ The thesaurus belongs to the project. A new database starts **empty**; the examp
 
 **One code per term.** If two terms in the same list share a code, their translations cannot be linked.
 
+### Import from SKOS
+
+The **Import from SKOS** button brings the pyArchInit terms published in the Extended Matrix vocabulary repository into your thesaurus. It is handy for a new database, which starts empty.
+
+1. Choose the form and press **Download from the repository**, or open a `.ttl` file with **Open file…**.
+2. Choose the lists and languages. Next to each language is the number of terms the source has.
+3. Check the preview and untick what you do not want.
+4. Press **Import** and confirm.
+
+Nothing is written until you confirm, and your entries stay as they are. **Different from yours**: the entry is not selected; if you select it, the source text replaces yours. **Ambiguous code**: the code stands for several terms and the entry is not imported. Translations take the code you already use. An entry you deleted is offered again as new.
+
 ### GPT Suggestions
 
 The "Suggestions" button uses OpenAI GPT to:

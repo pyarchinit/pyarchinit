@@ -177,6 +177,17 @@ Le thésaurus appartient au projet. Une nouvelle base de données est **vide** ;
 
 **Un sigle par terme.** Si deux termes d'une même liste ont le même sigle, leurs traductions ne peuvent pas être reliées.
 
+### Importer depuis SKOS
+
+Le bouton **Importer depuis SKOS** apporte dans votre thésaurus les termes de pyArchInit publiés dans le dépôt de vocabulaires d'Extended Matrix. C'est pratique pour une nouvelle base de données, qui est vide au départ.
+
+1. Choisissez la fiche et appuyez sur **Télécharger depuis le dépôt**, ou ouvrez un fichier `.ttl` avec **Ouvrir un fichier…**.
+2. Choisissez les listes et les langues. À côté de chaque langue figure le nombre de termes de la source.
+3. Vérifiez l'aperçu et décochez ce que vous ne voulez pas.
+4. Appuyez sur **Importer** et confirmez.
+
+Rien n'est écrit avant votre confirmation, et vos entrées restent telles quelles. **Différente de la vôtre** : l'entrée n'est pas sélectionnée ; si vous la sélectionnez, le texte de la source remplace le vôtre. **Sigle ambigu** : le sigle désigne plusieurs termes et l'entrée n'est pas importée. Les traductions prennent le sigle que vous utilisez déjà. Une entrée supprimée est de nouveau proposée comme nouvelle.
+
 ### Suggestions GPT
 
 Le bouton "Suggestions" utilise OpenAI GPT pour :

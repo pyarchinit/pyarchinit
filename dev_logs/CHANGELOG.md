@@ -5,6 +5,23 @@
 
 ---
 
+## [feat] - 2026-12-23 — «Importa da SKOS» nella scheda Thesaurus — 5.33.0-alpha
+
+#### Added / Aggiunto
+- **IT — «Importa da SKOS»** (`gui/thesaurus_skos_dialog.py`, `modules/db/skos_import.py`): porta nel thesaurus del progetto le liste di pyArchInit pubblicate in `ExtendedMatrix/vocabularies`, scaricate dal repository o da un file `.ttl`. Si scelgono scheda, liste e lingue; l'anteprima dice che cosa è nuovo, che cosa aggiunge una traduzione, che cosa è diverso. Si scrive solo ciò che è selezionato e confermato, in una transazione sola. Le voci del progetto non cambiano se l'utente non lo chiede; le traduzioni prendono la sigla che il progetto usa già; una sigla che indica più termini non si importa.
+- **IT — Lettore Turtle** (`modules/utility/turtle_reader.py`) senza dipendenze nuove: sui file SKOS del repository legge gli stessi dati di rdflib.
+- **EN** — New "Import from SKOS" button in the Thesaurus form: brings the published pyArchInit lists into the project thesaurus (download or `.ttl` file), with list/language choice and a preview; nothing is written before confirmation and existing entries are never changed unless selected. Dependency-free Turtle reader.
+
+#### Changed / Modificato
+- **IT —** Vocabolario d'esempio: la sigla «%» (Percentuale, lista 3.10) è ora `PCT`, perché un segno solo non può diventare un indirizzo SKOS.
+- **EN** — Example vocabulary: code "%" is now `PCT`.
+
+#### Docs / Test
+- Tutorial 13 in 11 lingue. Nuovo `test_skos_import.py`: lettore, confronto, scrittura su SQLite e PostgreSQL (contatore compreso), finestra. Provato con la scheda vera su un database vuoto: scaricamento, importazione, tendina della scheda US.
+- Database: nessun effetto finché non si importa.
+
+---
+
 ## [feat] - 2026-12-23 — Il thesaurus è del progetto: ripiego fra lingue e «Aggiungi traduzione» — 5.32.0-alpha
 
 #### Changed / Modificato
