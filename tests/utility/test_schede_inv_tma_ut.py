@@ -357,19 +357,25 @@ _UT_ROWS = [
 
 
 class _FakeThesaurusDB:
-    """query_bool che filtra come quello vero: uguaglianza su ogni chiave."""
+    """query_bool con le regole di quello vero: ogni forma della lingua, poi
+    le voci che esistono solo in un'altra."""
 
     def query_bool(self, search, table):
         assert table == "PYARCHINIT_THESAURUS_SIGLE"
+        from modules.db.thesaurus_lookup import dropdown_rows
         want = {k: str(v).strip("'") for k, v in search.items()}
-        return [r for r in _UT_ROWS if all(str(getattr(r, k)) == v for k, v in want.items())]
+        lingua = want.pop("lingua")
+        return dropdown_rows([r for r in _UT_ROWS if all(str(getattr(r, k)) == v
+                                                         for k, v in want.items())], lingua)
 
 
 @pytest.mark.parametrize("lang, expected", [
     ("it", ["Campionamento casuale", "Ricognizione estensiva", "Ricognizione intensiva",
             "Ricognizione mirata"]),
-    ("en", ["Intensive Survey"]),
-    ("pt", ["Intensive Survey"]),   # nessuna riga in portoghese: si ripiega sull'inglese
+    # ciò che manca nella lingua dell'utente si vede in quella in cui c'è
+    ("en", ["Campionamento casuale", "Intensive Survey", "Ricognizione estensiva", "Ricognizione mirata"]),
+    ("pt", ["Campionamento casuale", "Ricognizione estensiva", "Ricognizione intensiva",
+            "Ricognizione mirata"]),
 ])
 def test_ut_dropdowns_accept_every_spelling_of_the_language(ut, lang, expected):
     C = ut.pyarchinit_UT

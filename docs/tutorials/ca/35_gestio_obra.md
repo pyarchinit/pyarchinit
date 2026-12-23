@@ -38,7 +38,7 @@ El mòdul consta de cinc finestres:
 
 ### Vocabularis (thesaurus)
 
-Els desplegables principals de les fitxes s'omplen des del **Thesaurus** amb els codis **14.1–14.7**. L'actualització de la base de dades (SQLite i PostgreSQL) carrega els valors predeterminats en 11 idiomes; la fitxa mostra els de l'idioma de QGIS. Els desplegables són editables: també s'hi pot escriure un valor a mà.
+Els desplegables principals de les fitxes s'omplen des del **Thesaurus** amb els codis **14.1–14.7**. Una base de dades nova no té entrades: les d'exemple, en 11 idiomes, són només a la base de dades d'exemple `pyarchinit_db.sqlite`, i cada projecte les fa servir, les canvia o escriu les seves. La fitxa mostra les de l'idioma de QGIS i després les que només existeixen en un altre. Els desplegables són editables: també s'hi pot escriure un valor a mà.
 
 | Codi | Camp | Valors predeterminats (català) |
 |------|------|--------------------------------|

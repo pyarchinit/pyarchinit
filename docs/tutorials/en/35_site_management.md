@@ -38,7 +38,7 @@ The module consists of five windows:
 
 ### Vocabularies (thesaurus)
 
-The main drop-down lists of the forms are filled from the **Thesaurus** with codes **14.1–14.7**. The database update (SQLite and PostgreSQL) loads the default entries in 11 languages; the form shows those of the QGIS language. The drop-down lists are editable: you can also type a value by hand.
+The main drop-down lists of the forms are filled from the **Thesaurus** with codes **14.1–14.7**. A new database has no entries: the example ones, in 11 languages, are only in the example database `pyarchinit_db.sqlite`, and each project uses them, changes them or writes its own. The form shows those of the QGIS language, then those that exist only in another language. The drop-down lists are editable: you can also type a value by hand.
 
 | Code | Field | Default entries (English) |
 |------|-------|---------------------------|

@@ -50,14 +50,10 @@ def _terms(path=os.path.join(ROOT, 'tabs', 'Cantiere.py')):
     return out
 
 
-def _seed(updater):
-    """Le voci 14.x che l'updater scrive: le sue e, se lo importa, quelle
-    della fonte comune ``site_management_thesaurus.py`` (dal 5.28.0)."""
-    src = open(os.path.join(ROOT, 'modules', 'db', updater), encoding='utf-8').read()
-    if 'site_management_thesaurus import SITE_MANAGEMENT_THESAURUS' in src:
-        src += open(os.path.join(ROOT, 'modules', 'db', 'site_management_thesaurus.py'),
-                    encoding='utf-8').read()
-    return SEED.findall(src)
+def _seed(updater=None):
+    """Le voci 14.x d'esempio (dalla 5.32.0 gli updater non le scrivono più)."""
+    return SEED.findall(open(os.path.join(ROOT, 'modules', 'db', 'site_management_thesaurus.py'),
+                             encoding='utf-8').read())
 
 
 def _missing(updater, code, groups):

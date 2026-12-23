@@ -603,23 +603,9 @@
 ],
 [
 "Pottery",
-"BS",
-"Engobe negro",
-"Tratamento de superfície com engobe negro",
-"11.8"
-],
-[
-"Pottery",
 "BRS",
 "Engobe castanho",
 "Tratamento de superfície com engobe castanho",
-"11.8"
-],
-[
-"Pottery",
-"WS",
-"Engobe branco",
-"Tratamento de superfície com engobe branco",
 "11.8"
 ],
 [
@@ -1457,7 +1443,7 @@
 ],
 [
 "individui_table",
-"IN ",
+"IN",
 "No eixo",
 "Posição do crânio — No eixo",
 "8.1"
@@ -1870,14 +1856,14 @@
 ],
 [
 "inventario_materiali_table",
-"RC ",
+"RC",
 "Artefacto cerâmico",
 "Artefacto cerâmico",
 "3.1"
 ],
 [
 "inventario_materiali_table",
-"RM ",
+"RM",
 "Artefacto metálico",
 "Artefacto metálico",
 "3.1"
@@ -1954,7 +1940,7 @@
 ],
 [
 "inventario_materiali_table",
-"VN ",
+"VN",
 "Verniz negro",
 "Verniz negro",
 "3.2"
@@ -1975,14 +1961,14 @@
 ],
 [
 "inventario_materiali_table",
-"CC ",
+"CC",
 "Cerâmica comum",
 "Cerâmica comum",
 "3.2"
 ],
 [
 "inventario_materiali_table",
-"PS ",
+"PS",
 "Paredes finas",
 "Paredes finas",
 "3.2"
@@ -2024,28 +2010,28 @@
 ],
 [
 "inventario_materiali_table",
-"OL ",
+"OL",
 "Panela",
 "Panela",
 "3.3"
 ],
 [
 "inventario_materiali_table",
-"BR ",
+"BR",
 "Jarro",
 "Jarro",
 "3.3"
 ],
 [
 "inventario_materiali_table",
-"CO ",
+"CO",
 "Taça",
 "Taça",
 "3.3"
 ],
 [
 "inventario_materiali_table",
-"AN ",
+"AN",
 "Ânfora",
 "Ânfora",
 "3.3"
@@ -2157,7 +2143,7 @@
 ],
 [
 "inventario_materiali_table",
-"MM ",
+"MM",
 "mm",
 "milímetros",
 "3.6"
@@ -2269,7 +2255,7 @@
 ],
 [
 "inventario_materiali_table",
-"SU ",
+"SU",
 "Em toda a superfície",
 "Posição da tecnologia — Em toda a superfície",
 "3.8"
@@ -2311,7 +2297,7 @@
 ],
 [
 "inventario_materiali_table",
-"No ",
+"No",
 "Não",
 "Valor sim-não.",
 "301.301"
@@ -2402,7 +2388,7 @@
 ],
 [
 "struttura_table",
-"TB ",
+"TB",
 "Sepultura",
 "Sepultura",
 "6.1"
@@ -2451,7 +2437,7 @@
 ],
 [
 "struttura_table",
-"ED ",
+"ED",
 "Edifício",
 "Edifício",
 "6.1"
@@ -2850,7 +2836,7 @@
 ],
 [
 "struttura_table",
-"SP ",
+"SP",
 "Estrutura privada",
 "Estrutura privada",
 "6.2"
@@ -2864,7 +2850,7 @@
 ],
 [
 "struttura_table",
-"SE ",
+"SE",
 "Estrutura eclesiástica",
 "Estrutura eclesiástica",
 "6.2"
@@ -2878,14 +2864,14 @@
 ],
 [
 "struttura_table",
-"SA ",
+"SA",
 "Estrutura habitacional",
 "Estrutura habitacional",
 "6.3"
 ],
 [
 "struttura_table",
-"SF ",
+"SF",
 "Estrutura funerária",
 "Estrutura funerária",
 "6.3"
@@ -2899,14 +2885,14 @@
 ],
 [
 "struttura_table",
-"SM ",
+"SM",
 "Estrutura monástica",
 "Estrutura monástica",
 "6.3"
 ],
 [
 "struttura_table",
-"SI ",
+"SI",
 "Estrutura hidráulica",
 "Estrutura hidráulica",
 "6.3"
@@ -2920,21 +2906,21 @@
 ],
 [
 "struttura_table",
-"VA ",
+"VA",
 "Tanque",
 "A sigla VA abrange todos os tipos de tanque",
 "6.3"
 ],
 [
 "struttura_table",
-"ST ",
+"ST",
 "Estrada",
 "A sigla ST abrange todos os tipos de estrada",
 "6.3"
 ],
 [
 "struttura_table",
-"TB ",
+"TB",
 "Sepultura",
 "A sigla TB abrange todos os tipos de sepultura",
 "6.3"
@@ -3004,119 +2990,119 @@
 ],
 [
 "struttura_table",
-"AN ",
+"AN",
 "Anfiteatro",
 "A sigla AN indica o anfiteatro",
 "6.3"
 ],
 [
 "struttura_table",
-"FG ",
+"FG",
 "Cloaca",
 "A sigla FO abrange todos os tipos de cloaca",
 "6.3"
 ],
 [
 "struttura_table",
-"CA ",
+"CA",
 "Cabana",
 "A sigla CA abrange todos os tipos de cabana",
 "6.3"
 ],
 [
 "struttura_table",
-"CL ",
+"CL",
 "Caleira",
 "A sigla CL abrange as caleiras de escoamento da água",
 "6.3"
 ],
 [
 "struttura_table",
-"OS ",
+"OS",
 "Ossário",
 "A sigla OS indica o ossário",
 "6.3"
 ],
 [
 "struttura_table",
-"CM ",
+"CM",
 "Muralha",
 "A sigla CM abrange todos os tipos de muralha",
 "6.3"
 ],
 [
 "struttura_table",
-"PZ ",
+"PZ",
 "Poço",
 "A sigla PZ abrange todos os tipos de poço",
 "6.3"
 ],
 [
 "struttura_table",
-"FS ",
+"FS",
 "Fossa detrítica",
 "A sigla FS indica as fossas detríticas",
 "6.3"
 ],
 [
 "struttura_table",
-"MU ",
+"MU",
 "Muro",
 "A sigla MU abrange todos os tipos de muro",
 "6.3"
 ],
 [
 "struttura_table",
-"CN ",
+"CN",
 "Canal",
 "A sigla CN indica os canais",
 "6.3"
 ],
 [
 "struttura_table",
-"ED ",
+"ED",
 "Edifício",
 "A sigla ED abrange todos os tipos de edifício",
 "6.3"
 ],
 [
 "struttura_table",
-"FO ",
+"FO",
 "Forno",
 "A sigla FO abrange todos os tipos de forno",
 "6.3"
 ],
 [
 "struttura_table",
-"TO ",
+"TO",
 "Torre",
 "A sigla TO indica as torres",
 "6.3"
 ],
 [
 "struttura_table",
-"CI ",
+"CI",
 "Cisterna",
 "A sigla CI abrange todos os tipos de cisterna",
 "6.3"
 ],
 [
 "struttura_table",
-"PA ",
+"PA",
 "Pavimento",
 "A sigla PA abrange todos os tipos de pavimento",
 "6.3"
 ],
 [
 "struttura_table",
-"RE ",
+"RE",
 "Recinto funerário",
 "A sigla RE abrange todos os tipos de recinto funerário",
 "6.3"
 ],
 [
 "struttura_table",
-"VE ",
+"VE",
 "Caixa de ar",
 "Usado para todas as caixas de ar registadas na ficha de estrutura",
 "6.3"
@@ -3235,21 +3221,21 @@
 ],
 [
 "struttura_table",
-"CA ",
+"CA",
 "Silhares de arenito",
 "Silhares de arenito",
 "6.5"
 ],
 [
 "struttura_table",
-"CT ",
+"CT",
 "Silhares de tufo",
 "Silhares de tufo",
 "6.5"
 ],
 [
 "struttura_table",
-"CC ",
+"CC",
 "Silhares de calcário",
 "Silhares de calcário",
 "6.5"
@@ -3298,7 +3284,7 @@
 ],
 [
 "struttura_table",
-"CL ",
+"CL",
 "Canal de libações",
 "Canal de libações",
 "6.6"
@@ -3333,7 +3319,7 @@
 ],
 [
 "struttura_table",
-"BP ",
+"BP",
 "Buraco de andaime",
 "Buraco de andaime",
 "6.6"
@@ -3382,7 +3368,7 @@
 ],
 [
 "struttura_table",
-"m  ",
+"m",
 "Metros",
 "Metros",
 "6.8"
@@ -4089,7 +4075,7 @@
 ],
 [
 "tomba_table",
-"lib",
+"LIBN",
 "Não",
 "Canal de libações não",
 "701.701"
@@ -4103,7 +4089,7 @@
 ],
 [
 "tomba_table",
-"cor",
+"CORN",
 "Não",
 "Espólio funerário não",
 "702.702"
@@ -4145,20 +4131,6 @@
 ],
 [
 "us_table",
-"Fri",
-"Friável",
-"Consistência de uma US.",
-"2.11"
-],
-[
-"us_table",
-"Com",
-"Compacta",
-"Consistência de uma US.",
-"2.11"
-],
-[
-"us_table",
 "Pla",
 "Plástica",
 "Consistência de uma US.",
@@ -4187,51 +4159,30 @@
 ],
 [
 "us_table",
-"CB ",
+"CB",
 "Bom",
 "Bom",
 "2.12"
 ],
 [
 "us_table",
-"CO ",
+"CO",
 "Ótimo",
 "Ótimo",
 "2.12"
 ],
 [
 "us_table",
-"CP ",
+"CP",
 "Péssimo",
 "Péssimo",
 "2.12"
 ],
 [
 "us_table",
-"CS ",
+"CS",
 "Fraco",
 "Fraco",
-"2.12"
-],
-[
-"us_table",
-"Ott",
-"Ótimo",
-"Descrição do estado de conservação de uma US.",
-"2.12"
-],
-[
-"us_table",
-"Buo",
-"Bom",
-"Descrição do estado de conservação de uma US.",
-"2.12"
-],
-[
-"us_table",
-"Sca",
-"Fraco",
-"Descrição do estado de conservação de uma US.",
 "2.12"
 ],
 [
@@ -4278,7 +4229,7 @@
 ],
 [
 "us_table",
-"CMa",
+"MLF",
 "Malacofauna",
 "Tipo de amostra.",
 "2.13"
@@ -4362,13 +4313,6 @@
 ],
 [
 "us_table",
-"CON",
-"Conchas",
-"Conchas",
-"2.14"
-],
-[
-"us_table",
 "CAR",
 "Nódulos de carvão",
 "Nódulos de carvão",
@@ -4397,7 +4341,7 @@
 ],
 [
 "us_table",
-"Leg",
+"LGN",
 "Madeira",
 "Tipo de inclusão orgânica numa US.",
 "2.14"
@@ -4418,7 +4362,7 @@
 ],
 [
 "us_table",
-"Car",
+"CRB",
 "Carvões",
 "Tipo de inclusão orgânica numa US.",
 "2.14"
@@ -4474,7 +4418,7 @@
 ],
 [
 "us_table",
-"Lat",
+"FLA",
 "Fragmentos de material latericio",
 "Fragmentos de material latericio",
 "2.15"
@@ -4502,7 +4446,7 @@
 ],
 [
 "us_table",
-"mal",
+"GMA",
 "Nódulos de argamassa",
 "Nódulos de argamassa",
 "2.15"
@@ -4558,13 +4502,6 @@
 ],
 [
 "us_table",
-"Ghi",
-"Cascalho",
-"Tipo de componente inorgânico de uma US.",
-"2.15"
-],
-[
-"us_table",
 "Rif",
 "Lixo contemporâneo",
 "Tipo de inclusão presente na matriz da US.",
@@ -4593,7 +4530,7 @@
 ],
 [
 "us_table",
-"Int",
+"ITN",
 "Reboco",
 "Tipo de inclusão artificial presente numa US.",
 "2.15"
@@ -4663,16 +4600,9 @@
 ],
 [
 "us_table",
-"BC ",
+"BC",
 "Blocos toscos de calcário",
 "Blocos toscos de calcário",
-"2.15"
-],
-[
-"us_table",
-"Ma ",
-"Argamassa",
-"Argamassa",
 "2.15"
 ],
 [
@@ -4693,13 +4623,6 @@
 "us_table",
 "Fot",
 "Fotografia",
-"Tipo de documentação relativa a uma US.",
-"2.19"
-],
-[
-"us_table",
-"Sez",
-"Corte",
 "Tipo de documentação relativa a uma US.",
 "2.19"
 ],
@@ -4726,21 +4649,21 @@
 ],
 [
 "us_table",
-"ST ",
+"ST",
 "Camada de terra",
 "Camada de terra",
 "2.3"
 ],
 [
 "us_table",
-"SM ",
+"SM",
 "Estrutura em alvenaria",
 "Estrutura em alvenaria",
 "2.3"
 ],
 [
 "us_table",
-"SA ",
+"SA",
 "Camada de argila",
 "Camada de argila",
 "2.3"
@@ -4754,21 +4677,21 @@
 ],
 [
 "us_table",
-"TA ",
+"TA",
 "Corte",
 "Corte",
 "2.3"
 ],
 [
 "us_table",
-"DE ",
+"DE",
 "Depósito",
 "Depósito",
 "2.3"
 ],
 [
 "us_table",
-"RI ",
+"RI",
 "Enchimento",
 "Enchimento",
 "2.3"
@@ -4796,21 +4719,21 @@
 ],
 [
 "us_table",
-"SS ",
+"SS",
 "Camada de areia",
 "Camada de areia",
 "2.3"
 ],
 [
 "us_table",
-"SC ",
+"SC",
 "Camada de seixos",
 "Camada de seixos",
 "2.3"
 ],
 [
 "us_table",
-"SO ",
+"SO",
 "Camada de restos osteológicos",
 "Camada de restos osteológicos",
 "2.3"
@@ -4838,7 +4761,7 @@
 ],
 [
 "us_table",
-"acf",
+"SACF",
 "Camada argilosa de cor escura com carvões, fragmentos cerâmicos e fragmentos de material latericio",
 "Camada argilosa de cor escura com carvões, fragmentos cerâmicos e fragmentos de material latericio",
 "2.3"
@@ -4852,22 +4775,8 @@
 ],
 [
 "us_table",
-"Rie",
-"Enchimento",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
 "Stm",
 "Camada de entulho",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Sta",
-"Camada de argila",
 "Tipo de definição estratigráfica",
 "2.3"
 ],
@@ -4971,13 +4880,6 @@
 ],
 [
 "us_table",
-"Sts",
-"Camada de areia",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
 "Ssa",
 "Camada de areia e argila",
 "Tipo de definição estratigráfica",
@@ -4985,15 +4887,8 @@
 ],
 [
 "us_table",
-"Ssc",
+"SSCA",
 "Camada de areia e carvão",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Stt",
-"Camada de terra",
 "Tipo de definição estratigráfica",
 "2.3"
 ],
@@ -5048,13 +4943,6 @@
 ],
 [
 "us_table",
-"Str",
-"Estrutura em alvenaria",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
 "Sti",
 "Camada de reboco",
 "Tipo de definição estratigráfica",
@@ -5062,7 +4950,7 @@
 ],
 [
 "us_table",
-"STc",
+"SCAR",
 "Camada de carvão",
 "Tipo de definição estratigráfica",
 "2.3"
@@ -5071,13 +4959,6 @@
 "us_table",
 "Scu",
 "Camada de cinza e ossos humanos queimados",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Scl",
-"Camada de seixos e material latericio",
 "Tipo de definição estratigráfica",
 "2.3"
 ],
@@ -5104,7 +4985,7 @@
 ],
 [
 "us_table",
-"reo",
+"ROS",
 "Artefacto em osso",
 "Tipo de definição estratigráfica",
 "2.3"
@@ -5146,7 +5027,7 @@
 ],
 [
 "us_table",
-"CE ",
+"CE",
 "Cinza vulcânica",
 "Camada de cinza vulcânica",
 "2.3"
@@ -5160,29 +5041,8 @@
 ],
 [
 "us_table",
-"Tag",
-"Corte",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Scc",
-"Camada de carvão e cinza",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
 "Rcc",
 "Enchimento de carvões e cinza",
-"Tipo de definição estratigráfica",
-"2.3"
-],
-[
-"us_table",
-"Ria",
-"Enchimento de argila",
 "Tipo de definição estratigráfica",
 "2.3"
 ],
@@ -5195,21 +5055,21 @@
 ],
 [
 "us_table",
-"CR ",
+"CR",
 "Camada de derrube",
 "Camada de derrube",
 "2.4"
 ],
 [
 "us_table",
-"RB ",
+"RB",
 "Enchimento de fossa",
 "Enchimento de fossa",
 "2.4"
 ],
 [
 "us_table",
-"SP ",
+"SP",
 "Espoliação",
 "Espoliação",
 "2.4"
@@ -5316,13 +5176,6 @@
 "us_table",
 "TeN",
 "Tenaz",
-"Grau de consistência do ligante de uma USM.",
-"2.6"
-],
-[
-"us_table",
-"TeN",
-"Tenaz",
 "Grau de consistência e textura de uma USM.",
 "2.7"
 ],
@@ -5349,13 +5202,6 @@
 ],
 [
 "us_table",
-"Mec",
-"Mecânico",
-"Método de escavação da US (estratigráfico/mecânico).",
-"2.8"
-],
-[
-"us_table",
 "Nat",
 "Natural",
 "Modo de formação da US (natural/antrópico).",
@@ -5366,13 +5212,6 @@
 "ANT",
 "Antrópica",
 "Antrópica",
-"2.9"
-],
-[
-"us_table",
-"NAT",
-"Natural",
-"Natural",
 "2.9"
 ],
 [
@@ -5517,7 +5356,7 @@
 ],
 [
 "us_table",
-"RoS",
+"RSA",
 "Rosado",
 "Cor de uma US",
 "201.201"
@@ -5545,30 +5384,429 @@
 ],
 [
 "us_table",
-"Sì ",
-"Sim",
-"Valor sim/não (US escavada/não escavada).",
-"203.203"
-],
-[
-"us_table",
-"No ",
+"No",
 "Não",
 "Valor sim/não (US escavada/não escavada).",
 "203.203"
 ],
 [
 "us_table",
-"USI",
+"SI",
 "Sim",
 "Sim",
 "203.203"
 ],
 [
+"struttura_table",
+"CLT",
+"Caixa de tijolo",
+"",
+"6.6"
+],
+[
 "us_table",
-"UNO",
-"Não",
-"Não",
-"203.203"
+"SAF",
+"Estrato de asfalto",
+"",
+"2.3"
+],
+[
+"us_table",
+"SMA",
+"Estrato de argamassa",
+"",
+"2.3"
+],
+[
+"us_table",
+"SPI",
+"Estrato de pedra",
+"",
+"2.3"
+],
+[
+"us_table",
+"SPO",
+"Estrato de pórfiro",
+"",
+"2.3"
+],
+[
+"us_table",
+"SSK",
+"Estrato de areia e cal",
+"",
+"2.3"
+],
+[
+"us_table",
+"STMA",
+"Estrato de terra e argamassa",
+"",
+"2.3"
+],
+[
+"us_table",
+"STPI",
+"Estrato de terra e pedras",
+"",
+"2.3"
+],
+[
+"us_table",
+"SLA",
+"Estrato de material laterício",
+"",
+"2.3"
+],
+[
+"us_table",
+"SCE",
+"Estrato de cinza",
+"",
+"2.3"
+],
+[
+"struttura_table",
+"SAG",
+"Estrutura agrícola",
+"",
+"6.3"
+],
+[
+"us_table",
+"CRM",
+"Cerâmica",
+"",
+"2.15"
+],
+[
+"us_table",
+"STCO",
+"Estrato de terra rubefacta",
+"",
+"2.3"
+],
+[
+"us_table",
+"SPFC",
+"Estrato de pedras e fragmentos cerâmicos",
+"",
+"2.3"
+],
+[
+"campioni_table",
+"OSU",
+"Osso humano",
+"",
+"4.1"
+],
+[
+"documentazione_table",
+"FOD",
+"Fotogrametria com drone",
+"",
+"9.2"
+],
+[
+"individui_table",
+"RUS",
+"Rodado para a esquerda",
+"",
+"8.1"
+],
+[
+"individui_table",
+"REI",
+"Inclinado para trás",
+"",
+"8.1"
+],
+[
+"individui_table",
+"DLS",
+"Decúbito lateral esquerdo",
+"",
+"8.2"
+],
+[
+"individui_table",
+"FLT",
+"Fletidos sobre o tórax",
+"",
+"8.4"
+],
+[
+"individui_table",
+"ICT",
+"Cruzados sobre o tórax",
+"",
+"8.4"
+],
+[
+"individui_table",
+"DII",
+"Estendidos e cruzados",
+"",
+"8.5"
+],
+[
+"individui_table",
+"FLS",
+"Fletidos para a esquerda",
+"",
+"8.5"
+],
+[
+"inventario_lapidei_table",
+"MAC",
+"Mármore colorido",
+"",
+"5.2"
+],
+[
+"struttura_table",
+"RTG",
+"Retangular",
+"",
+"6.15"
+],
+[
+"inventario_materiali_table",
+"VRO",
+"Verniz vermelho",
+"",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"SUE",
+"Superfície exterior",
+"",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"PAE",
+"Parede exterior",
+"",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"NES",
+"Número de exemplares",
+"",
+"3.9"
+],
+[
+"inventario_materiali_table",
+"NMI",
+"Número mínimo de indivíduos",
+"",
+"3.9"
+],
+[
+"struttura_table",
+"NE",
+"Nordeste",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"NO",
+"Noroeste",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"SE",
+"Sudeste",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"SO",
+"Sudoeste",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"ESN",
+"Exterior",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"PSQ",
+"Pedra esquadriada",
+"",
+"6.12"
+],
+[
+"struttura_table",
+"MAT",
+"Argamassa de terra",
+"",
+"6.12"
+],
+[
+"struttura_table",
+"ACV",
+"Arquitrave",
+"",
+"6.9"
+],
+[
+"tma_materiali_archeologici",
+"MSO",
+"Armazém da Superintendência",
+"",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"DUN",
+"Depósito universitário",
+"",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"EFE",
+"Idade do Ferro",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"EET",
+"Época etrusca",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ERO",
+"Época romana",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"EMO",
+"Época moderna",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ECO",
+"Época contemporânea",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"SEM",
+"Escavação de emergência",
+"",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"FDE",
+"Fotografia de pormenor",
+"",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"FIN",
+"Fotografia de conjunto",
+"",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"FPI",
+"Fotoplano",
+"",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"FCA",
+"Fotografia de obra",
+"",
+"10.9"
+],
+[
+"tma_materiali_ripetibili",
+"CGR",
+"Cerâmica grosseira",
+"",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"CFU",
+"Cerâmica de cozinha",
+"",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"CIN",
+"Cerâmica vidrada",
+"",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"FOR",
+"Fragmento de bordo",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FFO",
+"Fragmento de fundo",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FAN",
+"Fragmento de asa",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FTE",
+"Fragmento de telha",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FCO",
+"Fragmento de telha de canudo",
+"",
+"10.13"
+],
+[
+"tomba_table",
+"LLI",
+"Lajes de pedra",
+"",
+"7.3"
 ]
 ]

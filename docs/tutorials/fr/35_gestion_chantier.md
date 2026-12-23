@@ -38,7 +38,7 @@ Le module se compose de cinq fenêtres :
 
 ### Vocabulaires (thésaurus)
 
-Les listes déroulantes principales des fiches sont alimentées par le **Thésaurus** avec les codes **14.1–14.7**. La mise à jour de la base de données (SQLite et PostgreSQL) charge les valeurs par défaut en 11 langues ; la fiche affiche celles de la langue de QGIS. Les listes sont modifiables : on peut aussi saisir une valeur à la main.
+Les listes déroulantes principales des fiches sont alimentées par le **Thésaurus** avec les codes **14.1–14.7**. Une nouvelle base de données n'a pas d'entrées : celles d'exemple, en 11 langues, se trouvent uniquement dans la base d'exemple `pyarchinit_db.sqlite`, et chaque projet les utilise, les modifie ou écrit les siennes. La fiche affiche celles de la langue de QGIS, puis celles qui n'existent que dans une autre langue. Les listes sont modifiables : on peut aussi saisir une valeur à la main.
 
 | Code | Champ | Valeurs par défaut (français) |
 |------|-------|-------------------------------|

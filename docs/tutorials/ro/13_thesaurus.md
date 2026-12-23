@@ -133,6 +133,10 @@ Limba termenului.
 - ES (Spaniolă)
 - AR (Arabă)
 - CA (Catalană)
+- RO (Română)
+- PT (Portugheză)
+- EL (Greacă)
+- PL (Poloneză)
 
 ---
 
@@ -162,6 +166,16 @@ Nivelul în ierarhie (0=rădăcină, 1=primul nivel, etc.).
 ---
 
 ## Funcții Speciale
+
+### Thesaurusul dumneavoastră și celelalte limbi
+
+Thesaurusul aparține proiectului. O bază de date nouă este **goală**; intrările de exemplu, în 11 limbi, se află doar în baza de date de exemplu (`resources/dbfiles/pyarchinit_db.sqlite`): pot fi folosite, completate, modificate sau șterse toate pentru a începe din nou. Pluginul nu adaugă niciodată intrări de la sine.
+
+**Termeni scriși în altă limbă.** Listele derulante arată întâi intrările în limba QGIS, apoi pe cele care există doar în altă limbă, marcate cu codul limbii: `Strato di cenere (it)`. Marcajul apare doar pe ecran: în înregistrare se salvează `Strato di cenere`.
+
+**Adaugă traducere.** Deschideți o intrare, apăsați butonul, alegeți limba și scrieți termenul și descrierea: noua intrare are același **cod** (sigla), care leagă traducerile. Pentru intrările de exemplu traducerea este deja propusă. Când schimbați codul sau ștergeți o intrare, fișa întreabă dacă să facă la fel și pentru traduceri.
+
+**Un cod pentru fiecare termen.** Dacă doi termeni din aceeași listă au același cod, traducerile lor nu pot fi legate.
 
 ### Sugestii GPT
 

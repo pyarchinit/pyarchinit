@@ -38,7 +38,7 @@ O módulo é composto por cinco janelas:
 
 ### Vocabulários (thesaurus)
 
-As listas pendentes principais das fichas são preenchidas a partir do **Thesaurus** com os códigos **14.1–14.7**. A atualização da base de dados (SQLite e PostgreSQL) carrega os valores predefinidos em 11 línguas; a ficha mostra os da língua do QGIS. As listas são editáveis: também se pode escrever um valor à mão.
+As listas pendentes principais das fichas são preenchidas a partir do **Thesaurus** com os códigos **14.1–14.7**. Uma base de dados nova não tem entradas: as de exemplo, em 11 línguas, estão apenas na base de dados de exemplo `pyarchinit_db.sqlite`, e cada projeto usa-as, altera-as ou escreve as suas. A ficha mostra as da língua do QGIS e depois as que só existem noutra língua. As listas são editáveis: também se pode escrever um valor à mão.
 
 | Código | Campo | Valores predefinidos (português) |
 |--------|-------|----------------------------------|

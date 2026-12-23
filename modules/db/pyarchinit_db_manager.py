@@ -77,7 +77,7 @@ def thesaurus_lingua_condition(column, lingua):
 
 #: le chiavi con cui le schede riempiono una tendina: solo lì si tolgono i
 #: doppi; l'editor del thesaurus cerca anche per altri campi e li vede tutti
-_DROPDOWN_KEYS = {'lingua', 'nome_tabella', 'tipologia_sigla'}
+_DROPDOWN_KEYS = {'lingua', 'nome_tabella', 'tipologia_sigla', 'parent_sigla'}
 
 
 def dedupe_thesaurus_rows(rows, lingua):
@@ -2661,33 +2661,7 @@ class Pyarchinit_db_management(object):
             return cached_result
 
         try:
-            Session = sessionmaker(bind=self.engine)
-            session = Session()
-
-            # Clean lingua value
-            if lingua.startswith("'") and lingua.endswith("'"):
-                lingua = lingua.strip("'")
-
-            # Handle compatible table names
-            table_names = [nome_tabella]
-            try:
-                from modules.utility.pyarchinit_thesaurus_compatibility import get_compatible_names
-                table_names = get_compatible_names(nome_tabella)
-            except ImportError:
-                pass
-
-            # Build query for all compatible table names
-            conditions = [thesaurus_lingua_condition(PYARCHINIT_THESAURUS_SIGLE.lingua, lingua)]
-
-            if len(table_names) == 1:
-                conditions.append(PYARCHINIT_THESAURUS_SIGLE.nome_tabella == table_names[0])
-            else:
-                conditions.append(or_(*[PYARCHINIT_THESAURUS_SIGLE.nome_tabella == tn for tn in table_names]))
-
-            query = session.query(PYARCHINIT_THESAURUS_SIGLE).filter(and_(*conditions))
-            results = dedupe_thesaurus_rows(query.all(), lingua)
-
-            session.close()
+            results = self._thesaurus_dropdown({'nome_tabella': nome_tabella, 'lingua': lingua})
 
             # Organizza per tipologia_sigla
             thesaurus_dict = {}
@@ -2895,6 +2869,33 @@ class Pyarchinit_db_management(object):
             out[key] = value
         return out
 
+    def thesaurus_rows(self, nome_tabella, tipologia_sigla=None, parent_sigla=None):
+        """Tutte le righe del thesaurus di una scheda (e di una lista), in ogni
+        lingua, dalla più vecchia. Mai dalla cache."""
+        from modules.utility.pyarchinit_thesaurus_compatibility import get_compatible_names
+
+        T = PYARCHINIT_THESAURUS_SIGLE
+        conditions = [T.nome_tabella.in_(get_compatible_names(nome_tabella))]
+        if tipologia_sigla is not None:
+            conditions.append(T.tipologia_sigla == str(tipologia_sigla))
+        if parent_sigla is not None:
+            conditions.append(T.parent_sigla == str(parent_sigla))
+        session = sessionmaker(bind=self.engine)()
+        try:
+            return session.query(T).filter(and_(*conditions)).order_by(T.id_thesaurus_sigle).all()
+        finally:
+            session.close()
+
+    def _thesaurus_dropdown(self, params):
+        """Le righe per una tendina: nella lingua chiesta e, dopo, quelle che
+        esistono solo in un'altra (vedi ``thesaurus_lookup``)."""
+        from modules.db.thesaurus_lookup import dropdown_rows
+
+        values = {k: str(v).strip("'") for k, v in params.items()}
+        rows = self.thesaurus_rows(values['nome_tabella'], values.get('tipologia_sigla'),
+                                   values.get('parent_sigla'))
+        return dropdown_rows(rows, values['lingua'], dedupe_thesaurus_rows)
+
     def query_bool(self, params, table_class_name):
         _perf_log(f"query_bool({table_class_name}, {params}) START")
 
@@ -2916,6 +2917,14 @@ class Pyarchinit_db_management(object):
         if cached_result is not None:
             _perf_log(f"query_bool({table_class_name}) CACHED")
             return cached_result
+
+        # Le voci di una tendina: nella lingua chiesta e, dopo, quelle che
+        # esistono solo in un'altra (5.32.0)
+        if (table_class_name == 'PYARCHINIT_THESAURUS_SIGLE'
+                and {'lingua', 'nome_tabella'} <= set(params) <= _DROPDOWN_KEYS):
+            res = self._thesaurus_dropdown(params)
+            self._set_cached_result(cache_key, res)
+            return res
 
         # Handle thesaurus table name compatibility
         if table_class_name == 'PYARCHINIT_THESAURUS_SIGLE' and 'nome_tabella' in params:
@@ -2974,8 +2983,6 @@ class Pyarchinit_db_management(object):
                         all_results.extend(results)
                     
                     session.close()
-                    if 'lingua' in params and set(params) <= _DROPDOWN_KEYS:
-                        all_results = dedupe_thesaurus_rows(all_results, params['lingua'])
                     # Remove duplicates based on sigla
                     seen = set()
                     unique_results = []
@@ -3081,9 +3088,6 @@ class Pyarchinit_db_management(object):
         
         # Execute the query and fetch all results
         res = query.all()
-        if (table_class_name == 'PYARCHINIT_THESAURUS_SIGLE' and 'lingua' in params
-                and set(params) <= _DROPDOWN_KEYS):
-            res = dedupe_thesaurus_rows(res, params['lingua'])
 
         # Close the session
         session.close()

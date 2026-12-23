@@ -63,6 +63,9 @@ class TooltipComboBox(QComboBox):
         # Use our custom list view
         self._tooltipView = TooltipListView(self)
         self.setView(self._tooltipView)
+        # voci del thesaurus che vengono da un'altra lingua: «… (it)»
+        from .thesaurus_fallback_view import mark_combo
+        mark_combo(self)
         # Enable tooltips on the combo box itself
         self.setToolTip("Click per aprire la lista")
         

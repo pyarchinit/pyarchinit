@@ -3,6 +3,8 @@
 Una sola fonte per SQLite e PostgreSQL (prima due copie uguali, 7 lingue);
 dal 5.28.0 anche polacco, rumeno, portoghese e greco, con la stessa sigla
 delle altre lingue. La scheda UT cerca per prefisso di lingua (it, en, pl…).
+Dalla 5.32.0 sono solo d'esempio: il plugin non le scrive nei database
+(vedi ``thesaurus_example``).
 Ogni voce: (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua).
 """
 

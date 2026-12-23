@@ -603,23 +603,9 @@
 ],
 [
 "Pottery",
-"BS",
-"Angobă neagră",
-"Tratament al suprafeței cu angobă neagră",
-"11.8"
-],
-[
-"Pottery",
 "BRS",
 "Angobă brună",
 "Tratament al suprafeței cu angobă brună",
-"11.8"
-],
-[
-"Pottery",
-"WS",
-"Angobă albă",
-"Tratament al suprafeței cu angobă albă",
 "11.8"
 ],
 [
@@ -1457,7 +1443,7 @@
 ],
 [
 "individui_table",
-"IN ",
+"IN",
 "În ax",
 "Poziția craniului — În ax",
 "8.1"
@@ -1870,14 +1856,14 @@
 ],
 [
 "inventario_materiali_table",
-"RC ",
+"RC",
 "Piesă ceramică",
 "Piesă ceramică",
 "3.1"
 ],
 [
 "inventario_materiali_table",
-"RM ",
+"RM",
 "Piesă metalică",
 "Piesă metalică",
 "3.1"
@@ -1954,7 +1940,7 @@
 ],
 [
 "inventario_materiali_table",
-"VN ",
+"VN",
 "Vernis negru",
 "Vernis negru",
 "3.2"
@@ -1975,14 +1961,14 @@
 ],
 [
 "inventario_materiali_table",
-"CC ",
+"CC",
 "Ceramică comună",
 "Ceramică comună",
 "3.2"
 ],
 [
 "inventario_materiali_table",
-"PS ",
+"PS",
 "Pereți subțiri",
 "Pereți subțiri",
 "3.2"
@@ -2024,28 +2010,28 @@
 ],
 [
 "inventario_materiali_table",
-"OL ",
+"OL",
 "Oală",
 "Oală",
 "3.3"
 ],
 [
 "inventario_materiali_table",
-"BR ",
+"BR",
 "Urcior",
 "Urcior",
 "3.3"
 ],
 [
 "inventario_materiali_table",
-"CO ",
+"CO",
 "Cupă",
 "Cupă",
 "3.3"
 ],
 [
 "inventario_materiali_table",
-"AN ",
+"AN",
 "Amforă",
 "Amforă",
 "3.3"
@@ -2157,7 +2143,7 @@
 ],
 [
 "inventario_materiali_table",
-"MM ",
+"MM",
 "mm",
 "milimetri",
 "3.6"
@@ -2269,7 +2255,7 @@
 ],
 [
 "inventario_materiali_table",
-"SU ",
+"SU",
 "Pe toată suprafața",
 "Poziția tehnicii — Pe toată suprafața",
 "3.8"
@@ -2311,7 +2297,7 @@
 ],
 [
 "inventario_materiali_table",
-"No ",
+"No",
 "Nu",
 "Valoare da-nu.",
 "301.301"
@@ -2402,7 +2388,7 @@
 ],
 [
 "struttura_table",
-"TB ",
+"TB",
 "Mormânt",
 "Mormânt",
 "6.1"
@@ -2451,7 +2437,7 @@
 ],
 [
 "struttura_table",
-"ED ",
+"ED",
 "Clădire",
 "Clădire",
 "6.1"
@@ -2850,7 +2836,7 @@
 ],
 [
 "struttura_table",
-"SP ",
+"SP",
 "Structură privată",
 "Structură privată",
 "6.2"
@@ -2864,7 +2850,7 @@
 ],
 [
 "struttura_table",
-"SE ",
+"SE",
 "Structură eclesiastică",
 "Structură eclesiastică",
 "6.2"
@@ -2878,14 +2864,14 @@
 ],
 [
 "struttura_table",
-"SA ",
+"SA",
 "Structură de locuire",
 "Structură de locuire",
 "6.3"
 ],
 [
 "struttura_table",
-"SF ",
+"SF",
 "Structură funerară",
 "Structură funerară",
 "6.3"
@@ -2899,14 +2885,14 @@
 ],
 [
 "struttura_table",
-"SM ",
+"SM",
 "Structură monastică",
 "Structură monastică",
 "6.3"
 ],
 [
 "struttura_table",
-"SI ",
+"SI",
 "Structură hidraulică",
 "Structură hidraulică",
 "6.3"
@@ -2920,21 +2906,21 @@
 ],
 [
 "struttura_table",
-"VA ",
+"VA",
 "Bazin",
 "Sigla VA cuprinde orice tip de bazin",
 "6.3"
 ],
 [
 "struttura_table",
-"ST ",
+"ST",
 "Drum",
 "Sigla ST cuprinde orice tip de drum",
 "6.3"
 ],
 [
 "struttura_table",
-"TB ",
+"TB",
 "Mormânt",
 "Sigla TB cuprinde orice tip de mormânt",
 "6.3"
@@ -3004,119 +2990,119 @@
 ],
 [
 "struttura_table",
-"AN ",
+"AN",
 "Amfiteatru",
 "Sigla AN indică amfiteatrul",
 "6.3"
 ],
 [
 "struttura_table",
-"FG ",
+"FG",
 "Canalizare",
 "Sigla FO cuprinde orice tip de canalizare",
 "6.3"
 ],
 [
 "struttura_table",
-"CA ",
+"CA",
 "Colibă",
 "Sigla CA cuprinde orice tip de colibă",
 "6.3"
 ],
 [
 "struttura_table",
-"CL ",
+"CL",
 "Rigolă",
 "Sigla CL cuprinde rigolele de scurgere a apei",
 "6.3"
 ],
 [
 "struttura_table",
-"OS ",
+"OS",
 "Osuar",
 "Sigla OS indică osuarul",
 "6.3"
 ],
 [
 "struttura_table",
-"CM ",
+"CM",
 "Zid de incintă",
 "Sigla CM cuprinde orice tip de zid de incintă",
 "6.3"
 ],
 [
 "struttura_table",
-"PZ ",
+"PZ",
 "Fântână",
 "Sigla PZ cuprinde orice tip de fântână",
 "6.3"
 ],
 [
 "struttura_table",
-"FS ",
+"FS",
 "Groapă menajeră",
 "Sigla FS indică gropile menajere",
 "6.3"
 ],
 [
 "struttura_table",
-"MU ",
+"MU",
 "Zid",
 "Sigla MU cuprinde orice tip de zidărie",
 "6.3"
 ],
 [
 "struttura_table",
-"CN ",
+"CN",
 "Canal",
 "Sigla CN indică canalele",
 "6.3"
 ],
 [
 "struttura_table",
-"ED ",
+"ED",
 "Clădire",
 "Sigla ED cuprinde orice tip de clădire",
 "6.3"
 ],
 [
 "struttura_table",
-"FO ",
+"FO",
 "Cuptor",
 "Sigla FO cuprinde toate tipurile de cuptor",
 "6.3"
 ],
 [
 "struttura_table",
-"TO ",
+"TO",
 "Turn",
 "Sigla TO indică turnurile",
 "6.3"
 ],
 [
 "struttura_table",
-"CI ",
+"CI",
 "Cisternă",
 "Sigla CI cuprinde orice tip de cisternă",
 "6.3"
 ],
 [
 "struttura_table",
-"PA ",
+"PA",
 "Pardoseală",
 "Sigla PA cuprinde orice tip de pardoseală",
 "6.3"
 ],
 [
 "struttura_table",
-"RE ",
+"RE",
 "Incintă funerară",
 "Sigla RE cuprinde orice tip de incintă funerară",
 "6.3"
 ],
 [
 "struttura_table",
-"VE ",
+"VE",
 "Strat drenant",
 "Folosit pentru toate straturile drenante înregistrate în fișa de structură",
 "6.3"
@@ -3235,21 +3221,21 @@
 ],
 [
 "struttura_table",
-"CA ",
+"CA",
 "Blocuri fasonate din gresie",
 "Blocuri fasonate din gresie",
 "6.5"
 ],
 [
 "struttura_table",
-"CT ",
+"CT",
 "Blocuri fasonate din tuf",
 "Blocuri fasonate din tuf",
 "6.5"
 ],
 [
 "struttura_table",
-"CC ",
+"CC",
 "Blocuri fasonate din calcar",
 "Blocuri fasonate din calcar",
 "6.5"
@@ -3298,7 +3284,7 @@
 ],
 [
 "struttura_table",
-"CL ",
+"CL",
 "Canal pentru libații",
 "Canal pentru libații",
 "6.6"
@@ -3333,7 +3319,7 @@
 ],
 [
 "struttura_table",
-"BP ",
+"BP",
 "Gaură de schelă",
 "Gaură de schelă",
 "6.6"
@@ -3382,7 +3368,7 @@
 ],
 [
 "struttura_table",
-"m  ",
+"m",
 "Metri",
 "Metri",
 "6.8"
@@ -4089,7 +4075,7 @@
 ],
 [
 "tomba_table",
-"lib",
+"LIBN",
 "Nu",
 "Canal pentru libații nu",
 "701.701"
@@ -4103,7 +4089,7 @@
 ],
 [
 "tomba_table",
-"cor",
+"CORN",
 "Nu",
 "Inventar funerar nu",
 "702.702"
@@ -4145,20 +4131,6 @@
 ],
 [
 "us_table",
-"Fri",
-"Friabilă",
-"Consistența unei US.",
-"2.11"
-],
-[
-"us_table",
-"Com",
-"Compactă",
-"Consistența unei US.",
-"2.11"
-],
-[
-"us_table",
 "Pla",
 "Plastică",
 "Consistența unei US.",
@@ -4187,51 +4159,30 @@
 ],
 [
 "us_table",
-"CB ",
+"CB",
 "Bun",
 "Bun",
 "2.12"
 ],
 [
 "us_table",
-"CO ",
+"CO",
 "Foarte bun",
 "Foarte bun",
 "2.12"
 ],
 [
 "us_table",
-"CP ",
+"CP",
 "Foarte slab",
 "Foarte slab",
 "2.12"
 ],
 [
 "us_table",
-"CS ",
+"CS",
 "Slab",
 "Slab",
-"2.12"
-],
-[
-"us_table",
-"Ott",
-"Foarte bun",
-"Descrierea stării de conservare a unei US.",
-"2.12"
-],
-[
-"us_table",
-"Buo",
-"Bun",
-"Descrierea stării de conservare a unei US.",
-"2.12"
-],
-[
-"us_table",
-"Sca",
-"Slab",
-"Descrierea stării de conservare a unei US.",
 "2.12"
 ],
 [
@@ -4278,7 +4229,7 @@
 ],
 [
 "us_table",
-"CMa",
+"MLF",
 "Malacofaună",
 "Tip de probă.",
 "2.13"
@@ -4362,13 +4313,6 @@
 ],
 [
 "us_table",
-"CON",
-"Scoici",
-"Scoici",
-"2.14"
-],
-[
-"us_table",
 "CAR",
 "Bulgări de cărbune",
 "Bulgări de cărbune",
@@ -4397,7 +4341,7 @@
 ],
 [
 "us_table",
-"Leg",
+"LGN",
 "Lemn",
 "Tip de incluziune organică într-o US.",
 "2.14"
@@ -4418,7 +4362,7 @@
 ],
 [
 "us_table",
-"Car",
+"CRB",
 "Cărbuni",
 "Tip de incluziune organică într-o US.",
 "2.14"
@@ -4474,7 +4418,7 @@
 ],
 [
 "us_table",
-"Lat",
+"FLA",
 "Fragmente de material tegular",
 "Fragmente de material tegular",
 "2.15"
@@ -4502,7 +4446,7 @@
 ],
 [
 "us_table",
-"mal",
+"GMA",
 "Bulgări de mortar",
 "Bulgări de mortar",
 "2.15"
@@ -4558,13 +4502,6 @@
 ],
 [
 "us_table",
-"Ghi",
-"Pietriș",
-"Tip de component anorganic al unei US.",
-"2.15"
-],
-[
-"us_table",
 "Rif",
 "Deșeuri contemporane",
 "Tip de incluziune prezentă în matricea US.",
@@ -4593,7 +4530,7 @@
 ],
 [
 "us_table",
-"Int",
+"ITN",
 "Tencuială",
 "Tip de incluziune artificială prezentă într-o US.",
 "2.15"
@@ -4663,16 +4600,9 @@
 ],
 [
 "us_table",
-"BC ",
+"BC",
 "Blocuri brute de calcar",
 "Blocuri brute de calcar",
-"2.15"
-],
-[
-"us_table",
-"Ma ",
-"Mortar",
-"Mortar",
 "2.15"
 ],
 [
@@ -4693,13 +4623,6 @@
 "us_table",
 "Fot",
 "Fotografie",
-"Tip de documentație referitoare la o US.",
-"2.19"
-],
-[
-"us_table",
-"Sez",
-"Secțiune",
 "Tip de documentație referitoare la o US.",
 "2.19"
 ],
@@ -4726,21 +4649,21 @@
 ],
 [
 "us_table",
-"ST ",
+"ST",
 "Strat de pământ",
 "Strat de pământ",
 "2.3"
 ],
 [
 "us_table",
-"SM ",
+"SM",
 "Structură de zidărie",
 "Structură de zidărie",
 "2.3"
 ],
 [
 "us_table",
-"SA ",
+"SA",
 "Strat de argilă",
 "Strat de argilă",
 "2.3"
@@ -4754,21 +4677,21 @@
 ],
 [
 "us_table",
-"TA ",
+"TA",
 "Tăietură",
 "Tăietură",
 "2.3"
 ],
 [
 "us_table",
-"DE ",
+"DE",
 "Depozit",
 "Depozit",
 "2.3"
 ],
 [
 "us_table",
-"RI ",
+"RI",
 "Umplutură",
 "Umplutură",
 "2.3"
@@ -4796,21 +4719,21 @@
 ],
 [
 "us_table",
-"SS ",
+"SS",
 "Strat de nisip",
 "Strat de nisip",
 "2.3"
 ],
 [
 "us_table",
-"SC ",
+"SC",
 "Strat de galeți",
 "Strat de galeți",
 "2.3"
 ],
 [
 "us_table",
-"SO ",
+"SO",
 "Strat de resturi osteologice",
 "Strat de resturi osteologice",
 "2.3"
@@ -4838,7 +4761,7 @@
 ],
 [
 "us_table",
-"acf",
+"SACF",
 "Strat argilos de culoare închisă cu cărbuni, fragmente ceramice și fragmente de material tegular",
 "Strat argilos de culoare închisă cu cărbuni, fragmente ceramice și fragmente de material tegular",
 "2.3"
@@ -4852,22 +4775,8 @@
 ],
 [
 "us_table",
-"Rie",
-"Umplutură",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
 "Stm",
 "Strat de dărâmături",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Sta",
-"Strat de argilă",
 "Tip de definiție stratigrafică",
 "2.3"
 ],
@@ -4971,13 +4880,6 @@
 ],
 [
 "us_table",
-"Sts",
-"Strat de nisip",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
 "Ssa",
 "Strat de nisip și argilă",
 "Tip de definiție stratigrafică",
@@ -4985,15 +4887,8 @@
 ],
 [
 "us_table",
-"Ssc",
+"SSCA",
 "Strat de nisip și cărbune",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Stt",
-"Strat de pământ",
 "Tip de definiție stratigrafică",
 "2.3"
 ],
@@ -5048,13 +4943,6 @@
 ],
 [
 "us_table",
-"Str",
-"Structură de zidărie",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
 "Sti",
 "Strat de tencuială",
 "Tip de definiție stratigrafică",
@@ -5062,7 +4950,7 @@
 ],
 [
 "us_table",
-"STc",
+"SCAR",
 "Strat de cărbune",
 "Tip de definiție stratigrafică",
 "2.3"
@@ -5071,13 +4959,6 @@
 "us_table",
 "Scu",
 "Strat de cenușă și oase umane arse",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Scl",
-"Strat de galeți și material tegular",
 "Tip de definiție stratigrafică",
 "2.3"
 ],
@@ -5104,7 +4985,7 @@
 ],
 [
 "us_table",
-"reo",
+"ROS",
 "Piesă din os",
 "Tip de definiție stratigrafică",
 "2.3"
@@ -5146,7 +5027,7 @@
 ],
 [
 "us_table",
-"CE ",
+"CE",
 "Cenușă vulcanică",
 "Strat de cenușă vulcanică",
 "2.3"
@@ -5160,29 +5041,8 @@
 ],
 [
 "us_table",
-"Tag",
-"Tăietură",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Scc",
-"Strat de cărbune și cenușă",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
 "Rcc",
 "Umplutură de cărbuni și cenușă",
-"Tip de definiție stratigrafică",
-"2.3"
-],
-[
-"us_table",
-"Ria",
-"Umplutură de argilă",
 "Tip de definiție stratigrafică",
 "2.3"
 ],
@@ -5195,21 +5055,21 @@
 ],
 [
 "us_table",
-"CR ",
+"CR",
 "Strat de dărâmare",
 "Strat de dărâmare",
 "2.4"
 ],
 [
 "us_table",
-"RB ",
+"RB",
 "Umplutura gropii",
 "Umplutura gropii",
 "2.4"
 ],
 [
 "us_table",
-"SP ",
+"SP",
 "Spoliere",
 "Spoliere",
 "2.4"
@@ -5316,13 +5176,6 @@
 "us_table",
 "TeN",
 "Tenace",
-"Gradul de consistență al liantului unei USM.",
-"2.6"
-],
-[
-"us_table",
-"TeN",
-"Tenace",
 "Gradul de consistență și textura unei USM.",
 "2.7"
 ],
@@ -5349,13 +5202,6 @@
 ],
 [
 "us_table",
-"Mec",
-"Mecanic",
-"Metoda de săpare a US (stratigrafică/mecanică).",
-"2.8"
-],
-[
-"us_table",
 "Nat",
 "Naturală",
 "Modul de formare a US (naturală/antropică).",
@@ -5366,13 +5212,6 @@
 "ANT",
 "Antropică",
 "Antropică",
-"2.9"
-],
-[
-"us_table",
-"NAT",
-"Naturală",
-"Naturală",
 "2.9"
 ],
 [
@@ -5517,7 +5356,7 @@
 ],
 [
 "us_table",
-"RoS",
+"RSA",
 "Rozaliu",
 "Culoarea unei US",
 "201.201"
@@ -5545,30 +5384,429 @@
 ],
 [
 "us_table",
-"Sì ",
-"Da",
-"Valoare da/nu (US săpată/nesăpată).",
-"203.203"
-],
-[
-"us_table",
-"No ",
+"No",
 "Nu",
 "Valoare da/nu (US săpată/nesăpată).",
 "203.203"
 ],
 [
 "us_table",
-"USI",
+"SI",
 "Da",
 "Da",
 "203.203"
 ],
 [
+"struttura_table",
+"CLT",
+"Cistă din cărămidă",
+"",
+"6.6"
+],
+[
 "us_table",
-"UNO",
-"Nu",
-"Nu",
-"203.203"
+"SAF",
+"Strat de asfalt",
+"",
+"2.3"
+],
+[
+"us_table",
+"SMA",
+"Strat de mortar",
+"",
+"2.3"
+],
+[
+"us_table",
+"SPI",
+"Strat de piatră",
+"",
+"2.3"
+],
+[
+"us_table",
+"SPO",
+"Strat de porfir",
+"",
+"2.3"
+],
+[
+"us_table",
+"SSK",
+"Strat de nisip și var",
+"",
+"2.3"
+],
+[
+"us_table",
+"STMA",
+"Strat de pământ și mortar",
+"",
+"2.3"
+],
+[
+"us_table",
+"STPI",
+"Strat de pământ și pietre",
+"",
+"2.3"
+],
+[
+"us_table",
+"SLA",
+"Strat de cărămizi și țigle",
+"",
+"2.3"
+],
+[
+"us_table",
+"SCE",
+"Strat de cenușă",
+"",
+"2.3"
+],
+[
+"struttura_table",
+"SAG",
+"Structură agricolă",
+"",
+"6.3"
+],
+[
+"us_table",
+"CRM",
+"Ceramică",
+"",
+"2.15"
+],
+[
+"us_table",
+"STCO",
+"Strat de sol ars",
+"",
+"2.3"
+],
+[
+"us_table",
+"SPFC",
+"Strat de pietre și fragmente ceramice",
+"",
+"2.3"
+],
+[
+"campioni_table",
+"OSU",
+"Os uman",
+"",
+"4.1"
+],
+[
+"documentazione_table",
+"FOD",
+"Fotogrammetrie cu drona",
+"",
+"9.2"
+],
+[
+"individui_table",
+"RUS",
+"Rotit spre stânga",
+"",
+"8.1"
+],
+[
+"individui_table",
+"REI",
+"Înclinat pe spate",
+"",
+"8.1"
+],
+[
+"individui_table",
+"DLS",
+"Decubit lateral stâng",
+"",
+"8.2"
+],
+[
+"individui_table",
+"FLT",
+"Flexate pe torace",
+"",
+"8.4"
+],
+[
+"individui_table",
+"ICT",
+"Încrucișate pe torace",
+"",
+"8.4"
+],
+[
+"individui_table",
+"DII",
+"Întinse și încrucișate",
+"",
+"8.5"
+],
+[
+"individui_table",
+"FLS",
+"Flexate spre stânga",
+"",
+"8.5"
+],
+[
+"inventario_lapidei_table",
+"MAC",
+"Marmură colorată",
+"",
+"5.2"
+],
+[
+"struttura_table",
+"RTG",
+"Rectangular",
+"",
+"6.15"
+],
+[
+"inventario_materiali_table",
+"VRO",
+"Firnis roșu",
+"",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"SUE",
+"Suprafață exterioară",
+"",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"PAE",
+"Perete exterior",
+"",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"NES",
+"Număr de exemplare",
+"",
+"3.9"
+],
+[
+"inventario_materiali_table",
+"NMI",
+"Număr minim de indivizi",
+"",
+"3.9"
+],
+[
+"struttura_table",
+"NE",
+"Nord-est",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"NO",
+"Nord-vest",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"SE",
+"Sud-est",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"SO",
+"Sud-vest",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"ESN",
+"Exterior",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"PSQ",
+"Piatră ecarisată",
+"",
+"6.12"
+],
+[
+"struttura_table",
+"MAT",
+"Mortar de pământ",
+"",
+"6.12"
+],
+[
+"struttura_table",
+"ACV",
+"Arhitravă",
+"",
+"6.9"
+],
+[
+"tma_materiali_archeologici",
+"MSO",
+"Depozitul Superintendenței",
+"",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"DUN",
+"Depozit universitar",
+"",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"EFE",
+"Epoca fierului",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"EET",
+"Epoca etruscă",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ERO",
+"Epoca romană",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"EMO",
+"Epoca modernă",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ECO",
+"Epoca contemporană",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"SEM",
+"Săpătură de salvare",
+"",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"FDE",
+"Fotografie de detaliu",
+"",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"FIN",
+"Fotografie de ansamblu",
+"",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"FPI",
+"Fotoplan",
+"",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"FCA",
+"Fotografie de șantier",
+"",
+"10.9"
+],
+[
+"tma_materiali_ripetibili",
+"CGR",
+"Ceramică grosieră",
+"",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"CFU",
+"Ceramică de bucătărie",
+"",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"CIN",
+"Ceramică smălțuită",
+"",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"FOR",
+"Fragment de buză",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FFO",
+"Fragment de bază",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FAN",
+"Fragment de toartă",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FTE",
+"Fragment de țiglă",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FCO",
+"Fragment de olan",
+"",
+"10.13"
+],
+[
+"tomba_table",
+"LLI",
+"Lespezi de piatră",
+"",
+"7.3"
 ]
 ]

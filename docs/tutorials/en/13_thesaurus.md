@@ -133,6 +133,10 @@ Term language.
 - ES (Spanish)
 - AR (Arabic)
 - CA (Catalan)
+- RO (Romanian)
+- PT (Portuguese)
+- EL (Greek)
+- PL (Polish)
 
 ---
 
@@ -162,6 +166,16 @@ Level in hierarchy (0=root, 1=first level, etc.).
 ---
 
 ## Special Features
+
+### Your thesaurus and the other languages
+
+The thesaurus belongs to the project. A new database starts **empty**; the example entries, in 11 languages, are only in the example database (`resources/dbfiles/pyarchinit_db.sqlite`): you can use them, add to them, change them, or delete them all and start again. The plugin never adds entries by itself.
+
+**Terms written in another language.** Drop-down lists show the entries in the QGIS language first, then those that exist only in another language, marked with the language code: `Strato di cenere (it)`. The mark is only on screen: the record stores `Strato di cenere`.
+
+**Add translation.** Open an entry, press the button, choose the language and type the term and description: the new entry has the same **code** (sigla), which is what links translations. For the example entries the translation is already suggested. When you change the code or delete an entry, the form asks whether to do the same for its translations.
+
+**One code per term.** If two terms in the same list share a code, their translations cannot be linked.
 
 ### GPT Suggestions
 

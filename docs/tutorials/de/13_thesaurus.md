@@ -133,6 +133,10 @@ Sprache des Begriffs.
 - ES (Spanisch)
 - AR (Arabisch)
 - CA (Katalanisch)
+- RO (Rumänisch)
+- PT (Portugiesisch)
+- EL (Griechisch)
+- PL (Polnisch)
 
 ---
 
@@ -162,6 +166,16 @@ Ebene in der Hierarchie (0=Wurzel, 1=erste Ebene, usw.).
 ---
 
 ## Spezielle Funktionen
+
+### Ihr Thesaurus und die anderen Sprachen
+
+Der Thesaurus gehört zum Projekt. Eine neue Datenbank ist zunächst **leer**; die Beispieleinträge in 11 Sprachen stehen nur in der Beispieldatenbank (`resources/dbfiles/pyarchinit_db.sqlite`): Sie können sie verwenden, ergänzen, ändern oder alle löschen und neu beginnen. Das Plugin fügt nie von sich aus Einträge hinzu.
+
+**Begriffe in einer anderen Sprache.** Die Auswahllisten zeigen zuerst die Einträge in der QGIS-Sprache und danach jene, die es nur in einer anderen Sprache gibt, mit dem Sprachkürzel: `Strato di cenere (it)`. Der Hinweis erscheint nur am Bildschirm: Gespeichert wird `Strato di cenere`.
+
+**Übersetzung hinzufügen.** Öffnen Sie einen Eintrag, drücken Sie die Schaltfläche, wählen Sie die Sprache und geben Sie Begriff und Beschreibung ein: Der neue Eintrag erhält dasselbe **Kürzel**, das die Übersetzungen verbindet. Für die Beispieleinträge wird die Übersetzung bereits vorgeschlagen. Beim Ändern des Kürzels oder Löschen eines Eintrags fragt das Formular, ob dies auch für die Übersetzungen gelten soll.
+
+**Ein Kürzel pro Begriff.** Haben zwei Begriffe derselben Liste dasselbe Kürzel, lassen sich ihre Übersetzungen nicht verbinden.
 
 ### GPT-Vorschläge
 

@@ -66,10 +66,11 @@ def test_query_bool_trova_ogni_forma_della_lingua_senza_doppi(db):
     assert _estese(q("IT")) == ["Antropica", "Naturale"]          # IT + it + it_IT, un «Naturale»
     assert _estese(q("EN_US")) == ["Anthropic", "Natural"]        # en_US + EN
     assert _estese(q("EN")) == ["Anthropic", "Natural"]
-    assert _estese(q("PL")) == ["Naturalna"]                      # pl_PL chiesto come PL
+    # pl_PL chiesto come PL; «ant» in polacco non c'è: si vede in italiano
+    assert _estese(q("PL")) == ["Antropica", "Naturalna"]
 
 
 def test_query_thesaurus_batch_uguale(db):
     batch = db.query_thesaurus_batch("us_table", "'EN_US'")
     assert _estese(batch["2.9"]) == ["Anthropic", "Natural"]
-    assert _estese(db.query_thesaurus_batch("us_table", "PL")["2.9"]) == ["Naturalna"]
+    assert _estese(db.query_thesaurus_batch("us_table", "PL")["2.9"]) == ["Antropica", "Naturalna"]

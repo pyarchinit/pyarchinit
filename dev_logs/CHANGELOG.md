@@ -5,6 +5,29 @@
 
 ---
 
+## [feat] - 2026-12-23 — Il thesaurus è del progetto: ripiego fra lingue e «Aggiungi traduzione» — 5.32.0-alpha
+
+#### Changed / Modificato
+- **IT — Il plugin non scrive più voci nel thesaurus.** La 5.30.0 e la 5.31.0 aggiungevano da sole il vocabolario d'esempio a ogni database aperto (e, da prima, gli aggiornamenti scrivevano voci di UT, cantiere, fauna e ceramica): una lista cancellata tornava alla connessione dopo. Tolto tutto, su SQLite e PostgreSQL. Un database nuovo nasce con il thesaurus **vuoto** (tolte le 90 voci di fauna dal modello `pyarchinit.sqlite`); le voci d'esempio stanno solo in `resources/dbfiles/pyarchinit_db.sqlite`, ora in 11 lingue, riempito con `scripts/fill_example_thesaurus.py`.
+- **IT — Database già aperti con la 5.30/5.31:** le voci aggiunte restano. `scripts/remove_example_thesaurus.py <database>` le conta per lingua; con `--lingue pl,ro --esegui` toglie solo le righe rimaste uguali all'esempio. Prima fare una copia.
+- **IT — Vocabolario d'esempio riordinato:** nella stessa lista una sigla poteva indicare voci diverse (`VER` = Vernice nera e Vernice rossa), quindi 59 termini non avevano traduzione. Ora ogni termine ha la sua sigla, unica anche senza contare le maiuscole, i 59 termini sono tradotti e i doppioni tolti (830 voci delle schede per lingua). Le schede salvano il testo, non la sigla: i record non cambiano.
+- **EN** — The plugin no longer writes thesaurus entries into any database (5.30/5.31 did, and re-added deleted lists). New databases start with an empty thesaurus; the example vocabulary lives only in the example database, in 11 languages. A script counts/removes the entries added by 5.30/5.31. Example codes are now unique per term and 59 missing terms were translated.
+
+#### Added / Aggiunto
+- **IT — Ripiego nelle tendine** (`modules/db/thesaurus_lookup.py`, `modules/utility/thesaurus_fallback_view.py`): dopo le voci nella lingua di QGIS compaiono quelle che esistono solo in un'altra lingua, segnalate a schermo («Strato di cenere (it)»); nel record va il testo pulito. In 17 schede.
+- **IT — «Aggiungi traduzione» nella scheda Thesaurus** (`gui/thesaurus_translation_dialog.py`): stessa sigla, lingua a scelta fra quelle mancanti, traduzione già proposta per le voci d'esempio. Cambiando la sigla o eliminando una voce la scheda chiede se farlo anche nelle traduzioni.
+- **EN** — Drop-downs also show entries that exist only in another language, marked on screen only; new "Add translation" button in the Thesaurus form.
+
+#### Fixed / Corretto
+- **IT —** Sei schede (Sito, Struttura, Tomba, Individui, Materiali, Lapidei) riconoscevano l'inglese solo come `en_US`: con `en` o `en_GB` le tendine non filtravano la lingua. Ora in tutte le schede bastano le prime due lettere (`de_AT`, `pt_BR`).
+- **IT —** TMA cercava nel thesaurus senza indicare la lingua: con più lingue nel database mostrava voci in una lingua qualunque.
+- **EN** — Six forms recognised English only as `en_US`; TMA looked up the thesaurus without a language.
+
+#### Docs / Test
+- Tutorial 13 e 35 in 11 lingue. Nuovo `test_thesaurus_progetto.py`: nessuna voce scritta dagli aggiornamenti (SQLite e PostgreSQL), modello vuoto, esempio completo, ripiego, traduzioni, lingua di QGIS. Tolti i test della vecchia semina. Dieci schede aperte in inglese, polacco e italiano su una copia del database d'esempio.
+
+---
+
 ## [feat] - 2026-12-21 — I messaggi della gestione cantiere in 11 lingue — 5.31.0-alpha
 
 #### Changed / Modificato

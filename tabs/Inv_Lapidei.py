@@ -44,6 +44,7 @@ from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
 from ..modules.utility.remote_image_loader import load_icon, get_image_path, initialize as init_remote_loader
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
 from ..modules.utility.record_compare import records_equal
+from modules.utility.thesaurus_fallback_view import mark_form
 MAIN_DIALOG_CLASS, _ = loadUiType(os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Inv_Lapidei.ui'))
 
 
@@ -681,7 +682,7 @@ class pyarchinit_Inventario_Lapidei(QDialog, MAIN_DIALOG_CLASS):
 
     LANG = {
        "IT": ['it_IT', 'IT', 'it', 'IT_IT'],
-        "EN_US": ['en_US','EN_US'],
+        "EN_US": ['en', 'en_US','EN_US'],
         "DE": ['de_DE','de','DE', 'DE_DE'],
         "FR": ['fr_FR','fr','FR', 'FR_FR'],
         "ES": ['es_ES','es','ES', 'ES_ES'],
@@ -709,6 +710,7 @@ class pyarchinit_Inventario_Lapidei(QDialog, MAIN_DIALOG_CLASS):
         super().__init__()
         self.iface = iface
         self.setupUi(self)
+        mark_form(self, 'inventario_lapidei_table')
 
         # Apply theme
         ThemeManager.apply_theme(self)
@@ -948,7 +950,7 @@ class pyarchinit_Inventario_Lapidei(QDialog, MAIN_DIALOG_CLASS):
         l = QgsSettings().value("locale/userLocale", QVariant)
         lang = ""
         for key, values in self.LANG.items():
-            if values.__contains__(l):
+            if l in values or str(l)[:2] in values:
                 lang = str(key)
         lang = "'" + lang + "'"
 

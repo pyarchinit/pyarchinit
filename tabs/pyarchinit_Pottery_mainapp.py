@@ -88,6 +88,7 @@ except ImportError:
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
 from ..modules.utility.pyarchinit_home import pyarchinit_home, pyarchinit_home_bin
 from ..modules.utility.record_compare import records_equal
+from modules.utility.thesaurus_fallback_view import mark_form
 
 MAIN_DIALOG_CLASS, _ = loadUiType(
     os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'pyarchinit_Pottery_ui.ui'))
@@ -322,6 +323,7 @@ class pyarchinit_Pottery(QDialog, MAIN_DIALOG_CLASS):
         self.iface = iface
 
         self.setupUi(self)
+        mark_form(self, 'Pottery')
 
         # Apply theme
         ThemeManager.apply_theme(self)
@@ -2747,7 +2749,7 @@ class pyarchinit_Pottery(QDialog, MAIN_DIALOG_CLASS):
         l = QgsSettings().value("locale/userLocale", QVariant)
         lang = ""
         for key, values in self.LANG.items():
-            if values.__contains__(l):
+            if l in values or str(l)[:2] in values:
                 lang = str(key)
         # Fallback to EN if no match found
         if not lang:

@@ -38,7 +38,7 @@ Moduł składa się z pięciu okien:
 
 ### Słowniki (tezaurus)
 
-Główne listy rozwijane w kartach wypełniane są z **Tezaurusa** kodami **14.1–14.7**. Aktualizacja bazy danych (SQLite i PostgreSQL) wczytuje wartości domyślne w 11 językach; karta pokazuje wartości w języku QGIS. Listy rozwijane są edytowalne: wartość można też wpisać ręcznie.
+Główne listy rozwijane w kartach wypełniane są z **Tezaurusa** kodami **14.1–14.7**. Nowa baza danych nie ma haseł: przykładowe, w 11 językach, znajdują się tylko w przykładowej bazie danych `pyarchinit_db.sqlite`, a każdy projekt używa ich, zmienia je lub zapisuje własne. Karta pokazuje hasła w języku QGIS, a potem te, które istnieją tylko w innym języku. Listy rozwijane są edytowalne: wartość można też wpisać ręcznie.
 
 | Kod | Pole | Wartości domyślne (po polsku) |
 |-----|------|-------------------------------|

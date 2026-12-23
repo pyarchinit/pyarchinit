@@ -38,7 +38,7 @@ Il modulo è composto da cinque finestre:
 
 ### Vocabolari (thesaurus)
 
-Le tendine principali delle schede si riempiono dal **Thesaurus** con i codici **14.1–14.7**. L'aggiornamento del database (SQLite e PostgreSQL) carica le voci predefinite in 11 lingue; la scheda mostra quelle della lingua di QGIS. Le tendine sono modificabili: si può anche scrivere un valore a mano.
+Le tendine principali delle schede si riempiono dal **Thesaurus** con i codici **14.1–14.7**. Un database nuovo non ha voci: quelle d'esempio, in 11 lingue, stanno solo nel database d'esempio `pyarchinit_db.sqlite`, e ogni progetto le usa, le cambia o scrive le sue. La scheda mostra quelle della lingua di QGIS e poi quelle che esistono solo in un'altra lingua. Le tendine sono modificabili: si può anche scrivere un valore a mano.
 
 | Codice | Campo | Voci predefinite (italiano) |
 |--------|-------|-----------------------------|

@@ -47,6 +47,9 @@ from ..modules.utility.pyarchinit_error_check import Error_check
 from ..gui.sortpanelmain import SortPanelMain
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
 from ..modules.utility.record_compare import records_equal
+from ..modules.utility.thesaurus_messages import language_name, th_text
+from modules.db.forms_thesaurus import LANGUAGES as THESAURUS_LANGUAGES
+from modules.db.thesaurus_lookup import translations as thesaurus_translations
 
 MAIN_DIALOG_CLASS, _ = loadUiType(os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Thesaurus.ui'))
 
@@ -388,6 +391,8 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
         self.theme_toggle_btn = ThemeManager.add_theme_toggle_to_form(self)
 
         self.currentLayerId = None
+        self.pushButton_add_translation.setText(th_text(self.L, 'button'))
+        self.pushButton_add_translation.setToolTip(th_text(self.L, 'tooltip'))
         
         # Create hierarchy widgets after UI setup
         self.create_hierarchy_widgets()
@@ -1361,7 +1366,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
         lingua = ""
         l = self.comboBox_lingua.currentText()
         for key, values in self.LANG.items():
-            if values.__contains__(l):
+            if l in values or str(l)[:2] in values:
                 lingua = key
         
         search_dict = {
@@ -1427,7 +1432,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
         lingua = ""
         l = self.comboBox_lingua.currentText()
         for key, values in self.LANG.items():
-            if values.__contains__(l):
+            if l in values or str(l)[:2] in values:
                 lingua = key
         
         search_dict = {
@@ -1570,7 +1575,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             lingua = ""
             l = self.comboBox_lingua.currentText()
             for key, values in self.LANG.items():
-                if values.__contains__(l):
+                if l in values or str(l)[:2] in values:
                     lingua = key
             
             # Query località (code 10.3)
@@ -1616,7 +1621,7 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                     lingua = ""
                     l = self.comboBox_lingua.currentText()
                     for key, values in self.LANG.items():
-                        if values.__contains__(l):
+                        if l in values or str(l)[:2] in values:
                             lingua = key
                     
                     # Query areas that belong to this località
@@ -2232,6 +2237,89 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                 except Exception as e:
                     QMessageBox.warning(self, "Error", str(e), QMessageBox.StandardButton.Ok)
 
+    # ── traduzioni di una voce (5.32.0) ──────────────────────────────
+
+    def _translations_of(self, row):
+        """La stessa voce nelle altre lingue."""
+        return thesaurus_translations(
+            row, self.DB_MANAGER.thesaurus_rows(row.nome_tabella, row.tipologia_sigla))
+
+    @staticmethod
+    def _language_list(rows):
+        return ", ".join(sorted({language_name(r.lingua) for r in rows}))
+
+    def _ask(self, key, rows):
+        answer = QMessageBox.question(
+            self, th_text(self.L, 'warning'),
+            th_text(self.L, key, n=len(rows), langs=self._language_list(rows)),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _ids_to_delete(self):
+        """La voce aperta e, se l'utente vuole, le sue traduzioni: se restano,
+        le tendine continuano a mostrarla in un'altra lingua."""
+        row = self.DATA_LIST[self.REC_CORR]
+        ids = [getattr(row, self.ID_TABLE)]
+        others = self._translations_of(row)
+        if others and self._ask('delete_q', others):
+            ids += [getattr(r, self.ID_TABLE) for r in others]
+        return ids
+
+    def _rename_translations(self, table, tipologia, lingua, old_sigla, new_sigla):
+        """La sigla lega le traduzioni: cambiarla in una lingua sola le separa."""
+        others = [r for r in self.DB_MANAGER.thesaurus_rows(table, tipologia)
+                  if str(r.sigla or '').strip() == str(old_sigla or '').strip()
+                  and str(r.lingua)[:2].lower() != str(lingua)[:2].lower()]
+        if others and self._ask('sigla_q', others):
+            for r in others:
+                self.DB_MANAGER.update(self.MAPPER_TABLE_CLASS, self.ID_TABLE,
+                                       [int(getattr(r, self.ID_TABLE))], ['sigla'], [new_sigla])
+
+    def on_pushButton_add_translation_pressed(self):
+        if self.BROWSE_STATUS != 'b' or not self.DATA_LIST:
+            QMessageBox.information(self, th_text(self.L, 'button'), th_text(self.L, 'select'),
+                                    QMessageBox.StandardButton.Ok)
+            return
+        if self.check_record_state() == 1:
+            return
+        from ..gui.thesaurus_translation_dialog import ThesaurusTranslationDialog
+        row = self.DATA_LIST[self.REC_CORR]
+        dialog = ThesaurusTranslationDialog(
+            row, self._translations_of(row),
+            self.DB_MANAGER.thesaurus_rows(row.nome_tabella, row.tipologia_sigla), self.L, self)
+        if not dialog.missing:
+            QMessageBox.information(self, th_text(self.L, 'button'), th_text(self.L, 'complete'),
+                                    QMessageBox.StandardButton.Ok)
+            return
+        if dialog.exec():
+            self.add_translation(row, *dialog.values())
+
+    def add_translation(self, row, code, text, description):
+        """Scrive la voce nella lingua ``code`` con la stessa sigla (e gli
+        stessi genitori, per la gerarchia TMA) e la apre."""
+        try:
+            new_id = self.DB_MANAGER.max_num_id(self.MAPPER_TABLE_CLASS, self.ID_TABLE) + 1
+            lingua = THESAURUS_LANGUAGES[code]
+            self.DB_MANAGER.insert_data_session(self.DB_MANAGER.insert_values_thesaurus(
+                new_id, row.nome_tabella, row.sigla, text, description, row.tipologia_sigla, lingua,
+                row.order_layer or 0, row.id_parent, row.parent_sigla, row.hierarchy_level or 0))
+            self.synchronize_field_values(row.sigla, text, description, row.tipologia_sigla,
+                                          lingua, row.nome_tabella)
+        except Exception as e:
+            QMessageBox.warning(self, th_text(self.L, 'warning'), str(e),
+                                QMessageBox.StandardButton.Ok)
+            return False
+        self.charge_records()
+        self.REC_TOT = len(self.DATA_LIST)
+        self.REC_CORR = next((i for i, r in enumerate(self.DATA_LIST)
+                              if getattr(r, self.ID_TABLE) == new_id), 0)
+        self.fill_fields(self.REC_CORR)
+        self.set_rec_counter(self.REC_TOT, self.REC_CORR + 1)
+        QMessageBox.information(self, th_text(self.L, 'button'),
+                                th_text(self.L, 'added', text=text, lang=language_name(code)),
+                                QMessageBox.StandardButton.Ok)
+        return True
+
     def on_pushButton_delete_pressed(self):
         if self.L=='it':
             msg = QMessageBox.warning(self, "Attenzione!!!",
@@ -2241,8 +2329,8 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                 QMessageBox.warning(self, "Messagio!!!", "Azione Annullata!")
             else:
                 try:
-                    id_to_delete = getattr(self.DATA_LIST[self.REC_CORR], self.ID_TABLE)
-                    self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
+                    for id_to_delete in self._ids_to_delete():
+                        self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
                     self.charge_records()  # charge records from DB
                     QMessageBox.warning(self, "Messaggio!!!", "Record eliminato!")
                 except Exception as e:
@@ -2273,8 +2361,8 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                 QMessageBox.warning(self, "Message!!!", "Aktion annulliert!")
             else:
                 try:
-                    id_to_delete = getattr(self.DATA_LIST[self.REC_CORR], self.ID_TABLE)
-                    self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
+                    for id_to_delete in self._ids_to_delete():
+                        self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
                     self.charge_records()  # charge records from DB
                     QMessageBox.warning(self, "Message!!!", "Record gelöscht!")
                 except Exception as e:
@@ -2305,8 +2393,8 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
                 QMessageBox.warning(self, "Message!!!", "Action deleted!")
             else:
                 try:
-                    id_to_delete = getattr(self.DATA_LIST[self.REC_CORR], self.ID_TABLE)
-                    self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
+                    for id_to_delete in self._ids_to_delete():
+                        self.DB_MANAGER.delete_one_record(self.TABLE_NAME, self.ID_TABLE, id_to_delete)
                     self.charge_records()  # charge records from DB
                     QMessageBox.warning(self, "Message!!!", "Record deleted!")
                 except Exception as e:
@@ -2968,6 +3056,9 @@ class pyarchinit_Thesaurus(QDialog, MAIN_DIALOG_CLASS):
             new_lingua = str(self.comboBox_lingua.currentText())
             table_name = self.get_table_name_from_display(str(self.comboBox_nome_tabella.currentText()))
             
+            if old_sigla != new_sigla and old_table == table_name and old_tipologia == new_tipologia:
+                self._rename_translations(old_table, old_tipologia, old_lingua, old_sigla, new_sigla)
+
             # If the sigla_estesa changed, check if we need to synchronize
             if old_sigla == new_sigla and old_tipologia == new_tipologia and old_lingua == new_lingua and old_table == table_name:
                 # Same field, just value update - synchronize

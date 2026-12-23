@@ -38,6 +38,7 @@ from ..modules.utility.pyarchinit_error_check import Error_check
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
 from ..modules.utility.record_compare import records_equal
 from ..modules.utility.site_management_messages import sm_text
+from modules.utility.thesaurus_fallback_view import mark_form
 
 MAIN_DIALOG_CLASS, _ = loadUiType(
     os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Personale.ui'))
@@ -616,6 +617,7 @@ class pyarchinit_Personale(QDialog, MAIN_DIALOG_CLASS):
         super().__init__()
         self.iface = iface
         self.setupUi(self)
+        mark_form(self, 'cantiere_personale_table')
 
         # Apply theme
         ThemeManager.apply_theme(self)

@@ -38,7 +38,7 @@ Modulul este alcătuit din cinci ferestre:
 
 ### Vocabulare (thesaurus)
 
-Listele derulante principale ale fișelor se completează din **Thesaurus** cu codurile **14.1–14.7**. Actualizarea bazei de date (SQLite și PostgreSQL) încarcă valorile implicite în 11 limbi; fișa le afișează pe cele din limba QGIS. Listele sunt editabile: se poate scrie și o valoare de mână.
+Listele derulante principale ale fișelor se completează din **Thesaurus** cu codurile **14.1–14.7**. O bază de date nouă nu are intrări: cele de exemplu, în 11 limbi, se află doar în baza de date de exemplu `pyarchinit_db.sqlite`, iar fiecare proiect le folosește, le modifică sau le scrie pe ale sale. Fișa le afișează pe cele din limba QGIS, apoi pe cele care există doar în altă limbă. Listele sunt editabile: se poate scrie și o valoare de mână.
 
 | Cod | Câmp | Valori implicite (română) |
 |-----|------|---------------------------|

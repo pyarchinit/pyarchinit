@@ -603,23 +603,9 @@
 ],
 [
 "Pottery",
-"BS",
-"Schwarzer Überzug",
-"Schwarzer Überzug Oberflächenbehandlung",
-"11.8"
-],
-[
-"Pottery",
 "BRS",
 "Brauner Überzug",
 "Brauner Überzug Oberflächenbehandlung",
-"11.8"
-],
-[
-"Pottery",
-"WS",
-"Weißer Überzug",
-"Weißer Überzug Oberflächenbehandlung",
 "11.8"
 ],
 [
@@ -1457,7 +1443,7 @@
 ],
 [
 "individui_table",
-"IN ",
+"IN",
 "In Achslage",
 "Schädellage — In Achslage",
 "8.1"
@@ -1870,14 +1856,14 @@
 ],
 [
 "inventario_materiali_table",
-"RC ",
+"RC",
 "Keramikfund",
 "Keramikfund",
 "3.1"
 ],
 [
 "inventario_materiali_table",
-"RM ",
+"RM",
 "Metallfund",
 "Metallfund",
 "3.1"
@@ -1954,7 +1940,7 @@
 ],
 [
 "inventario_materiali_table",
-"VN ",
+"VN",
 "Schwarzfirniskeramik",
 "Schwarzfirniskeramik",
 "3.2"
@@ -1975,14 +1961,14 @@
 ],
 [
 "inventario_materiali_table",
-"CC ",
+"CC",
 "Gebrauchskeramik",
 "Gebrauchskeramik",
 "3.2"
 ],
 [
 "inventario_materiali_table",
-"PS ",
+"PS",
 "Dünnwandige Keramik",
 "Dünnwandige Keramik",
 "3.2"
@@ -2024,28 +2010,28 @@
 ],
 [
 "inventario_materiali_table",
-"OL ",
+"OL",
 "Olla",
 "Olla",
 "3.3"
 ],
 [
 "inventario_materiali_table",
-"BR ",
+"BR",
 "Kanne",
 "Kanne",
 "3.3"
 ],
 [
 "inventario_materiali_table",
-"CO ",
+"CO",
 "Schale",
 "Schale",
 "3.3"
 ],
 [
 "inventario_materiali_table",
-"AN ",
+"AN",
 "Amphore",
 "Amphore",
 "3.3"
@@ -2157,7 +2143,7 @@
 ],
 [
 "inventario_materiali_table",
-"MM ",
+"MM",
 "mm",
 "Millimeter",
 "3.6"
@@ -2269,7 +2255,7 @@
 ],
 [
 "inventario_materiali_table",
-"SU ",
+"SU",
 "Auf der gesamten Oberfläche",
 "Position der Technik — Auf der gesamten Oberfläche",
 "3.8"
@@ -2311,7 +2297,7 @@
 ],
 [
 "inventario_materiali_table",
-"No ",
+"No",
 "Nein",
 "Ja/Nein-Wert.",
 "301.301"
@@ -2402,7 +2388,7 @@
 ],
 [
 "struttura_table",
-"TB ",
+"TB",
 "Grab",
 "Grab",
 "6.1"
@@ -2451,7 +2437,7 @@
 ],
 [
 "struttura_table",
-"ED ",
+"ED",
 "Gebäude",
 "Gebäude",
 "6.1"
@@ -2850,7 +2836,7 @@
 ],
 [
 "struttura_table",
-"SP ",
+"SP",
 "Privatbau",
 "Privatbau",
 "6.2"
@@ -2864,7 +2850,7 @@
 ],
 [
 "struttura_table",
-"SE ",
+"SE",
 "Kirchlicher Bau",
 "Kirchlicher Bau",
 "6.2"
@@ -2878,14 +2864,14 @@
 ],
 [
 "struttura_table",
-"SA ",
+"SA",
 "Wohnbau",
 "Wohnbau",
 "6.3"
 ],
 [
 "struttura_table",
-"SF ",
+"SF",
 "Grabbau",
 "Grabbau",
 "6.3"
@@ -2899,14 +2885,14 @@
 ],
 [
 "struttura_table",
-"SM ",
+"SM",
 "Klosterbau",
 "Klosterbau",
 "6.3"
 ],
 [
 "struttura_table",
-"SI ",
+"SI",
 "Wasserbauwerk",
 "Wasserbauwerk",
 "6.3"
@@ -2920,21 +2906,21 @@
 ],
 [
 "struttura_table",
-"VA ",
+"VA",
 "Becken",
 "Das Kürzel VA umfasst jede Art von Becken",
 "6.3"
 ],
 [
 "struttura_table",
-"ST ",
+"ST",
 "Straße",
 "Das Kürzel ST umfasst jede Art von Straße",
 "6.3"
 ],
 [
 "struttura_table",
-"TB ",
+"TB",
 "Grab",
 "Das Kürzel TB umfasst jede Art von Grab",
 "6.3"
@@ -3004,119 +2990,119 @@
 ],
 [
 "struttura_table",
-"AN ",
+"AN",
 "Amphitheater",
 "Das Kürzel AN bezeichnet das Amphitheater",
 "6.3"
 ],
 [
 "struttura_table",
-"FG ",
+"FG",
 "Kloake",
 "Das Kürzel FO umfasst jede Art von Kloake",
 "6.3"
 ],
 [
 "struttura_table",
-"CA ",
+"CA",
 "Hütte",
 "Das Kürzel CA umfasst jede Art von Hütte",
 "6.3"
 ],
 [
 "struttura_table",
-"CL ",
+"CL",
 "Rinne",
 "Das Kürzel CL umfasst die Rinnen zur Wasserableitung",
 "6.3"
 ],
 [
 "struttura_table",
-"OS ",
+"OS",
 "Ossuarium",
 "Das Kürzel OS bezeichnet das Ossuarium",
 "6.3"
 ],
 [
 "struttura_table",
-"CM ",
+"CM",
 "Ringmauer",
 "Das Kürzel CM umfasst jede Art von Ringmauer",
 "6.3"
 ],
 [
 "struttura_table",
-"PZ ",
+"PZ",
 "Brunnen",
 "Das Kürzel PZ umfasst jede Art von Brunnen",
 "6.3"
 ],
 [
 "struttura_table",
-"FS ",
+"FS",
 "Abfallgrube",
 "Das Kürzel FS bezeichnet Abfallgruben",
 "6.3"
 ],
 [
 "struttura_table",
-"MU ",
+"MU",
 "Mauer",
 "Das Kürzel MU umfasst jede Art von Mauer",
 "6.3"
 ],
 [
 "struttura_table",
-"CN ",
+"CN",
 "Kanal",
 "Das Kürzel CN bezeichnet Kanäle",
 "6.3"
 ],
 [
 "struttura_table",
-"ED ",
+"ED",
 "Gebäude",
 "Das Kürzel ED umfasst jede Art von Gebäude",
 "6.3"
 ],
 [
 "struttura_table",
-"FO ",
+"FO",
 "Brennofen",
 "Das Kürzel FO umfasst alle Arten von Brennöfen",
 "6.3"
 ],
 [
 "struttura_table",
-"TO ",
+"TO",
 "Turm",
 "Das Kürzel TO bezeichnet Türme",
 "6.3"
 ],
 [
 "struttura_table",
-"CI ",
+"CI",
 "Zisterne",
 "Das Kürzel CI umfasst jede Art von Zisterne",
 "6.3"
 ],
 [
 "struttura_table",
-"PA ",
+"PA",
 "Fußboden",
 "Das Kürzel PA umfasst jede Art von Fußboden",
 "6.3"
 ],
 [
 "struttura_table",
-"RE ",
+"RE",
 "Grabbezirk",
 "Das Kürzel RE umfasst jede Art von Grabbezirk",
 "6.3"
 ],
 [
 "struttura_table",
-"VE ",
+"VE",
 "Drainageunterbau",
 "Verwendet für alle im Strukturformular erfassten Drainageunterbauten",
 "6.3"
@@ -3235,21 +3221,21 @@
 ],
 [
 "struttura_table",
-"CA ",
+"CA",
 "Sandsteinquader",
 "Sandsteinquader",
 "6.5"
 ],
 [
 "struttura_table",
-"CT ",
+"CT",
 "Tuffquader",
 "Tuffquader",
 "6.5"
 ],
 [
 "struttura_table",
-"CC ",
+"CC",
 "Kalksteinquader",
 "Kalksteinquader",
 "6.5"
@@ -3298,7 +3284,7 @@
 ],
 [
 "struttura_table",
-"CL ",
+"CL",
 "Libationskanal",
 "Libationskanal",
 "6.6"
@@ -3333,7 +3319,7 @@
 ],
 [
 "struttura_table",
-"BP ",
+"BP",
 "Rüstloch",
 "Rüstloch",
 "6.6"
@@ -3382,7 +3368,7 @@
 ],
 [
 "struttura_table",
-"m  ",
+"m",
 "Meter",
 "Meter",
 "6.8"
@@ -4089,7 +4075,7 @@
 ],
 [
 "tomba_table",
-"lib",
+"LIBN",
 "Nein",
 "Libationskanal nein",
 "701.701"
@@ -4103,7 +4089,7 @@
 ],
 [
 "tomba_table",
-"cor",
+"CORN",
 "Nein",
 "Grabbeigaben nein",
 "702.702"
@@ -4145,20 +4131,6 @@
 ],
 [
 "us_table",
-"Fri",
-"Bröckelig",
-"Konsistenz einer SE.",
-"2.11"
-],
-[
-"us_table",
-"Com",
-"Kompakt",
-"Konsistenz einer SE.",
-"2.11"
-],
-[
-"us_table",
 "Pla",
 "Plastisch",
 "Konsistenz einer SE.",
@@ -4187,51 +4159,30 @@
 ],
 [
 "us_table",
-"CB ",
+"CB",
 "Gut",
 "Gut",
 "2.12"
 ],
 [
 "us_table",
-"CO ",
+"CO",
 "Sehr gut",
 "Sehr gut",
 "2.12"
 ],
 [
 "us_table",
-"CP ",
+"CP",
 "Sehr schlecht",
 "Sehr schlecht",
 "2.12"
 ],
 [
 "us_table",
-"CS ",
+"CS",
 "Mangelhaft",
 "Mangelhaft",
-"2.12"
-],
-[
-"us_table",
-"Ott",
-"Sehr gut",
-"Beschreibung des Erhaltungszustands einer SE.",
-"2.12"
-],
-[
-"us_table",
-"Buo",
-"Gut",
-"Beschreibung des Erhaltungszustands einer SE.",
-"2.12"
-],
-[
-"us_table",
-"Sca",
-"Mangelhaft",
-"Beschreibung des Erhaltungszustands einer SE.",
 "2.12"
 ],
 [
@@ -4278,7 +4229,7 @@
 ],
 [
 "us_table",
-"CMa",
+"MLF",
 "Malakofauna",
 "Probentyp.",
 "2.13"
@@ -4362,13 +4313,6 @@
 ],
 [
 "us_table",
-"CON",
-"Muscheln",
-"Muscheln",
-"2.14"
-],
-[
-"us_table",
 "CAR",
 "Holzkohlebrocken",
 "Holzkohlebrocken",
@@ -4397,7 +4341,7 @@
 ],
 [
 "us_table",
-"Leg",
+"LGN",
 "Holz",
 "Art des organischen Einschlusses in einer SE.",
 "2.14"
@@ -4418,7 +4362,7 @@
 ],
 [
 "us_table",
-"Car",
+"CRB",
 "Holzkohle",
 "Art des organischen Einschlusses in einer SE.",
 "2.14"
@@ -4474,7 +4418,7 @@
 ],
 [
 "us_table",
-"Lat",
+"FLA",
 "Ziegelbruchstücke",
 "Ziegelbruchstücke",
 "2.15"
@@ -4502,7 +4446,7 @@
 ],
 [
 "us_table",
-"mal",
+"GMA",
 "Mörtelbrocken",
 "Mörtelbrocken",
 "2.15"
@@ -4558,13 +4502,6 @@
 ],
 [
 "us_table",
-"Ghi",
-"Kies",
-"Art der anorganischen Komponente einer SE.",
-"2.15"
-],
-[
-"us_table",
 "Rif",
 "Moderner Abfall",
 "Art des Einschlusses in der Matrix der SE.",
@@ -4593,7 +4530,7 @@
 ],
 [
 "us_table",
-"Int",
+"ITN",
 "Putz",
 "Art des künstlichen Einschlusses in einer SE.",
 "2.15"
@@ -4663,16 +4600,9 @@
 ],
 [
 "us_table",
-"BC ",
+"BC",
 "Grob zugerichtete Kalksteine",
 "Grob zugerichtete Kalksteine",
-"2.15"
-],
-[
-"us_table",
-"Ma ",
-"Mörtel",
-"Mörtel",
 "2.15"
 ],
 [
@@ -4693,13 +4623,6 @@
 "us_table",
 "Fot",
 "Fotografie",
-"Art der Dokumentation zu einer SE.",
-"2.19"
-],
-[
-"us_table",
-"Sez",
-"Profil",
 "Art der Dokumentation zu einer SE.",
 "2.19"
 ],
@@ -4726,21 +4649,21 @@
 ],
 [
 "us_table",
-"ST ",
+"ST",
 "Erdschicht",
 "Erdschicht",
 "2.3"
 ],
 [
 "us_table",
-"SM ",
+"SM",
 "Gemauerte Struktur",
 "Gemauerte Struktur",
 "2.3"
 ],
 [
 "us_table",
-"SA ",
+"SA",
 "Tonschicht",
 "Tonschicht",
 "2.3"
@@ -4754,21 +4677,21 @@
 ],
 [
 "us_table",
-"TA ",
+"TA",
 "Eintiefung",
 "Eintiefung",
 "2.3"
 ],
 [
 "us_table",
-"DE ",
+"DE",
 "Ablagerung",
 "Ablagerung",
 "2.3"
 ],
 [
 "us_table",
-"RI ",
+"RI",
 "Verfüllung",
 "Verfüllung",
 "2.3"
@@ -4796,21 +4719,21 @@
 ],
 [
 "us_table",
-"SS ",
+"SS",
 "Sandschicht",
 "Sandschicht",
 "2.3"
 ],
 [
 "us_table",
-"SC ",
+"SC",
 "Geröllschicht",
 "Geröllschicht",
 "2.3"
 ],
 [
 "us_table",
-"SO ",
+"SO",
 "Schicht mit Skelettresten",
 "Schicht mit Skelettresten",
 "2.3"
@@ -4838,7 +4761,7 @@
 ],
 [
 "us_table",
-"acf",
+"SACF",
 "Dunkle tonige Schicht mit Holzkohle, Keramikfragmenten und Ziegelfragmenten",
 "Dunkle tonige Schicht mit Holzkohle, Keramikfragmenten und Ziegelfragmenten",
 "2.3"
@@ -4852,22 +4775,8 @@
 ],
 [
 "us_table",
-"Rie",
-"Verfüllung",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
 "Stm",
 "Schuttschicht",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Sta",
-"Tonschicht",
 "Art der stratigraphischen Definition",
 "2.3"
 ],
@@ -4971,13 +4880,6 @@
 ],
 [
 "us_table",
-"Sts",
-"Sandschicht",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
 "Ssa",
 "Schicht aus Sand und Ton",
 "Art der stratigraphischen Definition",
@@ -4985,15 +4887,8 @@
 ],
 [
 "us_table",
-"Ssc",
+"SSCA",
 "Schicht aus Sand und Holzkohle",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Stt",
-"Erdschicht",
 "Art der stratigraphischen Definition",
 "2.3"
 ],
@@ -5048,13 +4943,6 @@
 ],
 [
 "us_table",
-"Str",
-"Gemauerte Struktur",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
 "Sti",
 "Putzschicht",
 "Art der stratigraphischen Definition",
@@ -5062,7 +4950,7 @@
 ],
 [
 "us_table",
-"STc",
+"SCAR",
 "Holzkohleschicht",
 "Art der stratigraphischen Definition",
 "2.3"
@@ -5071,13 +4959,6 @@
 "us_table",
 "Scu",
 "Schicht aus Asche und verbrannten Menschenknochen",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Scl",
-"Schicht aus Geröllen und Ziegeln",
 "Art der stratigraphischen Definition",
 "2.3"
 ],
@@ -5104,7 +4985,7 @@
 ],
 [
 "us_table",
-"reo",
+"ROS",
 "Knochenartefakt",
 "Art der stratigraphischen Definition",
 "2.3"
@@ -5146,7 +5027,7 @@
 ],
 [
 "us_table",
-"CE ",
+"CE",
 "Vulkanasche",
 "Schicht aus Vulkanasche",
 "2.3"
@@ -5160,29 +5041,8 @@
 ],
 [
 "us_table",
-"Tag",
-"Eintiefung",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Scc",
-"Schicht aus Holzkohle und Asche",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
 "Rcc",
 "Verfüllung aus Holzkohle und Asche",
-"Art der stratigraphischen Definition",
-"2.3"
-],
-[
-"us_table",
-"Ria",
-"Tonverfüllung",
 "Art der stratigraphischen Definition",
 "2.3"
 ],
@@ -5195,21 +5055,21 @@
 ],
 [
 "us_table",
-"CR ",
+"CR",
 "Versturzschicht",
 "Versturzschicht",
 "2.4"
 ],
 [
 "us_table",
-"RB ",
+"RB",
 "Grubenverfüllung",
 "Grubenverfüllung",
 "2.4"
 ],
 [
 "us_table",
-"SP ",
+"SP",
 "Ausraubung",
 "Ausraubung",
 "2.4"
@@ -5316,13 +5176,6 @@
 "us_table",
 "TeN",
 "Fest",
-"Festigkeitsgrad des Bindemittels einer MSE.",
-"2.6"
-],
-[
-"us_table",
-"TeN",
-"Fest",
 "Festigkeitsgrad und Textur einer MSE.",
 "2.7"
 ],
@@ -5349,13 +5202,6 @@
 ],
 [
 "us_table",
-"Mec",
-"Maschinell",
-"Grabungsmethode der SE (stratigraphisch/maschinell).",
-"2.8"
-],
-[
-"us_table",
 "Nat",
 "Natürlich",
 "Entstehungsweise der SE (natürlich/anthropogen).",
@@ -5366,13 +5212,6 @@
 "ANT",
 "Anthropogen",
 "Anthropogen",
-"2.9"
-],
-[
-"us_table",
-"NAT",
-"Natürlich",
-"Natürlich",
 "2.9"
 ],
 [
@@ -5517,7 +5356,7 @@
 ],
 [
 "us_table",
-"RoS",
+"RSA",
 "Rosa",
 "Farbe einer SE",
 "201.201"
@@ -5545,30 +5384,429 @@
 ],
 [
 "us_table",
-"Sì ",
-"Ja",
-"Ja/Nein-Wert (SE ausgegraben/nicht ausgegraben).",
-"203.203"
-],
-[
-"us_table",
-"No ",
+"No",
 "Nein",
 "Ja/Nein-Wert (SE ausgegraben/nicht ausgegraben).",
 "203.203"
 ],
 [
 "us_table",
-"USI",
+"SI",
 "Ja",
 "Ja",
 "203.203"
 ],
 [
+"struttura_table",
+"CLT",
+"Ziegelkiste",
+"",
+"6.6"
+],
+[
 "us_table",
-"UNO",
-"Nein",
-"Nein",
-"203.203"
+"SAF",
+"Asphaltschicht",
+"",
+"2.3"
+],
+[
+"us_table",
+"SMA",
+"Mörtelschicht",
+"",
+"2.3"
+],
+[
+"us_table",
+"SPI",
+"Steinschicht",
+"",
+"2.3"
+],
+[
+"us_table",
+"SPO",
+"Porphyrschicht",
+"",
+"2.3"
+],
+[
+"us_table",
+"SSK",
+"Schicht aus Sand und Kalk",
+"",
+"2.3"
+],
+[
+"us_table",
+"STMA",
+"Schicht aus Erde und Mörtel",
+"",
+"2.3"
+],
+[
+"us_table",
+"STPI",
+"Schicht aus Erde und Steinen",
+"",
+"2.3"
+],
+[
+"us_table",
+"SLA",
+"Ziegelschicht",
+"",
+"2.3"
+],
+[
+"us_table",
+"SCE",
+"Ascheschicht",
+"",
+"2.3"
+],
+[
+"struttura_table",
+"SAG",
+"Landwirtschaftliche Struktur",
+"",
+"6.3"
+],
+[
+"us_table",
+"CRM",
+"Keramik",
+"",
+"2.15"
+],
+[
+"us_table",
+"STCO",
+"Schicht aus gebrannter Erde",
+"",
+"2.3"
+],
+[
+"us_table",
+"SPFC",
+"Schicht aus Steinen und Keramikfragmenten",
+"",
+"2.3"
+],
+[
+"campioni_table",
+"OSU",
+"Menschenknochen",
+"",
+"4.1"
+],
+[
+"documentazione_table",
+"FOD",
+"Drohnenphotogrammetrie",
+"",
+"9.2"
+],
+[
+"individui_table",
+"RUS",
+"Nach links gedreht",
+"",
+"8.1"
+],
+[
+"individui_table",
+"REI",
+"Nach hinten geneigt",
+"",
+"8.1"
+],
+[
+"individui_table",
+"DLS",
+"Linke Seitenlage",
+"",
+"8.2"
+],
+[
+"individui_table",
+"FLT",
+"Auf der Brust angewinkelt",
+"",
+"8.4"
+],
+[
+"individui_table",
+"ICT",
+"Auf der Brust gekreuzt",
+"",
+"8.4"
+],
+[
+"individui_table",
+"DII",
+"Gestreckt und gekreuzt",
+"",
+"8.5"
+],
+[
+"individui_table",
+"FLS",
+"Nach links angewinkelt",
+"",
+"8.5"
+],
+[
+"inventario_lapidei_table",
+"MAC",
+"Buntmarmor",
+"",
+"5.2"
+],
+[
+"struttura_table",
+"RTG",
+"Rechteckig",
+"",
+"6.15"
+],
+[
+"inventario_materiali_table",
+"VRO",
+"Roter Glanzton",
+"",
+"3.7"
+],
+[
+"inventario_materiali_table",
+"SUE",
+"Außenfläche",
+"",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"PAE",
+"Außenwand",
+"",
+"3.8"
+],
+[
+"inventario_materiali_table",
+"NES",
+"Anzahl der Exemplare",
+"",
+"3.9"
+],
+[
+"inventario_materiali_table",
+"NMI",
+"Mindestindividuenzahl",
+"",
+"3.9"
+],
+[
+"struttura_table",
+"NE",
+"Nordost",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"NO",
+"Nordwest",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"SE",
+"Südost",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"SO",
+"Südwest",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"ESN",
+"Außen",
+"",
+"6.11"
+],
+[
+"struttura_table",
+"PSQ",
+"Quaderstein",
+"",
+"6.12"
+],
+[
+"struttura_table",
+"MAT",
+"Lehmmörtel",
+"",
+"6.12"
+],
+[
+"struttura_table",
+"ACV",
+"Architrav",
+"",
+"6.9"
+],
+[
+"tma_materiali_archeologici",
+"MSO",
+"Magazin der Denkmalbehörde",
+"",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"DUN",
+"Universitätsdepot",
+"",
+"10.1"
+],
+[
+"tma_materiali_archeologici",
+"EFE",
+"Eisenzeit",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"EET",
+"Etruskische Zeit",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ERO",
+"Römische Zeit",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"EMO",
+"Neuzeit",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"ECO",
+"Zeitgeschichte",
+"",
+"10.4"
+],
+[
+"tma_materiali_archeologici",
+"SEM",
+"Notgrabung",
+"",
+"10.5"
+],
+[
+"tma_materiali_archeologici",
+"FDE",
+"Detailaufnahme",
+"",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"FIN",
+"Gesamtaufnahme",
+"",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"FPI",
+"Bildplan",
+"",
+"10.9"
+],
+[
+"tma_materiali_archeologici",
+"FCA",
+"Baustellenfoto",
+"",
+"10.9"
+],
+[
+"tma_materiali_ripetibili",
+"CGR",
+"Grobkeramik",
+"",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"CFU",
+"Kochkeramik",
+"",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"CIN",
+"Glasierte Keramik",
+"",
+"10.11"
+],
+[
+"tma_materiali_ripetibili",
+"FOR",
+"Randfragment",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FFO",
+"Bodenfragment",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FAN",
+"Henkelfragment",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FTE",
+"Dachziegelfragment",
+"",
+"10.13"
+],
+[
+"tma_materiali_ripetibili",
+"FCO",
+"Deckziegelfragment",
+"",
+"10.13"
+],
+[
+"tomba_table",
+"LLI",
+"Steinplatten",
+"",
+"7.3"
 ]
 ]

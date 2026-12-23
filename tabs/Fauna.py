@@ -44,6 +44,7 @@ from ..modules.utility.pyarchinit_error_check import Error_check
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
 from ..modules.utility.pyarchinit_exp_Faunasheet_pdf import generate_fauna_pdf
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
+from modules.utility.thesaurus_fallback_view import mark_form
 
 
 def _norm_us(v):
@@ -236,6 +237,7 @@ class pyarchinit_Fauna(QDialog):
 
         # Setup UI
         self.setup_ui()
+        mark_form(self, 'fauna_table')
 
         # Apply theme
         ThemeManager.apply_theme(self)

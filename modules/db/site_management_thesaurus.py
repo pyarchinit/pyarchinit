@@ -2,6 +2,8 @@
 
 Una sola fonte per gli updater: prima PostgreSQL ne aveva una copia ridotta
 (14.4–14.7 solo IT/en_US) e SQLite le 11 lingue.
+Dalla 5.32.0 sono solo d'esempio: il plugin non le scrive nei database
+(vedi ``thesaurus_example``).
 Ogni voce: (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua).
 """
 

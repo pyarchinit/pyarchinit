@@ -38,7 +38,7 @@ Das Modul besteht aus fünf Fenstern:
 
 ### Vokabulare (Thesaurus)
 
-Die wichtigsten Auswahllisten der Formulare werden aus dem **Thesaurus** mit den Codes **14.1–14.7** gefüllt. Die Datenbankaktualisierung (SQLite und PostgreSQL) lädt die Standardeinträge in 11 Sprachen; das Formular zeigt die der QGIS-Sprache. Die Auswahllisten sind editierbar: Ein Wert kann auch von Hand eingetragen werden.
+Die wichtigsten Auswahllisten der Formulare werden aus dem **Thesaurus** mit den Codes **14.1–14.7** gefüllt. Eine neue Datenbank hat keine Einträge: Die Beispieleinträge in 11 Sprachen stehen nur in der Beispieldatenbank `pyarchinit_db.sqlite`; jedes Projekt verwendet sie, ändert sie oder schreibt eigene. Das Formular zeigt die der QGIS-Sprache und danach jene, die es nur in einer anderen Sprache gibt. Die Auswahllisten sind editierbar: Ein Wert kann auch von Hand eingetragen werden.
 
 | Code | Feld | Standardeinträge (Deutsch) |
 |------|------|----------------------------|

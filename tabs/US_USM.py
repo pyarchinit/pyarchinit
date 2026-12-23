@@ -131,6 +131,7 @@ from sqlalchemy import create_engine, MetaData, Table, select, update, and_
 from qgis.PyQt.QtCore import QThread, pyqtSignal, QTimer, Qt
 from ..modules.utility.record_compare import records_equal
 from ..modules.utility.combo_value import show_value
+from modules.utility.thesaurus_fallback_view import mark_form
 
 # Debug flag - set to True to enable debug output
 DEBUG = False
@@ -10621,6 +10622,7 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
         self.pyQGIS = Pyarchinit_pyqgis(iface)
 
         self.setupUi(self)
+        mark_form(self, 'us_table', 'us_table_usm')
         # «Stile…» accanto al bottone dei layer (Stili delle viste, 13-10-2026)
         try:
             self._aggiungi_bottone_stile()
@@ -18037,7 +18039,7 @@ DATABASE SCHEMA KNOWLEDGE:
         l = QgsSettings().value("locale/userLocale", QVariant)[0:2]
         lang = ""
         for key, values in self.LANG.items():
-            if values.__contains__(l):
+            if l in values or str(l)[:2] in values:
                 lang = str(key)
         lang = "'" + lang + "'"
         if not Pyarchinit_OS_Utility.checkgraphvizinstallation():
@@ -20005,7 +20007,7 @@ DATABASE SCHEMA KNOWLEDGE:
         l = QgsSettings().value("locale/userLocale", QVariant)
         lang = ""
         for key, values in self.LANG.items():
-            if values.__contains__(l):
+            if l in values or str(l)[:2] in values:
                 lang = str(key)
 
         # lista sito

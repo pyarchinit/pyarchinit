@@ -133,6 +133,10 @@ Język terminu.
 - ES (hiszpański)
 - AR (arabski)
 - CA (kataloński)
+- RO (rumuński)
+- PT (portugalski)
+- EL (grecki)
+- PL (polski)
 
 ---
 
@@ -162,6 +166,16 @@ Poziom w hierarchii (0 = korzeń, 1 = pierwszy poziom itd.).
 ---
 
 ## Funkcje specjalne
+
+### Własny tezaurus i inne języki
+
+Tezaurus należy do projektu. Nowa baza danych jest na początku **pusta**; hasła przykładowe, w 11 językach, znajdują się tylko w przykładowej bazie danych (`resources/dbfiles/pyarchinit_db.sqlite`): można ich używać, uzupełniać je, zmieniać albo usunąć wszystkie i zacząć od nowa. Wtyczka nigdy sama nie dodaje haseł.
+
+**Terminy zapisane w innym języku.** Listy rozwijane pokazują najpierw hasła w języku QGIS, a potem te, które istnieją tylko w innym języku, oznaczone jego kodem: `Strato di cenere (it)`. Oznaczenie widać tylko na ekranie: w rekordzie zapisuje się `Strato di cenere`.
+
+**Dodaj tłumaczenie.** Otwórz hasło, naciśnij przycisk, wybierz język i wpisz termin oraz opis: nowe hasło ma ten sam **skrót**, który łączy tłumaczenia. Dla haseł przykładowych tłumaczenie jest już podpowiedziane. Przy zmianie skrótu lub usuwaniu hasła karta pyta, czy zrobić to samo z jego tłumaczeniami.
+
+**Jeden skrót na termin.** Jeśli dwa terminy na tej samej liście mają ten sam skrót, ich tłumaczeń nie da się powiązać.
 
 ### Podpowiedzi GPT
 

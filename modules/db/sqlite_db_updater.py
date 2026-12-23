@@ -169,25 +169,6 @@ class SQLiteDBUpdater:
             self.log_message(f"Errore durante controllo database: {e}", Qgis.Critical if QGIS_AVAILABLE else None)
             return False
     
-    def ut_thesaurus_language_missing(self):
-        """True se il thesaurus della UT esiste ma una delle sue lingue
-        (ut_thesaurus.UT_THESAURUS) non ha nemmeno una voce."""
-        try:
-            from .ut_thesaurus import UT_THESAURUS
-        except ImportError:
-            from ut_thesaurus import UT_THESAURUS
-        try:
-            self.cursor.execute(
-                "SELECT DISTINCT lingua FROM pyarchinit_thesaurus_sigle "
-                "WHERE nome_tabella = 'ut_table'")
-            present = {str(r[0]) for r in self.cursor.fetchall()}
-        except Exception:
-            return False
-        if not present:
-            return False          # nessuna UT nel thesaurus: lo semina l'updater normale
-        wanted = {e[5] for e in UT_THESAURUS}
-        return bool(wanted - present)
-
     def needs_update(self):
         """Verifica se il database necessita di aggiornamento"""
         try:
@@ -354,22 +335,6 @@ class SQLiteDBUpdater:
                     self.log_message("Colonna us_uuid mancante in fauna_table")
                     return True
 
-            # Thesaurus della UT in una lingua che non ne ha nessuna voce (pl,
-            # ro, pt, el dalla 5.29.0): aggiornamento, che aggiunge solo le
-            # voci che mancano. «Nessuna», non «meno del previsto»: una voce
-            # cancellata di proposito non torna a ogni avvio.
-            if self.ut_thesaurus_language_missing():
-                self.log_message("Thesaurus UT mancante in qualche lingua")
-                return True
-
-            # Liste delle schede mancanti del tutto in una lingua (5.30.0)
-            try:
-                if self._forms_thesaurus_missing():
-                    self.log_message("Thesaurus delle schede mancante in qualche lingua")
-                    return True
-            except Exception:
-                pass
-
             # Check if required tables exist (v5.0.5+)
             site_mgmt_tables = [
                 'inventario_lapidei_table',
@@ -518,8 +483,8 @@ class SQLiteDBUpdater:
             # Create/update pyarchinit_thesaurus_sigle table
             self.create_or_update_thesaurus_table()
 
-            # Add pottery thesaurus entries
-            self.update_pottery_thesaurus()
+            # Nessuna voce nel thesaurus: i termini li decide il progetto,
+            # quelli d'esempio stanno solo in pyarchinit_db.sqlite (5.32.0)
 
             # Add missing columns to various tables
             self.update_us_table()
@@ -528,10 +493,6 @@ class SQLiteDBUpdater:
             self.update_media_provenance_columns()
             self.update_ut_table()
             self.update_fauna_table()
-            self.update_fauna_thesaurus()
-            self.update_ut_thesaurus()
-            self.update_site_management_thesaurus()
-            self.update_forms_thesaurus()
             self.fix_thesaurus_nome_tabella()
             self.update_other_tables()
             self.update_struttura_table()
@@ -633,16 +594,6 @@ class SQLiteDBUpdater:
                 )
             ''')
             self.updates_made.append("CREATE TABLE pyarchinit_thesaurus_sigle")
-            
-            # Insert default values
-            self.cursor.execute('''
-                INSERT INTO pyarchinit_thesaurus_sigle 
-                (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-                VALUES 
-                ('us_table', '1', 'Strato', 'Unità stratigrafica di accumulo', '2.19', 'IT'),
-                ('us_table', '2', 'Taglio', 'Unità stratigrafica negativa', '2.19', 'IT'),
-                ('us_table', '3', 'Struttura', 'Unità stratigrafica muraria', '2.19', 'IT')
-            ''')
         else:
             # Add missing columns
             self.add_column_if_missing('pyarchinit_thesaurus_sigle', 'n_tipologia', 'INTEGER')
@@ -846,204 +797,6 @@ class SQLiteDBUpdater:
                 self.updates_made.append("fauna_table.id_us/us_uuid")
         except Exception as e:
             self.log_message(f"Errore collegando fauna_table alla US: {e}")
-
-    def update_fauna_thesaurus(self):
-        """Installa/aggiorna le voci thesaurus per la tabella fauna_table (v4.9.21+)"""
-        try:
-            # Check if fauna thesaurus entries exist
-            self.cursor.execute("""
-                SELECT COUNT(*) FROM pyarchinit_thesaurus_sigle
-                WHERE nome_tabella = 'fauna_table'
-            """)
-            fauna_count = self.cursor.fetchone()[0]
-
-            if fauna_count >= 50:  # Expected ~65 entries for fauna fields
-                self.log_message(f"Voci thesaurus fauna_table già presenti ({fauna_count} voci)")
-                return
-
-            self.log_message("Aggiunta voci thesaurus per fauna_table...")
-
-            # Fauna thesaurus entries
-            fauna_entries = [
-                # 13.1 - Contesto
-                ('fauna_table', 'DOMESTICO', 'Contesto domestico', 'Contesto residenziale/abitativo', '13.1', 'IT'),
-                ('fauna_table', 'RITUALE', 'Contesto rituale', 'Contesto cerimoniale/rituale', '13.1', 'IT'),
-                ('fauna_table', 'FUNERARIO', 'Contesto funerario', 'Contesto sepolcrale/funerario', '13.1', 'IT'),
-                ('fauna_table', 'PRODUTTIVO', 'Contesto produttivo', 'Contesto artigianale/industriale', '13.1', 'IT'),
-                ('fauna_table', 'RIFIUTI', 'Deposito rifiuti', 'Scarico/deposito di rifiuti', '13.1', 'IT'),
-                # 13.2 - Metodologia Recupero
-                ('fauna_table', 'MANUALE', 'Raccolta manuale', 'Recupero manuale durante lo scavo', '13.2', 'IT'),
-                ('fauna_table', 'SETACCIO', 'Setacciatura', 'Recupero mediante setacciatura', '13.2', 'IT'),
-                ('fauna_table', 'FLOTTAZIONE', 'Flottazione', 'Recupero mediante flottazione', '13.2', 'IT'),
-                # 13.3 - Tipologia Accumulo
-                ('fauna_table', 'NATURALE', 'Accumulo naturale', 'Accumulo per cause naturali', '13.3', 'IT'),
-                ('fauna_table', 'ANTROPICO', 'Accumulo antropico', 'Accumulo per attività umana', '13.3', 'IT'),
-                ('fauna_table', 'MISTO', 'Accumulo misto', 'Accumulo di origine mista', '13.3', 'IT'),
-                # 13.4 - Deposizione
-                ('fauna_table', 'PRIMARIA', 'Deposizione primaria', 'Deposizione in situ', '13.4', 'IT'),
-                ('fauna_table', 'SECONDARIA', 'Deposizione secondaria', 'Deposizione dopo spostamento', '13.4', 'IT'),
-                ('fauna_table', 'RIMANEGGIATA', 'Deposizione rimaneggiata', 'Deposizione disturbata', '13.4', 'IT'),
-                # 13.5 - Stato Frammentazione
-                ('fauna_table', 'INTEGRO', 'Integro', 'Osso completo', '13.5', 'IT'),
-                ('fauna_table', 'FRAMMENTATO', 'Frammentato', 'Osso frammentato', '13.5', 'IT'),
-                ('fauna_table', 'PARZIALE', 'Parziale', 'Osso parzialmente conservato', '13.5', 'IT'),
-                # 13.6 - Stato Conservazione
-                ('fauna_table', 'BUONO', 'Buono', 'Buono stato di conservazione', '13.6', 'IT'),
-                ('fauna_table', 'MEDIOCRE', 'Mediocre', 'Stato di conservazione mediocre', '13.6', 'IT'),
-                ('fauna_table', 'CATTIVO', 'Cattivo', 'Cattivo stato di conservazione', '13.6', 'IT'),
-                # 13.7 - Affidabilità Stratigrafica
-                ('fauna_table', 'ALTA', 'Alta affidabilità', 'Alta affidabilità stratigrafica', '13.7', 'IT'),
-                ('fauna_table', 'MEDIA', 'Media affidabilità', 'Media affidabilità stratigrafica', '13.7', 'IT'),
-                ('fauna_table', 'BASSA', 'Bassa affidabilità', 'Bassa affidabilità stratigrafica', '13.7', 'IT'),
-                # 13.8 - Tracce Combustione
-                ('fauna_table', 'ASSENTI', 'Assenti', 'Nessuna traccia di combustione', '13.8', 'IT'),
-                ('fauna_table', 'PRESENTI', 'Presenti', 'Tracce di combustione presenti', '13.8', 'IT'),
-                ('fauna_table', 'DIFFUSE', 'Diffuse', 'Tracce di combustione diffuse', '13.8', 'IT'),
-                # 13.9 - Tipo Combustione
-                ('fauna_table', 'CARBONIZZAZIONE', 'Carbonizzazione', 'Combustione con carbonizzazione', '13.9', 'IT'),
-                ('fauna_table', 'CALCINAZIONE', 'Calcinazione', 'Combustione con calcinazione', '13.9', 'IT'),
-                ('fauna_table', 'PARZIALE', 'Parziale', 'Combustione parziale', '13.9', 'IT'),
-                # 13.10 - Connessione Anatomica
-                ('fauna_table', 'SI', 'In connessione', 'Ossa in connessione anatomica', '13.10', 'IT'),
-                ('fauna_table', 'NO', 'Non in connessione', 'Ossa disarticolate', '13.10', 'IT'),
-                ('fauna_table', 'PARZIALE', 'Parziale', 'Connessione anatomica parziale', '13.10', 'IT'),
-                # 13.11 - Specie
-                ('fauna_table', 'BOS_TAURUS', 'Bos taurus', 'Bovino domestico', '13.11', 'IT'),
-                ('fauna_table', 'OVIS_ARIES', 'Ovis aries', 'Pecora domestica', '13.11', 'IT'),
-                ('fauna_table', 'CAPRA_HIRCUS', 'Capra hircus', 'Capra domestica', '13.11', 'IT'),
-                ('fauna_table', 'SUS_DOMESTICUS', 'Sus domesticus', 'Maiale domestico', '13.11', 'IT'),
-                ('fauna_table', 'OVIS_CAPRA', 'Ovis/Capra', 'Ovicaprino indeterminato', '13.11', 'IT'),
-                ('fauna_table', 'CERVUS_ELAPHUS', 'Cervus elaphus', 'Cervo', '13.11', 'IT'),
-                ('fauna_table', 'EQUUS_CABALLUS', 'Equus caballus', 'Cavallo', '13.11', 'IT'),
-                ('fauna_table', 'CANIS_FAMILIARIS', 'Canis familiaris', 'Cane domestico', '13.11', 'IT'),
-                ('fauna_table', 'INDET', 'Indeterminato', 'Specie indeterminata', '13.11', 'IT'),
-                # 13.12 - Parti Scheletriche (PSI)
-                ('fauna_table', 'CRANIO', 'Cranio', 'Cranio/elementi craniali', '13.12', 'IT'),
-                ('fauna_table', 'MANDIBOLA', 'Mandibola', 'Mandibola/mascella', '13.12', 'IT'),
-                ('fauna_table', 'VERTEBRE', 'Vertebre', 'Elementi vertebrali', '13.12', 'IT'),
-                ('fauna_table', 'COSTE', 'Coste', 'Costole', '13.12', 'IT'),
-                ('fauna_table', 'SCAPOLA', 'Scapola', 'Scapola', '13.12', 'IT'),
-                ('fauna_table', 'OMERO', 'Omero', 'Omero', '13.12', 'IT'),
-                ('fauna_table', 'RADIO', 'Radio', 'Radio', '13.12', 'IT'),
-                ('fauna_table', 'ULNA', 'Ulna', 'Ulna', '13.12', 'IT'),
-                ('fauna_table', 'PELVI', 'Pelvi', 'Bacino', '13.12', 'IT'),
-                ('fauna_table', 'FEMORE', 'Femore', 'Femore', '13.12', 'IT'),
-                ('fauna_table', 'TIBIA', 'Tibia', 'Tibia', '13.12', 'IT'),
-                ('fauna_table', 'METAPODIO', 'Metapodio', 'Metacarpo/Metatarso', '13.12', 'IT'),
-                ('fauna_table', 'FALANGI', 'Falangi', 'Falangi', '13.12', 'IT'),
-                # 13.13 - Elemento Anatomico
-                ('fauna_table', 'HUM', 'Humerus', 'Omero', '13.13', 'IT'),
-                ('fauna_table', 'RAD', 'Radius', 'Radio', '13.13', 'IT'),
-                ('fauna_table', 'FEM', 'Femur', 'Femore', '13.13', 'IT'),
-                ('fauna_table', 'TIB', 'Tibia', 'Tibia', '13.13', 'IT'),
-                ('fauna_table', 'MTC', 'Metacarpus', 'Metacarpo', '13.13', 'IT'),
-                ('fauna_table', 'MTT', 'Metatarsus', 'Metatarso', '13.13', 'IT'),
-                ('fauna_table', 'AST', 'Astragalus', 'Astragalo', '13.13', 'IT'),
-                ('fauna_table', 'CAL', 'Calcaneus', 'Calcagno', '13.13', 'IT'),
-                ('fauna_table', 'PHI', 'Phalanx I', 'Prima falange', '13.13', 'IT'),
-                ('fauna_table', 'PHII', 'Phalanx II', 'Seconda falange', '13.13', 'IT'),
-                ('fauna_table', 'PHIII', 'Phalanx III', 'Terza falange', '13.13', 'IT'),
-            ]
-
-            inserted_count = 0
-            for entry in fauna_entries:
-                try:
-                    self.cursor.execute("""
-                        INSERT OR IGNORE INTO pyarchinit_thesaurus_sigle
-                        (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, entry)
-                    inserted_count += 1
-                except Exception as e:
-                    pass  # Ignore duplicates
-
-            if inserted_count > 0:
-                self.log_message(f"Voci thesaurus fauna_table inserite ({inserted_count} voci)")
-                self.updates_made.append(f"fauna_table thesaurus ({inserted_count} voci)")
-
-        except Exception as e:
-            self.log_message(f"Errore aggiungendo voci thesaurus fauna: {e}", Qgis.Warning if QGIS_AVAILABLE else None)
-
-    def _seed_thesaurus(self, entries):
-        """Aggiunge a pyarchinit_thesaurus_sigle solo le voci predefinite che
-        mancano; ritorna quante ne ha scritte.
-
-        Ripetibile: una voce si salta se nella stessa lingua, tabella e codice
-        c'è già la stessa sigla O la stessa sigla estesa (i due vincoli unici
-        della tabella, che i DB vecchi possono non avere). Così le lingue
-        nuove arrivano anche ai DB già popolati, senza doppioni, e una voce
-        ritoccata a mano non si duplica né si sovrascrive."""
-        inserted = 0
-        for entry in entries:
-            try:
-                self.cursor.execute("""
-                    INSERT INTO pyarchinit_thesaurus_sigle
-                    (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-                    SELECT ?, ?, ?, ?, ?, ?
-                    WHERE NOT EXISTS (
-                        SELECT 1 FROM pyarchinit_thesaurus_sigle
-                        WHERE lingua = ? AND nome_tabella = ? AND tipologia_sigla = ?
-                          AND (sigla = ? OR sigla_estesa = ?))
-                """, tuple(entry) + (entry[5], entry[0], entry[4], entry[1], entry[2]))
-                if self.cursor.rowcount > 0:
-                    inserted += 1
-            except Exception:
-                pass  # una voce che non entra non ferma le altre
-        self.conn.commit()
-        return inserted
-
-    def _forms_thesaurus_missing(self):
-        """Le voci delle schede (forms_thesaurus) delle liste che in una
-        lingua mancano del tutto."""
-        try:
-            from .forms_thesaurus import PRESENT_SQL, missing_entries, present_lists
-        except ImportError:
-            from forms_thesaurus import PRESENT_SQL, missing_entries, present_lists
-        self.cursor.execute(PRESENT_SQL)
-        return missing_entries(present_lists(self.cursor.fetchall()))
-
-    def update_forms_thesaurus(self):
-        """Il vocabolario delle schede nelle 11 lingue (5.30.0): una lista si
-        aggiunge in una lingua solo se quella lingua non ne ha nessuna voce,
-        così le liste già scritte da un progetto restano com'erano."""
-        try:
-            inserted = self._seed_thesaurus(self._forms_thesaurus_missing())
-            if inserted:
-                self.log_message(f"Voci thesaurus delle schede inserite ({inserted} voci)")
-                self.updates_made.append(f"thesaurus schede ({inserted} voci)")
-        except Exception as e:
-            self.log_message(f"Errore aggiungendo il thesaurus delle schede: {e}")
-
-    def update_ut_thesaurus(self):
-        """Voci del thesaurus della scheda UT (12.1-12.7), 11 lingue.
-
-        Stessa fonte di PostgreSQL (``ut_thesaurus``). Niente più uscita
-        quando c'erano già 100 voci: i DB vecchi non avrebbero mai ricevuto
-        le lingue nuove; ``_seed_thesaurus`` scrive solo quelle che mancano."""
-        try:
-            from .ut_thesaurus import UT_THESAURUS
-
-            inserted_count = self._seed_thesaurus(UT_THESAURUS)
-            if inserted_count > 0:
-                self.log_message(f"Voci thesaurus ut_table inserite ({inserted_count} voci)")
-                self.updates_made.append(f"ut_table thesaurus ({inserted_count} voci)")
-
-        except Exception as e:
-            self.log_message(f"Errore aggiungendo voci thesaurus UT: {e}", Qgis.Warning if QGIS_AVAILABLE else None)
-
-    def update_site_management_thesaurus(self):
-        """Voci del thesaurus della gestione cantiere (14.1-14.7), 11 lingue,
-        dalla fonte comune con PostgreSQL (``site_management_thesaurus``)."""
-        try:
-            from .site_management_thesaurus import SITE_MANAGEMENT_THESAURUS
-
-            inserted_count = self._seed_thesaurus(SITE_MANAGEMENT_THESAURUS)
-            if inserted_count > 0:
-                self.log_message(f"Aggiunte {inserted_count} voci thesaurus gestione cantiere (14.x)")
-                self.updates_made.append(f"cantiere thesaurus ({inserted_count} voci)")
-
-        except Exception as e:
-            self.log_message(f"Errore aggiungendo voci thesaurus cantiere: {e}", Qgis.Warning if QGIS_AVAILABLE else None)
 
     def fix_thesaurus_nome_tabella(self):
         """Fix thesaurus entries that have display names instead of actual table names.
@@ -1812,53 +1565,6 @@ class SQLiteDBUpdater:
             self.updates_made.append("pyarchinit_reperti_view")
         except Exception as e:
             self.log_message(f"Errore ricreando pyarchinit_reperti_view: {e}", Qgis.Warning if QGIS_AVAILABLE else None)
-
-    def update_pottery_thesaurus(self):
-        """Installa/aggiorna le voci thesaurus per la tabella Pottery"""
-        try:
-            # Check if new decoration thesaurus entries exist (11.14, 11.15, 11.16)
-            self.cursor.execute("""
-                SELECT COUNT(*) FROM pyarchinit_thesaurus_sigle
-                WHERE nome_tabella = 'Pottery' AND tipologia_sigla IN ('11.14', '11.15', '11.16')
-            """)
-            new_decoration_count = self.cursor.fetchone()[0]
-
-            if new_decoration_count >= 30:  # Expected ~31 entries for decoration fields
-                self.log_message(f"Voci thesaurus Pottery decorazione già presenti ({new_decoration_count} voci)")
-                return
-
-            # Path to pottery thesaurus SQL file (SQLite version)
-            thesaurus_file = os.path.join(os.path.dirname(__file__), os.pardir, os.pardir,
-                                          'sql', 'pottery_thesaurus_sqlite.sql')
-
-            if not os.path.exists(thesaurus_file):
-                self.log_message(f"File thesaurus pottery non trovato: {thesaurus_file}")
-                return
-
-            # Read and execute the thesaurus SQL
-            with open(thesaurus_file, 'r', encoding='utf-8') as f:
-                thesaurus_sql = f.read()
-
-            # Execute the SQL script - split by semicolons
-            statements = thesaurus_sql.split(';')
-            inserted_count = 0
-            for stmt in statements:
-                stmt = stmt.strip()
-                if stmt and not stmt.startswith('--') and 'INSERT' in stmt.upper():
-                    try:
-                        self.cursor.execute(stmt)
-                        inserted_count += 1
-                    except Exception as stmt_error:
-                        # Skip errors for duplicate entries
-                        if 'unique constraint' not in str(stmt_error).lower():
-                            self.log_message(f"Warning inserendo voce thesaurus: {str(stmt_error)[:100]}")
-
-            if inserted_count > 0:
-                self.log_message(f"Voci thesaurus Pottery installate ({inserted_count} voci)")
-                self.updates_made.append("pottery_thesaurus")
-
-        except Exception as e:
-            self.log_message(f"Errore installando voci thesaurus Pottery: {e}", Qgis.Warning if QGIS_AVAILABLE else None)
 
     def add_concurrency_columns(self):
         """Aggiunge le colonne di concurrency per la sincronizzazione con PostgreSQL (v5.0+)"""

@@ -38,7 +38,7 @@ El módulo se compone de cinco ventanas:
 
 ### Vocabularios (tesauro)
 
-Las listas desplegables principales de los formularios se rellenan desde el **Tesauro** con los códigos **14.1–14.7**. La actualización de la base de datos (SQLite y PostgreSQL) carga los valores predefinidos en 11 idiomas; el formulario muestra los del idioma de QGIS. Las listas son editables: también se puede escribir un valor a mano.
+Las listas desplegables principales de los formularios se rellenan desde el **Tesauro** con los códigos **14.1–14.7**. Una base de datos nueva no tiene entradas: las de ejemplo, en 11 idiomas, están solo en la base de datos de ejemplo `pyarchinit_db.sqlite`, y cada proyecto las usa, las cambia o escribe las suyas. El formulario muestra las del idioma de QGIS y después las que solo existen en otro idioma. Las listas son editables: también se puede escribir un valor a mano.
 
 | Código | Campo | Valores predefinidos (español) |
 |--------|-------|--------------------------------|

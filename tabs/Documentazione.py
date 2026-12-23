@@ -42,6 +42,7 @@ from ..tabs.Documentazione_preview import pyarchinit_doc_preview
 from ..gui.pyarchinitConfigDialog import pyArchInitDialog_Config
 from ..modules.utility.pyarchinit_theme_manager import ThemeManager
 from ..modules.utility.record_compare import records_equal
+from modules.utility.thesaurus_fallback_view import mark_form
 MAIN_DIALOG_CLASS, _ = loadUiType(os.path.join(os.path.dirname(__file__), os.pardir, 'gui', 'ui', 'Documentazione.ui'))
 
 
@@ -412,6 +413,7 @@ class pyarchinit_Documentazione(QDialog, MAIN_DIALOG_CLASS):
         self.iface = iface
         self.pyQGIS = Pyarchinit_pyqgis(iface)
         self.setupUi(self)
+        mark_form(self, 'documentazione_table')
 
         # Apply theme
         ThemeManager.apply_theme(self)
@@ -555,7 +557,7 @@ class pyarchinit_Documentazione(QDialog, MAIN_DIALOG_CLASS):
         l = QgsSettings().value("locale/userLocale", QVariant)[0:2]
         lang = ""
         for key, values in self.LANG.items():
-            if values.__contains__(l):
+            if l in values or str(l)[:2] in values:
                 lang = str(key)
         lang = "'" + lang + "'"
         # lista sito

@@ -133,6 +133,10 @@ Idioma del término.
 - ES (Español)
 - AR (Árabe)
 - CA (Catalán)
+- RO (Rumano)
+- PT (Portugués)
+- EL (Griego)
+- PL (Polaco)
 
 ---
 
@@ -162,6 +166,16 @@ Nivel en la jerarquía (0=raíz, 1=primer nivel, etc.).
 ---
 
 ## Funcionalidades Especiales
+
+### Su tesauro y los demás idiomas
+
+El tesauro es del proyecto. Una base de datos nueva nace **vacía**; las entradas de ejemplo, en 11 idiomas, están solo en la base de datos de ejemplo (`resources/dbfiles/pyarchinit_db.sqlite`): se pueden usar, ampliar, modificar o borrar todas para empezar de cero. El plugin nunca añade entradas por su cuenta.
+
+**Términos escritos en otro idioma.** Las listas desplegables muestran primero las entradas en el idioma de QGIS y después las que solo existen en otro idioma, marcadas con su código: `Strato di cenere (it)`. La marca aparece solo en pantalla: en el registro se guarda `Strato di cenere`.
+
+**Añadir traducción.** Abra una entrada, pulse el botón, elija el idioma y escriba el término y la descripción: la nueva entrada tiene la misma **sigla**, que es lo que une las traducciones. Para las entradas de ejemplo la traducción ya viene propuesta. Al cambiar la sigla o eliminar una entrada, la ficha pregunta si hacerlo también en sus traducciones.
+
+**Una sigla por término.** Si en la misma lista dos términos tienen la misma sigla, sus traducciones no se pueden enlazar.
 
 ### Sugerencias GPT
 

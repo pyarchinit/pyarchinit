@@ -14,11 +14,8 @@ persone (2.16–2.18, 3.14), aree, settori e località (2.1, 2.43, 3.11, 7.8,
 toponimi (1.2–1.5). UT e gestione cantiere hanno i loro moduli
 (``ut_thesaurus``, ``site_management_thesaurus``).
 
-Regola per i database esistenti: una lista (tabella + codice) si aggiunge in
-una lingua SOLO se quella lingua non ne ha nessuna voce. Le liste che un
-progetto ha già scritto o ritoccato restano com'erano; un database nuovo, o
-una lingua mai usata, le riceve intere. Le lingue si confrontano per le
-prime due lettere (IT = it = it_IT), come le leggono le schede.
+Sono un esempio: il plugin non le scrive in nessun database, stanno solo in
+quello d'esempio (vedi ``thesaurus_example``).
 """
 from __future__ import annotations
 
@@ -35,7 +32,7 @@ LANGUAGES = {
 _DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "thesaurus_data")
 
 
-def entries(languages=None):
+def entries(languages=None, unique=True):
     """Tuple (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla,
     lingua) di tutte le lingue disponibili."""
     out = []
@@ -48,7 +45,7 @@ def entries(languages=None):
         with open(path, encoding="utf-8") as fh:
             for t, sigla, estesa, descr, tip in json.load(fh):
                 out.append((t, sigla, estesa, descr or "", tip, lingua))
-    return _unique(out)
+    return _unique(out) if unique else out
 
 
 def _unique(rows):
@@ -67,19 +64,3 @@ def _unique(rows):
         seen_testo.add(kt)
         out.append(r)
     return out
-
-
-def present_lists(rows):
-    """{(nome_tabella, tipologia_sigla, due lettere)} da righe
-    (nome_tabella, tipologia_sigla, lingua) del database."""
-    return {(str(t), str(tip), str(l or "")[:2].lower()) for t, tip, l in rows}
-
-
-def missing_entries(present, all_entries=None):
-    """Le voci delle liste che nel database mancano del tutto in quella lingua."""
-    all_entries = entries() if all_entries is None else all_entries
-    return [e for e in all_entries if (e[0], e[4], e[5][:2].lower()) not in present]
-
-
-PRESENT_SQL = ("SELECT DISTINCT nome_tabella, tipologia_sigla, lingua "
-               "FROM pyarchinit_thesaurus_sigle")
