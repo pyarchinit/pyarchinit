@@ -5,6 +5,14 @@
 
 ---
 
+## [fix] - 2026-12-23 — Vocabolario d'esempio: «Strato di crollo» — 5.33.4-alpha
+
+#### Removed / Tolto
+- **IT —** «Strato di crollo» da US 2.4: il crollo è una definizione stratigrafica e in 2.3 c'è «Crollo». In 11 lingue; i thesaurus dei progetti restano com'erano.
+- **EN** — "Collapse layer" removed from US list 2.4: "Collapse" is in the stratigraphic list 2.3.
+
+---
+
 ## [fix] - 2026-12-23 — Vocabolario d'esempio, secondo giro; liste foto e disegni della TMA — 5.33.3-alpha
 
 #### Fixed / Corretto

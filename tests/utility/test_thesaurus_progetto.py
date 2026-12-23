@@ -396,7 +396,7 @@ def test_le_voci_d_esempio_stanno_nella_lista_giusta():
     us, inv = "us_table", "inventario_materiali_table"
     interpretate = {"Cav", "Mat", "Elc", "Blo", "Ass", "SM", "Stm"}
     fuori = {(us, "2.3"): {"Rec", "Rep", "Reb", "ROS", "Rel", "Reo", "Reu"} | interpretate,
-             (us, "2.14"): {"MAN"}, (inv, "3.1"): {"Sia", "Med"},
+             (us, "2.4"): {"CR"}, (us, "2.14"): {"MAN"}, (inv, "3.1"): {"Sia", "Med"},
              ("struttura_table", "6.6"): {"CAP", "CLT", "TNT"}, ("site_table", "1.1"): {"Sop", "Trp"}}
     dentro = {(us, "2.3"): {"CRO"}, (us, "2.4"): interpretate, (us, "2.15"): {"MAN"},
               (us, "2.7"): {"TeN", "MOT", "ABT", "POT", "FRI", "COM", "POR", "GRA"},
