@@ -186,7 +186,7 @@ The **Import from SKOS** button brings the pyArchInit terms published in the Ext
 3. Check the preview and untick what you do not want.
 4. Press **Import** and confirm.
 
-Nothing is written until you confirm, and your entries stay as they are. **Different from yours**: the entry is not selected; if you select it, the source text replaces yours. **Ambiguous code**: the code stands for several terms and the entry is not imported. Translations take the code you already use. An entry you deleted is offered again as new.
+Nothing is written until you confirm, and your entries stay as they are. **Different from yours**: the entry is not selected; if you select it, the source text replaces yours. **Ambiguous code**: the code stands for several terms and the entry is not imported. Translations take the code you already use. An entry you deleted is offered again as new. Entries withdrawn from the vocabulary are not offered; those already in your thesaurus stay.
 
 ### GPT Suggestions
 

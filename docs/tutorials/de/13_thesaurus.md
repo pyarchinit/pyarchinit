@@ -186,7 +186,7 @@ Die Schaltfläche **Aus SKOS importieren** übernimmt die im Vokabular-Repositor
 3. Prüfen Sie die Vorschau und entfernen Sie die Häkchen bei unerwünschten Einträgen.
 4. Drücken Sie **Importieren** und bestätigen Sie.
 
-Vor der Bestätigung wird nichts geschrieben, und Ihre Einträge bleiben unverändert. **Anders als Ihrer**: Der Eintrag ist nicht ausgewählt; wählen Sie ihn aus, ersetzt der Text der Quelle Ihren. **Mehrdeutiges Kürzel**: Das Kürzel steht für mehrere Begriffe, der Eintrag wird nicht importiert. Übersetzungen erhalten das Kürzel, das Sie bereits verwenden. Ein gelöschter Eintrag wird wieder als neu vorgeschlagen.
+Vor der Bestätigung wird nichts geschrieben, und Ihre Einträge bleiben unverändert. **Anders als Ihrer**: Der Eintrag ist nicht ausgewählt; wählen Sie ihn aus, ersetzt der Text der Quelle Ihren. **Mehrdeutiges Kürzel**: Das Kürzel steht für mehrere Begriffe, der Eintrag wird nicht importiert. Übersetzungen erhalten das Kürzel, das Sie bereits verwenden. Ein gelöschter Eintrag wird wieder als neu vorgeschlagen. Aus dem Vokabular zurückgezogene Einträge werden nicht vorgeschlagen; die bereits in Ihrem Thesaurus vorhandenen bleiben.
 
 ### GPT-Vorschläge
 

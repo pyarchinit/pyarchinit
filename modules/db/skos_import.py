@@ -8,7 +8,8 @@ proposte che l'utente ha scelto, tutte o nessuna.
 
 La voce che il progetto ha già si riconosce dal testo, in qualunque lingua, e
 le traduzioni prendono la **sua** sigla. Se la sigla della fonte nel progetto
-indica un altro termine non si aggiunge niente: decide l'utente. Niente Qt.
+indica un altro termine non si aggiunge niente: decide l'utente. Le voci
+ritirate dalla fonte (``owl:deprecated``) non si propongono. Niente Qt.
 """
 from __future__ import annotations
 
@@ -35,7 +36,8 @@ MODULES = OrderedDict([
     ("tomba_table", "tomba"), ("individui_table", "individui"),
     ("inventario_materiali_table", "inventario-materiali"), ("inventario_lapidei_table", "lapidei"),
     ("Pottery", "pottery"), ("tma_materiali_archeologici", "tma"), ("fauna_table", "fauna"),
-    ("campioni_table", "campioni"), ("documentazione_table", "documentazione")])
+    ("campioni_table", "campioni"), ("documentazione_table", "documentazione"),
+    ("ut_table", "ut")])
 
 NEW, TRANSLATION, DIFFERENT, AMBIGUOUS, PRESENT = "new", "translation", "different", "ambiguous", "present"
 STATUSES = (NEW, TRANSLATION, DIFFERENT, AMBIGUOUS, PRESENT)
@@ -94,6 +96,8 @@ def read_lists(text):
                                 re.sub(r"^.*/|\.html$", "", first(s, DCT + "license").rstrip("/")))
     for s in list(about):
         if SKOS + "Concept" not in about[s].get(RDF_TYPE, ()) or s in lists:
+            continue
+        if first(s, OWL + "deprecated").strip().lower() in ("true", "1"):
             continue
         owner = next((lists[x] for x in about[s].get(SKOS + "inScheme", ()) if x in lists), None)
         if owner is None:

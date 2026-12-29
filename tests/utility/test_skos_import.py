@@ -95,6 +95,19 @@ def test_le_liste_non_nostre_restano_fuori():
         assert sk.read_lists(TTL.replace("us_table 2.3", altro)) == []
 
 
+def test_le_voci_ritirate_non_si_propongono():
+    """La fonte le tiene come indirizzi (5.33.5): per il thesaurus non esistono,
+    nemmeno come seconda voce con la stessa sigla."""
+    for vero in ("true", '"true"^^<http://www.w3.org/2001/XMLSchema#boolean>', '"1"'):
+        ritirata = _concept("reb", "SCE", it="Reperto in bronzo").replace(
+            "skos:inScheme", "owl:deprecated %s ;\n    skos:inScheme" % vero)
+        x, = sk.read_lists(TTL + ritirata)
+        assert [c.labels["it"] for c in x.concepts] == ["Strato di cenere", "Strato di malta"]
+        assert [p[0] for p in _plan([], text=TTL + ritirata)] == ["new", "new"]
+        assert sk.read_lists(HEAD + ritirata) == []           # una lista tutta ritirata
+    assert len(sk.read_lists(TTL + ritirata.replace('"1"', "false"))[0].concepts) == 3
+
+
 # ── il confronto ────────────────────────────────────────────────────────
 
 def test_thesaurus_vuoto_tutto_nuovo_nelle_lingue_scelte():
@@ -298,5 +311,5 @@ def test_ogni_lista_del_repository_ha_un_nome_nella_scheda():
     """La scheda di ogni modulo scaricabile esiste nel vocabolario d'esempio."""
     tables = {t for t, _ in sk.catalogue()}
     assert set(sk.MODULES) <= tables
-    assert tables - set(sk.MODULES) - {"ut_table", "tma_materiali_ripetibili"} == {
+    assert tables - set(sk.MODULES) - {"tma_materiali_ripetibili"} == {
         t for t in tables if t.startswith("cantiere_")}

@@ -186,7 +186,7 @@ Le bouton **Importer depuis SKOS** apporte dans votre thésaurus les termes de p
 3. Vérifiez l'aperçu et décochez ce que vous ne voulez pas.
 4. Appuyez sur **Importer** et confirmez.
 
-Rien n'est écrit avant votre confirmation, et vos entrées restent telles quelles. **Différente de la vôtre** : l'entrée n'est pas sélectionnée ; si vous la sélectionnez, le texte de la source remplace le vôtre. **Sigle ambigu** : le sigle désigne plusieurs termes et l'entrée n'est pas importée. Les traductions prennent le sigle que vous utilisez déjà. Une entrée supprimée est de nouveau proposée comme nouvelle.
+Rien n'est écrit avant votre confirmation, et vos entrées restent telles quelles. **Différente de la vôtre** : l'entrée n'est pas sélectionnée ; si vous la sélectionnez, le texte de la source remplace le vôtre. **Sigle ambigu** : le sigle désigne plusieurs termes et l'entrée n'est pas importée. Les traductions prennent le sigle que vous utilisez déjà. Une entrée supprimée est de nouveau proposée comme nouvelle. Les entrées retirées du vocabulaire ne sont pas proposées ; celles déjà présentes dans votre thésaurus restent.
 
 ### Suggestions GPT
 

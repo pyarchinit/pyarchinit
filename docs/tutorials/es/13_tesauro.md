@@ -186,7 +186,7 @@ El botón **Importar desde SKOS** lleva a su tesauro los términos de pyArchInit
 3. Revise la vista previa y desmarque lo que no quiera.
 4. Pulse **Importar** y confirme.
 
-No se escribe nada hasta que confirme, y sus voces quedan como están. **Distinta de la suya**: la voz no está seleccionada; si la selecciona, el texto de la fuente sustituye al suyo. **Sigla ambigua**: la sigla indica varios términos y la voz no se importa. Las traducciones toman la sigla que usted ya usa. Una voz que haya borrado se vuelve a proponer como nueva.
+No se escribe nada hasta que confirme, y sus voces quedan como están. **Distinta de la suya**: la voz no está seleccionada; si la selecciona, el texto de la fuente sustituye al suyo. **Sigla ambigua**: la sigla indica varios términos y la voz no se importa. Las traducciones toman la sigla que usted ya usa. Una voz que haya borrado se vuelve a proponer como nueva. Las voces retiradas del vocabulario no se proponen; las que ya están en su tesauro se conservan.
 
 ### Sugerencias GPT
 

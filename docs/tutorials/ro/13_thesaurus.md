@@ -186,7 +186,7 @@ Butonul **Importă din SKOS** aduce în thesaurusul dumneavoastră termenii pyAr
 3. Verificați previzualizarea și debifați ce nu doriți.
 4. Apăsați **Importă** și confirmați.
 
-Nu se scrie nimic până nu confirmați, iar intrările dumneavoastră rămân neschimbate. **Diferită de a dumneavoastră**: intrarea nu este selectată; dacă o selectați, textul sursei îl înlocuiește pe al dumneavoastră. **Siglă ambiguă**: sigla desemnează mai mulți termeni, iar intrarea nu se importă. Traducerile iau sigla pe care o folosiți deja. O intrare ștearsă este propusă din nou ca nouă.
+Nu se scrie nimic până nu confirmați, iar intrările dumneavoastră rămân neschimbate. **Diferită de a dumneavoastră**: intrarea nu este selectată; dacă o selectați, textul sursei îl înlocuiește pe al dumneavoastră. **Siglă ambiguă**: sigla desemnează mai mulți termeni, iar intrarea nu se importă. Traducerile iau sigla pe care o folosiți deja. O intrare ștearsă este propusă din nou ca nouă. Intrările retrase din vocabular nu sunt propuse; cele aflate deja în tezaurul dumneavoastră rămân.
 
 ### Sugestii GPT
 

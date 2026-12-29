@@ -186,7 +186,7 @@ El botó **Importa des de SKOS** porta al vostre tesaurus els termes de pyArchIn
 3. Reviseu la previsualització i desmarqueu el que no vulgueu.
 4. Premeu **Importa** i confirmeu.
 
-No s'escriu res fins que confirmeu, i les vostres entrades queden com estan. **Diferent de la vostra**: l'entrada no està seleccionada; si la seleccioneu, el text de la font substitueix el vostre. **Sigla ambigua**: la sigla indica diversos termes i l'entrada no s'importa. Les traduccions prenen la sigla que ja feu servir. Una entrada que hàgiu esborrat es torna a proposar com a nova.
+No s'escriu res fins que confirmeu, i les vostres entrades queden com estan. **Diferent de la vostra**: l'entrada no està seleccionada; si la seleccioneu, el text de la font substitueix el vostre. **Sigla ambigua**: la sigla indica diversos termes i l'entrada no s'importa. Les traduccions prenen la sigla que ja feu servir. Una entrada que hàgiu esborrat es torna a proposar com a nova. Les entrades retirades del vocabulari no es proposen; les que ja teniu al tesaurus es conserven.
 
 ### Suggeriments GPT
 

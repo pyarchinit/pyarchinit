@@ -186,7 +186,7 @@ Przycisk **Importuj z SKOS** przenosi do Twojego tezaurusa terminy pyArchInit op
 3. Sprawdź podgląd i odznacz to, czego nie chcesz.
 4. Naciśnij **Importuj** i potwierdź.
 
-Do czasu potwierdzenia nic nie jest zapisywane, a Twoje hasła pozostają bez zmian. **Inne niż Twoje**: hasło nie jest zaznaczone; jeśli je zaznaczysz, tekst źródła zastąpi Twój. **Niejednoznaczny skrót**: skrót oznacza kilka terminów i hasło nie jest importowane. Tłumaczenia otrzymują skrót, którego już używasz. Usunięte hasło zostanie ponownie zaproponowane jako nowe.
+Do czasu potwierdzenia nic nie jest zapisywane, a Twoje hasła pozostają bez zmian. **Inne niż Twoje**: hasło nie jest zaznaczone; jeśli je zaznaczysz, tekst źródła zastąpi Twój. **Niejednoznaczny skrót**: skrót oznacza kilka terminów i hasło nie jest importowane. Tłumaczenia otrzymują skrót, którego już używasz. Usunięte hasło zostanie ponownie zaproponowane jako nowe. Hasła wycofane ze słownika nie są proponowane; te, które już są w Twoim tezaurusie, pozostają.
 
 ### Podpowiedzi GPT
 

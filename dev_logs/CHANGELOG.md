@@ -5,6 +5,19 @@
 
 ---
 
+## [fix] - 2026-12-29 — «Importa da SKOS»: voci ritirate e scheda UT — 5.33.5-alpha
+
+#### Fixed / Corretto
+- **IT — Voci ritirate**: nel vocabolario pubblicato un indirizzo non sparisce più, resta segnato come ritirato (`owl:deprecated`). «Importa da SKOS» salta queste voci: le versioni dalla 5.33.0 alla 5.33.4 le proporrebbero come nuove.
+- **IT — Scheda Thesaurus**: aggiunto il nome della lista UT 12.7 «Definizione UT», che mancava, in 11 lingue.
+- **EN** — "Import from SKOS" skips entries withdrawn from the published vocabulary (`owl:deprecated`); versions 5.33.0 to 5.33.4 would offer them as new. Thesaurus form: the missing name of UT list 12.7 added in 11 languages.
+
+#### Added / Aggiunto
+- **IT — Scheda UT** fra quelle di «Importa da SKOS» (liste 12.1–12.7). «Scarica dal repository» la trova quando Extended Matrix accetta la proposta di aggiornamento; prima si usa «Apri file…».
+- **EN** — UT sheet added to "Import from SKOS" (lists 12.1–12.7); downloadable once Extended Matrix merges the update, until then use "Open file…".
+
+---
+
 ## [fix] - 2026-12-23 — Vocabolario d'esempio: «Strato di crollo» — 5.33.4-alpha
 
 #### Removed / Tolto
