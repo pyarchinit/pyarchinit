@@ -541,7 +541,7 @@ def contribution(connection_url: str, site: str, *, node: str, room: str, token:
     def _keys(graph):
         return {k for n in graph.nodes if isinstance(getattr(n, "data", None), dict)
                 for k in n.data}
-    absent = frozenset(_keys(remote) - _keys(local) - us_columns(connection_url))
+    absent = frozenset(_keys(remote) - _keys(local) - us_columns(connection_url) - {"concept"})
     delta = _without_noise(diff(_snapshot(remote), local), _map_only(local) | _map_only(remote),
                            resources, absent)
     delta.ops = [op for op in delta.ops if not _same_number(op, remote)]
@@ -651,6 +651,9 @@ def _equal(a, b) -> bool:
         return a == b
 
 
+_CONCEPT = "data.concept"
+
+
 def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset(),
               owner: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     """Each difference between the room and the local site (``delta``: what
@@ -682,10 +685,16 @@ def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset(),
             out["send_edges"].append(e)
             if triple[0] in rows and triple[2] in rows:
                 out["local_relations"].append(triple)
+    # The concept of a value depends on who has the thesaurus installed for
+    # s3dgraphy: alone it is nobody's edit, it goes with the value it is of.
+    edited = {op["node_id"] for op in delta.ops
+              if op.get("op") == "update_field" and op["field"] != _CONCEPT}
     for op in delta.ops:
         kind = op.get("op")
         if kind == "update_field":
             nid, field = op["node_id"], op["field"]
+            if field == _CONCEPT and nid not in edited:
+                continue
             here = None if op.get("remove") else op.get("value")
             there, was = _value(r_nodes, nid, field), _value(b_nodes, nid, field)
             if nid not in b_nodes and owner.get(nid) not in b_nodes:

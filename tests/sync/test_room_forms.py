@@ -175,3 +175,21 @@ def test_a_shared_document_keeps_its_id_whatever_the_order_of_the_rows():
         _merge_checklist_documents(g)
         left.append([n.node_id for n in g.nodes if n.node_type == "document"])
     assert left == [["u1_doc_fotografie"]] * 2
+
+
+def test_a_colleague_without_the_thesaurus_has_no_false_edits(site, tmp_path, monkeypatch):
+    """s3dgraphy ties a word to its concept only where the vocabulary is
+    installed: 154 edits nobody had made on the example site."""
+    db, name, uuid_ = site
+    doc = _room(tmp_path, db, name, False)
+    for graph in doc["graphs"].values():
+        for node in graph["nodes"]:
+            if node["id"] == uuid_ + "_Color":
+                node["data"]["concept"] = {"concept_uri": "http://x/bruno", "label": "Bruno"}
+    found = _compare(monkeypatch, tmp_path, db, name, doc)
+    assert (found["local_edits"], found["room_edits"], found["conflicts"]) == ([], [], [])
+    _set(db, uuid_, colore="Verde")
+    found = _compare(monkeypatch, tmp_path, db, name, doc)
+    fields = {op["field"]: bool(op.get("remove")) for op in found["send_fields"]}
+    assert fields.pop("data.concept") is True       # the old word's concept goes
+    assert fields and len(found["local_edits"]) == 1
