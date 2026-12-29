@@ -221,10 +221,9 @@ def test_struttura_ambient_resolve_to_locationnodegroup_functional():
     from s3dgraphy.sync.group_projector import (
         _resolve_node_class_and_kind,
     )
-    for dim in ("struttura", "ambient"):
-        cls, kind = _resolve_node_class_and_kind(dim)
-        assert cls == "LocationNodeGroup"
-        assert kind == "functional"
+    # a structure has its own class since dev252, a room is still a place
+    assert _resolve_node_class_and_kind("struttura")[0] == "FunctionalUnitNodeGroup"
+    assert _resolve_node_class_and_kind("ambient") == ("LocationNodeGroup", "functional")
 
 
 def test_area_settore_saggio_quad_par_resolve_to_locationnodegroup_study():

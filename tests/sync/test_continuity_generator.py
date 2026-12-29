@@ -86,7 +86,7 @@ def test_desired_rapporti_pair_directions():
     # madre row -> reverse label -> dalla dev43 la libreria lo legge come
     # il suo tipo, is_before, senza girare niente (come «Coperto da» →
     # is_overlain_by); a ripiegarlo su "CON is_after US" pensano i
-    # consumatori (graph_projector, room/us_ops: is_before → is_after + swap)
+    # consumatori (graph_projector: is_before → is_after + swap)
     p_madre = parse_rapporti([madre_entry])
     assert p_madre == [("is_before", "CON_US5", "1", "S", False)]
 

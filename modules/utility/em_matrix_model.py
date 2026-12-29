@@ -321,12 +321,16 @@ def read_em_json(source) -> MatrixModel:
             archi.append(collegamento)
     if len(grafi) > 1:
         titolo = str(titolo or "")
-        comune = sorted(grafi)[0].split("|")[0]
+        # il nome del sito sta nel nodo dello studio; l'id è uno slug (dev219+)
+        comune = next((str(n.get("name")) for n in nodi if isinstance(n, dict)
+                       and n.get("node_type") == "graph" and n.get("name")),
+                      sorted(grafi)[0].split("|")[0])
         titolo = comune or titolo
         avvisi.append(
             "Il file porta %d grafi (%s): la matrice li disegna uniti."
             % (len(grafi), ", ".join(
-                sorted(str(x).split("|")[-1] for x in grafi))))
+                sorted(str(g.get("name") or str(x).split("|")[-1])
+                       for x, g in grafi.items()))))
     else:
         titolo = str(nome_grafo or titolo or "")
     if not isinstance(nodi, list) or not isinstance(archi, list):
@@ -342,9 +346,12 @@ def read_em_json(source) -> MatrixModel:
     # they are not rows of the matrix. A node with its own node_uuid is a row.
     nati_da_riga = {str(n.get("id")) for n in nodi if isinstance(n, dict)
                     and isinstance(n.get("data"), dict) and n["data"].get("node_uuid")}
+    # Lo stesso per la posizione e la data dello studio (dev253).
+    dello_studio = {str(n.get("id")) for n in nodi if isinstance(n, dict)
+                    and n.get("node_type") in ("graph", "study")}
     della_riga = {str(e.get("target")) for e in archi if isinstance(e, dict)
                   and e.get("edge_type") in ("has_property", "has_documentation")
-                  and str(e.get("source")) in nati_da_riga} - nati_da_riga
+                  and str(e.get("source")) in nati_da_riga | dello_studio} - nati_da_riga
     for posizione, n in enumerate(nodi):
         if not isinstance(n, dict):
             raise ValueError(

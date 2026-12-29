@@ -369,7 +369,7 @@ def test_an_empty_column_does_not_become_a_property(tmp_path):
     values = [getattr(n, "value", None) for n in graph.nodes
               if n.node_type == "property"]
     assert "[]" not in values
-    assert "['ceramica']" in values
+    assert "ceramica" in values                 # una proprietà per voce (mapping 1.6.12+)
 
 
 def test_a_paradata_row_is_not_swept_away_as_empty(tmp_path):
@@ -718,3 +718,12 @@ def test_whoever_wants_them_out_keeps_only_the_sites_place(tmp_path):
     unita = next(n for n in graph.nodes
                  if (getattr(n, "attributes", None) or {}).get("us") == "1")
     assert unita.attributes["area"] == "2"
+
+
+def test_the_projector_and_the_migration_agree_on_legacy_codes():
+    from scripts.migrations._2026_05_us_vocabulary_alignment_lib import (
+        REPLACEMENTS)
+    from modules.s3dgraphy.sync.graph_projector import LEGACY_UNITA_TIPO
+    for legacy, canonical in REPLACEMENTS.items():
+        assert LEGACY_UNITA_TIPO[legacy] == canonical, legacy
+    assert set(LEGACY_UNITA_TIPO) - set(REPLACEMENTS) == {"USVc"}

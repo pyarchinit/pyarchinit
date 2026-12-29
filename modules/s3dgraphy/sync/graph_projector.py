@@ -50,8 +50,8 @@ _MISSING = object()
 #: ellipse (a series) = folded onto non-structural. The library does not
 #: know them — ``canonical_unita_tipo`` hands them back unchanged — so a
 #: virtual unit came out as a plain US. Same table as
-#: scripts/migrations/_2026_05_us_vocabulary_alignment_lib.REPLACEMENTS and
-#: room/us_ops.UNIT_TYPES; a test per file keeps the three in step.
+#: scripts/migrations/_2026_05_us_vocabulary_alignment_lib.REPLACEMENTS; a
+#: test keeps the two in step.
 LEGACY_UNITA_TIPO = {
     "USVA": "USVs", "USVB": "USVn", "USVC": "USVn", "USVc": "USVn",
 }
@@ -111,6 +111,54 @@ def _class_key_for_unita_tipo(declared):
 _EMPTY_PROPERTY_VALUES = ("", "[]", "[[]]", "{}", "none", "null")
 
 
+def _has_range(node):
+    """Una misura con il minimo e/o il massimo (``altezza_min/max``): il
+    valore singolo è vuoto, ma il nodo non lo è."""
+    try:
+        from s3dgraphy.unit_row import range_of
+        return bool(range_of(node))
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def _strip_what_the_graph_says(graph):
+    """I campi di scheda di un'unità, tolti dal nodo quando il grafo li dice
+    già (regola di E.D., 27-11 e 29-12-2026: in ``node.data`` niente che
+    abbia un nodo o un arco). Resta quello che il lettore della libreria non
+    saprebbe ricostruire. Solo unità stratigrafiche: per le righe che sono
+    paradati il grafo non ha dove metterli."""
+    from s3dgraphy.nodes.stratigraphic_node import StratigraphicNode
+    from s3dgraphy.unit_row import RowReader
+    fields = ("sito", "area", "settore", "ambient", "saggio", "quad_par",
+              "d_stratigrafica", "d_interpretativa", "attivita", "struttura",
+              "documentazione", "periodo_iniziale", "fase_iniziale",
+              "periodo_finale", "fase_finale", "rapporti", "datazione_estesa")
+    kept = {}
+    for node in graph.nodes:
+        attrs = getattr(node, "attributes", None)
+        if isinstance(node, StratigraphicNode) and isinstance(attrs, dict):
+            kept[node.node_id] = {k: attrs.pop(k) for k in fields if k in attrs}
+    reader = RowReader(graph)
+    for node in graph.nodes:
+        had = kept.get(getattr(node, "node_id", None))
+        if not had:
+            continue
+        says = reader.columns(node)
+        for k, v in had.items():
+            if k in ("sito", "rapporti", "datazione_estesa"):
+                continue                            # il sito, gli archi, l'epoca
+            if v not in (None, "", "[]") and says.get(k) in (None, ""):
+                node.attributes[k] = v
+        # Un periodo finale scritto uguale all'iniziale: nel grafo è lo stesso
+        # ``survive_in_epoch`` di un periodo finale vuoto, il campo li distingue.
+        if had.get("periodo_finale") and (
+                (had.get("periodo_finale"), had.get("fase_finale") or "")
+                == (had.get("periodo_iniziale"), had.get("fase_iniziale") or "")):
+            for k in ("periodo_finale", "fase_finale"):
+                if had.get(k):
+                    node.attributes[k] = had[k]
+
+
 def _drop_empty_property_nodes(graph):
     """Drop the property nodes that say nothing, and their edges.
 
@@ -124,6 +172,7 @@ def _drop_empty_property_nodes(graph):
         n.node_id for n in graph.nodes
         if getattr(n, "node_type", None) == "property"
         and not (getattr(n, "attributes", None) or {}).get("us")
+        and not _has_range(n)
         and str(getattr(n, "value", "") or "").strip().lower()
         in _EMPTY_PROPERTY_VALUES}
     if not doomed:
@@ -434,7 +483,10 @@ def _merge_checklist_documents(graph):
     """
     survivor = {}
     redirect = {}
-    for node in graph.nodes:
+    # In ordine di id, non di lettura: PostgreSQL restituisce le righe in un
+    # altro ordine dopo ogni modifica, il documento cambiava id e ogni
+    # confronto con la stanza mostrava decine di legami «nuovi».
+    for node in sorted(graph.nodes, key=lambda n: str(n.node_id)):
         if getattr(node, "node_type", None) != "document":
             continue
         if "_doc_" not in str(node.node_id):
@@ -526,8 +578,7 @@ def _become(node, target_cls):
 
 #: Il datamodel EM non ammette i tipi inversi verso una US (avviso di
 #: EMStudio sul demo, 2026-10-07: «is_overlain_by … is not allowed towards a
-#: US»): la coppia Copre/Coperto da deve essere UN arco diretto, come già
-#: nell'adapter della stanza (room/us_ops.INVERSE_TO_FORWARD).
+#: US»): la coppia Copre/Coperto da deve essere UN arco diretto.
 _INVERSE_TO_FORWARD = {
     "is_overlain_by": "overlies",
     "is_cut_by": "cuts",
@@ -736,7 +787,8 @@ class GraphProjector(_LibGraphProjector):
         # key off them; the dev40 library keeps this data as qualia
         # instead, so writing them is host business now.
         try:
-            self._apply_pyarchinit_attributes(graph, db_path, sito)
+            self._apply_pyarchinit_attributes(
+                graph, db_path, sito, definition_as_description=not column_properties)
         except Exception as e:                      # noqa: BLE001
             raise ProjectionError(
                 "pyArchInit attribute propagation failed for sito=%r: %s"
@@ -836,6 +888,9 @@ class GraphProjector(_LibGraphProjector):
             _close_epoch_spans(graph)
         except Exception:                           # noqa: BLE001
             pass
+
+        if column_properties:
+            _strip_what_the_graph_says(graph)
 
         # Chronologies written backwards (BC years without the minus):
         # the warning of v4.9.13, host-side because it imports
@@ -942,7 +997,8 @@ class GraphProjector(_LibGraphProjector):
         return counts
 
     @staticmethod
-    def _apply_pyarchinit_attributes(graph, db_path, sito):
+    def _apply_pyarchinit_attributes(graph, db_path, sito,
+                                     definition_as_description=True):
         """Write each us_table row's columns onto its node.
 
         Nodes are matched by ``node_uuid`` first (the dev40 importer's
@@ -1075,7 +1131,10 @@ class GraphProjector(_LibGraphProjector):
             # il testo di un nodo di EMStudio. Mai la parola «None», che la
             # libreria scriveva per una definizione vuota (Enzo, 16-10-2026:
             # tutte le descrizioni dell'export di TempluMare).
-            node.description = (str(d_strat or "").strip()
+            # Verso una stanza (``column_properties``) vale il mapping 1.6.12:
+            # la descrizione è ``descrizione``, la definizione una proprietà.
+            node.description = ((str(d_strat or "").strip()
+                                 if definition_as_description else "")
                                 or str(descrizione or "").strip())
             dat_value = period_datazione.get(
                 (str(periodo_ini) if periodo_ini is not None else "",

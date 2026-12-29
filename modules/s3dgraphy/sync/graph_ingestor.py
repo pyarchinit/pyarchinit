@@ -1503,7 +1503,32 @@ def _values_equal(col: str, a, b) -> bool:
         return a.isoformat() == str(b)
     if isinstance(b, (datetime.date, datetime.time)) and not isinstance(a, (datetime.date, datetime.time)):
         return b.isoformat() == str(a)
-    return str(a) == str(b)
+    if str(a) == str(b):
+        return True
+    # «Carboni, radici» e «[['Carboni, radici']]»: la stessa voce, scritta a
+    # mano o come elenco (dal mapping 1.6.12 una lista torna come elenco).
+    voci_a, voci_b = _list_items(a), _list_items(b)
+    if (voci_a is None) != (voci_b is None):
+        solo = voci_a if voci_b is None else voci_b
+        testo = str(b if voci_b is None else a).strip()
+        return solo == [testo]
+    return voci_a is not None and sorted(voci_a) == sorted(voci_b)
+
+
+def _list_items(value):
+    """Le voci di una cella-elenco di una colonna (``[['a'], ['b']]``), o None."""
+    import ast
+    testo = str(value or "").strip()
+    if not testo.startswith("["):
+        return None
+    try:
+        righe = ast.literal_eval(testo)
+    except (ValueError, SyntaxError):
+        return None
+    if not isinstance(righe, list) or not all(
+            isinstance(r, (list, tuple)) and len(r) == 1 for r in righe):
+        return None
+    return [str(r[0]).strip() for r in righe]
 
 
 def _is_epoch_node_local(node) -> bool:
@@ -1552,6 +1577,13 @@ def hydrate_row_fields_from_data(graph) -> int:
     except ImportError:
         lettore = None
     completati = 0
+    # Fino al mapping 1.6.11 la descrizione del nodo era d_stratigrafica;
+    # dopo è ``descrizione`` e la definizione una proprietà. Un file di prima
+    # non ha nessuna proprietà «definition».
+    con_definizione = any(
+        type(n).__name__ == "PropertyNode"
+        and str(getattr(n, "property_type", "") or "").lower() == "definition"
+        for n in getattr(graph, "nodes", None) or [])
     for node in getattr(graph, "nodes", None) or []:
         data = getattr(node, "data", None)
         if not isinstance(data, dict) or not (data.get("node_uuid") or data.get("us") not in (None, "")):
@@ -1573,10 +1605,21 @@ def hydrate_row_fields_from_data(graph) -> int:
                 dal_grafo.pop("periodo_finale", None)
                 dal_grafo.pop("fase_finale", None)
             descr = str(getattr(node, "description", "") or "").strip()
+            if not con_definizione and descr and dal_grafo.get("descrizione") == descr:
+                dal_grafo.pop("descrizione")
+                if dal_grafo.get("d_stratigrafica") in (None, ""):
+                    dal_grafo["d_stratigrafica"] = descr
             if descr and str(data.get("descrizione") or "").strip() == descr:
                 # for USV, SF and the paradata rows the node's description is
                 # the `descrizione` column, not d_stratigrafica (which RowReader
                 # always reads it as): an empty d_stratigrafica stays empty
+                dal_grafo.pop("d_stratigrafica", None)
+            interp = data.get("interpretazione")
+            if (con_definizione and interp not in (None, "")
+                    and str(dal_grafo.get("d_stratigrafica") or "") == str(interp)):
+                # senza definizione l'importatore fa la proprietà «definition»
+                # dalla sola interpretazione: d_stratigrafica resta vuota
+                # (room_records manda le due colonne quando sono uguali davvero)
                 dal_grafo.pop("d_stratigrafica", None)
             for chiave, valore in dal_grafo.items():
                 if valore not in (None, "") and attrs0.get(chiave) in (None, "") \
@@ -1594,7 +1637,7 @@ def hydrate_row_fields_from_data(graph) -> int:
         # del mapping us_table): EMStudio, StratiField o una stanza cambiano
         # ``description``, non ``data.d_stratigrafica`` — vale la descrizione.
         testo = str(getattr(node, "description", "") or "").strip()
-        if "d_stratigrafica" in data and testo and "d_stratigrafica" not in prima:
+        if not con_definizione and "d_stratigrafica" in data and testo and "d_stratigrafica" not in prima:
             attrs["d_stratigrafica"] = testo
         completati += attrs != prima
     return completati
@@ -1863,4 +1906,7 @@ _NON_STRAT_TYPES: frozenset[str] = frozenset({
     # legato alla sua unità con sampled_from è un oggetto, non un'unità: in
     # us_table diventerebbe una riga «US» col nome del campione.
     "SampleNode",
+    # s3dgraphy dev252: un commento e un sacchetto di reperti non sono unità.
+    "CommentNode",
+    "FindsBagNode",
 })

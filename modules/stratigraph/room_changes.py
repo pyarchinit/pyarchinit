@@ -86,6 +86,14 @@ def _owners(section: Dict[str, Any], local: Dict[str, Dict[str, Any]]) -> Dict[s
     return out
 
 
+def _says_definition(section: Optional[Dict[str, Any]]) -> bool:
+    """Whether the room keeps the definition as a property (mapping 1.6.12+):
+    then a unit's description is ``descrizione``."""
+    return any(n.get("node_type") == "property"
+               and _norm((n.get("data") or {}).get("property_type")).lower() == "definition"
+               for n in (section or {}).get("nodes", []))
+
+
 def _columns_of(doc: Dict[str, Any], unit_ids, workdir: str, name: str) -> Dict[str, Dict[str, Any]]:
     """The us_table columns the room says for ``unit_ids`` (``RowReader``,
     as the pull reads them)."""
@@ -144,6 +152,8 @@ def describe(ops: List[Dict[str, Any]], base_doc: Dict[str, Any], local: Dict[st
         if kind == "update_field":
             nid, field = op.get("node_id"), _norm(op.get("field"))
             column = RST._column_of(field, columns) if columns else (field[5:] if field.startswith("data.") else None)
+            if field == "description" and _says_definition(section):
+                column = "descrizione"
             owner = None if nid in local else _owners(section, local).get(nid)
             if owner:                                     # a node carrying a column of `owner`
                 unit(owner, nodes)
@@ -166,7 +176,10 @@ def describe(ops: List[Dict[str, Any]], base_doc: Dict[str, Any], local: Dict[st
             et = op.get("edge_type")
             src, tgt = op.get("source"), op.get("target")
             voice = _voice(et, lang)
-            if voice and (src in local or src in nodes):
+            if et == "has_property" and src in local and str(tgt).startswith(str(src) + "_"):
+                unit(src, nodes)                         # a column filled in
+                read_back[src] = stamp
+            elif voice and (src in local or src in nodes):
                 u = unit(src, nodes)
                 u["items"].append({"kind": "relation_added", "voice": voice, "edge_type": et,
                                    "other": _unit_label(tgt, local, nodes)["label"], **stamp})
@@ -189,7 +202,9 @@ def describe(ops: List[Dict[str, Any]], base_doc: Dict[str, Any], local: Dict[st
         elif kind == "add_node":
             body = op.get("node") or {}
             nid = body.get("id") or op.get("id")
-            if _norm(body.get("node_type")) in ("US", "USM", "USVs", "USVn", "SF", "VSF", "CON", "DOC",
+            if _norm(body.get("node_type")) == "property" and not (body.get("data") or {}).get("node_uuid"):
+                pass                                     # a column: read with its edge
+            elif _norm(body.get("node_type")) in ("US", "USM", "USVs", "USVn", "SF", "VSF", "CON", "DOC",
                                                 "Extractor", "Combinar", "property"):
                 u = unit(nid, {**nodes, nid: body})
                 u["new"] = True
@@ -198,7 +213,11 @@ def describe(ops: List[Dict[str, Any]], base_doc: Dict[str, Any], local: Dict[st
                 other += 1
         elif kind == "remove_node":
             nid = op.get("id") or op.get("node_id")
-            if nid in local or nid in nodes:
+            owner = None if nid in local else _owners(section, local).get(nid)
+            if owner and str(nid).startswith(str(owner) + "_"):
+                unit(owner, nodes)                       # a column emptied
+                read_back[owner] = stamp
+            elif nid in local or nid in nodes:
                 unit(nid, nodes)["items"].append({"kind": "unit_removed", **stamp})
             else:
                 other += 1

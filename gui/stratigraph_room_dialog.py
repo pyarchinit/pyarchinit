@@ -23,6 +23,8 @@ from qgis.core import QgsSettings
 
 SETTINGS_NODE = "pyArchInit/stratigraph/node_url"
 #: the Keycloak client to sign in as; empty = the one the node names
+#: the last room worked on: «Apri la stanza» opens it (room_client.DIALOG_ROOM)
+SETTINGS_ROOM = "pyArchInit/stratigraph/room_id"
 SETTINGS_CLIENT = "pyArchInit/stratigraph/client_id"
 DEFAULT_NODE = "https://em.localhost:8443/em"
 
@@ -459,6 +461,7 @@ class StratiGraphRoomDialog(QDialog):
             return
         workdir = tempfile.mkdtemp(prefix="pyarchinit-room-")
         if not dry:
+            QgsSettings().setValue(SETTINGS_ROOM, room)
             # the fields pyArchInit computes, computed BEFORE they travel (GUI
             # thread): a room that got stale values kept giving them back, and
             # every compare after a pull showed them «to update» (27 Nov 2026)
@@ -521,6 +524,7 @@ class StratiGraphRoomDialog(QDialog):
     # ── both directions with a room that already holds data ──────────────
 
     def _target(self):
+        QgsSettings().setValue(SETTINGS_ROOM, self.room.text().strip())
         return self.node.text().strip(), self.site.currentText(), self.room.text().strip()
 
     def _compare(self):

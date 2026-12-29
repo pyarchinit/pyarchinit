@@ -148,12 +148,32 @@ def is_generated_property(node, ids) -> bool:
     return nid[: -(len(nome) + 1)] in ids
 
 
+def column_property_ids(graph) -> set:
+    """Le proprietà che dicono una colonna della scheda di un'unità nata da
+    pyArchInit (``<uuid>_inclusions_carboni``…): il loro id comincia con
+    quello dell'unità che le possiede. Non sono schede, e nemmeno la
+    posizione e la data dello STUDIO, che sono nodi da s3dgraphy dev253."""
+    nodi = {getattr(n, "node_id", None): n for n in getattr(graph, "nodes", None) or []}
+    out = set()
+    for e in getattr(graph, "edges", None) or []:
+        if e.edge_type != "has_property":
+            continue
+        prop, unita = nodi.get(e.edge_target), nodi.get(e.edge_source)
+        if (prop is not None and unita is not None
+                and type(prop).__name__ == "PropertyNode" and not is_row_born(prop)
+                and (getattr(unita, "node_type", None) in ("graph", "study")
+                     or str(e.edge_target).startswith(str(e.edge_source) + "_"))):
+            out.add(e.edge_target)
+    return out
+
+
 def row_nodes(graph, skip_classes: Iterable[str] = (), is_synthetic=None) -> Dict[str, Tuple[Any, str]]:
     """``{node_id: (nodo, unita_tipo)}`` dei nodi che diventano schede."""
     salta = frozenset(skip_classes)
     voci = known_unita_tipi()
     nodi = list(getattr(graph, "nodes", None) or [])
     ids = {str(getattr(n, "node_id", "")) for n in nodi}
+    colonne = column_property_ids(graph)
     out: Dict[str, Tuple[Any, str]] = {}
     for n in nodi:
         if type(n).__name__ in salta:
@@ -163,6 +183,8 @@ def row_nodes(graph, skip_classes: Iterable[str] = (), is_synthetic=None) -> Dic
         if is_generated_document(n) or is_generated_property(n, ids):
             continue
         nid = getattr(n, "node_id", None)
+        if nid in colonne:
+            continue
         if not nid:
             continue
         tipo = row_unita_tipo(n, voci)

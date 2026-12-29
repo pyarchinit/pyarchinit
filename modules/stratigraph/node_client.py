@@ -407,6 +407,22 @@ def database_rows(rows) -> Dict[str, str]:
             if str(row.get("path") or "").lower().endswith(DATABASE_SUFFIXES)}
 
 
+def _room_keeps_records_in_data(node: str, room: str, token: str) -> bool:
+    """A room filled before 5.34 goes on in its own form; one that does not
+    exist yet (404) or is empty takes the current one. Any other failure
+    stops the send: guessing would mix the two forms in one room."""
+    from .room_records import keeps_records_in_data
+    from .room_sync import fetch_document
+    try:
+        return keeps_records_in_data(fetch_document(node, room, token).get("doc") or {})
+    except Exception as e:                          # noqa: BLE001
+        cause = e.__cause__ or e
+        if 404 in (getattr(e, "code", None), getattr(e, "status", None),
+                   getattr(cause, "code", None)):
+            return False
+        raise
+
+
 def send_site(connection_url: str, site: str, *, node: str, room: str, token: str,
               workdir: str, title: Optional[str] = None, per_saggio: Optional[bool] = False,
               dry_run: bool = False, media: bool = True) -> Dict[str, Any]:
@@ -429,11 +445,14 @@ def send_site(connection_url: str, site: str, *, node: str, room: str, token: st
     from s3dgraphy import room_import as RI
     from s3dgraphy.room_import import node as nodeio
 
+    from .room_records import add_unit_records, drop_study_properties
+    in_data = _room_keeps_records_in_data(node, room, token)
     em_json, n_nodes, n_edges, warnings = em_export.export_site(
-        connection_url, site, workdir, per_saggio=per_saggio)
-    # the whole record of each unit, not only the graph's fields
-    from .room_records import add_unit_records
-    records_report = add_unit_records(em_json, connection_url, site)
+        connection_url, site, workdir, per_saggio=per_saggio, column_properties=not in_data)
+    # what the graph cannot say yet: the columns the mapping leaves out
+    records_report = add_unit_records(em_json, connection_url, site, whole=in_data)
+    if in_data:
+        drop_study_properties(em_json)
     media_report = None
     if media:
         # the unit media as resources: room_import uploads each file once

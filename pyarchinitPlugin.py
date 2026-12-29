@@ -3012,8 +3012,6 @@ class PyArchInitPlugin(object):
                 self.actionEmStudioInstall)
 
             # --- StratiGraph: consegna alla stanza + porta del nodo (C/B2) --
-            # spec 2026-10-07 §C + addendum: REST, refused-in-200, mai
-            # graph_id; token solo da env, mai persistito.
             self.actionRoomDelivery = QAction(
                 "Extended Matrix → Consegna sito alla stanza…",
                 self.iface.mainWindow())
@@ -3480,14 +3478,13 @@ class PyArchInitPlugin(object):
         return True
 
     def _run_room_delivery(self):
-        """C (spec 2026-10-07 §C + addendum): un sito → una stanza, REST."""
-        from qgis.PyQt.QtCore import QSettings
-        from qgis.PyQt.QtWidgets import (QDialog, QDialogButtonBox,
-                                         QFormLayout, QInputDialog,
-                                         QLineEdit, QMessageBox)
-        from modules.db.pyarchinit_conn_strings import Connection
-        from modules.db.pyarchinit_db_manager import Pyarchinit_db_management
-        from modules.s3dgraphy.room import room_client
+        """Un sito → una stanza: la finestra StratiGraph (invio, confronto,
+        scarico). La vecchia consegna, che scriveva nella stanza le sole US
+        con un formato suo, non c'è più (E.D., 29 dicembre 2026)."""
+        from qgis.PyQt.QtWidgets import QMessageBox
+        from .gui.stratigraph_room_dialog import StratiGraphRoomDialog
+        from .modules.db.pyarchinit_conn_strings import Connection
+        from .modules.db.pyarchinit_db_manager import Pyarchinit_db_management
 
         try:
             conn_str = Connection().conn_str()
@@ -3503,114 +3500,7 @@ class PyArchInitPlugin(object):
             QMessageBox.information(self.iface.mainWindow(), "Stanza",
                                     "Nessun sito nel database.")
             return
-        site, ok = QInputDialog.getItem(
-            self.iface.mainWindow(), "Consegna alla stanza", "Sito:",
-            sites, 0, False)
-        if not ok:
-            return
-
-        import os as _os
-        settings = room_client.NodeSettings()
-        dialog = QDialog(self.iface.mainWindow())
-        dialog.setWindowTitle("Stanza StratiGraph")
-        form = QFormLayout(dialog)
-        url_edit = QLineEdit(settings.server_url)
-        url_edit.setPlaceholderText("http://127.0.0.1:8020")
-        room_edit = QLineEdit(settings.room_id)
-        room_edit.setPlaceholderText("scavo-2026")
-        # Minor 11 (review 2026-10-07): la configurazione per ambiente VINCE
-        # (regola 1 del client): se la variabile è impostata il campo lo
-        # dice, in sola lettura, invece di fingere di accettare un valore
-        # che la prossima volta verrebbe ignorato.
-        if _os.environ.get(room_client.SERVER_URL_VARIABLE, "").strip():
-            url_edit.setReadOnly(True)
-            url_edit.setToolTip("Bloccato da %s"
-                                % room_client.SERVER_URL_VARIABLE)
-        if _os.environ.get(room_client.ROOM_ID_VARIABLE, "").strip():
-            room_edit.setReadOnly(True)
-            room_edit.setToolTip("Bloccato da %s"
-                                 % room_client.ROOM_ID_VARIABLE)
-        token_edit = QLineEdit(settings.token)
-        token_edit.setEchoMode(QLineEdit.EchoMode.Password)
-        token_edit.setPlaceholderText(
-            "solo se il nodo lo esige (meglio: env %s)"
-            % room_client.TOKEN_VARIABLE)
-        form.addRow("Nodo:", url_edit)
-        form.addRow("Stanza:", room_edit)
-        form.addRow("Token:", token_edit)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
-                                   | QDialogButtonBox.StandardButton.Cancel)
-        buttons.accepted.connect(dialog.accept)
-        buttons.rejected.connect(dialog.reject)
-        form.addRow(buttons)
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        if not url_edit.isReadOnly():
-            settings.server_url = url_edit.text().strip().rstrip("/")
-        if not room_edit.isReadOnly():
-            settings.room_id = room_edit.text().strip()
-        settings.token = token_edit.text().strip()   # mai persistito
-        qs = QSettings()
-        qs.setValue(room_client.QSETTINGS_URL, settings.server_url)
-        qs.setValue(room_client.QSETTINGS_ROOM, settings.room_id)
-
-        # Minor 12 (review): un token su http:// verso un nodo non locale
-        # viaggia in chiaro — si dice PRIMA, e si può rinunciare.
-        if room_client.token_in_the_clear(settings):
-            if QMessageBox.question(
-                    self.iface.mainWindow(), "Token in chiaro",
-                    "Il nodo è su http:// e non è questa macchina: il token "
-                    "viaggerebbe NON cifrato. Continuare?",
-                    QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
-                return
-
-        _lang = "und"
-        try:
-            from qgis.core import QgsSettings
-            _lang = ((QgsSettings().value("locale/userLocale", "") or "")[:2]
-                     .lower() or "und")
-        except Exception:
-            pass
-
-        # Minor 10 (review): la consegna gira in un QgsTask — un nodo muto
-        # (30 s a pagina) non gela QGIS; l'esito arriva al completamento.
-        from qgis.core import QgsApplication, QgsTask
-
-        def _work(_task):
-            return room_client.deliver_site(conn_str, site,
-                                            settings=settings, lang=_lang)
-
-        def _done(exception, outcome=None):
-            if exception is not None:
-                title = "Stanza"
-                text = (str(exception)
-                        if isinstance(exception, room_client.RoomRefusal)
-                        else "Consegna fallita per un guasto imprevisto:\n%s"
-                        % exception)
-                QMessageBox.warning(self.iface.mainWindow(), title, text)
-                return
-            title = ("Sito già consegnato" if outcome.a_repeat
-                     else "Consegna alla stanza")
-            box = QMessageBox(self.iface.mainWindow())
-            box.setWindowTitle(title)
-            box.setText("«%s» → stanza «%s»\n%s"
-                        % (site, outcome.room_id, outcome.summary()))
-            details = []
-            if outcome.other_refusals:
-                details += ["RIFIUTATE:"] + [
-                    "  %s: %s" % (r.get("id", "?"), r.get("reason"))
-                    for r in outcome.other_refusals]
-            if outcome.skipped:
-                details += ["NON TRADOTTE:"] + [
-                    "  " + s_ for s_ in outcome.skipped]
-            if details:
-                box.setDetailedText("\n".join(details))
-            box.exec()
-
-        self._room_task = QgsTask.fromFunction(
-            "Consegna «%s» alla stanza «%s»" % (site, settings.room_id),
-            _work, on_finished=_done)
-        QgsApplication.taskManager().addTask(self._room_task)
+        StratiGraphRoomDialog(conn_str, sites, self.iface.mainWindow()).exec()
 
     def _open_rooms_door(self):
         """B2: la stanza (o la porta del nodo) dentro pyArchInit; browser

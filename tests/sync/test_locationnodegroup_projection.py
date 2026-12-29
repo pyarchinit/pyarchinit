@@ -68,12 +68,12 @@ def _populate_dim(db_path: Path, sito: str, dim: str, value: str = "GroupX"):
         conn.close()
 
 
-@pytest.mark.parametrize("dim,expected_kind", [
-    ("struttura", "functional"),
-    ("ambient", "functional"),
+@pytest.mark.parametrize("dim,expected_class", [
+    ("struttura", "FunctionalUnitNodeGroup"),     # its own class since dev252
+    ("ambient", "LocationNodeGroup"),
 ])
 def test_struttura_emits_locationnodegroup_kind_functional(
-        prepared_db, dim, expected_kind):
+        prepared_db, dim, expected_class):
     sito = _read_sito(prepared_db)
     _populate_dim(prepared_db, sito, dim, "Basilica")
     proj = GraphProjector()
@@ -81,10 +81,9 @@ def test_struttura_emits_locationnodegroup_kind_functional(
     # dev40: the importer adds its own area group (kind "study") from the
     # area column; the pin is on the group of the REQUESTED dimension.
     locs = [n for n in graph.nodes
-            if type(n).__name__ == "LocationNodeGroup"
+            if type(n).__name__ == expected_class
             and n.name == "Basilica"]
     assert len(locs) >= 1
-    assert all(loc.kind == expected_kind for loc in locs)
 
 
 @pytest.mark.parametrize("dim", ["area", "settore", "saggio", "quad_par"])

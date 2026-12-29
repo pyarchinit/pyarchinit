@@ -25,8 +25,6 @@ Qt-free.
 """
 from __future__ import annotations
 
-import json
-import os
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -39,12 +37,15 @@ _CRS = re.compile(r"^\s*<[^>]*?/EPSG/0/(\d+)>\s*(.+)$", re.S)
 
 
 def _layers() -> Dict[str, Dict[str, Any]]:
-    """``{table: spec}`` from s3dgraphy's pyArchInit mapping (footprint_layers)."""
-    import s3dgraphy
-    path = os.path.join(os.path.dirname(s3dgraphy.__file__), "mappings", "pyarchinit",
-                        "pyarchinit_us_mapping.json")
-    with open(path, encoding="utf-8") as fh:
-        cfg = json.load(fh).get("footprint_layers") or {}
+    """``{table: spec}`` from the pyArchInit mapping (footprint_layers): the
+    installed package «pyarchinit» of em-profiles, else the copy s3dgraphy
+    carries (the registry chooses)."""
+    import warnings
+    from s3dgraphy.mappings import mapping_registry
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)   # the copy is fine here
+        mapping = mapping_registry.load_mapping("pyarchinit_us_mapping", "pyarchinit") or {}
+    cfg = mapping.get("footprint_layers") or {}
     out = {}
     for role, spec in (("site", cfg.get("site")), ("units", cfg.get("units"))):
         if spec:

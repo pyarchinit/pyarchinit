@@ -293,6 +293,14 @@ def _bases():
     return em_matrix_panel.thumb_base(), em_matrix_panel.resize_base()
 
 
+def _nome_grafo(grafo, graph_id) -> str:
+    """Il nome del saggio: quello del grafo (dall'id, uno slug, se manca)."""
+    nome = getattr(grafo, "name", None)
+    if isinstance(nome, dict):
+        nome = nome.get("default") or next(iter(nome.values()), "")
+    return str(nome or str(graph_id).split("|")[-1])
+
+
 def _media_of_factory(stato, grafi):
     """``media_of(ref)`` per :func:`em_narrative.chapter_html`: le anteprime
     locali dell'unità, al massimo due, con il nome del media come
@@ -491,7 +499,7 @@ def build_tab(parent, iface) -> QWidget:
             parola = en.status_word(v.status, _lang())
             if v.truncated:
                 parola += ", " + en.msg("truncated")
-            prefisso = "[%s] " % str(v.graph_id).split("|")[-1] if piu_grafi else ""
+            prefisso = "[%s] " % _nome_grafo(grafi.get(v.graph_id), v.graph_id) if piu_grafi else ""
             capitoli.addItem(QListWidgetItem("%s%s — %s" % (prefisso, v.title, parola)))
         if not stato.views:
             quanti = sum(en.count_possible_chapters(g) for g in grafi.values())

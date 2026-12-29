@@ -44,7 +44,9 @@ def test_a_site_travels_and_reads_back(sample_db, tmp_path):
         sample_db, "Scavo archeologico", str(tmp_path / "out"))
     assert os.path.exists(path) and path.endswith(".em.json")
     assert nodes > 0 and edges > 0
-    assert warnings == []
+    # dev252 says which connections wait for a type (an SU tied to an
+    # extractor in the demo): about the data; nothing else to say
+    assert [w for w in warnings if "to reconcile" not in w] == []
 
 
 def test_a_site_recorded_in_english_keeps_its_units(sample_db, tmp_path):

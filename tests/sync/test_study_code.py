@@ -187,8 +187,8 @@ def test_un_rapporto_fra_due_saggi_non_si_perde(tmp_path):
         "sqlite:///%s" % percorso, "Scavo a saggi", groups=["saggio"])
     grafi = getattr(contenitore, "graphs", None) or {}
     assert len(grafi) >= 2, sorted(grafi)
-    assert any("Saggio A" in k for k in grafi), sorted(grafi)
-    assert any("Saggio B" in k for k in grafi), sorted(grafi)
+    # dev219+: gli id sono slug, il nome del saggio è quello del grafo
+    assert {"scavo_a_saggi|saggio_a", "scavo_a_saggi|saggio_b"} <= set(grafi), sorted(grafi)
 
     links = [l for g in grafi.values()
              for l in (getattr(g, "links", None) or [])]

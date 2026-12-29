@@ -82,7 +82,7 @@ def test_un_grafo_per_ogni_saggio(con_saggi, tmp_path):
         con_saggi, SITO, str(tmp_path / "per"), per_saggio=True)
     grafi = _grafi(percorso)
     assert len(grafi) == 2, grafi
-    assert all("Saggio" in g for g in grafi), grafi
+    assert all("|saggio_" in g for g in grafi), grafi      # slug, da dev219
 
 
 def test_l_automatico_divide_quando_i_saggi_ci_sono(con_saggi, tmp_path):

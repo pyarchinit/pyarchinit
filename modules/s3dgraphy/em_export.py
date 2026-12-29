@@ -35,6 +35,45 @@ def site_filename(site):
     return (name or "sito") + ".em.json"
 
 
+def _slug(name) -> str:
+    """Lo slug che s3dgraphy dà a un sito o a un saggio negli id dei grafi."""
+    try:
+        from s3dgraphy.hdto import site_graph_id
+    except ImportError:                             # s3dgraphy prima di dev219
+        return str(name)
+    return site_graph_id(str(name))
+
+
+def _studied_sites(payload) -> set:
+    """I nomi dei siti studiati dai grafi di un em.json."""
+    grafi = payload.get("graphs") or {}
+    return {str(n.get("name"))
+            for g in (grafi.values() if isinstance(grafi, dict) else grafi)
+            for n in (g or {}).get("nodes") or [] if n.get("node_type") == "graph"}
+
+
+def _with_current_ids(vecchi: dict, nuovi: dict) -> dict:
+    """I grafi del file precedente sotto gli id di oggi: prima di dev219
+    «Scavo|Saggio A», ora «scavo|saggio_a» — lo stesso grafo, e la sua
+    narrativa deve ritrovarlo."""
+    attuali = {"|".join(_slug(p) for p in str(k).split("|")): k for k in nuovi}
+    return {gid if gid in nuovi
+            else attuali.get("|".join(_slug(p) for p in str(gid).split("|")), gid): g
+            for gid, g in vecchi.items()}
+
+
+def _undeclared_beyond_the_row(graphs) -> list:
+    """Le chiavi non dichiarate che NON sono colonne della scheda US."""
+    try:
+        from s3dgraphy.undeclared import undeclared_data
+        from modules.db.structures.US_table import US_table
+        colonne = {c.name for c in US_table.us_table.columns}
+    except Exception:                               # noqa: BLE001
+        return []
+    return sorted({r["key"] for g in graphs for r in undeclared_data(g)
+                   if r["key"] not in colonne and r["key"] not in ("date", "site_position")})
+
+
 def _claim_path(path, site):
     """The path this site's file may use.
 
@@ -66,6 +105,11 @@ def _claim_path(path, site):
     owner = str(owner or "")
     if owner == str(site) or owner.startswith(str(site) + "|"):
         return path
+    # Da s3dgraphy dev219 l'id è uno slug («scavo_1|saggio_a»), lo stesso per
+    # «Scavo 1» e «Scavo/1»: di chi è il file lo dice il nome del sito, che
+    # sta nel nodo dello studio (`graph`) di ogni grafo.
+    if owner.split("|")[0] == _slug(site) and str(site) in _studied_sites(payload):
+        return path
     import hashlib
     tag = hashlib.sha1(str(site).encode("utf-8")).hexdigest()[:8]
     base = path[:-len(".em.json")]
@@ -96,7 +140,7 @@ def saggi_del_sito(connection_url, site) -> list:
 
 
 def export_site(connection_url, site, out_dir, per_saggio=None,
-                keep_narrative=True):
+                keep_narrative=True, column_properties=False):
     """Build the site's graph, write <out_dir>/<site>.em.json, read it
     back. Returns (path, n_nodes, n_edges, warnings).
 
@@ -104,6 +148,10 @@ def export_site(connection_url, site, out_dir, per_saggio=None,
     narrativa (spec 2026-10-12), la narrativa e i nodi che la reggono
     passano nel grafo nuovo prima della scrittura — riesportare dal
     database non cancella la prosa.
+
+    ``column_properties``: vero per una stanza — ogni colonna che il
+    mapping conosce viaggia come nodo proprietà. Falso per il file di
+    EMStudio, dove 56 US restano 56 nodi (Enzo, 8-10-2026).
 
     ``per_saggio`` decide la forma del file:
 
@@ -152,7 +200,8 @@ def export_site(connection_url, site, out_dir, per_saggio=None,
                 raise EmExportError(
                     "Il sito %r non ha prodotto nessun grafo." % site)
         else:
-            graph = GraphProjector().populate_graph(connection_url, sito=site)
+            graph = GraphProjector().populate_graph(
+                connection_url, sito=site, column_properties=column_properties)
     except EmExportError:
         raise
     except Exception as e:
@@ -198,7 +247,17 @@ def export_site(connection_url, site, out_dir, per_saggio=None,
             declare_site_frame(g, connection_url, site)
     except Exception:                       # noqa: BLE001
         pass
-
+    # What says something of the world is a node, not a key of ``data`` (E.D.,
+    # 29 Dec 2026): the site's position, the date of the study, what an older
+    # imported em.json kept there. s3dgraphy moves them on reading: moved
+    # here, the file already says what it will read back as.
+    try:
+        from s3dgraphy.data_to_nodes import migrate as move_data_to_nodes
+    except ImportError:                     # s3dgraphy before dev253
+        move_data_to_nodes = None
+    if move_data_to_nodes is not None:
+        for g in tutti:
+            move_data_to_nodes(g)
 
     try:
         os.makedirs(out_dir, exist_ok=True)
@@ -231,6 +290,7 @@ def export_site(connection_url, site, out_dir, per_saggio=None,
                      sum(len(g.edges) for g in riletti))
         else:
             check, read_warnings = import_emjson(path)
+            riletti = [check]
             letti = (len(check.nodes), len(check.edges))
     except Exception as e:
         raise EmExportError(
@@ -242,7 +302,11 @@ def export_site(connection_url, site, out_dir, per_saggio=None,
     # the paradata rows keep a few fields in data (the datamodel gives them no
     # edge for those): s3dgraphy says so on every reading — known, nothing lost
     warnings.extend(str(w) for w in read_warnings
-                    if not str(w).startswith("pyArchInit row fields in node.data:"))
+                    if not str(w).startswith(("pyArchInit row fields in node.data:",
+                                              "DATI NON DICHIARATI")))
+    altre = _undeclared_beyond_the_row(riletti)
+    if altre:
+        warnings.append("node.data: " + ", ".join(altre))
     return path, nodi, archi, warnings
 
 
@@ -382,7 +446,8 @@ def _keep_narrative(path, contenitore, graph, site, imported_at=None):
     except (OSError, TypeError, ValueError):
         file_piu_recente = True
     try:
-        quante = en.carry_over(dict(precedente.graphs), nuovi, replace=file_piu_recente)
+        quante = en.carry_over(_with_current_ids(dict(precedente.graphs), nuovi), nuovi,
+                               replace=file_piu_recente)
     except Exception as e:                          # noqa: BLE001
         return [en.msg("narrative_not_kept", err=e)]
     if not quante and not file_piu_recente:

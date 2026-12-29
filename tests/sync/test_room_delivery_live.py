@@ -9,7 +9,6 @@ Avvio del nodo:
 from __future__ import annotations
 
 import json
-import shutil
 import sys
 import urllib.request
 import uuid
@@ -43,14 +42,6 @@ if not _node_answers():
 
 
 @pytest.fixture
-def mini_volterra(tmp_path):
-    dst = tmp_path / "mini_volterra.sqlite"
-    shutil.copy2(PLUGIN_ROOT / "tests" / "sync" / "fixtures"
-                 / "mini_volterra.sqlite", dst)
-    return "sqlite:///%s" % dst
-
-
-@pytest.fixture
 def room(monkeypatch):
     room_id = "collaudo-%s" % uuid.uuid4().hex[:8]
     body = json.dumps({"room_id": room_id,
@@ -64,20 +55,6 @@ def room(monkeypatch):
     monkeypatch.setenv("STRATIGRAPH_ROOM_ID", room_id)
     monkeypatch.delenv("STRATIGRAPH_TOKEN", raising=False)
     return room_id
-
-
-def test_a_site_lands_and_a_repeat_is_a_merge(mini_volterra, room):
-    import sqlite3
-    from modules.s3dgraphy.room import room_client
-    sito = sqlite3.connect(mini_volterra.replace("sqlite:///", "")).execute(
-        "SELECT DISTINCT sito FROM us_table LIMIT 1").fetchone()[0]
-
-    first = room_client.deliver_site(mini_volterra, sito)
-    assert first.sent > 0 and first.applied > 0
-    assert not first.other_refusals, first.other_refusals
-
-    again = room_client.deliver_site(mini_volterra, sito)
-    assert again.a_repeat, again.summary()
 
 
 def test_the_rooms_door_answers(room):

@@ -73,16 +73,20 @@ def room_graph(answer: Dict[str, Any], workdir: str, name: str = "room.em.json")
     return graph, str(answer.get("doc", {}).get("active_graph_id") or next(iter(container.graphs))), path
 
 
-def local_graph(connection_url: str, site: str, workdir: str) -> Tuple[Any, str]:
-    """The local site as ONE graph, through pyArchInit's own exporter."""
+def local_graph(connection_url: str, site: str, workdir: str, *,
+                in_data: bool = False) -> Tuple[Any, str]:
+    """The local site as ONE graph, through pyArchInit's own exporter.
+    ``in_data``: in the form of the rooms filled before 5.34
+    (``room_records.keeps_records_in_data``)."""
     from modules.s3dgraphy import em_export
     from s3dgraphy.container import load_container_file
     out = os.path.join(workdir, "local")
     os.makedirs(out, exist_ok=True)
-    path, _n, _e, _w = em_export.export_site(connection_url, site, out, per_saggio=False)
+    path, _n, _e, _w = em_export.export_site(connection_url, site, out, per_saggio=False,
+                                           column_properties=not in_data)
     from .room_media import add_media_resources
     from .room_records import add_unit_records
-    add_unit_records(path, connection_url, site)           # the whole records, as in send_site
+    add_unit_records(path, connection_url, site, whole=in_data)   # as in send_site
     add_media_resources(path, connection_url, site)        # the unit media, as in send_site
     from .room_plans import add_plan_resources
     add_plan_resources(path, connection_url, site, out)    # the excavation plans, as in send_site
@@ -202,11 +206,15 @@ def _local_relation_entries(connection_url: str, site: str, base_graph) -> Dict[
     SET: what someone else added in the room and what was added here are both
     true, so the pull brings the room's and these are put back after it."""
     from sqlalchemy import create_engine, text
+    from .room_records import rapporti_of
     base_rap = {}
+    built = rapporti_of(base_graph, site)
     for n in getattr(base_graph, "nodes", None) or []:
         data = getattr(n, "data", None) or {}
         if data.get("node_uuid"):
-            base_rap[str(data["node_uuid"])] = (data.get("rapporti"), str(data.get("area") or ""))
+            # the text copy (rooms filled before dev252), else the edges
+            said = data.get("rapporti") or built.get(getattr(n, "node_id", None))
+            base_rap[str(data["node_uuid"])] = (said, str(data.get("area") or ""))
     out: Dict[str, list] = {}
     with create_engine(connection_url).connect() as conn:
         rows = conn.execute(text("SELECT node_uuid, area, rapporti FROM us_table WHERE sito = :s"),
@@ -250,11 +258,24 @@ def _put_back_relations(connection_url: str, site: str, entries: Dict[str, list]
     return put
 
 
+def column_owners(graph) -> Dict[str, str]:
+    """``{property id: unit id}`` of the properties that say a column of a
+    pyArchInit record (``<uuid>_Color``)."""
+    from modules.s3dgraphy.sync.em_native_import import column_property_ids
+    mine = column_property_ids(graph)
+    return {str(e.edge_target): str(e.edge_source) for e in getattr(graph, "edges", None) or []
+            if e.edge_type == "has_property" and e.edge_target in mine
+            and str(e.edge_target).startswith(str(e.edge_source) + "_")}
+
+
 def _overwritten_entries(found: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """The local values a pull is about to replace: conflicts and edits not
-    yet sent (``{node_uuid, name, field, local, room}``)."""
+    yet sent (``{node_uuid, name, field, local, room}``). What lives on a
+    property is written down as the unit's column, with the cell as it is."""
     if not found or not found.get("base"):
         return []
+    if found.get("columns_at_risk") is not None:
+        return list(found["columns_at_risk"])
     names = dict((c["node_id"], c.get("name")) for c in found.get("conflicts") or [])
     out = [{"node_uuid": c["node_id"], "name": c.get("name"), "field": c["field"],
             "local": c.get("here"), "room": c.get("room")} for c in found.get("conflicts") or []]
@@ -399,7 +420,9 @@ def pull_room(connection_url: str, site: str, *, node: str, room: str, token: st
     if not done.errors:
         # both sides now agree on this room: it is the base of the next compare;
         # what the pull did not bring here on purpose is remembered as such
-        local_now, _ = local_graph(connection_url, site, os.path.join(workdir, "after"))
+        from .room_records import keeps_records_in_data
+        local_now, _ = local_graph(connection_url, site, os.path.join(workdir, "after"),
+                                   in_data=keeps_records_in_data(answer.get("doc")))
         here = {n.node_id for n in local_now.nodes} | _map_only(graph)
         not_here = [n.node_id for n in graph.nodes if n.node_id not in here]
         # relations the pull cannot reproduce here either (on PostgreSQL the
@@ -476,7 +499,11 @@ def _without_noise(delta, skip: set, resources: frozenset = frozenset(),
 def _same_number(op, remote) -> bool:
     """``2`` in the room and ``2.0`` here (a PostgreSQL numeric column) are
     the same value: not a field change."""
-    if op.get("op") != "update_field" or not str(op.get("field", "")).startswith("data."):
+    if op.get("op") != "update_field":
+        return False
+    if op.get("field") == "description" and "_" in str(op.get("node_id", "")):
+        op = dict(op, field="data.value")           # a property says its value twice
+    if not str(op.get("field", "")).startswith("data."):
         return False
     node = remote.find_node_by_id(op.get("node_id")) if hasattr(remote, "find_node_by_id") else None
     data = getattr(node, "data", None)
@@ -501,7 +528,9 @@ def contribution(connection_url: str, site: str, *, node: str, room: str, token:
     from . import room_state
     answer, base, how = room_state.room_now(connection_url, site, node=node, room=room, token=token)
     remote, gid, _ = room_graph(answer, workdir)
-    local, local_path = local_graph(connection_url, site, workdir)
+    from .room_records import keeps_records_in_data
+    in_data = keeps_records_in_data(answer.get("doc"))
+    local, local_path = local_graph(connection_url, site, workdir, in_data=in_data)
     resources = {n.node_id for n in list(local.nodes) + list(remote.nodes)
                  if getattr(n, "node_type", "") == "resource"}
     # A key this database cannot hold (not one of its us_table columns) and
@@ -517,6 +546,8 @@ def contribution(connection_url: str, site: str, *, node: str, room: str, token:
                            resources, absent)
     delta.ops = [op for op in delta.ops if not _same_number(op, remote)]
     names = {n.node_id: n.name for n in list(local.nodes) + list(remote.nodes)}
+    owner = {**column_owners(remote), **column_owners(local)}
+    names.update({p: f"{names.get(u, u)} · {names.get(p, p)}" for p, u in owner.items()})
     found = {"room": room, "graph_id": gid, "cursor": answer.get("cursor"),
              "connection_url": connection_url, "site": site,
              "local_em_json": local_path, "read": how, "base": base is not None,
@@ -539,14 +570,24 @@ def contribution(connection_url: str, site: str, *, node: str, room: str, token:
                       "local_relations": []})
         return found
     base_graph, _bgid, _ = room_graph({"doc": base["doc"]}, workdir, "base.em.json")
-    tw = three_way(delta, base_graph, remote, local, frozenset(base.get("not_here") or ()))
+    tw = three_way(delta, base_graph, remote, local, frozenset(base.get("not_here") or ()),
+                   owner={**column_owners(base_graph), **owner})
     delta.nodes, delta.edges, delta.ops = tw["send_nodes"], tw["send_edges"], tw["send_fields"]
     label = lambda nid: names.get(nid, nid)
+    known = {n.node_id for n in base_graph.nodes}
+    # a column filled in here: a new property of a unit the room already has
+    filled = [n.get("id") for n in tw["send_nodes"] if owner.get(n.get("id")) in known]
+    edits = [(label(op["node_id"]), "value" if op["node_id"] in owner else op["field"])
+             for op in tw["send_fields"]]
+    edits += [(label(p), "value") for p in filled]
+    edits += [(label(r["id"]), "value") for r in tw["send_property_removals"]]
+    found["columns_at_risk"] = _columns_at_risk(found, tw, local, remote, owner, label)
     found.update({
         "delta": delta, "send_fields": tw["send_fields"],
-        "new_nodes": [label(n.get("id")) for n in tw["send_nodes"]],
+        "new_nodes": [label(n.get("id")) for n in tw["send_nodes"] if n.get("id") not in filled],
         "new_edges": len(tw["send_edges"]),
-        "local_edits": [(label(op["node_id"]), op["field"]) for op in tw["send_fields"]],
+        "local_edits": list(dict.fromkeys(edits)),
+        "send_property_removals": tw["send_property_removals"],
         "room_edits": [(label(op["node_id"]), op["field"]) for op in tw["room_fields"]],
         "conflicts": [dict(c, name=label(c["node_id"])) for c in tw["conflicts"]],
         "field_changes": [(label(op["node_id"]), op["field"]) for op in tw["room_fields"]],
@@ -557,6 +598,33 @@ def contribution(connection_url: str, site: str, *, node: str, room: str, token:
         "removed_relations": [(label(r["triple"][0]), r["triple"][1], label(r["triple"][2]))
                               for r in tw["send_removals"]]})
     return found
+
+
+def _columns_at_risk(found: Dict[str, Any], tw: Dict[str, Any], local, remote,
+                     owner: Dict[str, str], label) -> List[Dict[str, Any]]:
+    """Per unit with something unsent, each column the room says otherwise:
+    the cell of the database, to put back if the pull replaces it."""
+    from modules.s3dgraphy.sync import graph_ingestor as GI
+    from .room_changes import _local_units
+    touched = [op["node_id"] for op in tw["send_fields"]] + [c["node_id"] for c in tw["conflicts"]]
+    units = {owner.get(n, n) for n in touched} | {owner[r["id"]] for r in tw["send_property_removals"]}
+    if not units:
+        return []
+    cells = _local_units(found["connection_url"], found["site"])
+    GI.hydrate_row_fields_from_data(remote)
+    room = {n.node_id: (getattr(n, "attributes", None) or {}) for n in remote.nodes}
+    out = []
+    for uid in sorted(units):
+        row, says = cells.get(uid), room.get(uid) or {}
+        for col, there in says.items():
+            if row is None or col not in row or col in ("rapporti", "sito", "node_uuid") \
+                    or "data." + col in (DERIVED_FIELDS | RETIRED_FIELDS) \
+                    or there in (None, "") or _equal(row[col], there) \
+                    or GI._values_equal(col, row[col], there):
+                continue
+            out.append({"node_uuid": uid, "name": label(uid), "field": "data." + col,
+                        "local": row[col], "room": there})
+    return out
 
 
 def _value(nodes: Dict[str, Dict[str, Any]], nid: str, field: str):
@@ -583,12 +651,16 @@ def _equal(a, b) -> bool:
         return a == b
 
 
-def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset()) -> Dict[str, Any]:
+def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset(),
+              owner: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     """Each difference between the room and the local site (``delta``: what
     turns the room into the local site), given its author by the base.
     ``not_here``: what the last pull left in the room on purpose — absent
     here, never removed here."""
+    # ``owner``: {property: unit} of the properties that say a column. The unit
+    # is their record: a property the base does not have was an empty cell.
     from s3dgraphy.em.write import _snapshot
+    owner = owner or {}
     b_nodes, b_edges = _snapshot(base_graph)
     r_nodes, r_edges = _snapshot(room)
     l_nodes, _l = _snapshot(local)
@@ -596,7 +668,7 @@ def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset())
     rows = {nid for nid, p in l_nodes.items() if (p.get("data") or {}).get("node_uuid")}
     out = {"send_nodes": [], "send_edges": [], "send_fields": [], "room_fields": [],
            "conflicts": [], "removed_in_room": 0, "removed_here": 0, "room_added": 0,
-           "local_relations": [], "send_removals": []}
+           "local_relations": [], "send_removals": [], "send_property_removals": []}
     for n in delta.nodes:
         if n.get("id") in b_nodes:
             out["removed_in_room"] += 1        # it was in the base: the room removed it
@@ -616,7 +688,7 @@ def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset())
             nid, field = op["node_id"], op["field"]
             here = None if op.get("remove") else op.get("value")
             there, was = _value(r_nodes, nid, field), _value(b_nodes, nid, field)
-            if nid not in b_nodes:
+            if nid not in b_nodes and owner.get(nid) not in b_nodes:
                 out["room_fields"].append(op)            # no common ancestor: shown, not sent
             elif _equal(there, was) and not _equal(here, was):
                 out["send_fields"].append(op)            # changed here only
@@ -628,6 +700,15 @@ def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset())
         elif kind == "remove_node":
             gone = op.get("id") in b_nodes and op.get("id") not in not_here
             out["removed_here" if gone else "room_added"] += 1
+            if gone and op.get("id") in owner and owner[op["id"]] in l_nodes:
+                # a cell emptied here: its property goes, its record stays
+                if r_nodes.get(op["id"]) == b_nodes.get(op["id"]):
+                    out["send_property_removals"].append({"op": "remove_node", "id": op["id"]})
+                else:
+                    out["conflicts"].append({
+                        "node_id": op["id"], "field": "data.value", "here": None,
+                        "room": _value(r_nodes, op["id"], "data.value"),
+                        "base": _value(b_nodes, op["id"], "data.value")})
         elif kind == "remove_edge":
             triple = r_triple.get(op.get("id"))
             gone = (triple in b_edges and triple[0] not in not_here
@@ -696,6 +777,8 @@ def push_new(found: Dict[str, Any], *, node: str, room: str, token: str,
         fields.append(f)
     ops += fields
     removals = [{"op": "remove_edge", "id": r["id"]} for r in found.get("send_removals") or []]
+    removals += [{"op": "remove_node", "id": r["id"]}
+                 for r in found.get("send_property_removals") or []]
     ops += removals
     if not ops:
         return {"applied": 0, "refused": [], "requests": 0, "uploaded": 0, "fields": 0,
