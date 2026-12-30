@@ -301,11 +301,11 @@ class pyarchinit_pdf_export(QDialog, MAIN_DIALOG_CLASS):
             else:
                 quota_max_usm = str(self.DATA_LIST[i].quota_max_usm)
             #nuovi campi per Archeo3
-            if not self.DATA_LIST[i].quota_relativa:
+            if self.DATA_LIST[i].quota_relativa is None:
                 quota_relativa = ""  # 55
             else:
                 quota_relativa = str(self.DATA_LIST[i].quota_relativa)
-            if not self.DATA_LIST[i].quota_abs:
+            if self.DATA_LIST[i].quota_abs is None:
                 quota_abs = ""  # 56
             else:
                 quota_abs = str(self.DATA_LIST[i].quota_abs)
@@ -317,15 +317,15 @@ class pyarchinit_pdf_export(QDialog, MAIN_DIALOG_CLASS):
                 altezza_max = ""
             else:
                 altezza_max = str(self.DATA_LIST[i].altezza_max)  # 66 altezza max
-            if not self.DATA_LIST[i].altezza_min:
+            if self.DATA_LIST[i].altezza_min is None:
                 altezza_min = ""
             else:
                 altezza_min = str(self.DATA_LIST[i].altezza_min)  # 67 altezza min
-            if not self.DATA_LIST[i].profondita_max:
+            if self.DATA_LIST[i].profondita_max is None:
                 profondita_max = ""
             else:
                 profondita_max = str(self.DATA_LIST[i].profondita_max)  # 68 profondita_max
-            if not self.DATA_LIST[i].profondita_min:
+            if self.DATA_LIST[i].profondita_min is None:
                 profondita_min = ""
             else:
                 profondita_min = str(self.DATA_LIST[i].profondita_min)  # 69 profondita min
@@ -333,19 +333,19 @@ class pyarchinit_pdf_export(QDialog, MAIN_DIALOG_CLASS):
                 larghezza_media = ""
             else:
                 larghezza_media = str(self.DATA_LIST[i].larghezza_media)  # 70 larghezza media
-            if not self.DATA_LIST[i].quota_max_abs:
+            if self.DATA_LIST[i].quota_max_abs is None:
                 quota_max_abs = ""
             else:
                 quota_max_abs = str(self.DATA_LIST[i].quota_max_abs)  # 71 quota_max_abs
-            if not self.DATA_LIST[i].quota_max_rel:
+            if self.DATA_LIST[i].quota_max_rel is None:
                 quota_max_rel = ""
             else:
                 quota_max_rel = str(self.DATA_LIST[i].quota_max_rel)  # 72 quota_max_rel
-            if not self.DATA_LIST[i].quota_min_abs:
+            if self.DATA_LIST[i].quota_min_abs is None:
                 quota_min_abs = ""
             else:
                 quota_min_abs = str(self.DATA_LIST[i].quota_min_abs)  # 73 quota_min_abs
-            if not self.DATA_LIST[i].quota_min_rel:
+            if self.DATA_LIST[i].quota_min_rel is None:
                 quota_min_rel = ""
             else:
                 quota_min_rel = str(self.DATA_LIST[i].quota_min_rel)  # 74 quota_min_rel

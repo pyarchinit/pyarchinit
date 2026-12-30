@@ -19,6 +19,7 @@ from qgis.PyQt import uic                                            # noqa: E40
 from qgis.PyQt.QtWidgets import QMainWindow, QDialog, QTableWidgetItem  # noqa: E402
 
 from modules.utility import us_form_by_type as by_type               # noqa: E402
+from modules.utility import us_form_texts as texts                    # noqa: E402
 from modules.utility.pyarchinit_i18n_stratigraphic import UNIT_TYPE_ABBREV  # noqa: E402
 
 UI = ROOT / "gui" / "ui" / "US_USM.ui"
@@ -125,16 +126,16 @@ def test_the_open_tab_goes_somewhere_sensible(form):
 
 @pytest.mark.parametrize("lang", sorted(UNIT_TYPE_ABBREV))
 def test_tab_titles_in_every_language(form, lang):
-    titles = by_type.TAB_TITLES[lang]
-    assert len(titles) == len(by_type.TAB_ORDER) and all(titles)
-    by_type.translate_tabs(form, lang)
+    titles = texts.TAB_TITLES[lang]
+    assert len(titles) == len(texts.TAB_ORDER) and all(titles)
+    texts.translate_tabs(form, lang)
     tabs = form.tabWidget
     shown = [tabs.tabText(i) for i in range(tabs.count())]
     assert shown == list(titles[:len(shown)]) and len(shown) == 13
     # the wall tabs carry the code this language writes on a wall
     assert all(UNIT_TYPE_ABBREV[lang][1] in titles[i] for i in (8, 9, 10))
     if lang != "en":
-        assert sum(a == b for a, b in zip(titles, by_type.TAB_TITLES["en"])) <= 2
+        assert sum(a == b for a, b in zip(titles, texts.TAB_TITLES["en"])) <= 2
 
 
 def test_the_form_uses_the_shared_titles():
@@ -163,7 +164,8 @@ def test_the_form_asks_at_the_right_moments():
     original = by_type.show_for_unit_type
     by_type.show_for_unit_type = lambda f, t, searching: seen.append((t, searching))
     try:
-        me = SimpleNamespace(BROWSE_STATUS="f", comboBox_unita_tipo=SimpleNamespace(
+        me = SimpleNamespace(BROWSE_STATUS="f", label_gis_elevations=SimpleNamespace(
+            clear=lambda: None), comboBox_unita_tipo=SimpleNamespace(
             currentText=lambda: "US"))
         space["show_fields_of_unit_type"](me, "US")
         space["show_fields_of_unit_type"](me, filling=True)

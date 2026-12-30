@@ -16353,12 +16353,51 @@ DATABASE SCHEMA KNOWLEDGE:
             pass
 
 
+    def take_gis_elevations(self, *_):
+        """Fill the empty min and max absolute elevation from the GIS points.
+
+        Only on screen: the record is written when the user saves it.
+        """
+        from modules.utility.us_elevations import gis_elevations
+        from modules.utility.us_form_texts import elevation_message
+        if self.BROWSE_STATUS == "f":
+            return
+        try:
+            found = gis_elevations(
+                self.DB_MANAGER, self.comboBox_sito.currentText(),
+                self.comboBox_area.currentText(), self.lineEdit_us.text(),
+                self.comboBox_unita_tipo.currentText())
+        except Exception as e:                                # noqa: BLE001
+            QgsMessageLog.logMessage(f"GIS elevations: {e}", "PyArchInit", Qgis.Warning)
+            self.label_gis_elevations.setText(elevation_message(self.L, 'error'))
+            return
+        units = ", ".join(u or "?" for u in found.units)
+        if not found.count:
+            message = elevation_message(self.L, 'none')
+        elif len(found.units) > 1:
+            message = elevation_message(self.L, 'mixed', unit=units)
+        else:
+            low, high = "%.2f" % found.lowest, "%.2f" % found.highest
+            message = elevation_message(self.L, 'done', n=found.count, low=low,
+                                        high=high, unit=units)
+            kept = False
+            for field, value in ((self.lineEdit_quota_min_abs, low),
+                                 (self.lineEdit_quota_max_abs, high)):
+                if field.text().strip():
+                    kept = True
+                else:
+                    field.setText(value)
+            if kept:
+                message += "\n" + elevation_message(self.L, 'kept')
+        self.label_gis_elevations.setText(message)
+
     def show_fields_of_unit_type(self, *_, filling=False):
         """Show only the tabs and fields that concern the unit type.
 
         ``filling`` is for fill_fields: after a search it runs before
         BROWSE_STATUS leaves "f", and a record on screen is not a search.
         """
+        self.label_gis_elevations.clear()        # it spoke of another unit
         try:
             from modules.utility.us_form_by_type import show_for_unit_type
             show_for_unit_type(self, self.comboBox_unita_tipo.currentText(),
@@ -18121,51 +18160,12 @@ DATABASE SCHEMA KNOWLEDGE:
         # ============================================================
         # Translate tab titles based on language
         # ============================================================
-        from modules.utility.us_form_by_type import translate_tabs
+        from modules.utility.us_form_by_type import set_up_measures
+        from modules.utility.us_form_texts import translate_buttons, translate_tabs
         translate_tabs(self, self.L)
-        if self.L == 'it':
-            # Translate buttons
-            if hasattr(self, 'pushButton_load_media'):
-                self.pushButton_load_media.setText("Carica Media")
-                self.pushButton_load_media.setToolTip("Carica le anteprime media per questo record")
-            if hasattr(self, 'pushButton_sync_record'):
-                self.pushButton_sync_record.setText("Sincronizza Record")
-                self.pushButton_sync_record.setToolTip("Sincronizza i campi TM, RA e N per questo record")
-            if hasattr(self, 'pushButton_sync_all'):
-                self.pushButton_sync_all.setText("Sincronizza Tutto DB")
-                self.pushButton_sync_all.setToolTip("Sincronizza TM, RA e N per tutti i record del sito")
-        elif self.L == 'de':
-            # Translate buttons
-            if hasattr(self, 'pushButton_load_media'):
-                self.pushButton_load_media.setText("Medien laden")
-                self.pushButton_load_media.setToolTip("Lädt Medien-Vorschau für diesen Datensatz")
-            if hasattr(self, 'pushButton_sync_record'):
-                self.pushButton_sync_record.setText("Datensatz synchronisieren")
-                self.pushButton_sync_record.setToolTip("Synchronisiert TM, RA und N für diesen Datensatz")
-            if hasattr(self, 'pushButton_sync_all'):
-                self.pushButton_sync_all.setText("Alle DB synchronisieren")
-                self.pushButton_sync_all.setToolTip("Synchronisiert TM, RA und N für alle Datensätze der Site")
-        elif self.L == 'pl':
-            if hasattr(self, 'pushButton_load_media'):
-                self.pushButton_load_media.setText("Wczytaj media")
-                self.pushButton_load_media.setToolTip("Wczytuje podgląd mediów tego rekordu")
-            if hasattr(self, 'pushButton_sync_record'):
-                self.pushButton_sync_record.setText("Synchronizuj rekord")
-                self.pushButton_sync_record.setToolTip("Synchronizuje pola TM, RA i N tego rekordu")
-            if hasattr(self, 'pushButton_sync_all'):
-                self.pushButton_sync_all.setText("Synchronizuj całą BD")
-                self.pushButton_sync_all.setToolTip("Synchronizuje TM, RA i N wszystkich rekordów stanowiska")
-        else:  # English and other languages
-            # Translate buttons
-            if hasattr(self, 'pushButton_load_media'):
-                self.pushButton_load_media.setText("Load Media")
-                self.pushButton_load_media.setToolTip("Load media previews for this record")
-            if hasattr(self, 'pushButton_sync_record'):
-                self.pushButton_sync_record.setText("Sync Record")
-                self.pushButton_sync_record.setToolTip("Synchronize TM, RA and N fields for this record")
-            if hasattr(self, 'pushButton_sync_all'):
-                self.pushButton_sync_all.setText("Sync All DB")
-                self.pushButton_sync_all.setToolTip("Synchronize TM, RA and N for all records of the site")
+        translate_buttons(self, self.L)
+        set_up_measures(self)
+        self.pushButton_gis_elevations.clicked.connect(self.take_gis_elevations)
 
         # comboBox customizations
 
@@ -20352,11 +20352,11 @@ DATABASE SCHEMA KNOWLEDGE:
             else:
                 quota_max_usm = str(self.DATA_LIST[i].quota_max_usm)
             #nuovi campi per Archeo3
-            if not self.DATA_LIST[i].quota_relativa:
+            if self.DATA_LIST[i].quota_relativa is None:
                 quota_relativa = ""  # 55
             else:
                 quota_relativa = str(self.DATA_LIST[i].quota_relativa)
-            if not self.DATA_LIST[i].quota_abs:
+            if self.DATA_LIST[i].quota_abs is None:
                 quota_abs = ""  # 56
             else:
                 quota_abs = str(self.DATA_LIST[i].quota_abs)
@@ -20368,15 +20368,15 @@ DATABASE SCHEMA KNOWLEDGE:
                 altezza_max = ""
             else:
                 altezza_max = str(self.DATA_LIST[i].altezza_max)  # 66 altezza max
-            if not self.DATA_LIST[i].altezza_min:
+            if self.DATA_LIST[i].altezza_min is None:
                 altezza_min = ""
             else:
                 altezza_min = str(self.DATA_LIST[i].altezza_min)  # 67 altezza min
-            if not self.DATA_LIST[i].profondita_max:
+            if self.DATA_LIST[i].profondita_max is None:
                 profondita_max = ""
             else:
                 profondita_max = str(self.DATA_LIST[i].profondita_max)  # 68 profondita_max
-            if not self.DATA_LIST[i].profondita_min:
+            if self.DATA_LIST[i].profondita_min is None:
                 profondita_min = ""
             else:
                 profondita_min = str(self.DATA_LIST[i].profondita_min)  # 69 profondita min
@@ -20384,19 +20384,19 @@ DATABASE SCHEMA KNOWLEDGE:
                 larghezza_media = ""
             else:
                 larghezza_media = str(self.DATA_LIST[i].larghezza_media)  # 70 larghezza media
-            if not self.DATA_LIST[i].quota_max_abs:
+            if self.DATA_LIST[i].quota_max_abs is None:
                 quota_max_abs = ""
             else:
                 quota_max_abs = str(self.DATA_LIST[i].quota_max_abs)  # 71 quota_max_abs
-            if not self.DATA_LIST[i].quota_max_rel:
+            if self.DATA_LIST[i].quota_max_rel is None:
                 quota_max_rel = ""
             else:
                 quota_max_rel = str(self.DATA_LIST[i].quota_max_rel)  # 72 quota_max_rel
-            if not self.DATA_LIST[i].quota_min_abs:
+            if self.DATA_LIST[i].quota_min_abs is None:
                 quota_min_abs = ""
             else:
                 quota_min_abs = str(self.DATA_LIST[i].quota_min_abs)  # 73 quota_min_abs
-            if not self.DATA_LIST[i].quota_min_rel:
+            if self.DATA_LIST[i].quota_min_rel is None:
                 quota_min_rel = ""
             else:
                 quota_min_rel = str(self.DATA_LIST[i].quota_min_rel)  # 74 quota_min_rel
@@ -25890,11 +25890,11 @@ DATABASE SCHEMA KNOWLEDGE:
             str(self.lineEdit_n_catalogo_interno.setText(self.DATA_LIST[self.rec_num].n_catalogo_interno))  # 52 nr catalogo interno
             str(self.lineEdit_n_catalogo_internazionale.setText(self.DATA_LIST[self.rec_num].n_catalogo_internazionale))  # 53 nr catalogo internazionale
             str(self.comboBox_soprintendenza.setEditText(self.DATA_LIST[self.rec_num].soprintendenza))  # 54 nr soprintendenza
-            if not self.DATA_LIST[self.rec_num].quota_relativa:
+            if self.DATA_LIST[self.rec_num].quota_relativa is None:
                 str(self.lineEdit_quota_relativa.setText(""))                   # 55
             else:
                 self.lineEdit_quota_relativa.setText(str(self.DATA_LIST[self.rec_num].quota_relativa))
-            if not self.DATA_LIST[self.rec_num].quota_abs:
+            if self.DATA_LIST[self.rec_num].quota_abs is None:
                 str(self.lineEdit_quota_abs.setText(""))                   # 56
             else:
                 self.lineEdit_quota_abs.setText(str(self.DATA_LIST[self.rec_num].quota_abs))
@@ -25912,16 +25912,16 @@ DATABASE SCHEMA KNOWLEDGE:
                 str(self.lineEdit_altezza_max.setText(""))
             else:
                 self.lineEdit_altezza_max.setText(str(self.DATA_LIST[self.rec_num].altezza_max))  # 66 altezza max
-            if not self.DATA_LIST[self.rec_num].altezza_min:
+            if self.DATA_LIST[self.rec_num].altezza_min is None:
                 str(self.lineEdit_altezza_min.setText(""))
             else:
                 self.lineEdit_altezza_min.setText(str(self.DATA_LIST[self.rec_num].altezza_min))  # 67 altezza min
-            if not self.DATA_LIST[self.rec_num].profondita_max:
+            if self.DATA_LIST[self.rec_num].profondita_max is None:
                 str(self.lineEdit_profondita_max.setText(""))
             else:
                 self.lineEdit_profondita_max.setText(str(
                     self.DATA_LIST[self.rec_num].profondita_max))  # 68 profondita_max
-            if not self.DATA_LIST[self.rec_num].profondita_min:
+            if self.DATA_LIST[self.rec_num].profondita_min is None:
                 str(self.lineEdit_profondita_min.setText(""))
             else:
                 self.lineEdit_profondita_min.setText(str(
@@ -25931,20 +25931,20 @@ DATABASE SCHEMA KNOWLEDGE:
             else:
                 self.lineEdit_larghezza_media.setText(str(
                     self.DATA_LIST[self.rec_num].larghezza_media))  # 70 larghezza media
-            if not self.DATA_LIST[self.rec_num].quota_max_abs:
+            if self.DATA_LIST[self.rec_num].quota_max_abs is None:
                 str(self.lineEdit_quota_max_abs.setText(""))
             else:
                 self.lineEdit_quota_max_abs.setText(str(self.DATA_LIST[self.rec_num].quota_max_abs))  # 71 quota_max_abs
-            if not self.DATA_LIST[self.rec_num].quota_max_rel:
+            if self.DATA_LIST[self.rec_num].quota_max_rel is None:
                 str(self.lineEdit_quota_max_rel.setText(""))
             else:
                 self.lineEdit_quota_max_rel.setText(str(
                     self.DATA_LIST[self.rec_num].quota_max_rel))  # 72 quota_max_rel
-            if not self.DATA_LIST[self.rec_num].quota_min_abs:
+            if self.DATA_LIST[self.rec_num].quota_min_abs is None:
                 str(self.lineEdit_quota_min_abs.setText(""))
             else:
                 self.lineEdit_quota_min_abs.setText(str(self.DATA_LIST[self.rec_num].quota_min_abs))  # 73 quota_min_abs
-            if not self.DATA_LIST[self.rec_num].quota_min_rel:
+            if self.DATA_LIST[self.rec_num].quota_min_rel is None:
                 str(self.lineEdit_quota_min_rel.setText(""))
             else:
                 self.lineEdit_quota_min_rel.setText(str(self.DATA_LIST[self.rec_num].quota_min_rel))  # 74 quota_min_rel

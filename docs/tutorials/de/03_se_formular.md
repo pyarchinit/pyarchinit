@@ -543,6 +543,8 @@ Enthält alle Messungen der stratigraphischen Einheit.
 
 > **Es wird nur angezeigt, was die Einheit betrifft.** Bei **SE** verschwinden die drei MSE-Tabs; bei **MSE** verschwindet die mittlere Länge, weil die MSE-Länge gilt; bei **DOC, Extractor, Combinar, property und CON** verschwinden physische Daten, Messungen und MSE-Tabs. Ein bereits ausgefülltes Feld bleibt immer sichtbar, ein Typwechsel löscht nichts, und bei einer Suche ist alles sichtbar.
 
+> **Höhen.** Alle Felder lassen sich von Hand ausfüllen, mit Punkt oder Komma. **Aus GIS-Höhen übernehmen** füllt die leere absolute Mindest- und Höchsthöhe aus den Höhenpunkten der Einheit; danach den Datensatz speichern. Relative Höhen werden immer von Hand eingetragen.
+
 ### Höhen
 
 | Feld | Beschreibung | Einheit |

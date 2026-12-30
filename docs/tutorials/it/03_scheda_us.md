@@ -559,6 +559,8 @@ Contiene tutte le misurazioni dell'unita stratigrafica.
 
 > **Si vede solo quello che riguarda l'unità.** Con **US** spariscono le tre schede USM; con **USM** sparisce «Lunghezza media», perché vale «Lunghezza USM»; con **DOC, Extractor, Combinar, property e CON** spariscono Dati Fisici, Misure e le schede USM. Un campo già compilato resta sempre visibile, cambiare tipo non cancella nulla, e durante una ricerca si vede tutto.
 
+> **Quote.** Tutti i campi si scrivono a mano, con il punto o la virgola. **Prendi dalle quote GIS** riempie quota minima e massima assoluta, se vuote, dai punti quota dell'unità; poi salva la scheda. Le quote relative si scrivono sempre a mano.
+
 ### Quote
 
 | Campo | Descrizione | Unita |

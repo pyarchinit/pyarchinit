@@ -559,6 +559,8 @@ Contem todas as medicoes da unidade estratigrafica.
 
 > **Só se vê o que diz respeito à unidade.** Com **UE** desaparecem os três separadores UEM; com **UEM** desaparece o comprimento médio, porque vale o comprimento UEM; com **DOC, Extractor, Combinar, property e CON** desaparecem os dados físicos, as medições e os separadores UEM. Um campo já preenchido fica sempre visível, mudar o tipo não apaga nada e durante uma pesquisa vê-se tudo.
 
+> **Cotas.** Todos os campos se escrevem à mão, com ponto ou vírgula. **Obter das cotas SIG** preenche a cota absoluta mínima e máxima, se vazias, com os pontos de cota da unidade; depois guarde a ficha. As cotas relativas escrevem-se sempre à mão.
+
 ### Cotas
 
 | Campo | Descricao | Unidade |

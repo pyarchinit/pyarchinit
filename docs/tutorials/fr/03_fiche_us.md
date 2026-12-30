@@ -334,6 +334,8 @@ L'outil est idempotent : au deuxième passage, le plan est à zéro partout. Une
 
 > **Seul ce qui concerne l'unité est affiché.** Avec **US**, les trois onglets USM disparaissent ; avec **USM**, la longueur moyenne disparaît, car c'est la longueur USM qui compte ; avec **DOC, Extractor, Combinar, property et CON**, les données physiques, les mesures et les onglets USM disparaissent. Un champ déjà rempli reste toujours visible, changer de type n'efface rien et une recherche affiche tout.
 
+> **Cotes.** Tous les champs se saisissent à la main, avec un point ou une virgule. **Prendre des cotes SIG** remplit la cote absolue minimale et maximale, si elles sont vides, avec les points cotés de l'unité ; enregistrez ensuite la fiche. Les cotes relatives se saisissent toujours à la main.
+
 ### Cotes
 
 | Champ | Description | Unité |

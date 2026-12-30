@@ -559,6 +559,8 @@ Contine toate masuratorile unitatii stratigrafice.
 
 > **Se vede doar ce privește unitatea.** Cu **US** dispar cele trei file USZ; cu **USZ** dispare lungimea medie, pentru că se folosește lungimea USZ; cu **DOC, Extractor, Combinar, property și CON** dispar datele fizice, măsurătorile și filele USZ. Un câmp deja completat rămâne mereu vizibil, schimbarea tipului nu șterge nimic, iar în timpul unei căutări se vede totul.
 
+> **Cote.** Toate câmpurile se scriu manual, cu punct sau virgulă. **Preia din cotele GIS** completează cota absolută minimă și maximă, dacă sunt goale, din punctele de cotă ale unității; apoi salvați fișa. Cotele relative se scriu întotdeauna manual.
+
 ### Cote
 
 | Camp | Descriere | Unitate |
