@@ -87,6 +87,7 @@ class MissingEpochError(GraphIngestError):
 # ---------------------------------------------------------------------------
 # GraphIngestor (Groups C–D)
 # ---------------------------------------------------------------------------
+import ast
 import logging
 from dataclasses import dataclass
 from pathlib import Path
@@ -676,7 +677,8 @@ class GraphIngestor:
                    for nid, (n, _ut) in rows.items()}
         # I rapporti di ogni scheda, solo verso altre schede: anche fra
         # virtuali (prima/dopo «>»), reperti e paradati («>>»).
-        rapporti_by_source = _emn.build_rapporti(graph, rows, names, sito, area_of)
+        rapporti_by_source = _in_the_language_of_the_site(
+            _emn.build_rapporti(graph, rows, names, sito, area_of), graph, rows, handle, sito)
         attivita_of = _emn.activity_of(graph, rows)
 
         def _prepara(nid, node, unita_tipo):
@@ -1563,6 +1565,42 @@ from s3dgraphy.rapporti import (
     CONTINUITY_UNIT_TYPES as _CONTINUITY_UNIT_TYPES,
     EDGE_TYPE_DIRECTION_FORWARD as _EDGE_TYPE_DIRECTION_FORWARD,
 )
+
+
+def _in_the_language_of_the_site(rapporti, graph, rows, handle, sito):
+    """The relations of each record in the words of its own site: an edge has
+    no language, and the library says it in Italian. A record that is there
+    keeps its language; the others take the site's, else the one the graph
+    declares (``em_export`` writes it on the study), else the one its unit
+    codes belong to (ΣΜ, SE, JS…). Nothing known: as it is."""
+    from sqlalchemy import text
+    from s3dgraphy.nodes.study_node import StudyNode
+    from s3dgraphy.rapporti import rapporti_language, voice_in_language
+    from s3dgraphy.sync.graph_ingestor import _LANG_OF_CODE
+    try:
+        with handle.engine.connect() as conn:
+            here = {str(u): r for u, r in conn.execute(text(
+                "SELECT node_uuid, rapporti FROM us_table WHERE sito = :s"), {"s": sito})}
+    except Exception:                       # noqa: BLE001 — a schema without node_uuid
+        here = {}
+    entries = []
+    for cell in here.values():
+        try:
+            entries += ast.literal_eval(str(cell or "[]"))
+        except (ValueError, SyntaxError):
+            continue
+    said = rapporti_language(entries)
+    if not said:
+        said = next((str(n.data["lang"]) for n in graph.nodes if isinstance(n, StudyNode)
+                     and (getattr(n, "data", None) or {}).get("lang") not in (None, "", "und")), None)
+    if not said:
+        said = next((_LANG_OF_CODE[str(code)] for _n, code in rows.values()
+                     if str(code) in _LANG_OF_CODE), None)
+    out = {}
+    for nid, entries in rapporti.items():
+        lang = rapporti_language(here.get(str(nid))) or said
+        out[nid] = [[voice_in_language(e[0], lang)] + list(e[1:]) for e in entries]
+    return out
 
 
 def _fit_checklist(cell, in_database):

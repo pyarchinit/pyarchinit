@@ -11,6 +11,7 @@ Pure Python: no Qt. The menu wiring lives in pyarchinitPlugin.
 """
 from __future__ import annotations
 
+import ast
 import os
 import re
 
@@ -139,6 +140,32 @@ def saggi_del_sito(connection_url, site) -> list:
                    if r[0] is not None and str(r[0]).strip()})
 
 
+def _declare_language(graphs, connection_url: str, site: str) -> None:
+    """The language of the records on the study: the relations travel as
+    edges, and who starts from an empty database read them in Italian
+    whatever the site (a Greek one, 30 Dec 2026)."""
+    from sqlalchemy import create_engine, text
+    from s3dgraphy.nodes.study_node import StudyNode
+    from s3dgraphy.rapporti import rapporti_language
+    entries = []
+    try:
+        with create_engine(connection_url).connect() as conn:
+            cells = conn.execute(text("SELECT rapporti FROM us_table WHERE sito = :s"),
+                                 {"s": site}).fetchall()
+    except Exception:                       # noqa: BLE001 — never stops an export
+        return
+    for (cell,) in cells:
+        try:
+            entries += ast.literal_eval(str(cell or "[]"))
+        except (ValueError, SyntaxError):
+            continue
+    lang = rapporti_language(entries)
+    for graph in graphs if lang else ():
+        for node in graph.nodes:
+            if isinstance(node, StudyNode) and isinstance(getattr(node, "data", None), dict):
+                node.data["lang"] = lang
+
+
 def export_site(connection_url, site, out_dir, per_saggio=None,
                 keep_narrative=True, column_properties=False):
     """Build the site's graph, write <out_dir>/<site>.em.json, read it
@@ -221,6 +248,7 @@ def export_site(connection_url, site, out_dir, per_saggio=None,
     for g in tutti:
         if not getattr(g, "name", None):
             g.name = str(site)
+    _declare_language(tutti, connection_url, site)
     # Un sito che viene da un em.json di EMStudio: tornano i nomi, il
     # codice dello studio, la georeferenziazione e i nodi che le schede non
     # tengono (risorse, forme, processi, gruppi, autori…). Vedi em_sources.

@@ -475,7 +475,7 @@ RETIRED_FIELDS = frozenset({"data.rapporti2"})
 
 
 def _without_noise(delta, skip: set, resources: frozenset = frozenset(),
-                   absent: frozenset = frozenset()):
+                   absent: frozenset = frozenset(), studies: frozenset = frozenset()):
     """The delta minus map artefacts, minus ``data.lang`` the node adds
     (``und``) where the local node simply has none, and minus
     ``data.rapporti`` — a text copy of the relations, which the delta
@@ -486,8 +486,9 @@ def _without_noise(delta, skip: set, resources: frozenset = frozenset(),
     for op in delta.ops:
         if op.get("id") in skip or op.get("node_id") in skip:
             continue
-        if op.get("op") == "update_field" and op.get("field") == "data.lang" and op.get("remove"):
-            continue
+        if op.get("op") == "update_field" and op.get("field") == "data.lang" and (
+                op.get("remove") or op.get("node_id") in studies):
+            continue      # the study's: declared since 5.34, no edit of an older room
         if op.get("op") == "remove_node" and str(op.get("id", "")).startswith("checklist_doc_"):
             continue      # an entry no unit here says: its edges are the edit, not the document
         if op.get("op") == "update_field" and op.get("field") == "data.rapporti":
@@ -582,7 +583,8 @@ def contribution(connection_url: str, site: str, *, node: str, room: str, token:
                 for k in n.data}
     absent = frozenset(_keys(remote) - _keys(local) - us_columns(connection_url) - {"concept"})
     delta = _without_noise(diff(_snapshot(remote), local), _map_only(local) | _map_only(remote),
-                           resources, absent)
+                           resources, absent,
+                           frozenset(n.node_id for n in local.nodes if n.node_type == "study"))
     delta.ops = [op for op in delta.ops if not _same_number(op, remote)]
     if in_data:
         _without_new_form(delta, remote)
