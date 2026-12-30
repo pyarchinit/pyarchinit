@@ -477,16 +477,58 @@
 ],
 [
 "Pottery",
-"MD",
-"Media",
-"Ceramica media",
+"CS",
+"Grezza",
+"Ceramica grezza",
 "11.6"
 ],
 [
 "Pottery",
-"CS",
-"Grossa",
-"Ceramica grossa",
+"CC",
+"Comune",
+"Ceramica comune",
+"11.6"
+],
+[
+"Pottery",
+"CFU",
+"Da fuoco",
+"Ceramica da fuoco",
+"11.6"
+],
+[
+"Pottery",
+"TER",
+"Terra sigillata",
+"Terra sigillata",
+"11.6"
+],
+[
+"Pottery",
+"VN",
+"Vernice nera",
+"Ceramica a vernice nera",
+"11.6"
+],
+[
+"Pottery",
+"CIN",
+"Invetriata",
+"Ceramica invetriata",
+"11.6"
+],
+[
+"Pottery",
+"ING",
+"Ingobbiata",
+"Ceramica ingobbiata",
+"11.6"
+],
+[
+"Pottery",
+"MAI",
+"Maiolica",
+"Maiolica",
 "11.6"
 ],
 [

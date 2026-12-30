@@ -284,11 +284,35 @@ VALUES ('Pottery', 'FN', 'Fine', 'Fine ware', '11.6', 'EN')
 ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
 
 INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-VALUES ('Pottery', 'MD', 'Medium', 'Medium ware', '11.6', 'EN')
+VALUES ('Pottery', 'CS', 'Coarse', 'Coarse ware', '11.6', 'EN')
 ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
 
 INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-VALUES ('Pottery', 'CS', 'Coarse', 'Coarse ware', '11.6', 'EN')
+VALUES ('Pottery', 'CC', 'Common ware', 'Common ware', '11.6', 'EN')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'CFU', 'Cooking ware', 'Cooking ware', '11.6', 'EN')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'TER', 'Terra sigillata', 'Terra sigillata', '11.6', 'EN')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'VN', 'Black gloss', 'Black gloss ware', '11.6', 'EN')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'CIN', 'Glazed', 'Glazed ware', '11.6', 'EN')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'ING', 'Slipped', 'Slipped ware', '11.6', 'EN')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'MAI', 'Majolica', 'Majolica', '11.6', 'EN')
 ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
 
 INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
@@ -296,11 +320,35 @@ VALUES ('Pottery', 'FN', 'Fine', 'Ceramica fine', '11.6', 'IT')
 ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
 
 INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-VALUES ('Pottery', 'MD', 'Media', 'Ceramica media', '11.6', 'IT')
+VALUES ('Pottery', 'CS', 'Grezza', 'Ceramica grezza', '11.6', 'IT')
 ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
 
 INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-VALUES ('Pottery', 'CS', 'Grossa', 'Ceramica grossa', '11.6', 'IT')
+VALUES ('Pottery', 'CC', 'Comune', 'Ceramica comune', '11.6', 'IT')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'CFU', 'Da fuoco', 'Ceramica da fuoco', '11.6', 'IT')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'TER', 'Terra sigillata', 'Terra sigillata', '11.6', 'IT')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'VN', 'Vernice nera', 'Ceramica a vernice nera', '11.6', 'IT')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'CIN', 'Invetriata', 'Ceramica invetriata', '11.6', 'IT')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'ING', 'Ingobbiata', 'Ceramica ingobbiata', '11.6', 'IT')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'MAI', 'Maiolica', 'Maiolica', '11.6', 'IT')
 ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
 
 INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
@@ -308,11 +356,35 @@ VALUES ('Pottery', 'FN', 'Fein', 'Feine Ware', '11.6', 'DE')
 ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
 
 INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-VALUES ('Pottery', 'MD', 'Mittel', 'Mittlere Ware', '11.6', 'DE')
+VALUES ('Pottery', 'CS', 'Grobkeramik', 'Grobkeramik', '11.6', 'DE')
 ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
 
 INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
-VALUES ('Pottery', 'CS', 'Grob', 'Grobe Ware', '11.6', 'DE')
+VALUES ('Pottery', 'CC', 'Gebrauchskeramik', 'Gebrauchskeramik', '11.6', 'DE')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'CFU', 'Kochkeramik', 'Kochkeramik', '11.6', 'DE')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'TER', 'Terra Sigillata', 'Terra Sigillata', '11.6', 'DE')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'VN', 'Schwarzfirniskeramik', 'Schwarzfirniskeramik', '11.6', 'DE')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'CIN', 'Glasiert', 'Glasierte Keramik', '11.6', 'DE')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'ING', 'Engobiert', 'Engobierte Keramik', '11.6', 'DE')
+ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
+
+INSERT INTO pyarchinit_thesaurus_sigle (nome_tabella, sigla, sigla_estesa, descrizione, tipologia_sigla, lingua)
+VALUES ('Pottery', 'MAI', 'Majolika', 'Majolika', '11.6', 'DE')
 ON CONFLICT (lingua, nome_tabella, tipologia_sigla, sigla) DO NOTHING;
 
 -- =====================================================

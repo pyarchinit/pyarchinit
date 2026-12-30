@@ -477,16 +477,58 @@
 ],
 [
 "Pottery",
-"MD",
-"Mittel",
-"Mittlere Ware",
+"CS",
+"Grobkeramik",
+"Grobkeramik",
 "11.6"
 ],
 [
 "Pottery",
-"CS",
-"Grob",
-"Grobe Ware",
+"CC",
+"Gebrauchskeramik",
+"Gebrauchskeramik",
+"11.6"
+],
+[
+"Pottery",
+"CFU",
+"Kochkeramik",
+"Kochkeramik",
+"11.6"
+],
+[
+"Pottery",
+"TER",
+"Terra Sigillata",
+"Terra Sigillata",
+"11.6"
+],
+[
+"Pottery",
+"VN",
+"Schwarzfirniskeramik",
+"Schwarzfirniskeramik",
+"11.6"
+],
+[
+"Pottery",
+"CIN",
+"Glasiert",
+"Glasierte Keramik",
+"11.6"
+],
+[
+"Pottery",
+"ING",
+"Engobiert",
+"Engobierte Keramik",
+"11.6"
+],
+[
+"Pottery",
+"MAI",
+"Majolika",
+"Majolika",
 "11.6"
 ],
 [

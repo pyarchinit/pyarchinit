@@ -144,6 +144,17 @@ def test_nell_esempio_ripiegano_solo_le_voci_senza_traduzione(sample_rows, lang)
                 (r.nome_tabella, lang) in {("Pottery", "en"), ("Pottery", "de")}, r
 
 
+def test_la_ware_della_ceramica_e_una_classe(sample_rows):
+    """Il grado (fine, media, grossa) è già dell'impasto, lista 11.1."""
+    lista = {(ex.lang2(l), s): e for t, c, s, e, l in sample_rows if (t, c) == ("Pottery", "11.6")}
+    assert {s for _, s in lista} == {"FN", "CS", "CC", "CFU", "TER", "VN", "CIN", "ING", "MAI"}
+    assert len(lista) == 9 * len(LANGS)
+    c = sqlite3.connect(f"file:{DBFILES / 'pyarchinit_db.sqlite'}?mode=ro", uri=True)
+    usate = {r[0] for r in c.execute("SELECT DISTINCT ware FROM pottery_table")}
+    c.close()
+    assert usate <= set(lista.values())
+
+
 def test_togliere_le_voci_d_esempio_tocca_solo_quelle(tmp_path):
     import importlib.util
     spec = importlib.util.spec_from_file_location("rm_ex", _ROOT / "scripts" / "remove_example_thesaurus.py")

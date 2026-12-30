@@ -477,16 +477,58 @@
 ],
 [
 "Pottery",
-"MD",
-"Średnioziarnista",
-"Ceramika średnioziarnista",
+"CS",
+"Gruboziarnista",
+"Ceramika gruboziarnista",
 "11.6"
 ],
 [
 "Pottery",
-"CS",
-"Gruboziarnista",
-"Ceramika gruboziarnista",
+"CC",
+"Użytkowa",
+"Ceramika użytkowa",
+"11.6"
+],
+[
+"Pottery",
+"CFU",
+"Kuchenna",
+"Ceramika kuchenna",
+"11.6"
+],
+[
+"Pottery",
+"TER",
+"Terra sigillata",
+"Terra sigillata",
+"11.6"
+],
+[
+"Pottery",
+"VN",
+"Czarnopokostowa",
+"Ceramika czarnopokostowa",
+"11.6"
+],
+[
+"Pottery",
+"CIN",
+"Szkliwiona",
+"Ceramika szkliwiona",
+"11.6"
+],
+[
+"Pottery",
+"ING",
+"Angobowana",
+"Ceramika angobowana",
+"11.6"
+],
+[
+"Pottery",
+"MAI",
+"Majolika",
+"Majolika",
 "11.6"
 ],
 [

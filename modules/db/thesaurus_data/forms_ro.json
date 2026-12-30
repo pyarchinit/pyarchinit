@@ -477,16 +477,58 @@
 ],
 [
 "Pottery",
-"MD",
-"Medie",
-"Ceramică medie",
+"CS",
+"Grosieră",
+"Ceramică grosieră",
 "11.6"
 ],
 [
 "Pottery",
-"CS",
-"Grosieră",
-"Ceramică grosieră",
+"CC",
+"Comună",
+"Ceramică comună",
+"11.6"
+],
+[
+"Pottery",
+"CFU",
+"De bucătărie",
+"Ceramică de bucătărie",
+"11.6"
+],
+[
+"Pottery",
+"TER",
+"Terra sigillata",
+"Terra sigillata",
+"11.6"
+],
+[
+"Pottery",
+"VN",
+"Vernis negru",
+"Ceramică cu vernis negru",
+"11.6"
+],
+[
+"Pottery",
+"CIN",
+"Smălțuită",
+"Ceramică smălțuită",
+"11.6"
+],
+[
+"Pottery",
+"ING",
+"Angobată",
+"Ceramică angobată",
+"11.6"
+],
+[
+"Pottery",
+"MAI",
+"Maiolică",
+"Maiolică",
 "11.6"
 ],
 [

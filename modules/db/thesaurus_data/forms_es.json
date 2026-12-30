@@ -477,16 +477,58 @@
 ],
 [
 "Pottery",
-"MD",
-"Media",
-"Cerámica media",
+"CS",
+"Tosca",
+"Cerámica tosca",
 "11.6"
 ],
 [
 "Pottery",
-"CS",
-"Gruesa",
-"Cerámica gruesa",
+"CC",
+"Común",
+"Cerámica común",
+"11.6"
+],
+[
+"Pottery",
+"CFU",
+"De cocina",
+"Cerámica de cocina",
+"11.6"
+],
+[
+"Pottery",
+"TER",
+"Terra sigillata",
+"Terra sigillata",
+"11.6"
+],
+[
+"Pottery",
+"VN",
+"Barniz negro",
+"Cerámica de barniz negro",
+"11.6"
+],
+[
+"Pottery",
+"CIN",
+"Vidriada",
+"Cerámica vidriada",
+"11.6"
+],
+[
+"Pottery",
+"ING",
+"Engobada",
+"Cerámica engobada",
+"11.6"
+],
+[
+"Pottery",
+"MAI",
+"Mayólica",
+"Mayólica",
 "11.6"
 ],
 [

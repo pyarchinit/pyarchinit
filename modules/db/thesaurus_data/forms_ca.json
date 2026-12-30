@@ -477,16 +477,58 @@
 ],
 [
 "Pottery",
-"MD",
-"Mitjana",
-"Ceràmica mitjana",
+"CS",
+"Grollera",
+"Ceràmica grollera",
 "11.6"
 ],
 [
 "Pottery",
-"CS",
-"Grollera",
-"Ceràmica grollera",
+"CC",
+"Comuna",
+"Ceràmica comuna",
+"11.6"
+],
+[
+"Pottery",
+"CFU",
+"De cuina",
+"Ceràmica de cuina",
+"11.6"
+],
+[
+"Pottery",
+"TER",
+"Terra sigil·lata",
+"Terra sigil·lata",
+"11.6"
+],
+[
+"Pottery",
+"VN",
+"Vernís negre",
+"Ceràmica de vernís negre",
+"11.6"
+],
+[
+"Pottery",
+"CIN",
+"Vidriada",
+"Ceràmica vidriada",
+"11.6"
+],
+[
+"Pottery",
+"ING",
+"Engalbada",
+"Ceràmica engalbada",
+"11.6"
+],
+[
+"Pottery",
+"MAI",
+"Majòlica",
+"Majòlica",
 "11.6"
 ],
 [

@@ -477,16 +477,58 @@
 ],
 [
 "Pottery",
-"MD",
-"Medium",
-"Medium ware",
+"CS",
+"Coarse",
+"Coarse ware",
 "11.6"
 ],
 [
 "Pottery",
-"CS",
-"Coarse",
-"Coarse ware",
+"CC",
+"Common ware",
+"Common ware",
+"11.6"
+],
+[
+"Pottery",
+"CFU",
+"Cooking ware",
+"Cooking ware",
+"11.6"
+],
+[
+"Pottery",
+"TER",
+"Terra sigillata",
+"Terra sigillata",
+"11.6"
+],
+[
+"Pottery",
+"VN",
+"Black gloss",
+"Black gloss ware",
+"11.6"
+],
+[
+"Pottery",
+"CIN",
+"Glazed",
+"Glazed ware",
+"11.6"
+],
+[
+"Pottery",
+"ING",
+"Slipped",
+"Slipped ware",
+"11.6"
+],
+[
+"Pottery",
+"MAI",
+"Majolica",
+"Majolica",
 "11.6"
 ],
 [
