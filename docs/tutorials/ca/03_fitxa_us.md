@@ -509,6 +509,8 @@ Conté totes les mesures de la unitat estratigràfica.
 
 > **Cotes.** Tots els camps s'escriuen a mà, amb punt o coma. **Agafa de les cotes SIG** omple la cota absoluta mínima i màxima, si són buides, amb els punts de cota de la unitat; després deseu la fitxa. Les cotes relatives s'escriuen sempre a mà.
 
+> **Cotes des del MDT.** «Cotes des del MDT…» (a la pestanya de mesures, al menú i a la barra de pyArchInit) omple les cotes buides dels punts amb un MDT obert al projecte: trieu el MDT i la unitat de mesura, reviseu la llista i premeu **Escriu les cotes**. Amb **Fes servir aquest MDT també per als punts que dibuixo**, els punts nous prenen la cota sols. Feu servir el MDT aixecat quan la unitat era visible; per a les UEM només val en punts presos en planta.
+
 ### Cotes
 
 | Camp | Descripció | Unitat |

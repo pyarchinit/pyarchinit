@@ -561,6 +561,8 @@ Zawiera wszystkie pomiary jednostki stratygraficznej.
 
 > **Rzędne.** Wszystkie pola wpisuje się ręcznie, z kropką lub przecinkiem. **Pobierz z rzędnych GIS** wypełnia puste rzędne bezwzględne min. i maks. z punktów wysokościowych jednostki; potem zapisz rekord. Rzędne względne wpisuje się zawsze ręcznie.
 
+> **Rzędne z NMT.** «Rzędne z NMT…» (w zakładce Pomiary, w menu i na pasku pyArchInit) wypełnia puste rzędne punktów z NMT otwartego w projekcie: wybierz NMT i jednostkę miary, sprawdź listę, potem **Zapisz rzędne**. Z opcją **Używaj tego NMT także dla punktów, które rysuję** nowe punkty same otrzymują rzędną. Używaj NMT wykonanego, gdy jednostka była odsłonięta; dla JSM dotyczy to tylko punktów pomierzonych w planie.
+
 ### Wysokości
 
 | Pole | Opis | Jednostka |

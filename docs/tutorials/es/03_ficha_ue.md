@@ -505,6 +505,8 @@ Contiene todas las mediciones de la unidad estratigráfica.
 
 > **Cotas.** Todos los campos se escriben a mano, con punto o coma. **Tomar de las cotas GIS** rellena la cota absoluta mínima y máxima, si están vacías, con los puntos de cota de la unidad; después guarde la ficha. Las cotas relativas se escriben siempre a mano.
 
+> **Cotas desde el MDT.** «Cotas desde el MDT…» (en la pestaña de medidas, en el menú y en la barra de pyArchInit) rellena las cotas vacías de los puntos con un MDT abierto en el proyecto: elija el MDT y la unidad de medida, revise la lista y pulse **Escribir las cotas**. Con **Usar este MDT también para los puntos que dibujo**, los puntos nuevos toman la cota solos. Use el MDT levantado cuando la unidad estaba a la vista; para las UEM solo vale en puntos tomados en planta.
+
 ### Cotas
 
 | Campo | Descripción | Unidad |

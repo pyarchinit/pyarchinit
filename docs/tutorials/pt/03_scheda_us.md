@@ -561,6 +561,8 @@ Contem todas as medicoes da unidade estratigrafica.
 
 > **Cotas.** Todos os campos se escrevem à mão, com ponto ou vírgula. **Obter das cotas SIG** preenche a cota absoluta mínima e máxima, se vazias, com os pontos de cota da unidade; depois guarde a ficha. As cotas relativas escrevem-se sempre à mão.
 
+> **Cotas a partir do MDT.** «Cotas a partir do MDT…» (no separador de medições, no menu e na barra do pyArchInit) preenche as cotas vazias dos pontos com um MDT aberto no projeto: escolha o MDT e a unidade de medida, verifique a lista e prima **Escrever as cotas**. Com **Usar este MDT também para os pontos que desenho**, os pontos novos recebem a cota sozinhos. Use o MDT levantado quando a unidade estava à vista; para as UEM só vale em pontos tirados em planta.
+
 ### Cotas
 
 | Campo | Descricao | Unidade |

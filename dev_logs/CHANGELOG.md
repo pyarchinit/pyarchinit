@@ -7,6 +7,10 @@
 
 ## [feat] - 2026-12-30 — La scheda US mostra solo i dati dell'unità — non ancora pubblicato / unreleased
 
+#### Added / Aggiunto
+- **IT — «Quote dal DEM…»**: dalla scheda US, dal menu e dalla barra. Riempie le quote vuote dei punti US (e USM presi in pianta) da un DEM del progetto, con l'elenco dei valori prima di scrivere; non tocca le quote già scritte. Con una casella anche i punti nuovi prendono la quota dal DEM mentre si disegnano. 11 lingue, SQLite e PostgreSQL.
+- **EN** — "Elevations from the DEM…", from the SU form, the menu and the toolbar: fills the empty elevations of SU points (and WSU points taken in plan) from a DEM of the project, showing the values first; existing elevations are never replaced. A tick makes newly drawn points take their elevation from the DEM. 11 languages, SQLite and PostgreSQL.
+
 #### Changed / Modificato
 - **IT — Scheda US secondo «Unità tipo»**: con US spariscono le tre linguette USM; con USM sparisce «Lunghezza media» e resta «Lunghezza USM»; con DOC, Extractor, Combinar, property e CON spariscono Dati Fisici, Misure e linguette USM. Quello che contiene un valore resta visibile, cambiare tipo non cancella nulla, in ricerca si vede tutto. Sigle delle 11 lingue. La linguetta «Misure US» si chiama «Misure».
 - **IT — Linguette della scheda US in 11 lingue**: in francese, spagnolo, arabo, catalano, romeno, portoghese e greco uscivano in inglese, perché il codice copriva le traduzioni.

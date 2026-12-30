@@ -545,6 +545,8 @@ Enthält alle Messungen der stratigraphischen Einheit.
 
 > **Höhen.** Alle Felder lassen sich von Hand ausfüllen, mit Punkt oder Komma. **Aus GIS-Höhen übernehmen** füllt die leere absolute Mindest- und Höchsthöhe aus den Höhenpunkten der Einheit; danach den Datensatz speichern. Relative Höhen werden immer von Hand eingetragen.
 
+> **Höhen aus dem DGM.** «Höhen aus dem DGM…» (im Tab Messungen, im Menü und in der Werkzeugleiste von pyArchInit) füllt die leeren Höhen der Punkte aus einem im Projekt geöffneten DGM: DGM und Maßeinheit wählen, Liste prüfen, dann **Höhen schreiben**. Mit **Dieses DGM auch für neu gezeichnete Punkte verwenden** erhalten neue Punkte ihre Höhe selbst. Das DGM verwenden, das aufgenommen wurde, als die Einheit freilag; bei MSE gilt es nur für im Grundriss gemessene Punkte.
+
 ### Höhen
 
 | Feld | Beschreibung | Einheit |

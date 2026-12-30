@@ -336,6 +336,8 @@ L'outil est idempotent : au deuxième passage, le plan est à zéro partout. Une
 
 > **Cotes.** Tous les champs se saisissent à la main, avec un point ou une virgule. **Prendre des cotes SIG** remplit la cote absolue minimale et maximale, si elles sont vides, avec les points cotés de l'unité ; enregistrez ensuite la fiche. Les cotes relatives se saisissent toujours à la main.
 
+> **Cotes depuis le MNT.** « Cotes depuis le MNT… » (dans l'onglet des mesures, dans le menu et la barre de pyArchInit) remplit les cotes vides des points à partir d'un MNT ouvert dans le projet : choisissez le MNT et l'unité de mesure, vérifiez la liste, puis **Écrire les cotes**. Avec **Utiliser ce MNT aussi pour les points que je dessine**, les nouveaux points prennent leur cote tout seuls. Utilisez le MNT relevé quand l'unité était visible ; pour les USM, il ne vaut que pour les points pris en plan.
+
 ### Cotes
 
 | Champ | Description | Unité |

@@ -16269,6 +16269,19 @@ p, li { white-space: pre-wrap; }
         <string notr="true">Prendi dalle quote GIS</string>
        </property>
       </widget>
+      <widget class="QPushButton" name="pushButton_dem_elevations">
+       <property name="geometry">
+        <rect>
+         <x>620</x>
+         <y>105</y>
+         <width>230</width>
+         <height>28</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string notr="true">Quote dal DEM…</string>
+       </property>
+      </widget>
       <widget class="QLabel" name="label_gis_elevations">
        <property name="geometry">
         <rect>

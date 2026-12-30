@@ -561,6 +561,8 @@ Contains all stratigraphic unit measurements.
 
 > **Elevations.** Every field can be typed in, with a dot or a comma. **Take from GIS elevations** fills the minimum and maximum absolute elevation, when empty, from the unit's elevation points; then save the record. Relative elevations are always typed in.
 
+> **Elevations from the DEM.** "Elevations from the DEM…" (in the Measurements tab, in the pyArchInit menu and toolbar) fills the empty elevations of the points from a DEM open in the project: choose the DEM and the unit of measure, check the list, then **Write the elevations**. With **Use this DEM for the points I draw as well**, new points take their elevation by themselves. Use the DEM surveyed when the unit was exposed; for WSU it is valid only for points taken in plan.
+
 ### Elevations
 
 | Field | Description | Unit |

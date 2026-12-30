@@ -2725,7 +2725,7 @@ class PyArchInitPlugin(object):
                 pass
         for _name in ("actionEmExport", "actionEmProject", "actionEmSections", "actionEmImport", "actionRoomDelivery",
                       "actionRoomOpen", "actionVocabAlign",
-                      "actionEmStudioInstall", "actionEmMatrixView", "actionViewStyles",
+                      "actionEmStudioInstall", "actionEmMatrixView", "actionViewStyles", "actionDemElevations",
                       "actionUuidBackfill", "actionYefOtherLocations",
                       "actionMediaFkMigration", "actionSchedatoreFields",
                       "actionSchemaRepair", "actionRapportiBlankRows"):
@@ -2995,6 +2995,22 @@ class PyArchInitPlugin(object):
                 self.toolBar.insertAction(dopo, self.actionViewStyles)
             except Exception:                               # noqa: BLE001
                 self.toolBar.addAction(self.actionViewStyles)
+            # Quote dal DEM (30 dicembre 2026): menu e toolbar, dopo gli stili
+            from gui.dem_elevations_i18n import dem_text
+            _lingua = str(QgsSettings().value("locale/userLocale", "it", type=str))[:2]
+            self.actionDemElevations = QAction(
+                QIcon(os.path.join(filepath, 'resources', 'icons', 'dem_elevations.png')),
+                dem_text(_lingua, 'title') + "…", self.iface.mainWindow())
+            self.actionDemElevations.setToolTip(
+                "%s - %s" % (dem_text(_lingua, 'title'), dem_text(_lingua, 'tip')))
+            self.actionDemElevations.triggered.connect(self._run_dem_elevations)
+            self.iface.addPluginToMenu(
+                "&pyArchInit - Archaeological GIS Tools",
+                self.actionDemElevations)
+            self.toolBar.insertAction(
+                (self.toolBar.actions() + [None])[
+                    self.toolBar.actions().index(self.actionViewStyles) + 1],
+                self.actionDemElevations)
             try:
                 from qgis.core import QgsMapLayer
                 self.iface.addCustomActionForLayerType(self.actionViewStyles, None,
@@ -3318,6 +3334,22 @@ class PyArchInitPlugin(object):
         except Exception as e:                      # noqa: BLE001
             QMessageBox.warning(self.iface.mainWindow(), "Stili delle viste",
                                 "Non riesco ad aprire la finestra degli stili:\n%s" % e)
+
+    def _run_dem_elevations(self):
+        """«Quote dal DEM…» sui punti selezionati o su tutto il sito."""
+        from qgis.PyQt.QtWidgets import QMessageBox
+        from gui.dem_elevations_dialog import open_dem_elevations
+        from modules.db.pyarchinit_conn_strings import Connection
+        from modules.db.pyarchinit_db_manager import Pyarchinit_db_management
+        try:
+            db = Pyarchinit_db_management(Connection().conn_str())
+            if db.connection() is False:
+                return              # connection() ha già detto perché
+            open_dem_elevations(self.iface.mainWindow(), db,
+                                Connection().sito_set()['sito_set'])
+        except Exception as e:                      # noqa: BLE001
+            QMessageBox.warning(self.iface.mainWindow(),
+                                self.actionDemElevations.text(), str(e))
 
     def _run_em_import(self):
         """Importa un em.json (EMStudio o pyArchInit) nel database del

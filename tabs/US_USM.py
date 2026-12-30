@@ -16391,6 +16391,15 @@ DATABASE SCHEMA KNOWLEDGE:
                 message += "\n" + elevation_message(self.L, 'kept')
         self.label_gis_elevations.setText(message)
 
+    def open_dem_elevations(self, *_):
+        """The window that reads the elevation points from a DEM, on this unit."""
+        from gui.dem_elevations_dialog import open_dem_elevations
+        unit = (self.comboBox_area.currentText(), self.lineEdit_us.text(),
+                self.comboBox_unita_tipo.currentText())
+        searching = self.BROWSE_STATUS == "f" or not unit[1].strip()
+        open_dem_elevations(self, self.DB_MANAGER, self.comboBox_sito.currentText(),
+                            None if searching else unit)
+
     def show_fields_of_unit_type(self, *_, filling=False):
         """Show only the tabs and fields that concern the unit type.
 
@@ -18166,6 +18175,7 @@ DATABASE SCHEMA KNOWLEDGE:
         translate_buttons(self, self.L)
         set_up_measures(self)
         self.pushButton_gis_elevations.clicked.connect(self.take_gis_elevations)
+        self.pushButton_dem_elevations.clicked.connect(self.open_dem_elevations)
 
         # comboBox customizations
 

@@ -561,6 +561,8 @@ Contiene tutte le misurazioni dell'unita stratigrafica.
 
 > **Quote.** Tutti i campi si scrivono a mano, con il punto o la virgola. **Prendi dalle quote GIS** riempie quota minima e massima assoluta, se vuote, dai punti quota dell'unità; poi salva la scheda. Le quote relative si scrivono sempre a mano.
 
+> **Quote dal DEM.** «Quote dal DEM…» (nella linguetta Misure, nel menu e nella barra di pyArchInit) riempie le quote vuote dei punti leggendole da un DEM aperto nel progetto: scegli il DEM e l'unità di misura, controlla l'elenco, poi **Scrivi le quote**. Con la casella **Usa questo DEM anche per i punti che disegno** i nuovi punti prendono la quota da soli. Usa il DEM rilevato quando l'unità era in vista; per le USM vale solo per punti presi in pianta.
+
 ### Quote
 
 | Campo | Descrizione | Unita |

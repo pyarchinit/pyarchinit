@@ -561,6 +561,8 @@ Contine toate masuratorile unitatii stratigrafice.
 
 > **Cote.** Toate câmpurile se scriu manual, cu punct sau virgulă. **Preia din cotele GIS** completează cota absolută minimă și maximă, dacă sunt goale, din punctele de cotă ale unității; apoi salvați fișa. Cotele relative se scriu întotdeauna manual.
 
+> **Cote din DEM.** «Cote din DEM…» (în fila de măsurători, în meniul și bara pyArchInit) completează cotele goale ale punctelor dintr-un DEM deschis în proiect: alegeți DEM-ul și unitatea de măsură, verificați lista, apoi **Scrie cotele**. Cu **Folosește acest DEM și pentru punctele pe care le desenez**, punctele noi își iau singure cota. Folosiți DEM-ul ridicat când unitatea era vizibilă; pentru USZ este valabil doar pentru punctele luate în plan.
+
 ### Cote
 
 | Camp | Descriere | Unitate |
