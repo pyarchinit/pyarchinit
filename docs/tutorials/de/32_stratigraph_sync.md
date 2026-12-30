@@ -269,6 +269,8 @@ Mit **Aus dem Raum holen** laesst sich auch eine Fundstelle in einer Datenbank w
 
 Der Raum erhaelt den ganzen SE-Datensatz, nicht nur die Felder des Graphen: Beschreibung, Interpretation, Farbe, Konsistenz, Hoehen, Masse, Sondage, Raum, Quadrat, Sektor, die Mauerwerksfelder (USM). Ein aus einem Raum wiederhergestellter Datensatz gleicht dem Original; die Beziehungen aendern sich nur in der Schreibweise (mit Areal und Fundstelle). Ein Raum, der mit einer frueheren pyArchInit-Version gesendet wurde, enthaelt nur die Felder des Graphen: der Vergleich zeigt viele abweichende Felder; ein neues **Fundstelle senden** vervollstaendigt ihn.
 
+**Seit Version 5.34.0-alpha** kommen die Felder des Datensatzes in neuen Räumen als Knoten des Graphen an, wie Extended Matrix es verlangt; ein mit einer früheren Version gefüllter Raum behält seine Form und bleibt nutzbar. Die Beziehungen kommen auch in einer leeren Datenbank in der Sprache der Fundstelle zurück: vorher wurden sie italienisch. **Alle, die im selben Raum arbeiten, müssen dieselbe Version verwenden, 5.34.0-alpha oder neuer**: mit 5.33.5 sieht man zum Beispiel eine Dokumentationsnotiz wie „Taf. 77“ nicht. Die Dokumentationshäkchen der Zeilen DOC, Extractor und Combinar kommen in einer leeren Datenbank nicht an.
+
 All das gilt fuer SQLite wie fuer PostgreSQL. Um eine Fundstelle wiederherzustellen, genuegt eine leere, in pyArchInit angelegte und geoeffnete Datenbank: **Aus dem Raum holen** fuellt sie (Fundstelle, Datensaetze, Periodisierung, Beziehungen, Medien). Beziehungen haben immer vier Elemente: Typ, SE, Areal, Fundstelle.
 
 ![Vergleich mit dem Raum](images/32_stratigraph_sync/08_compare_with_room.png)

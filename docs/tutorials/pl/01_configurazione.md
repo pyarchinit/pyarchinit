@@ -420,14 +420,9 @@ Tę samą macierz można też otworzyć z okna **«Export Extended Matrix»** Ka
 
 ### Przekazywanie stanowiska do pokoju StratiGraph
 
-Z menu **pyArchInit → Extended Matrix → Przekaż stanowisko do pokoju…** JS stanowiska trafiają do **pokoju** węzła StratiGraph (REST, jedno przekazanie naraz — nie musisz pozostawać połączony).
+Z menu **pyArchInit → Extended Matrix → Przekaż stanowisko do pokoju…** otwiera się okno **StratiGraph**, to samo co po naciśnięciu przycisku w panelu: wysyłanie, porównywanie i pobieranie opisuje samouczek 32.
 
-Czego się spodziewać:
-
-- wybierasz **stanowisko**, a potem okno pyta o **węzeł** (np. `http://127.0.0.1:8020`; dla węzła instytucjonalnego `https://nodo.ente.it/em` — jeśli wpiszesz adres główny, `/em` zostanie znalezione samo), **pokój** i, tylko jeśli węzeł tego wymaga, **token** (najlepiej w zmiennej środowiskowej `STRATIGRAPH_TOKEN`: nigdy nie jest zapisywany);
-- wynik to jedno zdanie: *«zastosowano 129 z 129»* przy pierwszym przekazaniu; przy drugim *«zastosowano 44 z 129, 85 już obecnych»* — **powtórzenia niczego nie duplikują**: węzły się scalają, znane już krawędzie wracają jako «już obecne»;
-- wiersze, które nie mogą stać się jednostkami pokoju (dokumenty, ekstraktory, właściwości), są wymienione w *Pokaż szczegóły*, nigdy nie są wymyślane;
-- **podpisuje ten, kto przekazuje**: autora zapisuje węzeł na podstawie zweryfikowanej tożsamości, a nie ładunku danych.
+Od wersji 5.34.0-alpha nie ma już dawnego przekazywania, które zapisywało w pokoju tylko JS: z pokojami pracuje się w jeden sposób.
 
 Za pomocą **Extended Matrix → Otwórz węzeł (pokoje)…** pokój otwiera się **wewnątrz pyArchInit** (panel boczny): używany jest Qt WebEngine, jeśli profil QGIS go ma, a w przeciwnym razie Qt WebKit, który QGIS 3 nadal dostarcza — dzięki temu panel pozostaje w QGIS nawet tam, gdzie brakuje WebEngine, a zewnętrzna przeglądarka jest ostatecznością. Gdy pokój jest skonfigurowany, otwiera się bezpośrednio jego strona; bez niego otwiera się strona startowa węzła ze wszystkimi pokojami.
 

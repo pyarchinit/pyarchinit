@@ -267,14 +267,9 @@ A mesma matriz abre-se tambem a partir da janela **«Export Extended Matrix»** 
 
 ### Entregar um sitio a uma sala StratiGraph
 
-A partir de **pyArchInit → Extended Matrix → Consegna sito alla stanza…** as unidades de um sitio viajam para uma **sala** de um no StratiGraph (REST, uma entrega de cada vez — nao e preciso ficar ligado).
+A partir de **pyArchInit → Extended Matrix → Consegna sito alla stanza…** abre-se a janela **StratiGraph**, a mesma do botão do painel: o envio, a comparação e a recolha estão descritos no tutorial 32.
 
-O que esperar:
-
-- escolhe-se o **sitio**, depois a janela pede o **no** (ex. `http://127.0.0.1:8020`; para um no institucional `https://no.org/em` — escrever a raiz tambem funciona, `/em` e encontrado sozinho), a **sala** e, apenas se o no o exigir, um **token** (melhor na variavel de ambiente `STRATIGRAPH_TOKEN`: nunca e guardado);
-- o resultado e uma frase: *«129 aplicadas em 129»* na primeira entrega; na segunda *«44 aplicadas em 129, 85 ja presentes»* — **as repeticoes nao duplicam nada**: os nos fundem-se, as arestas conhecidas voltam como «ja presentes»;
-- as linhas que nao podem tornar-se unidades da sala (documentos, extratores, propriedades) sao listadas em *Mostrar detalhes*, nunca inventadas;
-- **quem assina e quem entrega**: o autor e escrito pelo no a partir da identidade verificada, nao pelo payload.
+Desde a 5.34.0-alpha a antiga entrega, que escrevia na sala apenas as UE, já não existe: há uma única forma de trabalhar com as salas.
 
 Com **Extended Matrix → Apri il nodo (stanze)…** a sala abre-se **dentro do pyArchInit** (painel lateral): usa-se o Qt WebEngine se o perfil do QGIS o tiver, caso contrario o Qt WebKit, que o QGIS 3 ainda traz — assim o painel fica dentro do QGIS mesmo onde falta o WebEngine, e o navegador externo e so o ultimo recurso. Com uma sala configurada abre-se diretamente a sua pagina, sem ela abre-se a porta do no com todas as salas.
 

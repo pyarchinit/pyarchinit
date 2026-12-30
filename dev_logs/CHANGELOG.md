@@ -5,6 +5,31 @@
 
 ---
 
+## [feat] - 2026-12-30 — Stanze con s3dgraphy dev254, rapporti nella lingua del sito — 5.34.0-alpha
+
+#### Fixed / Corretto
+- **IT — Rapporti nella lingua del sito**: rileggendo un em.json o una stanza, «Καλύπτει», «Covers», «Schneidet» diventavano «Copre», «Taglia» in ogni sito non italiano, anche nelle schede che c'erano già. Ora ogni scheda tiene la sua lingua; in un database vuoto vale quella dichiarata nel file. 11 lingue.
+- **IT — Documentazione della US**: le spunte in tutte le lingue («Sí», «Ναι», «Tak»…) e i riferimenti («Tav. 77») tornano come sono scritti, e quelli di una US non passano alle altre.
+- **IT — Confronto con la stanza**: i concetti del thesaurus, che dipendono dal vocabolario installato, non risultano più modifiche.
+- **EN** — Relations keep the language of the site when an em.json or a room is read back: in every non-Italian site they turned Italian, existing records included. SU documentation ticks and references come back as written, in 11 languages, and stay on their own record. Thesaurus concepts are no longer shown as room edits.
+
+#### Changed / Modificato
+- **IT — s3dgraphy 1.6.0.dev254**: nelle stanze nuove le colonne della scheda sono nodi e archi secondo il mapping di Extended Matrix; restano nei dati dell'unità solo quelle che il mapping non sa ancora dire. Le stanze riempite prima si riconoscono e continuano nella loro forma.
+- **IT — Vocabolario d'esempio, ceramica 11.6**: la ware è la classe e non il grado di finezza. I thesaurus dei progetti restano com'erano.
+- **EN** — s3dgraphy 1.6.0.dev254: new rooms receive the record's columns as nodes and edges; rooms filled earlier are recognised and keep their form. Example vocabulary: pottery list 11.6 holds classes, not grades; project thesauri are untouched.
+
+#### Removed / Tolto
+- **IT —** La vecchia consegna alla stanza (`deliver_site`), che scriveva solo le US: la voce di menu «Consegna sito alla stanza…» apre la finestra StratiGraph.
+- **EN** — The old room delivery (`deliver_site`): the menu entry now opens the StratiGraph window.
+
+#### Limiti / Limits
+- **IT —** Chi lavora nella stessa stanza deve aggiornare: con la 5.33.5 i riferimenti di documentazione non si vedono. In un database vuoto non arrivano le unità CON (si rigenerano) né le spunte di documentazione di DOC, Extractor e Combinar.
+- **EN** — Everyone in the same room must update. CON units (regenerated locally) and the documentation ticks of DOC, Extractor and Combinar rows do not reach an empty database.
+
+Provato fra due utenti sul nodo di prova del CNR, con una stanza nuova e una della 5.33.5 / Tested between two users on the CNR test node, with a new room and a 5.33.5 one.
+
+---
+
 ## [fix] - 2026-12-29 — «Importa da SKOS»: voci ritirate e scheda UT — 5.33.5-alpha
 
 #### Fixed / Corretto

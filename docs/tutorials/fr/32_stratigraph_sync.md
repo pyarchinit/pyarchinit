@@ -269,6 +269,8 @@ Quand d'autres travaillent aussi dans la salle (EMStudio, StratiField, EM Tools)
 
 La salle recoit la fiche US entiere, pas seulement les champs du graphe : description, interpretation, couleur, consistance, altitudes, mesures, sondage, piece, carre, secteur, les champs de maconnerie (USM). Une fiche reconstruite depuis une salle est identique a l'originale ; les relations ne changent que dans leur ecriture (avec zone et site). Une salle envoyee avec une version precedente de pyArchInit n'a que les champs du graphe : la comparaison montre beaucoup de champs differents ; un nouveau **Envoyer le site** la complete.
 
+**Depuis la version 5.34.0-alpha**, les champs de la fiche arrivent dans les nouvelles salles comme nœuds du graphe, comme le demande Extended Matrix ; une salle remplie avec une version précédente garde sa forme et reste utilisable. Les relations reviennent dans la langue du site même dans une base vide : avant, elles passaient en italien. **Tous ceux qui travaillent dans la même salle doivent utiliser la même version, 5.34.0-alpha ou ultérieure** : avec la 5.33.5, par exemple, une note de documentation comme « Pl. 77 » ne se voit pas. Les coches de documentation des lignes DOC, Extractor et Combinar n'arrivent pas dans une base vide.
+
 Tout cela vaut pour SQLite comme pour PostgreSQL. Pour reconstruire un site, il suffit d'une base pyArchInit creee et vide, ouverte dans pyArchInit : **Récupérer de la salle** la remplit (site, fiches, periodisation, relations, medias). Les relations ont toujours quatre elements : type, US, zone, site.
 
 ![Comparaison avec la salle](images/32_stratigraph_sync/08_compare_with_room.png)

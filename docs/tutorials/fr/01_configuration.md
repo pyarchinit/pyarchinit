@@ -256,14 +256,9 @@ La même matrice s'ouvre aussi depuis la fenêtre **« Export Extended Matrix »
 
 ### Livrer un site à une salle StratiGraph
 
-Depuis **pyArchInit → Extended Matrix → Consegna sito alla stanza…** (Livrer le site à la salle), les unités stratigraphiques d'un site voyagent vers une **salle** d'un nœud StratiGraph (REST, une livraison à la fois — pas besoin de rester connecté).
+Depuis **pyArchInit → Extended Matrix → Consegna sito alla stanza…** (Livrer le site à la salle), s'ouvre la fenêtre **StratiGraph**, la même que celle du bouton du panneau : l'envoi, la comparaison et la récupération sont décrits dans le tutoriel 32.
 
-À quoi s'attendre :
-
-- on choisit le **site**, puis la fenêtre demande le **nœud** (p. ex. `http://127.0.0.1:8020` ; pour un nœud institutionnel `https://noeud.org/em` — écrire la racine fonctionne aussi, `/em` est trouvé tout seul), la **salle** et, seulement si le nœud l'exige, un **jeton** (mieux dans la variable d'environnement `STRATIGRAPH_TOKEN` : il n'est jamais enregistré) ;
-- le résultat est une phrase : *« 129 appliquées sur 129 »* à la première livraison ; à la seconde *« 44 appliquées sur 129, 85 déjà présentes »* — **les répétitions ne dupliquent rien** : les nœuds fusionnent, les arcs déjà connus reviennent comme « déjà présents » ;
-- les lignes qui ne peuvent pas devenir des unités de la salle (documents, extracteurs, propriétés) sont listées sous *Afficher les détails*, jamais inventées ;
-- **qui signe est qui livre** : l'auteur est écrit par le nœud à partir de l'identité vérifiée, pas par le payload.
+Depuis la 5.34.0-alpha, l'ancienne livraison, qui n'écrivait que les US dans la salle, n'existe plus : il y a une seule façon de travailler avec les salles.
 
 Avec **Extended Matrix → Apri il nodo (stanze)…** (Ouvrir le nœud (salles)), la salle s'ouvre **dans pyArchInit** (panneau latéral) : on utilise Qt WebEngine si le profil QGIS l'a, sinon Qt WebKit, que QGIS 3 livre encore — ainsi le panneau reste dans QGIS même là où WebEngine manque, et le navigateur externe n'est plus que l'ultime recours. Avec une salle configurée, c'est sa page qui s'ouvre directement ; sans salle, c'est la porte du nœud avec toutes les salles.
 

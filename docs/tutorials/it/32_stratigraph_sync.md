@@ -269,6 +269,8 @@ Con **Porta dalla stanza** si puo anche ricostruire un sito in un database che n
 
 La stanza riceve la scheda US intera, non solo i campi del grafo: descrizione, interpretazione, colore, consistenza, quote, misure, saggio, ambiente, quadrato, settore, i campi USM. Una scheda ricostruita da una stanza e uguale all'originale; i rapporti cambiano solo nella scrittura (con area e sito). Una stanza inviata con una versione precedente di pyArchInit ha solo i campi del grafo: il confronto mostra molti campi diversi; basta un nuovo **Invia il sito** per completarla.
 
+**Dalla versione 5.34.0-alpha** i campi della scheda arrivano nelle stanze nuove come nodi del grafo, come chiede Extended Matrix; una stanza riempita con una versione precedente resta nella sua forma e si continua a usare. I rapporti tornano nella lingua del sito anche in un database vuoto: prima diventavano italiani. **Chi lavora nella stessa stanza deve usare la stessa versione, 5.34.0-alpha o successiva**: con la 5.33.5, per esempio, una nota di documentazione come «Tav. 77» non si vede. In un database vuoto non arrivano le spunte di documentazione delle righe DOC, Extractor e Combinar.
+
 Tutto questo vale sia per SQLite sia per PostgreSQL. Per ricostruire un sito basta un database pyArchInit creato e vuoto, aperto in pyArchInit: **Porta dalla stanza** lo popola (sito, schede, periodizzazione, rapporti, media). I rapporti hanno sempre quattro elementi: tipo, US, area, sito.
 
 ![Confronto con la stanza](images/32_stratigraph_sync/08_compare_with_room.png)

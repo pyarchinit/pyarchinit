@@ -420,14 +420,9 @@ La stessa matrice si apre anche dalla finestra **«Export Extended Matrix»** de
 
 ### Consegnare un sito a una stanza StratiGraph
 
-Dal menu **pyArchInit → Extended Matrix → Consegna sito alla stanza…** le US di un sito viaggiano verso una **stanza** di un nodo StratiGraph (REST, una consegna per volta — non serve restare collegati).
+Dal menu **pyArchInit → Extended Matrix → Consegna sito alla stanza…** si apre la finestra **StratiGraph**, la stessa del pulsante **Invia il sito a una stanza...** del pannello: invio, confronto e scarico sono descritti nel tutorial 32.
 
-Cosa aspettarsi:
-
-- si sceglie il **sito**, poi la finestra chiede **nodo** (es. `http://127.0.0.1:8020`; per un nodo istituzionale `https://nodo.ente.it/em` — se si scrive la radice, `/em` viene trovato da solo), **stanza** e, solo se il nodo lo esige, un **token** (meglio nella variabile d'ambiente `STRATIGRAPH_TOKEN`: non viene mai salvato);
-- l'esito è una frase: *«129 applicate su 129»* alla prima consegna; alla seconda *«44 applicate su 129, 85 già presenti»* — **le ripetizioni non duplicano nulla**: i nodi si fondono, gli archi già noti tornano come «già presenti»;
-- le righe che non possono diventare unità della stanza (documenti, estrattori, proprietà) sono elencate in *Mostra dettagli*, mai inventate;
-- **chi firma è chi consegna**: l'autore lo scrive il nodo dall'identità verificata, non il payload.
+Dalla 5.34.0-alpha la vecchia consegna, che scriveva nella stanza solo le US, non c'è più: c'è un solo modo di lavorare con le stanze.
 
 Con **Extended Matrix → Apri il nodo (stanze)…** la stanza si apre **dentro pyArchInit** (pannello laterale): si usa Qt WebEngine se il profilo QGIS ce l'ha, altrimenti Qt WebKit, che QGIS 3 spedisce ancora — così il pannello resta dentro QGIS anche dove WebEngine manca, e il browser esterno resta l'ultimo ripiego. Con una stanza configurata si apre direttamente la sua pagina, senza si apre la porta del nodo con tutte le stanze.
 

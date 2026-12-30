@@ -357,14 +357,9 @@ La mateixa matriu s'obre també des de la finestra **«Export Extended Matrix»*
 
 ### Lliurar un lloc a una sala StratiGraph
 
-Des de **pyArchInit → Extended Matrix → Consegna sito alla stanza…** (Lliurar lloc a la sala) les unitats estratigràfiques d'un lloc viatgen cap a una **sala** d'un node StratiGraph (REST, un lliurament cada vegada — no cal quedar-se connectat).
+Des de **pyArchInit → Extended Matrix → Consegna sito alla stanza…** (Lliurar lloc a la sala) s'obre la finestra **StratiGraph**, la mateixa del botó del plafó: l'enviament, la comparació i la descàrrega es descriuen al tutorial 32.
 
-Què esperar:
-
-- es tria el **lloc**, després la finestra demana el **node** (p. ex. `http://127.0.0.1:8020`; per a un node institucional `https://node.org/em` — escriure l'arrel també funciona, `/em` es troba sol), la **sala** i, només si el node ho exigeix, un **token** (millor a la variable d'entorn `STRATIGRAPH_TOKEN`: no es desa mai);
-- el resultat és una frase: *"129 aplicades de 129"* al primer lliurament; al segon *"44 aplicades de 129, 85 ja presents"* — **les repeticions no dupliquen res**: els nodes es fusionen, les arestes ja conegudes tornen com a "ja presents";
-- les files que no poden esdevenir unitats de la sala (documents, extractors, propietats) s'enumeren a *Mostra els detalls*, mai no s'inventen;
-- **qui signa és qui lliura**: l'autor l'escriu el node a partir de la identitat verificada, no el payload.
+Des de la 5.34.0-alpha ja no hi ha l'antic lliurament, que escrivia a la sala només les UE: hi ha una sola manera de treballar amb les sales.
 
 Amb **Extended Matrix → Apri il nodo (stanze)…** (Obrir el node (sales)) la sala s'obre **dins de pyArchInit** (plafó lateral): s'usa Qt WebEngine si el perfil de QGIS el té, si no Qt WebKit, que QGIS 3 encara inclou — així el plafó es queda dins de QGIS fins i tot on falta WebEngine, i el navegador extern queda només com a darrer recurs. Amb una sala configurada s'obre directament la seva pàgina; sense sala s'obre la porta del node amb totes les sales.
 

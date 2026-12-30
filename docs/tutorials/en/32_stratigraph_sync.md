@@ -268,6 +268,8 @@ When others work in the room too (EMStudio, StratiField, EM Tools), after signin
 
 The room receives the whole SU record, not only the graph's fields: description, interpretation, colour, consistency, levels, measures, trench, room, square, sector, the masonry (USM) fields. A record rebuilt from a room equals the original; relations change only in how they are written (with area and site). A room sent with an earlier pyArchInit version holds only the graph's fields: the comparison shows many differing fields; a new **Send site** completes it.
 
+**Since version 5.34.0-alpha** the record's fields reach new rooms as nodes of the graph, as Extended Matrix asks; a room filled with an earlier version keeps its form and stays in use. Relations come back in the language of the site even in an empty database: before, they turned Italian. **Everyone working in the same room must use the same version, 5.34.0-alpha or later**: with 5.33.5, for example, a documentation note such as “Pl. 77” is not seen. The documentation ticks of DOC, Extractor and Combinar rows do not reach an empty database.
+
 All of this works with both SQLite and PostgreSQL. To rebuild a site an empty pyArchInit database, created and opened in pyArchInit, is enough: **Pull from room** fills it (site, records, periodisation, relations, media). Relations always have four elements: type, SU, area, site.
 
 ![Compare with room](images/32_stratigraph_sync/08_compare_with_room.png)

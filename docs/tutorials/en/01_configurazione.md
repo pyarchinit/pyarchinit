@@ -268,14 +268,9 @@ The same matrix also opens from the **«Export Extended Matrix»** window of the
 
 ### Delivering a site to a StratiGraph room
 
-From **pyArchInit → Extended Matrix → Consegna sito alla stanza…** a site's stratigraphic units travel to a **room** on a StratiGraph node (REST, one delivery at a time — no standing connection needed).
+From **pyArchInit → Extended Matrix → Consegna sito alla stanza…** opens the **StratiGraph** window, the same one the panel's send-to-room button opens: sending, comparing and pulling are described in tutorial 32.
 
-What to expect:
-
-- pick the **site**, then the dialog asks for the **node** (e.g. `http://127.0.0.1:8020`; for an institutional node `https://node.org/em` — writing the root also works, `/em` is found automatically), the **room** and, only when the node demands it, a **token** (best kept in the `STRATIGRAPH_TOKEN` environment variable: it is never saved);
-- the outcome is a sentence: *"129 applied out of 129"* on the first delivery; on the second *"44 applied out of 129, 85 already there"* — **repeats duplicate nothing**: nodes merge, known edges come back as "already there";
-- rows that cannot become room units (documents, extractors, properties) are listed under *Show details*, never invented;
-- **the signature belongs to the deliverer**: the node writes the author from the verified identity, not from the payload.
+Since 5.34.0-alpha the old delivery, which wrote only the stratigraphic units to the room, is gone: there is one way to work with rooms.
 
 **Extended Matrix → Apri il nodo (stanze)…** opens the room **inside pyArchInit** (side panel): it uses Qt WebEngine when the QGIS profile has it, Qt WebKit otherwise — the engine QGIS 3 still ships — so the panel stays inside QGIS even where WebEngine is missing, and the external browser is only the last resort. With a room configured it opens that room's own page, without one it opens the node's front door with all the rooms.
 

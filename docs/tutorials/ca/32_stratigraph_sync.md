@@ -269,6 +269,8 @@ Amb **Porta de la sala** tambe es pot reconstruir un jaciment en una base de dad
 
 La sala rep la fitxa UE sencera, no nomes els camps del graf: descripcio, interpretacio, color, consistencia, cotes, mesures, sondeig, ambient, quadre, sector, els camps de parament (USM). Una fitxa reconstruida des d'una sala es igual a l'original; les relacions nomes canvien en l'escriptura (amb area i jaciment). Una sala enviada amb una versio anterior de pyArchInit nomes te els camps del graf: la comparacio mostra molts camps diferents; n'hi ha prou amb un nou **Envia el jaciment** per completar-la.
 
+**Des de la versió 5.34.0-alpha** els camps de la fitxa arriben a les sales noves com a nodes del graf, com demana Extended Matrix; una sala omplerta amb una versió anterior conserva la seva forma i es continua fent servir. Les relacions tornen en la llengua del jaciment també en una base de dades buida: abans passaven a l'italià. **Tothom qui treballa a la mateixa sala ha de fer servir la mateixa versió, 5.34.0-alpha o posterior**: amb la 5.33.5, per exemple, no es veu una nota de documentació com «Làm. 77». A una base de dades buida no hi arriben les marques de documentació de les files DOC, Extractor i Combinar.
+
 Tot aixo val tant per a SQLite com per a PostgreSQL. Per reconstruir un jaciment n'hi ha prou amb una base de dades de pyArchInit creada i buida, oberta a pyArchInit: **Porta de la sala** l'omple (jaciment, fitxes, perioditzacio, relacions, mitjans). Les relacions tenen sempre quatre elements: tipus, UE, area, jaciment.
 
 ![Comparacio amb la sala](images/32_stratigraph_sync/08_compare_with_room.png)

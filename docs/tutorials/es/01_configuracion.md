@@ -341,14 +341,9 @@ La misma matriz se abre también desde la ventana **«Export Extended Matrix»**
 
 ### Entregar un sitio a una sala StratiGraph
 
-Desde **pyArchInit → Extended Matrix → Consegna sito alla stanza…** (Entregar sitio a la sala) las unidades estratigráficas de un sitio viajan a una **sala** de un nodo StratiGraph (REST, una entrega cada vez — no hace falta quedarse conectado).
+Desde **pyArchInit → Extended Matrix → Consegna sito alla stanza…** (Entregar sitio a la sala) se abre la ventana **StratiGraph**, la misma del botón del panel: el envío, la comparación y la descarga se describen en el tutorial 32.
 
-Qué esperar:
-
-- se elige el **sitio**, luego la ventana pide el **nodo** (p. ej. `http://127.0.0.1:8020`; para un nodo institucional `https://nodo.org/em` — escribir la raíz también funciona, `/em` se encuentra solo), la **sala** y, solo si el nodo lo exige, un **token** (mejor en la variable de entorno `STRATIGRAPH_TOKEN`: nunca se guarda);
-- el resultado es una frase: *"129 aplicadas de 129"* en la primera entrega; en la segunda *"44 aplicadas de 129, 85 ya presentes"* — **las repeticiones no duplican nada**: los nodos se fusionan, las aristas ya conocidas vuelven como "ya presentes";
-- las filas que no pueden convertirse en unidades de la sala (documentos, extractores, propiedades) se enumeran en *Mostrar detalles*, nunca se inventan;
-- **quien firma es quien entrega**: el autor lo escribe el nodo a partir de la identidad verificada, no el payload.
+Desde la 5.34.0-alpha ya no existe la antigua entrega, que escribía en la sala solo las UE: hay una sola forma de trabajar con las salas.
 
 Con **Extended Matrix → Apri il nodo (stanze)…** (Abrir el nodo (salas)) la sala se abre **dentro de pyArchInit** (panel lateral): se usa Qt WebEngine si el perfil de QGIS lo tiene, si no Qt WebKit, que QGIS 3 todavía incluye — así el panel se queda dentro de QGIS incluso donde falta WebEngine, y el navegador externo queda solo como último recurso. Con una sala configurada se abre directamente su página; sin ella se abre la puerta del nodo con todas las salas.
 

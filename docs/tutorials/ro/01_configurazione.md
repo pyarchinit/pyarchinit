@@ -267,14 +267,9 @@ Aceeasi matrice se deschide si din fereastra **«Export Extended Matrix»** a fi
 
 ### Livrarea unui sit intr-o camera StratiGraph
 
-Din meniul **pyArchInit → Extended Matrix → Consegna sito alla stanza…** unitatile unui sit calatoresc spre o **camera** a unui nod StratiGraph (REST, o livrare pe rand — nu e nevoie de o conexiune permanenta).
+Din meniul **pyArchInit → Extended Matrix → Consegna sito alla stanza…** se deschide fereastra **StratiGraph**, aceeași ca la butonul din panou: trimiterea, compararea și aducerea sunt descrise în tutorialul 32.
 
-La ce sa va asteptati:
-
-- se alege **situl**, apoi fereastra cere **nodul** (ex. `http://127.0.0.1:8020`; pentru un nod institutional `https://nod.org/em` — scrierea radacinii functioneaza si ea, `/em` este gasit singur), **camera** si, doar daca nodul o cere, un **token** (cel mai bine in variabila de mediu `STRATIGRAPH_TOKEN`: nu este salvat niciodata);
-- rezultatul este o fraza: *«129 aplicate din 129»* la prima livrare; la a doua *«44 aplicate din 129, 85 deja prezente»* — **repetarile nu dubleaza nimic**: nodurile fuzioneaza, muchiile cunoscute revin ca «deja prezente»;
-- randurile care nu pot deveni unitati ale camerei (documente, extractoare, proprietati) sunt listate la *Arata detalii*, niciodata inventate;
-- **semnatura apartine celui care livreaza**: autorul este scris de nod din identitatea verificata, nu din payload.
+Din 5.34.0-alpha vechea livrare, care scria în cameră doar US-urile, nu mai există: există un singur mod de a lucra cu camerele.
 
 Cu **Extended Matrix → Apri il nodo (stanze)…** camera se deschide **in pyArchInit** (panou lateral): se foloseste Qt WebEngine daca profilul QGIS il are, altfel Qt WebKit, pe care QGIS 3 il livreaza inca — astfel panoul ramane in QGIS si acolo unde lipseste WebEngine, iar browserul extern este doar ultima solutie. Cu o camera configurata se deschide direct pagina ei, fara una se deschide poarta nodului cu toate camerele.
 

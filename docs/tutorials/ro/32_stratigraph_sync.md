@@ -269,6 +269,8 @@ Cu **Adu din cameră** se poate si reconstrui un sit intr-o baza de date care nu
 
 Camera primeste fisa US intreaga, nu doar campurile grafului: descriere, interpretare, culoare, consistenta, cote, dimensiuni, sondaj, incapere, carou, sector, campurile de zidarie (USM). O fisa reconstruita dintr-o camera este identica cu originalul; relatiile se schimba doar in scriere (cu zona si situl). O camera trimisa cu o versiune anterioara de pyArchInit are doar campurile grafului: comparatia arata multe campuri diferite; un nou **Trimite situl** o completeaza.
 
+**Din versiunea 5.34.0-alpha** câmpurile fișei ajung în camerele noi ca noduri ale grafului, așa cum cere Extended Matrix; o cameră umplută cu o versiune anterioară își păstrează forma și se folosește în continuare. Relațiile revin în limba sitului și într-o bază de date goală: înainte deveneau italiene. **Toți cei care lucrează în aceeași cameră trebuie să folosească aceeași versiune, 5.34.0-alpha sau ulterioară**: cu 5.33.5, de exemplu, o notă de documentație precum „Pl. 77” nu se vede. Bifele de documentație ale rândurilor DOC, Extractor și Combinar nu ajung într-o bază de date goală.
+
 Toate acestea functioneaza atat cu SQLite cat si cu PostgreSQL. Pentru a reconstrui un sit ajunge o baza de date pyArchInit creata si goala, deschisa in pyArchInit: **Adu din cameră** o populeaza (sit, fise, periodizare, relatii, media). Relatiile au mereu patru elemente: tip, US, zona, sit.
 
 ![Comparatia cu camera](images/32_stratigraph_sync/08_compare_with_room.png)

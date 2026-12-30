@@ -269,6 +269,8 @@ Za pomocą **Pobierz z pokoju** możesz też odtworzyć stanowisko w bazie danyc
 
 Pokój otrzymuje całą kartę JS, a nie tylko pola grafu: opis, interpretację, kolor, konsystencję, wysokości, wymiary, sondaż, pomieszczenie, ar, sektor, pola JSM. Karta odtworzona z pokoju jest identyczna z oryginałem; relacje różnią się tylko zapisem (z obszarem i stanowiskiem). Pokój wysłany wcześniejszą wersją pyArchInit ma tylko pola grafu: porównanie pokazuje wiele różniących się pól; wystarczy ponowne **Wyślij stanowisko**, aby go uzupełnić.
 
+**Od wersji 5.34.0-alpha** pola karty trafiają do nowych pokojów jako węzły grafu, zgodnie z wymaganiami Extended Matrix; pokój wypełniony wcześniejszą wersją zachowuje swoją postać i nadal można z niego korzystać. Relacje wracają w języku stanowiska także do pustej bazy danych: wcześniej zmieniały się na włoskie. **Wszyscy pracujący w tym samym pokoju muszą używać tej samej wersji, 5.34.0-alpha lub nowszej**: w 5.33.5 nie widać na przykład notatki dokumentacyjnej takiej jak „Tabl. 77”. Do pustej bazy danych nie trafiają znaczniki dokumentacji wierszy DOC, Extractor i Combinar.
+
 Wszystko to działa zarówno w SQLite, jak i w PostgreSQL. Do odtworzenia stanowiska wystarczy utworzona i pusta baza danych pyArchInit, otwarta w pyArchInit: **Pobierz z pokoju** ją wypełni (stanowisko, karty, periodyzacja, relacje, media). Relacje mają zawsze cztery elementy: typ, JS, obszar, stanowisko.
 
 ![Porównanie z pokojem](images/32_stratigraph_sync/08_compare_with_room.png)

@@ -405,14 +405,9 @@ Dieselbe Matrix öffnet sich auch aus dem Fenster **«Export Extended Matrix»**
 
 ### Eine Stätte an einen StratiGraph-Raum übergeben
 
-Über **pyArchInit → Extended Matrix → Consegna sito alla stanza…** (Stätte an den Raum übergeben) reisen die stratigraphischen Einheiten einer Stätte in einen **Raum** auf einem StratiGraph-Knoten (REST, eine Übergabe auf einmal — keine dauernde Verbindung nötig).
+Über **pyArchInit → Extended Matrix → Consegna sito alla stanza…** (Stätte an den Raum übergeben) öffnet sich das Fenster **StratiGraph**, dasselbe wie über die Schaltfläche des Panels: Senden, Vergleichen und Holen sind im Tutorial 32 beschrieben.
 
-Was zu erwarten ist:
-
-- man wählt die **Stätte**, dann fragt das Fenster nach dem **Knoten** (z. B. `http://127.0.0.1:8020`; für einen institutionellen Knoten `https://knoten.org/em` — auch die Wurzel genügt, `/em` wird von selbst gefunden), dem **Raum** und, nur wenn der Knoten es verlangt, einem **Token** (am besten in der Umgebungsvariablen `STRATIGRAPH_TOKEN`: er wird nie gespeichert);
-- das Ergebnis ist ein Satz: *"129 von 129 angewendet"* bei der ersten Übergabe; bei der zweiten *"44 von 129 angewendet, 85 schon vorhanden"* — **Wiederholungen verdoppeln nichts**: Knoten verschmelzen, bekannte Kanten kommen als "schon vorhanden" zurück;
-- Zeilen, die keine Raum-Einheiten werden können (Dokumente, Extraktoren, Eigenschaften), stehen unter *Details anzeigen* — nie erfunden;
-- **wer übergibt, signiert**: den Autor schreibt der Knoten aus der geprüften Identität, nicht die Payload.
+Seit 5.34.0-alpha gibt es die alte Übergabe, die nur die SE in den Raum schrieb, nicht mehr: es gibt nur noch einen Weg, mit Räumen zu arbeiten.
 
 Mit **Extended Matrix → Apri il nodo (stanze)…** (Knoten öffnen (Räume)) öffnet sich der Raum **innerhalb von pyArchInit** (Seitenpanel): verwendet wird Qt WebEngine, wenn das QGIS-Profil es hat, sonst Qt WebKit, das QGIS 3 noch mitliefert — so bleibt das Panel auch dort in QGIS, wo WebEngine fehlt, und der externe Browser ist nur die letzte Zuflucht. Mit konfiguriertem Raum öffnet sich direkt dessen Seite, ohne Raum die Eingangstür des Knotens mit allen Räumen.
 

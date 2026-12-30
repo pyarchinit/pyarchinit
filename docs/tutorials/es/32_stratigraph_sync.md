@@ -269,6 +269,8 @@ Con **Traer de la sala** tambien se puede reconstruir un sitio en una base de da
 
 La sala recibe la ficha UE entera, no solo los campos del grafo: descripcion, interpretacion, color, consistencia, cotas, medidas, sondeo, ambiente, cuadro, sector, los campos de mamposteria (USM). Una ficha reconstruida desde una sala es igual a la original; las relaciones cambian solo en la escritura (con area y sitio). Una sala enviada con una version anterior de pyArchInit tiene solo los campos del grafo: la comparacion muestra muchos campos distintos; basta un nuevo **Enviar el sitio** para completarla.
 
+**Desde la versión 5.34.0-alpha** los campos de la ficha llegan a las salas nuevas como nodos del grafo, como pide Extended Matrix; una sala rellenada con una versión anterior conserva su forma y se sigue usando. Las relaciones vuelven en la lengua del sitio también en una base de datos vacía: antes pasaban al italiano. **Quienes trabajan en la misma sala deben usar la misma versión, 5.34.0-alpha o posterior**: con la 5.33.5, por ejemplo, no se ve una nota de documentación como «Lám. 77». A una base de datos vacía no llegan las marcas de documentación de las filas DOC, Extractor y Combinar.
+
 Todo esto vale tanto para SQLite como para PostgreSQL. Para reconstruir un sitio basta una base de datos de pyArchInit creada y vacia, abierta en pyArchInit: **Traer de la sala** la rellena (sitio, fichas, periodizacion, relaciones, medios). Las relaciones tienen siempre cuatro elementos: tipo, UE, area, sitio.
 
 ![Comparacion con la sala](images/32_stratigraph_sync/08_compare_with_room.png)
