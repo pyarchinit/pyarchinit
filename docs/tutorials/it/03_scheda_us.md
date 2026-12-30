@@ -12,7 +12,7 @@
 9. [Tab Rapporti Stratigrafici](#tab-rapporti-stratigrafici)
 10. [Tab Dati Fisici](#tab-dati-fisici)
 11. [Tab Dati Schedatura](#tab-dati-schedatura)
-12. [Tab Misure US](#tab-misure-us)
+12. [Tab Misure](#tab-misure)
 13. [Tab Documentazione](#tab-documentazione)
 14. [Tab Tecnica Edilizia USM](#tab-tecnica-edilizia-usm)
 15. [Tab Leganti USM](#tab-leganti-usm)
@@ -549,13 +549,15 @@ Informazioni sulla compilazione della scheda.
 
 ---
 
-## Tab Misure US
+## Tab Misure
 
 Contiene tutte le misurazioni dell'unita stratigrafica.
 
 <!-- IMMAGINE: Screenshot tab misure -->
 ![Tab Misure](images/03_scheda_us/16_tab_misure.png)
-*Figura 16: Tab Misure US*
+*Figura 16: Tab Misure*
+
+> **Si vede solo quello che riguarda l'unità.** Con **US** spariscono le tre schede USM; con **USM** sparisce «Lunghezza media», perché vale «Lunghezza USM»; con **DOC, Extractor, Combinar, property e CON** spariscono Dati Fisici, Misure e le schede USM. Un campo già compilato resta sempre visibile, cambiare tipo non cancella nulla, e durante una ricerca si vede tutto.
 
 ### Quote
 

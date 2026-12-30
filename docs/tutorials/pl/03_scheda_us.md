@@ -12,7 +12,7 @@
 9. [Zakładka Relacje stratygraficzne](#zakładka-relacje-stratygraficzne)
 10. [Zakładka Dane fizyczne](#zakładka-dane-fizyczne)
 11. [Zakładka Dane karty](#zakładka-dane-karty)
-12. [Zakładka Pomiary JS](#zakładka-pomiary-js)
+12. [Zakładka Pomiary](#zakładka-pomiary)
 13. [Zakładka Dokumentacja](#zakładka-dokumentacja)
 14. [Zakładka Technika budowlana JSM](#zakładka-technika-budowlana-jsm)
 15. [Zakładka Spoiwa JSM](#zakładka-spoiwa-jsm)
@@ -549,13 +549,15 @@ Informacje o wypełnieniu karty.
 
 ---
 
-## Zakładka Pomiary JS
+## Zakładka Pomiary
 
 Zawiera wszystkie pomiary jednostki stratygraficznej.
 
 <!-- IMMAGINE: Screenshot tab misure -->
 ![Zakładka Pomiary](images/03_scheda_us/16_tab_misure.png)
-*Rycina 16: Zakładka Pomiary JS*
+*Rycina 16: Zakładka Pomiary*
+
+> **Widać tylko to, co dotyczy jednostki.** Przy **JS** znikają trzy zakładki JSM; przy **JSM** znika długość średnia, bo obowiązuje długość JSM; przy **DOC, Extractor, Combinar, property i CON** znikają dane fizyczne, pomiary i zakładki JSM. Wypełnione pole zawsze pozostaje widoczne, zmiana typu niczego nie usuwa, a podczas wyszukiwania widać wszystko.
 
 ### Wysokości
 

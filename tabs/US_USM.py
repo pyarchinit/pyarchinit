@@ -10953,6 +10953,7 @@ class pyarchinit_US(QDialog, MAIN_DIALOG_CLASS):
         self.tableWidget_rapporti.itemSelectionChanged.connect(self.us_t)
 
         self.comboBox_unita_tipo.currentTextChanged.connect(self.change_label)
+        self.comboBox_unita_tipo.currentTextChanged.connect(self.show_fields_of_unit_type)
         self.field.currentTextChanged.connect(self.value_check)
 
 
@@ -16352,6 +16353,19 @@ DATABASE SCHEMA KNOWLEDGE:
             pass
 
 
+    def show_fields_of_unit_type(self, *_, filling=False):
+        """Show only the tabs and fields that concern the unit type.
+
+        ``filling`` is for fill_fields: after a search it runs before
+        BROWSE_STATUS leaves "f", and a record on screen is not a search.
+        """
+        try:
+            from modules.utility.us_form_by_type import show_for_unit_type
+            show_for_unit_type(self, self.comboBox_unita_tipo.currentText(),
+                               searching=self.BROWSE_STATUS == "f" and not filling)
+        except Exception as e:                                # noqa: BLE001
+            QgsMessageLog.logMessage(f"US form by unit type: {e}", "PyArchInit", Qgis.Warning)
+
     def refresh(self):
 
         for i in self.DATA_LIST:
@@ -18114,7 +18128,7 @@ DATABASE SCHEMA KNOWLEDGE:
             self.tabWidget.setTabText(3, "Rapporti Stratigrafici per EM")
             self.tabWidget.setTabText(4, "Dati Fisici")
             self.tabWidget.setTabText(5, "Dati schedatura")
-            self.tabWidget.setTabText(6, "Misure US")
+            self.tabWidget.setTabText(6, "Misure")
             self.tabWidget.setTabText(7, "Documentazione")
             self.tabWidget.setTabText(8, "Tecnica Edilizia USM")
             self.tabWidget.setTabText(9, "Leganti USM")
@@ -18138,7 +18152,7 @@ DATABASE SCHEMA KNOWLEDGE:
             self.tabWidget.setTabText(3, "Stratigraphische Beziehungen EM")
             self.tabWidget.setTabText(4, "Physikalische Daten")
             self.tabWidget.setTabText(5, "Aufnahmedaten")
-            self.tabWidget.setTabText(6, "US Messungen")
+            self.tabWidget.setTabText(6, "Messungen")
             self.tabWidget.setTabText(7, "Dokumentation")
             self.tabWidget.setTabText(8, "USM Bautechnik")
             self.tabWidget.setTabText(9, "USM Bindemittel")
@@ -18159,7 +18173,7 @@ DATABASE SCHEMA KNOWLEDGE:
             for i, text in enumerate((
                     "Dane opisowe", "Periodyzacja", "Relacje stratygraficzne",
                     "Relacje stratygraficzne EM", "Dane fizyczne", "Dane rejestracji",
-                    "Pomiary JS", "Dokumentacja", "Technika budowlana JSM",
+                    "Pomiary", "Dokumentacja", "Technika budowlana JSM",
                     "Spoiwa JSM", "Inne cechy JSM", "Media", "Pomoc")):
                 self.tabWidget.setTabText(i, text)
             if hasattr(self, 'pushButton_load_media'):
@@ -18178,7 +18192,7 @@ DATABASE SCHEMA KNOWLEDGE:
             self.tabWidget.setTabText(3, "Stratigraphic Relations EM")
             self.tabWidget.setTabText(4, "Physical Data")
             self.tabWidget.setTabText(5, "Recording Data")
-            self.tabWidget.setTabText(6, "US Measurements")
+            self.tabWidget.setTabText(6, "Measurements")
             self.tabWidget.setTabText(7, "Documentation")
             self.tabWidget.setTabText(8, "USM Building Technique")
             self.tabWidget.setTabText(9, "USM Binders")
@@ -25622,6 +25636,7 @@ DATABASE SCHEMA KNOWLEDGE:
         self.comboBox_materiale_p.setEditText("")  # 95 uso primario usm
         self.comboBox_consistenza_p.setEditText("")  # 95 uso primario usm
         self.mQgsFileWidget.clear()
+        self.show_fields_of_unit_type()
     def empty_fields_nosite(self):
         rapporti_row_count = self.tableWidget_rapporti.rowCount()
         rapporti_row_count2 = self.tableWidget_rapporti2.rowCount()
@@ -25785,6 +25800,7 @@ DATABASE SCHEMA KNOWLEDGE:
         self.comboBox_materiale_p.setEditText("")  # 95 uso primario usm
         self.comboBox_consistenza_p.setEditText("")  # 95 uso primario usm
         self.mQgsFileWidget.clear()
+        self.show_fields_of_unit_type()
     def fill_fields(self, n=0):
         self.rec_num = n
         try:
@@ -26064,6 +26080,7 @@ DATABASE SCHEMA KNOWLEDGE:
             self.comboBox_per_iniz.blockSignals(False)
             self.comboBox_per_fin.blockSignals(False)
             self.lineEdit_us.blockSignals(False)
+            self.show_fields_of_unit_type(filling=True)
 
         # Track version number and record ID for concurrency
         if hasattr(self, 'concurrency_manager'):

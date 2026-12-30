@@ -332,6 +332,8 @@ L'outil est idempotent : au deuxième passage, le plan est à zéro partout. Une
 
 ## Onglet Mesures US
 
+> **Seul ce qui concerne l'unité est affiché.** Avec **US**, les trois onglets USM disparaissent ; avec **USM**, la longueur moyenne disparaît, car c'est la longueur USM qui compte ; avec **DOC, Extractor, Combinar, property et CON**, les données physiques, les mesures et les onglets USM disparaissent. Un champ déjà rempli reste toujours visible, changer de type n'efface rien et une recherche affiche tout.
+
 ### Cotes
 
 | Champ | Description | Unité |

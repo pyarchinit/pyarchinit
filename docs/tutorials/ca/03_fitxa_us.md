@@ -505,6 +505,8 @@ Informació sobre la compilació de la fitxa.
 
 Conté totes les mesures de la unitat estratigràfica.
 
+> **Només es veu el que correspon a la unitat.** Amb **UE** desapareixen les tres pestanyes UEM; amb **UEM** desapareix la longitud mitjana, perquè val la longitud UEM; amb **DOC, Extractor, Combinar, property i CON** desapareixen les dades físiques, les mesures i les pestanyes UEM. Un camp ja omplert es manté sempre visible, canviar el tipus no esborra res i durant una cerca es veu tot.
+
 ### Cotes
 
 | Camp | Descripció | Unitat |

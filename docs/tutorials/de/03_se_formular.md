@@ -12,7 +12,7 @@
 9. [Tab Stratigraphische Beziehungen](#tab-stratigraphische-beziehungen)
 10. [Tab Physische Daten](#tab-physische-daten)
 11. [Tab Erfassungsdaten](#tab-erfassungsdaten)
-12. [Tab SE-Maße](#tab-se-maße)
+12. [Tab Messungen](#tab-messungen)
 13. [Tab Dokumentation](#tab-dokumentation)
 14. [Tab Bautechnik USM](#tab-bautechnik-usm)
 15. [Tab Bindemittel USM](#tab-bindemittel-usm)
@@ -534,12 +534,14 @@ Informationen zur Formularerstellung.
 
 ---
 
-## Tab SE-Maße
+## Tab Messungen
 
 Enthält alle Messungen der stratigraphischen Einheit.
 
 ![Tab Maße](images/03_se_formular/16_tab_misure.png)
-*Abbildung 16: Tab SE-Maße*
+*Abbildung 16: Tab Messungen*
+
+> **Es wird nur angezeigt, was die Einheit betrifft.** Bei **SE** verschwinden die drei MSE-Tabs; bei **MSE** verschwindet die mittlere Länge, weil die MSE-Länge gilt; bei **DOC, Extractor, Combinar, property und CON** verschwinden physische Daten, Messungen und MSE-Tabs. Ein bereits ausgefülltes Feld bleibt immer sichtbar, ein Typwechsel löscht nichts, und bei einer Suche ist alles sichtbar.
 
 ### Höhen
 

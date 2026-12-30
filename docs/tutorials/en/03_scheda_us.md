@@ -12,7 +12,7 @@
 9. [Stratigraphic Relationships Tab](#stratigraphic-relationships-tab)
 10. [Physical Data Tab](#physical-data-tab)
 11. [Filing Data Tab](#filing-data-tab)
-12. [SU Measurements Tab](#su-measurements-tab)
+12. [Measurements Tab](#measurements-tab)
 13. [Documentation Tab](#documentation-tab)
 14. [WSU Building Technique Tab](#wsu-building-technique-tab)
 15. [WSU Binders Tab](#wsu-binders-tab)
@@ -549,13 +549,15 @@ Information about form compilation.
 
 ---
 
-## SU Measurements Tab
+## Measurements Tab
 
 Contains all stratigraphic unit measurements.
 
 <!-- IMAGE: Screenshot of measurements tab -->
 ![Measurements Tab](images/03_scheda_us/16_tab_misure.png)
-*Figure 16: SU Measurements Tab*
+*Figure 16: Measurements Tab*
+
+> **Only what concerns the unit is shown.** With **SU** the three WSU tabs disappear; with **WSU** the average length disappears, because the WSU length is the one to fill in; with **DOC, Extractor, Combinar, property and CON** the physical data, the measurements and the WSU tabs disappear. A field that already holds a value always stays visible, changing the type deletes nothing, and a search shows everything.
 
 ### Elevations
 

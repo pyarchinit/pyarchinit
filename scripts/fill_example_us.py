@@ -166,6 +166,12 @@ STRUTTURA_DEL_SAGGIO = {"I": "ED-1", "II": "ED-2", "III": "FO-1",
                         "IV": "MR-1"}
 
 
+#: Le colonne di «Misure»: chi non sta nel terreno le lascia vuote.
+MISURE = ("lunghezza_max", "larghezza_media", "altezza_max", "altezza_min",
+          "profondita_max", "profondita_min", "quota_abs", "quota_relativa",
+          "quota_max_abs", "quota_max_rel", "quota_min_abs", "quota_min_rel")
+
+
 def campi_us(conn, sito) -> int:
     """Riempie le colonne della scheda US che erano vuote dappertutto.
 
@@ -279,6 +285,10 @@ def campi_us(conn, sito) -> int:
             "consistenza": "Compatta",
             # `reimp` e `cons_legante` sono della muratura: stanno più giù.
         }
+        if str(tipo or "").strip() in ("DOC", "Extractor", "Combinar",
+                                       "property", "CON"):
+            # un documento o un estrattore non ha misure né quote
+            valori.update(dict.fromkeys(MISURE))
         if muraria:
             valori.update({
                 # la stessa misura di lunghezza_max: su un muro vale questa

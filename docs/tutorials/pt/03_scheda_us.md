@@ -557,6 +557,8 @@ Contem todas as medicoes da unidade estratigrafica.
 ![Separador Medicoes](images/03_scheda_us/16_tab_misure.png)
 *Figura 16: Separador Medicoes da UE*
 
+> **Só se vê o que diz respeito à unidade.** Com **UE** desaparecem os três separadores UEM; com **UEM** desaparece o comprimento médio, porque vale o comprimento UEM; com **DOC, Extractor, Combinar, property e CON** desaparecem os dados físicos, as medições e os separadores UEM. Um campo já preenchido fica sempre visível, mudar o tipo não apaga nada e durante uma pesquisa vê-se tudo.
+
 ### Cotas
 
 | Campo | Descricao | Unidade |

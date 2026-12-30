@@ -557,6 +557,8 @@ Contine toate masuratorile unitatii stratigrafice.
 ![Fila Masuratori](images/03_scheda_us/16_tab_misure.png)
 *Figura 16: Fila Masuratori US*
 
+> **Se vede doar ce privește unitatea.** Cu **US** dispar cele trei file USZ; cu **USZ** dispare lungimea medie, pentru că se folosește lungimea USZ; cu **DOC, Extractor, Combinar, property și CON** dispar datele fizice, măsurătorile și filele USZ. Un câmp deja completat rămâne mereu vizibil, schimbarea tipului nu șterge nimic, iar în timpul unei căutări se vede totul.
+
 ### Cote
 
 | Camp | Descriere | Unitate |

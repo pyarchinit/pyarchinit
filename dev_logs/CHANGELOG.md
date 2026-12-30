@@ -5,6 +5,15 @@
 
 ---
 
+## [feat] - 2026-12-30 — La scheda US mostra solo i dati dell'unità — non ancora pubblicato / unreleased
+
+#### Changed / Modificato
+- **IT — Scheda US secondo «Unità tipo»**: con US spariscono le tre linguette USM; con USM sparisce «Lunghezza media» e resta «Lunghezza USM»; con DOC, Extractor, Combinar, property e CON spariscono Dati Fisici, Misure e linguette USM. Quello che contiene un valore resta visibile, cambiare tipo non cancella nulla, in ricerca si vede tutto. Sigle delle 11 lingue. La linguetta «Misure US» si chiama «Misure».
+- **IT — Database di esempio**: una sola lunghezza sui 30 muri; nessuna misura né quota sulle 70 schede DOC, Extractor, Combinar, property e CON.
+- **EN** — The SU form follows the unit type: SU hides the three WSU tabs; WSU hides the average length and keeps the WSU one; DOC, Extractor, Combinar, property and CON hide physical data, measurements and WSU tabs. Anything holding a value stays visible, changing type clears nothing, a search shows everything. Codes of all 11 languages. "US Measurements" is now "Measurements". Example database: one length on the 30 walls, no measures on the 70 paradata records.
+
+---
+
 ## [feat] - 2026-12-30 — Stanze con s3dgraphy dev254, rapporti nella lingua del sito — 5.34.0-alpha
 
 #### Fixed / Corretto
