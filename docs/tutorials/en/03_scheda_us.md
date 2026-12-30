@@ -557,7 +557,7 @@ Contains all stratigraphic unit measurements.
 ![Measurements Tab](images/03_scheda_us/16_tab_misure.png)
 *Figure 16: Measurements Tab*
 
-> **Only what concerns the unit is shown.** With **SU** the three WSU tabs disappear; with **WSU** the average length disappears, because the WSU length is the one to fill in; with **DOC, Extractor, Combinar, property and CON** the physical data, the measurements and the WSU tabs disappear. A field that already holds a value always stays visible, changing the type deletes nothing, and a search shows everything.
+> **Only what concerns the unit is shown.** With **SU** the three WSU tabs disappear; with **WSU** the average length disappears, because the WSU length is the one to fill in; with **DOC, Extractor, Combinar, property and CON** the physical data, the measurements and the WSU tabs disappear. If the hidden part holds a value, "There is more data: show" appears under the unit type; changing the type deletes nothing, and a search shows everything.
 
 > **Elevations.** Every field can be typed in, with a dot or a comma. **Take from GIS elevations** fills the minimum and maximum absolute elevation, when empty, from the unit's elevation points; then save the record. Relative elevations are always typed in.
 

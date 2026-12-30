@@ -158,7 +158,9 @@ def test_buttons_and_messages_in_every_language(form, lang):           # noqa: F
     assert len(texts.BUTTON_TEXTS[lang]) == len(texts.BUTTONS)
     texts.translate_buttons(form, lang)
     for name, (label, tip) in zip(texts.BUTTONS, texts.BUTTON_TEXTS[lang]):
-        assert getattr(form, name).text() == label and tip
+        assert getattr(form, name).text() == label
+        # its tip is the list of what is hidden
+        assert tip or name == "pushButton_hidden_data"
     names = lambda t: {f for _, f, _, _ in string.Formatter().parse(t) if f}  # noqa: E731
     for key, italian in texts.ELEVATION_MESSAGES["it"].items():
         here = texts.ELEVATION_MESSAGES[lang][key]

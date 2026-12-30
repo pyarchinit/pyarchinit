@@ -66,7 +66,7 @@ def translate_tabs(form, lang):
 
 BUTTONS = ("pushButton_load_media", "pushButton_sync_record",
            "pushButton_sync_all", "pushButton_gis_elevations",
-           "pushButton_dem_elevations")
+           "pushButton_dem_elevations", "pushButton_hidden_data")
 
 #: Text and tooltip of each of BUTTONS.
 BUTTON_TEXTS = {
@@ -81,6 +81,7 @@ BUTTON_TEXTS = {
          "Riempie quota min e max assoluta, se vuote, dai punti quota dell'unità"),
         ("Quote dal DEM…",
          "Riempie le quote vuote dei punti leggendo il valore da un DEM"),
+        ("Ci sono altri dati: mostra", ""),
     ),
     'en': (
         ("Load Media",
@@ -93,6 +94,7 @@ BUTTON_TEXTS = {
          "Fills the min and max absolute elevation, when empty, from the unit's elevation points"),
         ("Elevations from the DEM…",
          "Fills the empty elevations of the points with the value read from a DEM"),
+        ("There is more data: show", ""),
     ),
     'de': (
         ("Medien laden",
@@ -105,6 +107,7 @@ BUTTON_TEXTS = {
          "Füllt die leeren absoluten Min- und Max-Höhen aus den Höhenpunkten der Einheit"),
         ("Höhen aus dem DGM…",
          "Füllt die leeren Höhen der Punkte mit dem Wert aus einem DGM"),
+        ("Weitere Daten: anzeigen", ""),
     ),
     'es': (
         ("Cargar medios",
@@ -117,6 +120,7 @@ BUTTON_TEXTS = {
          "Rellena las cotas absolutas mín. y máx., si están vacías, con los puntos de cota de la unidad"),
         ("Cotas desde el MDT…",
          "Rellena las cotas vacías de los puntos con el valor leído de un MDT"),
+        ("Hay otros datos: mostrar", ""),
     ),
     'fr': (
         ("Charger les médias",
@@ -129,6 +133,7 @@ BUTTON_TEXTS = {
          "Remplit les cotes absolues min. et max., si elles sont vides, avec les points cotés de l'unité"),
         ("Cotes depuis le MNT…",
          "Remplit les cotes vides des points avec la valeur lue dans un MNT"),
+        ("Autres données : afficher", ""),
     ),
     'ar': (
         ("تحميل الوسائط",
@@ -141,6 +146,7 @@ BUTTON_TEXTS = {
          "يملأ المنسوب المطلق الأدنى والأقصى، إن كانا فارغين، من نقاط مناسيب الوحدة"),
         ("مناسيب من نموذج الارتفاعات…",
          "يملأ المناسيب الفارغة للنقاط بالقيمة المقروءة من نموذج DEM"),
+        ("توجد بيانات أخرى: إظهار", ""),
     ),
     'ca': (
         ("Carrega mèdia",
@@ -153,6 +159,7 @@ BUTTON_TEXTS = {
          "Omple les cotes absolutes mín. i màx., si són buides, amb els punts de cota de la unitat"),
         ("Cotes des del MDT…",
          "Omple les cotes buides dels punts amb el valor llegit d'un MDT"),
+        ("Hi ha altres dades: mostra", ""),
     ),
     'ro': (
         ("Încarcă media",
@@ -165,6 +172,7 @@ BUTTON_TEXTS = {
          "Completează cotele absolute min. și max., dacă sunt goale, din punctele de cotă ale unității"),
         ("Cote din DEM…",
          "Completează cotele goale ale punctelor cu valoarea citită dintr-un DEM"),
+        ("Există alte date: arată", ""),
     ),
     'pt': (
         ("Carregar média",
@@ -177,6 +185,7 @@ BUTTON_TEXTS = {
          "Preenche as cotas absolutas mín. e máx., se vazias, com os pontos de cota da unidade"),
         ("Cotas a partir do MDT…",
          "Preenche as cotas vazias dos pontos com o valor lido de um MDT"),
+        ("Há outros dados: mostrar", ""),
     ),
     'el': (
         ("Φόρτωση πολυμέσων",
@@ -189,6 +198,7 @@ BUTTON_TEXTS = {
          "Συμπληρώνει το ελάχιστο και μέγιστο απόλυτο υψόμετρο, αν είναι κενά, από τα υψομετρικά σημεία της μονάδας"),
         ("Υψόμετρα από το DEM…",
          "Συμπληρώνει τα κενά υψόμετρα των σημείων με την τιμή ενός DEM"),
+        ("Υπάρχουν άλλα δεδομένα: εμφάνιση", ""),
     ),
     'pl': (
         ("Wczytaj media",
@@ -201,6 +211,7 @@ BUTTON_TEXTS = {
          "Wypełnia puste rzędne bezwzględne min. i maks. z punktów wysokościowych jednostki"),
         ("Rzędne z NMT…",
          "Wypełnia puste rzędne punktów wartością odczytaną z NMT"),
+        ("Są inne dane: pokaż", ""),
     ),
 }
 

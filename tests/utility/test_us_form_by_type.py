@@ -98,18 +98,95 @@ def test_a_search_shows_everything(form, code):
     assert hidden(form) == set() and length_shown(form)
 
 
-def test_what_is_written_stays_visible_and_untouched(form):
+def notice(form):
+    return not form.pushButton_hidden_data.isHidden()
+
+
+def test_the_type_decides_and_the_button_tells_what_is_hidden(form):
+    """US 1 of the example kept its wall tabs because of four values."""
+    texts.translate_tabs(form, "it")
+    by_type.show_for_unit_type(form, "US")
+    assert hidden(form) == USM and not notice(form)
     form.lineEdit_lunghezza_max.setText("2.5")
-    by_type.show_for_unit_type(form, "USM")
-    assert length_shown(form)
     form.comboBox_tipo_legante_usm.setEditText("Malta")
     form.tableWidget_colore_materiale_usm.setItem(0, 0, QTableWidgetItem("Rosso"))
     by_type.show_for_unit_type(form, "US")
-    assert hidden(form) == {"tab_6"}
+    assert hidden(form) == USM and notice(form)
+    assert form.pushButton_hidden_data.toolTip() == "Leganti USM, Altre caratteristiche USM"
+    by_type.show_for_unit_type(form, "US", with_values=True)
+    assert hidden(form) == {"tab_6"} and not notice(form)
+    by_type.show_for_unit_type(form, "USM")
+    assert not length_shown(form) and notice(form)
+    by_type.show_for_unit_type(form, "USM", with_values=True)
+    assert length_shown(form) and not notice(form)
     by_type.show_for_unit_type(form, "DOC")
-    assert hidden(form) == {"tab_3", "tab_6"}
+    assert hidden(form) == ALL and notice(form)
+    by_type.show_for_unit_type(form, "DOC", searching=True)
+    assert hidden(form) == set() and not notice(form)
+    # nothing has been cleared on the way
     assert form.lineEdit_lunghezza_max.text() == "2.5"
     assert form.comboBox_tipo_legante_usm.currentText() == "Malta"
+
+
+def test_nothing_covers_anything_in_a_low_window():
+    """«+» and «-» ended up over the tables of «Altre caratteristiche USM»."""
+    from qgis.PyQt.QtCore import QPoint, QRect
+    from qgis.PyQt.QtWidgets import (QApplication, QComboBox, QLabel, QLineEdit,
+                                     QPushButton, QTableWidget)
+    from modules.utility.pyarchinit_theme_manager import ThemeManager
+    form = QDialog()
+    uic.loadUi(str(UI), form)
+    ThemeManager.apply_theme(form, "light")
+    by_type.tidy_layouts(form)
+    by_type.tidy_layouts(form)                                        # twice is once
+    form.comboBox_modulo_usm.setEditText("x")
+    assert by_type.has_values(form.tab_6)                 # the fields are still found
+    form.resize(1230, 800)
+    form.show()
+    for name in by_type.MANAGED_TABS:
+        page = getattr(form, name)
+        form.tabWidget.setCurrentWidget(page)
+        for _ in range(5):
+            QApplication.processEvents()
+        boxes = {}
+        for kind in (QPushButton, QTableWidget, QComboBox, QLineEdit, QLabel):
+            for w in page.findChildren(kind):
+                if (w.objectName() and not w.objectName().startswith("qt_") and w.isVisible()
+                        and not isinstance(w.parentWidget(), (QComboBox, QTableWidget))):
+                    boxes[w.objectName()] = QRect(w.mapTo(form, QPoint(0, 0)), w.size())
+        names = sorted(boxes)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                both = boxes[a].intersected(boxes[b])
+                assert both.height() <= 2 or both.width() <= 2, (name, a, b)
+    form.close()
+    for name in ("label_116", "label_118"):                  # they were cut in half
+        assert getattr(form, name).maximumHeight() > 100
+    assert "tidy_layouts(self)" in (ROOT / "tabs" / "US_USM.py").read_text("utf-8")
+
+
+def test_the_wheel_never_changes_a_value():
+    from qgis.PyQt.QtCore import QPoint, QPointF, Qt
+    from qgis.PyQt.QtGui import QWheelEvent
+    from qgis.PyQt.QtWidgets import QApplication
+    form = QDialog()
+    uic.loadUi(str(UI), form)
+    by_type.tidy_layouts(form)
+    form.resize(1230, 700)
+    form.tabWidget.setCurrentWidget(form.tab_6)
+    form.show()
+    QApplication.processEvents()
+    combo = form.comboBox_lavorazione_lat
+    combo.setCurrentIndex(1)
+    bar = form.tab_6.findChild(by_type.QScrollArea).verticalScrollBar()
+    assert bar.maximum() > 0
+    middle = QPointF(combo.rect().center())
+    QApplication.sendEvent(combo, QWheelEvent(
+        middle, QPointF(combo.mapToGlobal(combo.rect().center())), QPoint(0, 0), QPoint(0, -120),
+        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase, False))
+    assert combo.currentIndex() == 1 and bar.value() > 0
+    form.close()
 
 
 def test_the_open_tab_goes_somewhere_sensible(form):
@@ -162,7 +239,8 @@ def test_the_form_asks_at_the_right_moments():
     exec(compile(ast.Module([methods["show_fields_of_unit_type"]], []), "us", "exec"), space)
     seen = []
     original = by_type.show_for_unit_type
-    by_type.show_for_unit_type = lambda f, t, searching: seen.append((t, searching))
+    by_type.show_for_unit_type = lambda f, t, searching, with_values: seen.append(
+        (t, searching, with_values))
     try:
         me = SimpleNamespace(BROWSE_STATUS="f", label_gis_elevations=SimpleNamespace(
             clear=lambda: None), comboBox_unita_tipo=SimpleNamespace(
@@ -171,9 +249,11 @@ def test_the_form_asks_at_the_right_moments():
         space["show_fields_of_unit_type"](me, filling=True)
         me.BROWSE_STATUS = "n"
         space["show_fields_of_unit_type"](me, "US")
+        space["show_fields_of_unit_type"](me, with_values=True)
     finally:
         by_type.show_for_unit_type = original
-    assert seen == [("US", True), ("US", False), ("US", False)]
+    assert seen == [("US", True, False), ("US", False, False), ("US", False, False),
+                    ("US", False, True)]
 
 
 def test_example_paradata_have_no_measures():
@@ -186,3 +266,14 @@ def test_example_paradata_have_no_measures():
         sorted(by_type.PARADATA_TYPES)).fetchone()
     con.close()
     assert total == 70 and set(filled) == {0}
+
+
+def test_example_wall_data_are_only_on_walls():
+    walls = sorted({pair[1] for pair in UNIT_TYPE_ABBREV.values()})
+    con = sqlite3.connect(f"file:{DB}?mode=ro&immutable=1", uri=True)
+    total, *filled = con.execute(
+        "SELECT count(*), count(reimp), count(uso_primario_usm), count(cons_legante), "
+        "count(un_ed_riass) FROM us_table WHERE unita_tipo NOT IN (%s)"
+        % ",".join("?" * len(walls)), walls).fetchone()
+    con.close()
+    assert total == 480 and set(filled) == {0}

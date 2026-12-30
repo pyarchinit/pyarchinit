@@ -16400,7 +16400,7 @@ DATABASE SCHEMA KNOWLEDGE:
         open_dem_elevations(self, self.DB_MANAGER, self.comboBox_sito.currentText(),
                             None if searching else unit)
 
-    def show_fields_of_unit_type(self, *_, filling=False):
+    def show_fields_of_unit_type(self, *_, filling=False, with_values=False):
         """Show only the tabs and fields that concern the unit type.
 
         ``filling`` is for fill_fields: after a search it runs before
@@ -16410,7 +16410,8 @@ DATABASE SCHEMA KNOWLEDGE:
         try:
             from modules.utility.us_form_by_type import show_for_unit_type
             show_for_unit_type(self, self.comboBox_unita_tipo.currentText(),
-                               searching=self.BROWSE_STATUS == "f" and not filling)
+                               searching=self.BROWSE_STATUS == "f" and not filling,
+                               with_values=with_values)
         except Exception as e:                                # noqa: BLE001
             QgsMessageLog.logMessage(f"US form by unit type: {e}", "PyArchInit", Qgis.Warning)
 
@@ -18169,13 +18170,16 @@ DATABASE SCHEMA KNOWLEDGE:
         # ============================================================
         # Translate tab titles based on language
         # ============================================================
-        from modules.utility.us_form_by_type import set_up_measures
+        from modules.utility.us_form_by_type import set_up_measures, tidy_layouts
         from modules.utility.us_form_texts import translate_buttons, translate_tabs
         translate_tabs(self, self.L)
         translate_buttons(self, self.L)
         set_up_measures(self)
+        tidy_layouts(self)
         self.pushButton_gis_elevations.clicked.connect(self.take_gis_elevations)
         self.pushButton_dem_elevations.clicked.connect(self.open_dem_elevations)
+        self.pushButton_hidden_data.clicked.connect(
+            lambda: self.show_fields_of_unit_type(with_values=True))
 
         # comboBox customizations
 

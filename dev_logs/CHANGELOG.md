@@ -5,6 +5,16 @@
 
 ---
 
+## [fix] - 2026-12-30 — Scheda US: conta solo l'unità tipo, niente sovrapposizioni — 5.34.2-alpha
+
+#### Fixed / Corretto
+- **IT — Linguette USM sulle US**: nella 5.34.1 bastava un valore per tenerle aperte, e nel database di esempio c'era in tutte le schede. Ora decide solo «Unità tipo»; se la parte nascosta contiene valori compare «Ci sono altri dati: mostra», e i valori restano salvati.
+- **IT — Pulsanti + e - sopra le tabelle** in «Altre caratteristiche USM», etichette coperte in «Tecnica Edilizia USM» e tagliate in «Leganti USM»: le linguette alte ora scorrono. La rotella sopra una tendina scorre la pagina e non ne cambia il valore.
+- **IT — Database di esempio**: reimpiego, uso primario, consistenza del legante e unità edilizia solo sulle USM (tolti da 480 schede).
+- **EN** — The unit type alone decides which SU form tabs are shown: in 5.34.1 one value kept the WSU tabs open. If the hidden part holds values, "There is more data: show" appears; values stay saved. Tall tabs scroll, so + and - no longer cover the tables, and the wheel over a combo box never changes its value. Example database: four wall-only fields cleared from the 480 records that are not walls.
+
+---
+
 ## [feat] - 2026-12-30 — Scheda US secondo l'unità, misure scrivibili, quote dal DEM — 5.34.1-alpha
 
 #### Added / Aggiunto

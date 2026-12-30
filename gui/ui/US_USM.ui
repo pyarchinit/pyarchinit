@@ -18019,12 +18019,6 @@ p, li { white-space: pre-wrap; }
       <layout class="QGridLayout" name="gridLayout_13">
        <item row="10" column="0">
         <widget class="QLabel" name="label_118">
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>10</height>
-          </size>
-         </property>
          <property name="font">
           <font>
            <family>Damascus</family>
@@ -18220,12 +18214,6 @@ p, li { white-space: pre-wrap; }
        </item>
        <item row="1" column="0" colspan="3">
         <widget class="QLabel" name="label_116">
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>10</height>
-          </size>
-         </property>
          <property name="font">
           <font>
            <family>Times New Roman</family>
@@ -43239,6 +43227,16 @@ QPushButton:pressed {
         </property>
         <property name="text">
          <string>Area</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="2" colspan="2">
+       <widget class="QPushButton" name="pushButton_hidden_data">
+        <property name="visible">
+         <bool>false</bool>
+        </property>
+        <property name="text">
+         <string notr="true">Ci sono altri dati: mostra</string>
         </property>
        </widget>
       </item>

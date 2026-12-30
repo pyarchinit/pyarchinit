@@ -557,7 +557,7 @@ Zawiera wszystkie pomiary jednostki stratygraficznej.
 ![Zakładka Pomiary](images/03_scheda_us/16_tab_misure.png)
 *Rycina 16: Zakładka Pomiary*
 
-> **Widać tylko to, co dotyczy jednostki.** Przy **JS** znikają trzy zakładki JSM; przy **JSM** znika długość średnia, bo obowiązuje długość JSM; przy **DOC, Extractor, Combinar, property i CON** znikają dane fizyczne, pomiary i zakładki JSM. Wypełnione pole zawsze pozostaje widoczne, zmiana typu niczego nie usuwa, a podczas wyszukiwania widać wszystko.
+> **Widać tylko to, co dotyczy jednostki.** Przy **JS** znikają trzy zakładki JSM; przy **JSM** znika długość średnia, bo obowiązuje długość JSM; przy **DOC, Extractor, Combinar, property i CON** znikają dane fizyczne, pomiary i zakładki JSM. Jeśli ukryta część zawiera wartości, pod typem jednostki pojawia się «Są inne dane: pokaż»; zmiana typu niczego nie usuwa, a podczas wyszukiwania widać wszystko.
 
 > **Rzędne.** Wszystkie pola wpisuje się ręcznie, z kropką lub przecinkiem. **Pobierz z rzędnych GIS** wypełnia puste rzędne bezwzględne min. i maks. z punktów wysokościowych jednostki; potem zapisz rekord. Rzędne względne wpisuje się zawsze ręcznie.
 

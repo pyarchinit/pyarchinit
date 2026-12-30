@@ -505,7 +505,7 @@ Informació sobre la compilació de la fitxa.
 
 Conté totes les mesures de la unitat estratigràfica.
 
-> **Només es veu el que correspon a la unitat.** Amb **UE** desapareixen les tres pestanyes UEM; amb **UEM** desapareix la longitud mitjana, perquè val la longitud UEM; amb **DOC, Extractor, Combinar, property i CON** desapareixen les dades físiques, les mesures i les pestanyes UEM. Un camp ja omplert es manté sempre visible, canviar el tipus no esborra res i durant una cerca es veu tot.
+> **Només es veu el que correspon a la unitat.** Amb **UE** desapareixen les tres pestanyes UEM; amb **UEM** desapareix la longitud mitjana, perquè val la longitud UEM; amb **DOC, Extractor, Combinar, property i CON** desapareixen les dades físiques, les mesures i les pestanyes UEM. Si la part amagada conté algun valor, sota el tipus d'unitat apareix «Hi ha altres dades: mostra»; canviar el tipus no esborra res i durant una cerca es veu tot.
 
 > **Cotes.** Tots els camps s'escriuen a mà, amb punt o coma. **Agafa de les cotes SIG** omple la cota absoluta mínima i màxima, si són buides, amb els punts de cota de la unitat; després deseu la fitxa. Les cotes relatives s'escriuen sempre a mà.
 

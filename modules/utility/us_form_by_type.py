@@ -6,16 +6,19 @@ a document or an extractor has no measures at all. The form hides what does
 not concern the unit at hand, with three rules:
 
 * nothing is ever cleared: hiding is only about what is on screen;
-* what holds a value stays visible, so a value in the wrong place is seen
-  (and saved, and corrected) instead of silently travelling along;
+* the type alone decides. When something hidden holds a value, a button under
+  the unit type says so and brings it back: it is seen on request, and saved
+  in any case;
 * while searching, or with a type nobody knows, everything is visible.
 """
 from __future__ import annotations
 
 import re
 
+from qgis.PyQt.QtCore import QEvent, QObject, Qt
 from qgis.PyQt.QtGui import QValidator
-from qgis.PyQt.QtWidgets import QComboBox, QLineEdit, QTableWidget, QTextEdit
+from qgis.PyQt.QtWidgets import (QComboBox, QFrame, QLineEdit, QScrollArea, QTableWidget,
+                                 QTextEdit, QVBoxLayout, QWidget)
 
 from modules.utility.pyarchinit_i18n_stratigraphic import (
     get_unit_type_items, is_us_type, is_usm_type)
@@ -77,15 +80,25 @@ def has_values(widget):
     return False
 
 
-def show_for_unit_type(form, unit_type, searching=False):
-    """Show in *form* only what concerns *unit_type*."""
+def show_for_unit_type(form, unit_type, searching=False, with_values=False):
+    """Show in *form* only what concerns *unit_type*.
+
+    ``with_values``: also what does not concern it but holds a value, which is
+    what the button asks for.
+    """
     tabs = form.tabWidget
     if not hasattr(tabs, 'setTabVisible'):       # Qt < 5.15
+        form.pushButton_hidden_data.hide()
         return
     kind = None if searching else kind_of_unit(unit_type)
 
-    hidden = [name for name in tabs_to_hide(kind)
-              if not has_values(getattr(form, name))]
+    hidden = list(tabs_to_hide(kind))
+    filled = [name for name in hidden if has_values(getattr(form, name))]
+    hide_length = kind == 'usm'
+    length_filled = hide_length and _filled(form.lineEdit_lunghezza_max.text())
+    if with_values:
+        hidden = [name for name in hidden if name not in filled]
+        hide_length = hide_length and not length_filled
     # Leave a tab before it disappears, or Qt opens whichever comes next.
     if tabs.currentWidget() in [getattr(form, name) for name in hidden]:
         landing = MEASURES_TAB if kind == 'us' else 'tab'
@@ -94,10 +107,62 @@ def show_for_unit_type(form, unit_type, searching=False):
         index = tabs.indexOf(getattr(form, name))
         if index >= 0:
             tabs.setTabVisible(index, name not in hidden)
-
-    show_length = kind != 'usm' or _filled(form.lineEdit_lunghezza_max.text())
     for name in US_LENGTH:
-        getattr(form, name).setVisible(show_length)
+        getattr(form, name).setVisible(not hide_length)
+
+    names = [tabs.tabText(tabs.indexOf(getattr(form, name))) for name in filled]
+    if length_filled:
+        names.append(form.label_87.text())
+    form.pushButton_hidden_data.setToolTip(', '.join(names))
+    form.pushButton_hidden_data.setVisible(bool(names) and not with_values)
+
+
+class _WheelScrollsThePage(QObject):
+    """The wheel over a combo box scrolls the tab, it does not change the value."""
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.Wheel:
+            bar = self.parent().verticalScrollBar()
+            pixels = event.pixelDelta().y()               # trackpads have these
+            bar.setValue(bar.value() - (pixels or event.angleDelta().y() // 2))
+            event.accept()
+            return True
+        return False
+
+
+def tidy_layouts(form):
+    """Let the tall tabs scroll instead of squeezing what they hold.
+
+    The tabs may get lower than their content; Qt then drew buttons over
+    tables and combo boxes over labels.
+    """
+    for name in MANAGED_TABS:
+        page = getattr(form, name)
+        if page.findChild(QScrollArea, name + '_scroll') is not None:
+            continue
+        content = QWidget()
+        content.setObjectName(name + '_content')
+        if page.layout() is not None:
+            content.setLayout(page.layout())            # the fields follow it
+        else:                                           # placed by coordinates
+            size = page.childrenRect().adjusted(0, 0, 10, 10)
+            for child in page.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly):
+                child.setParent(content)
+            content.setMinimumSize(size.right(), size.bottom())
+        scroll = QScrollArea(page)
+        scroll.setObjectName(name + '_scroll')
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(content)
+        outer = QVBoxLayout(page)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(scroll)
+        wheel = _WheelScrollsThePage(scroll)
+        for combo in content.findChildren(QComboBox):
+            combo.installEventFilter(wheel)
+        for table in content.findChildren(QTableWidget):
+            if table.columnCount() == 1:                   # its title was cut
+                table.horizontalHeader().setStretchLastSection(True)
 
 
 #: The fields of the measures tab: Numeric(6, 2) in PostgreSQL.

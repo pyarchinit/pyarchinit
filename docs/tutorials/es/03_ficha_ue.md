@@ -501,7 +501,7 @@ Información sobre la compilación de la ficha.
 
 Contiene todas las mediciones de la unidad estratigráfica.
 
-> **Solo se ve lo que corresponde a la unidad.** Con **UE** desaparecen las tres pestañas UEM; con **UEM** desaparece la longitud media, porque vale la longitud UEM; con **DOC, Extractor, Combinar, property y CON** desaparecen los datos físicos, las medidas y las pestañas UEM. Un campo ya rellenado permanece siempre visible, cambiar el tipo no borra nada y durante una búsqueda se ve todo.
+> **Solo se ve lo que corresponde a la unidad.** Con **UE** desaparecen las tres pestañas UEM; con **UEM** desaparece la longitud media, porque vale la longitud UEM; con **DOC, Extractor, Combinar, property y CON** desaparecen los datos físicos, las medidas y las pestañas UEM. Si la parte oculta contiene algún valor, bajo el tipo de unidad aparece «Hay otros datos: mostrar»; cambiar el tipo no borra nada y durante una búsqueda se ve todo.
 
 > **Cotas.** Todos los campos se escriben a mano, con punto o coma. **Tomar de las cotas GIS** rellena la cota absoluta mínima y máxima, si están vacías, con los puntos de cota de la unidad; después guarde la ficha. Las cotas relativas se escriben siempre a mano.
 

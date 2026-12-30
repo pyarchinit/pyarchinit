@@ -202,7 +202,6 @@ def campi_us(conn, sito) -> int:
             "ambient": "Ambiente %d" % (n % 3 + 1),
             "posizione": "Settore %s, quadrato %d"
                          % ("A" if n % 2 == 0 else "B", n % 4 + 1),
-            "un_ed_riass": "Unità edilizia %d" % (n % 2 + 1),
             "unita_edilizie": "UE %d" % (n % 2 + 1),
             # come è stata riconosciuta
             "criteri_distinzione": "Colore, consistenza e inclusi diversi "
@@ -298,6 +297,7 @@ def campi_us(conn, sito) -> int:
                 "spessore_usm": round(0.52 + (n % 3) * 0.04, 2),
                 "reimp": "Sì, laterizi e conci di spoglio",
                 "uso_primario_usm": "Si",
+                "un_ed_riass": "Unità edilizia %d" % (n % 2 + 1),
                 "cons_legante": "Tenace",
                 "quota_max_usm": alto,
                 "quota_min_usm": round(alto - 1.15, 2),
