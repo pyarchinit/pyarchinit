@@ -237,9 +237,7 @@ def export_site(connection_url, site, out_dir, per_saggio=None,
     except ImportError:                     # s3dgraphy before dev143
         migrate_legacy_row_fields = None
     if migrate_legacy_row_fields is not None:
-        from .sync.checklist import write_documents
         for g in tutti:
-            write_documents(g)          # before: s3dgraphy drops the answers it does not know
             migrate_legacy_row_fields(g)
     # Where the site is (EPSG of its GIS layers, anchor in the middle of its
     # drawings): without it EMStudio lists the room's plans and draws none.

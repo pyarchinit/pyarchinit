@@ -100,7 +100,6 @@ from s3dgraphy.sync.ingest_result import (
     ConflictRecord, ConflictResolution, IngestResult)
 from s3dgraphy.sync.yed_rapporti_policy import FolderEdgePolicy
 
-from . import checklist as _checklist
 from . import em_native_import as _emn
 from ..em_drawings import merge_derived_pairs as _merge_derived_pairs
 
@@ -947,8 +946,8 @@ class GraphIngestor:
                     # nell'em.json: reimportandolo, la scheda le tiene.
                     if existing is not None and "documentazione" in attrs:
                         attrs["documentazione"] = _merge_derived_pairs(
-                            _checklist.keep_answers(attrs.get("documentazione"),
-                                                    existing.get("documentazione")),
+                            _fit_checklist(attrs.get("documentazione"),
+                                           existing.get("documentazione")),
                             existing.get("documentazione"))
                     return existing, eff_uuid
 
@@ -1563,6 +1562,20 @@ from s3dgraphy.rapporti import (
 )
 
 
+def _fit_checklist(cell, in_database):
+    """The checklist of the graph with the words and the order the record
+    already has; an answer that is no document («No») stays. The checklist of
+    a DOC record is a note in the graph and the cell is then its file: that
+    never takes the place of a checklist."""
+    try:
+        from s3dgraphy.documentation_checklist import fit, read
+    except ImportError:                     # s3dgraphy before dev254
+        return cell
+    if read(cell) is None and read(in_database):
+        return in_database
+    return fit(cell, in_database)
+
+
 def hydrate_row_fields_from_data(graph) -> int:
     """Per i nodi nati da una scheda di pyArchInit (``data`` con ``node_uuid``
     o ``us``), i campi di ``data`` passano in ``attributes`` dove mancano —
@@ -1580,7 +1593,6 @@ def hydrate_row_fields_from_data(graph) -> int:
     except ImportError:
         lettore = None
     completati = 0
-    spunte = _checklist.checklists(graph) if lettore is not None else {}
     # Fino al mapping 1.6.11 la descrizione del nodo era d_stratigrafica;
     # dopo è ``descrizione`` e la definizione una proprietà. Un file di prima
     # non ha nessuna proprietà «definition».
@@ -1602,8 +1614,6 @@ def hydrate_row_fields_from_data(graph) -> int:
                 attrs0 = {}
                 node.attributes = attrs0
             dal_grafo = dict(dal_grafo or {})
-            if str(node.node_id) in spunte:
-                dal_grafo["documentazione"] = spunte[str(node.node_id)]
             if (dal_grafo.get("periodo_finale"), dal_grafo.get("fase_finale")) == \
                     (dal_grafo.get("periodo_iniziale"), dal_grafo.get("fase_iniziale")):
                 # an empty final period means «the same»: the graph says it as

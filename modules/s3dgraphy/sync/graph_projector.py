@@ -491,11 +491,13 @@ def _merge_checklist_documents(graph):
             continue
         if "_doc_" not in str(node.node_id):
             continue                       # un documento vero (un file)
-        name = str(getattr(node, "name", ""))
-        if name in survivor:
-            redirect[node.node_id] = survivor[name].node_id
+        # la descrizione porta la risposta: «Tav. 3» e «Tav. 5» sono due
+        # documenti, anche se la voce è la stessa (s3dgraphy dev254)
+        said = (str(getattr(node, "name", "")), str(getattr(node, "description", "") or ""))
+        if said in survivor:
+            redirect[node.node_id] = survivor[said].node_id
         else:
-            survivor[name] = node
+            survivor[said] = node
     if not redirect:
         return 0
 
