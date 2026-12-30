@@ -695,7 +695,10 @@ class GraphIngestor:
             # DocumentNode: its `url` goes into documentazione (#6 H.4 fix).
             if type(node).__name__ == "DocumentNode":
                 doc_url = getattr(node, "url", None) or attrs.get("url")
-                if doc_url and not attrs.get("documentazione"):
+                # (a pyArchInit row has it in doc_usv: here it would take the
+                # place of the checklist and leave again as a note)
+                if doc_url and not attrs.get("documentazione") \
+                        and not (getattr(node, "data", None) or {}).get("node_uuid"):
                     attrs["documentazione"] = str(doc_url)
                 # A DOC row keeps its file in doc_usv — s3dgraphy's rule
                 # (unit_row: «for a DOC row, the document's own url») and
@@ -1576,6 +1579,11 @@ def _fit_checklist(cell, in_database):
     return fit(cell, in_database)
 
 
+def _words(cell) -> list:
+    """The words of a cell, whether text or a list of the form."""
+    return sorted(_re.findall(r"\w+", str(cell or "")))
+
+
 def hydrate_row_fields_from_data(graph) -> int:
     """Per i nodi nati da una scheda di pyArchInit (``data`` con ``node_uuid``
     o ``us``), i campi di ``data`` passano in ``attributes`` dove mancano —
@@ -1620,6 +1628,12 @@ def hydrate_row_fields_from_data(graph) -> int:
                 # survive_in_epoch of the first epoch — not written back
                 dal_grafo.pop("periodo_finale", None)
                 dal_grafo.pop("fase_finale", None)
+            for nuova, vecchia in (("componenti_organici", "organici"),
+                                   ("componenti_inorganici", "inorganici")):
+                # said by the older column (mapping 1.6.14), which travels in
+                # the record: it does not fill the newer one too
+                if data.get(vecchia) and _words(dal_grafo.get(nuova)) == _words(data[vecchia]):
+                    dal_grafo.pop(nuova, None)
             descr = str(getattr(node, "description", "") or "").strip()
             if not con_definizione and descr and dal_grafo.get("descrizione") == descr:
                 dal_grafo.pop("descrizione")

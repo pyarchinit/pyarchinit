@@ -17,7 +17,7 @@ from __future__ import annotations
 import datetime
 import decimal
 import json
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 #: never travel: the local key, what the graph already carries as identity,
 #: and PostgreSQL's activity bookkeeping (its triggers fill it on every write)
@@ -82,23 +82,104 @@ def _said_by_the_graph(em_json: str) -> Dict[str, Dict[str, Any]]:
     return out
 
 
+#: columns the graph says since 5.34, with the name of their property: in a
+#: unit's ``data`` only a room filled before has them (measured on a room
+#: 5.33.5 made on the server of 29 Dec 2026)
+_NOW_IN_THE_GRAPH = {
+    "colore": "color", "consistenza": "texture", "formazione": "origin_type",
+    "stato_di_conservazione": "conservation_state", "affidabilita": "certainty_level"}
+_ONLY_BEFORE = frozenset(_NOW_IN_THE_GRAPH) | {
+    "descrizione", "anno_scavo", "inclusi", "schedatore", "direttore_us", "responsabile_us",
+    "criteri_distinzione", "modo_formazione", "componenti_organici", "componenti_inorganici",
+    "osservazioni", "quota_abs", "quota_relativa", "lunghezza_max", "altezza_max",
+    "larghezza_media", "profondita_max", "data_rilevazione", "data_rielaborazione"}
+
+
 def keeps_records_in_data(doc: Dict[str, Any]) -> bool:
-    """Whether a room was filled before 5.34, with the whole record in each
-    unit's ``data`` (``area`` and ``unita_tipo`` are there on every unit; now
-    they are the graph's: a place, the node's type).
+    """Whether a room was filled before 5.34, with the record in each unit's
+    ``data``; now what the graph can say is nodes and edges.
 
     Such a room keeps its form: what goes there is written as it was, so a
     comparison shows the edits and not the change of form, and a colleague
-    with an earlier pyArchInit goes on reading it."""
+    with an earlier pyArchInit goes on reading it.
+
+    The place and the type are no sign: the room import moved them out of
+    ``data`` already then. The units of each form are counted, so that one
+    edit made by the other version does not turn a whole room."""
     graphs = (doc or {}).get("graphs") or {}
+    before, now = set(), set()
+    names = set(_names_of_the_properties())
     for graph in (graphs.values() if isinstance(graphs, dict) else graphs):
+        said_by_a_node = set()
         for node in (graph or {}).get("nodes") or []:
             data = node.get("data") if isinstance(node, dict) else None
-            if (isinstance(data, dict) and data.get("node_uuid")
-                    and str(node.get("node_type")) in _UNIT_TYPES
-                    and "area" in data and "unita_tipo" in data):
-                return True
-    return False
+            if not isinstance(data, dict):
+                continue
+            if data.get("node_uuid") and str(node.get("node_type")) in _UNIT_TYPES:
+                if any(data.get(c) not in (None, "", "[]") for c in _ONLY_BEFORE) \
+                        or ("area" in data and "unita_tipo" in data):
+                    before.add(node.get("id"))
+            elif node.get("node_type") == "property" and (
+                    str(node.get("name")) in names or str(data.get("property_type")) in names):
+                said_by_a_node.add(node.get("id"))
+        now |= {e.get("source") for e in (graph or {}).get("edges") or []
+                if e.get("target") in said_by_a_node and e.get("edge_type") == "has_property"}
+    return len(before) > len(now)
+
+
+def _names_of_the_properties() -> List[str]:
+    """How the mapping calls the properties of ``_ONLY_BEFORE``."""
+    try:
+        from s3dgraphy.unit_row import property_columns
+        said = property_columns()
+        return [said[c][0] for c in _ONLY_BEFORE if c in said]
+    except Exception:                               # noqa: BLE001 — no mapping: the known ones
+        return list(_NOW_IN_THE_GRAPH.values())
+
+
+def checklists_in_records(graph, doc: Dict[str, Any]) -> None:
+    """For a room filled before 5.34: the checklist stays in the record.
+
+    s3dgraphy moves it onto documents when it loads the file, and there a
+    document named after one unit is shared by the others: a reference
+    written on that unit would be read on all of them. The import that made
+    the room had already moved the plain ones there: a record without the
+    column takes them from its own documents."""
+    from s3dgraphy.documentation_checklist import YES
+    raw = (doc or {}).get("graphs") or {}
+    said = {}
+    for one in (raw.values() if isinstance(raw, dict) else raw):
+        entries, units = {}, {}
+        for node in (one or {}).get("nodes") or []:
+            data = node.get("data") if isinstance(node, dict) else None
+            data = data if isinstance(data, dict) else {}
+            if data.get("node_uuid"):
+                units[str(node.get("id"))] = data.get("documentazione")
+            elif node.get("node_type") == "document" and "_doc_" in str(node.get("id")):
+                entries[str(node.get("id"))] = str(node.get("name") or "")
+        ticked = {}
+        for edge in (one or {}).get("edges") or []:
+            if edge.get("edge_type") == "has_documentation" and entries.get(str(edge.get("target"))):
+                found = ticked.setdefault(str(edge.get("source")), [])
+                entry = [entries[str(edge.get("target"))], YES["it"]]
+                if entry not in found:
+                    found.append(entry)
+        said.update({u: cell or str(ticked[u]) for u, cell in units.items() if cell or u in ticked})
+    gone = set()
+    for node in graph.nodes:
+        data = getattr(node, "data", None)
+        if str(node.node_id) in said and isinstance(data, dict):
+            data["documentazione"] = said[str(node.node_id)]
+        elif isinstance(data, dict) and data.get("node_uuid"):
+            continue
+        elif ((node.node_type == "document" and "_doc_" in str(node.node_id))
+              or str(getattr(node, "description", "") or "").startswith("pyArchInit documentation, ")):
+            gone.add(node.node_id)
+    graph.nodes = [n for n in graph.nodes if n.node_id not in gone]
+    graph.edges = [e for e in graph.edges
+                   if e.edge_source not in gone and e.edge_target not in gone]
+    if hasattr(graph, "invalidate_indices"):
+        graph.invalidate_indices()
 
 
 def drop_study_properties(em_json: str) -> int:

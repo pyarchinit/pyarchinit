@@ -66,10 +66,16 @@ def room_graph(answer: Dict[str, Any], workdir: str, name: str = "room.em.json")
     container, _warnings = load_container_file(path)
     if not container.graphs:
         raise NodeError("the room holds no graph yet")
+    from .room_records import checklists_in_records, keeps_records_in_data
+    in_data = keeps_records_in_data(answer.get("doc"))
     if len(container.graphs) == 1:
         (gid, graph), = container.graphs.items()
+        if in_data:
+            checklists_in_records(graph, answer["doc"])
         return graph, gid, path
     graph, _report = merge_graphs(container)
+    if in_data:
+        checklists_in_records(graph, answer["doc"])
     return graph, str(answer.get("doc", {}).get("active_graph_id") or next(iter(container.graphs))), path
 
 
@@ -92,6 +98,10 @@ def local_graph(connection_url: str, site: str, workdir: str, *,
     add_plan_resources(path, connection_url, site, out)    # the excavation plans, as in send_site
     container, _ = load_container_file(path)
     (_gid, graph), = container.graphs.items()
+    if in_data:
+        from .room_records import checklists_in_records
+        with open(path, encoding="utf-8") as fh:
+            checklists_in_records(graph, json.load(fh))
     return graph, path
 
 
@@ -478,6 +488,8 @@ def _without_noise(delta, skip: set, resources: frozenset = frozenset(),
             continue
         if op.get("op") == "update_field" and op.get("field") == "data.lang" and op.get("remove"):
             continue
+        if op.get("op") == "remove_node" and str(op.get("id", "")).startswith("checklist_doc_"):
+            continue      # an entry no unit here says: its edges are the edit, not the document
         if op.get("op") == "update_field" and op.get("field") == "data.rapporti":
             continue      # the text copy of the relations: they travel as edges
         if op.get("op") == "update_field" and op.get("field") in (DERIVED_FIELDS | RETIRED_FIELDS):
@@ -494,6 +506,33 @@ def _without_noise(delta, skip: set, resources: frozenset = frozenset(),
         keep.append(op)
     delta.ops = keep
     return delta
+
+
+def _without_new_form(delta, remote) -> None:
+    """For a room filled before 5.34, what only the present form says as
+    nodes: samples, activities, structures, the dates of the acts, the site's
+    position. There they are in the record and in its properties."""
+    from s3dgraphy.documentation_checklist import same
+    new = {n.get("id") for n in delta.nodes
+           if n.get("node_type") in ("sample", "geo_position") or str(n.get("id", "")).startswith("group::")}
+    # the act of a record the room has: who and when are in the record
+    acts = {n.get("id") for n in delta.nodes if str(n.get("id", "")).startswith("act::")}
+    here = {n.node_id for n in remote.nodes}
+    new |= acts - {e.get("target") for e in delta.edges if e.get("source") not in here}
+    delta.nodes = [n for n in delta.nodes if n.get("id") not in new]
+    delta.edges = [e for e in delta.edges if not any(
+        str(e.get(end, "")) in new or str(e.get(end, "")).startswith(("sample::", "group::"))
+        for end in ("source", "target"))]
+    kept = []
+    for op in delta.ops:
+        if op.get("op") == "update_field" and op.get("field") == "data.act_start":
+            continue
+        if op.get("op") == "update_field" and op.get("field") == "data.documentazione":
+            node = remote.find_node_by_id(op["node_id"])
+            if same((getattr(node, "data", None) or {}).get("documentazione"), op.get("value")):
+                continue                     # the same entries, in another order or language
+        kept.append(op)
+    delta.ops = kept
 
 
 def _same_number(op, remote) -> bool:
@@ -545,6 +584,8 @@ def contribution(connection_url: str, site: str, *, node: str, room: str, token:
     delta = _without_noise(diff(_snapshot(remote), local), _map_only(local) | _map_only(remote),
                            resources, absent)
     delta.ops = [op for op in delta.ops if not _same_number(op, remote)]
+    if in_data:
+        _without_new_form(delta, remote)
     names = {n.node_id: n.name for n in list(local.nodes) + list(remote.nodes)}
     owner = {**column_owners(remote), **column_owners(local)}
     names.update({p: f"{names.get(u, u)} · {names.get(p, p)}" for p, u in owner.items()})
@@ -723,7 +764,9 @@ def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset(),
             gone = (triple in b_edges and triple[0] not in not_here
                     and triple[2] not in not_here and "|".join(triple or ()) not in not_here)
             out["removed_here" if gone else "room_added"] += 1
-            if gone and triple[0] in rows and triple[2] in rows:
+            if gone and triple[0] in rows and (
+                    triple[2] in rows or str(triple[2]).startswith("checklist_doc_")):
+                # (or an entry of its checklist, changed or taken off here)
                 # a relation between two units removed here: a local edit
                 # like any other, sent with the others (a unit deleted here
                 # is only reported — removing it from a shared room is not

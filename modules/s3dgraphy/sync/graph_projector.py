@@ -472,32 +472,62 @@ def _fill_epoch_spans(graph, prima, fisiche):
     return aggiunti
 
 
-def _merge_checklist_documents(graph):
+#: opens the id of a document that says an entry of the checklist
+CHECKLIST_DOC = "checklist_doc_"
+
+
+def _merge_checklist_documents(graph, by_answer=True):
     """Una voce di spunta della scheda = un documento, non uno per US.
 
     ``documentazione`` è una lista di spunte («Fotografie: Sì»): non è un
     documento diverso per ogni unità. L'importer ne crea uno per riga
     (``<uuid>_doc_<nome>``) e EMStudio conta i nomi doppi — 35
-    «Fotografie» identiche sul sito demo. Qui restano un nodo per nome,
-    appeso a tutte le unità che lo citano.
+    «Fotografie» identiche sul sito demo. Qui restano un nodo per voce e
+    risposta, appeso a tutte le unità che lo citano.
+
+    L'id dice la voce e la risposta, non la prima unità che lo cita: con
+    quello, scrivere «Tav. 77» su una US cambiava il documento di tutte, e
+    in una stanza la tavola finiva sulle schede degli altri (30 dicembre
+    2026). ``by_answer=False``: la forma delle stanze di prima della 5.34 —
+    un documento per voce, la risposta sta nella scheda.
     """
+    from s3dgraphy.documentation_checklist import PRESENT, _digest, slug
     survivor = {}
     redirect = {}
+    gone = set()
     # In ordine di id, non di lettura: PostgreSQL restituisce le righe in un
     # altro ordine dopo ogni modifica, il documento cambiava id e ogni
     # confronto con la stanza mostrava decine di legami «nuovi».
     for node in sorted(graph.nodes, key=lambda n: str(n.node_id)):
+        said = str(getattr(node, "description", "") or "")
+        if not by_answer and said.startswith("pyArchInit documentation, "):
+            gone.add(node.node_id)             # la nota di una risposta: è nella scheda
+            continue
         if getattr(node, "node_type", None) != "document":
             continue
         if "_doc_" not in str(node.node_id):
             continue                       # un documento vero (un file)
-        # la descrizione porta la risposta: «Tav. 3» e «Tav. 5» sono due
-        # documenti, anche se la voce è la stessa (s3dgraphy dev254)
-        said = (str(getattr(node, "name", "")), str(getattr(node, "description", "") or ""))
-        if said in survivor:
-            redirect[node.node_id] = survivor[said].node_id
+        name = str(getattr(node, "name", ""))
+        if not by_answer:
+            if said and not said.startswith(PRESENT):
+                gone.add(node.node_id)
+                continue
+            node.description = PRESENT + name
+        key = (name, said) if by_answer else name
+        if key not in survivor:
+            survivor[key] = (f"{CHECKLIST_DOC}{slug(name)}_{_digest(name, said)}"
+                             if by_answer else node.node_id)
+            if survivor[key] != node.node_id:
+                redirect[node.node_id] = survivor[key]
+                node.node_id = survivor[key]
         else:
-            survivor[said] = node
+            redirect[node.node_id] = survivor[key]
+    if gone:
+        graph.nodes = [n for n in graph.nodes if n.node_id not in gone]
+        graph.edges = [e for e in graph.edges
+                       if e.edge_source not in gone and e.edge_target not in gone]
+        if hasattr(graph, "invalidate_indices"):
+            graph.invalidate_indices()
     if not redirect:
         return 0
 
@@ -853,7 +883,7 @@ class GraphProjector(_LibGraphProjector):
         # A column nobody filled in is not a paradatum, and a checklist
         # entry is one document for the site, not one per unit.
         try:
-            _merge_checklist_documents(graph)
+            _merge_checklist_documents(graph, by_answer=column_properties)
             if not column_properties:
                 _drop_column_property_nodes(graph)
             _drop_empty_property_nodes(graph)
