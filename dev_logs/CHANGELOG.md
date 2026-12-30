@@ -5,7 +5,7 @@
 
 ---
 
-## [feat] - 2026-12-30 — La scheda US mostra solo i dati dell'unità — non ancora pubblicato / unreleased
+## [feat] - 2026-12-30 — Scheda US secondo l'unità, misure scrivibili, quote dal DEM — 5.34.1-alpha
 
 #### Added / Aggiunto
 - **IT — «Quote dal DEM…»**: dalla scheda US, dal menu e dalla barra. Riempie le quote vuote dei punti US (e USM presi in pianta) da un DEM del progetto, con l'elenco dei valori prima di scrivere; non tocca le quote già scritte. Con una casella anche i punti nuovi prendono la quota dal DEM mentre si disegnano. 11 lingue, SQLite e PostgreSQL.
