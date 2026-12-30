@@ -281,6 +281,8 @@ def campi_us(conn, sito) -> int:
         }
         if muraria:
             valori.update({
+                # la stessa misura di lunghezza_max: su un muro vale questa
+                "lunghezza_max": None,
                 "lunghezza_usm": round(4.20 + n * 0.1, 2),
                 "altezza_usm": round(1.15 + (n % 4) * 0.08, 2),
                 "spessore_usm": round(0.52 + (n % 3) * 0.04, 2),
