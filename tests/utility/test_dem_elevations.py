@@ -303,13 +303,22 @@ def test_menu_and_form_open_it():
 
 
 def _with_real_driver(driver, dem, database):
+    import os
     import subprocess
     plugins = "/Applications/QGIS.app/Contents/PlugIns/qgis"
     if not Path(plugins).is_dir():
         pytest.skip("QGIS drivers not found")
+    env = dict(os.environ)
+    # Outside the QGIS app the SpatiaLite driver finds its libraries only
+    # through DYLD_LIBRARY_PATH: without it every layer it opens is invalid.
+    lib = Path(plugins).parents[1] / "MacOS" / "lib"
+    if sys.platform == "darwin" and lib.is_dir():
+        env["DYLD_LIBRARY_PATH"] = os.pathsep.join(
+            p for p in (str(lib), env.get("DYLD_LIBRARY_PATH")) if p)
     out = subprocess.run(
         [sys.executable, str(ROOT / "tests" / "utility" / "dem_drivers_check.py"),
-         plugins, driver, dem, database], capture_output=True, text=True, timeout=60)
+         plugins, driver, dem, database], capture_output=True, text=True, timeout=60,
+        env=env)
     if "SKIP" in out.stdout:
         pytest.skip(out.stdout.strip())
     assert out.stdout.strip().endswith("OK"), out.stdout + out.stderr[-3000:]
