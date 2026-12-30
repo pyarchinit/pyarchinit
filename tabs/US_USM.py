@@ -18085,7 +18085,7 @@ DATABASE SCHEMA KNOWLEDGE:
             self.mapPreview.setAnnotationsVisible(False)      # le annotazioni del progetto restano fuori
         except Exception:                                     # noqa: BLE001
             pass
-        self.tabWidget.addTab(self.mapPreview, "Map preview")
+        self.tabWidget.addTab(self.mapPreview, "Map preview")  # title: translate_tabs
         # media prevew system
         self.iconListWidget.setDragEnabled(True)
         self.iconListWidget.setAcceptDrops(True)
@@ -18121,20 +18121,9 @@ DATABASE SCHEMA KNOWLEDGE:
         # ============================================================
         # Translate tab titles based on language
         # ============================================================
+        from modules.utility.us_form_by_type import translate_tabs
+        translate_tabs(self, self.L)
         if self.L == 'it':
-            self.tabWidget.setTabText(0, "Dati descrittivi")
-            self.tabWidget.setTabText(1, "Periodizzazione")
-            self.tabWidget.setTabText(2, "Rapporti Stratigrafici")
-            self.tabWidget.setTabText(3, "Rapporti Stratigrafici per EM")
-            self.tabWidget.setTabText(4, "Dati Fisici")
-            self.tabWidget.setTabText(5, "Dati schedatura")
-            self.tabWidget.setTabText(6, "Misure")
-            self.tabWidget.setTabText(7, "Documentazione")
-            self.tabWidget.setTabText(8, "Tecnica Edilizia USM")
-            self.tabWidget.setTabText(9, "Leganti USM")
-            self.tabWidget.setTabText(10, "Altre caratteristiche USM")
-            self.tabWidget.setTabText(11, "Media")
-            self.tabWidget.setTabText(12, "Aiuto")
             # Translate buttons
             if hasattr(self, 'pushButton_load_media'):
                 self.pushButton_load_media.setText("Carica Media")
@@ -18146,19 +18135,6 @@ DATABASE SCHEMA KNOWLEDGE:
                 self.pushButton_sync_all.setText("Sincronizza Tutto DB")
                 self.pushButton_sync_all.setToolTip("Sincronizza TM, RA e N per tutti i record del sito")
         elif self.L == 'de':
-            self.tabWidget.setTabText(0, "Beschreibende Daten")
-            self.tabWidget.setTabText(1, "Periodisierung")
-            self.tabWidget.setTabText(2, "Stratigraphische Beziehungen")
-            self.tabWidget.setTabText(3, "Stratigraphische Beziehungen EM")
-            self.tabWidget.setTabText(4, "Physikalische Daten")
-            self.tabWidget.setTabText(5, "Aufnahmedaten")
-            self.tabWidget.setTabText(6, "Messungen")
-            self.tabWidget.setTabText(7, "Dokumentation")
-            self.tabWidget.setTabText(8, "USM Bautechnik")
-            self.tabWidget.setTabText(9, "USM Bindemittel")
-            self.tabWidget.setTabText(10, "Andere USM Eigenschaften")
-            self.tabWidget.setTabText(11, "Medien")
-            self.tabWidget.setTabText(12, "Hilfe")
             # Translate buttons
             if hasattr(self, 'pushButton_load_media'):
                 self.pushButton_load_media.setText("Medien laden")
@@ -18170,12 +18146,6 @@ DATABASE SCHEMA KNOWLEDGE:
                 self.pushButton_sync_all.setText("Alle DB synchronisieren")
                 self.pushButton_sync_all.setToolTip("Synchronisiert TM, RA und N für alle Datensätze der Site")
         elif self.L == 'pl':
-            for i, text in enumerate((
-                    "Dane opisowe", "Periodyzacja", "Relacje stratygraficzne",
-                    "Relacje stratygraficzne EM", "Dane fizyczne", "Dane rejestracji",
-                    "Pomiary", "Dokumentacja", "Technika budowlana JSM",
-                    "Spoiwa JSM", "Inne cechy JSM", "Media", "Pomoc")):
-                self.tabWidget.setTabText(i, text)
             if hasattr(self, 'pushButton_load_media'):
                 self.pushButton_load_media.setText("Wczytaj media")
                 self.pushButton_load_media.setToolTip("Wczytuje podgląd mediów tego rekordu")
@@ -18186,19 +18156,6 @@ DATABASE SCHEMA KNOWLEDGE:
                 self.pushButton_sync_all.setText("Synchronizuj całą BD")
                 self.pushButton_sync_all.setToolTip("Synchronizuje TM, RA i N wszystkich rekordów stanowiska")
         else:  # English and other languages
-            self.tabWidget.setTabText(0, "Descriptive Data")
-            self.tabWidget.setTabText(1, "Periodization")
-            self.tabWidget.setTabText(2, "Stratigraphic Relations")
-            self.tabWidget.setTabText(3, "Stratigraphic Relations EM")
-            self.tabWidget.setTabText(4, "Physical Data")
-            self.tabWidget.setTabText(5, "Recording Data")
-            self.tabWidget.setTabText(6, "Measurements")
-            self.tabWidget.setTabText(7, "Documentation")
-            self.tabWidget.setTabText(8, "USM Building Technique")
-            self.tabWidget.setTabText(9, "USM Binders")
-            self.tabWidget.setTabText(10, "Other USM Characteristics")
-            self.tabWidget.setTabText(11, "Media")
-            self.tabWidget.setTabText(12, "Help")
             # Translate buttons
             if hasattr(self, 'pushButton_load_media'):
                 self.pushButton_load_media.setText("Load Media")

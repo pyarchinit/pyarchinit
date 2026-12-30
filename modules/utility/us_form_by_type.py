@@ -29,6 +29,67 @@ MANAGED_TABS = (PHYSICAL_TAB, MEASURES_TAB) + USM_TABS
 #: Same measure as «Lunghezza USM»: on a wall only that one is asked for.
 US_LENGTH = ('label_87', 'lineEdit_lunghezza_max')
 
+#: The tabs in the order of TAB_TITLES; the map preview has no .ui name.
+TAB_ORDER = ('tab', 'tab_2', 'tab_12', 'tab_13', 'tab_3', 'tab_4', 'tab_7',
+             'tab_5', 'tab_6', 'tab_9', 'tab_8', 'tab_11', 'tab_10', 'mapPreview')
+
+TAB_TITLES = {
+    'it': ("Dati descrittivi", "Periodizzazione", "Rapporti Stratigrafici",
+           "Rapporti Stratigrafici per EM", "Dati Fisici", "Dati schedatura", "Misure",
+           "Documentazione", "Tecnica Edilizia USM", "Leganti USM",
+           "Altre caratteristiche USM", "Media", "Aiuto", "Anteprima mappa"),
+    'en': ("Descriptive Data", "Periodization", "Stratigraphic Relations",
+           "Stratigraphic Relations EM", "Physical Data", "Recording Data", "Measurements",
+           "Documentation", "WSU Building Technique", "WSU Binders",
+           "Other WSU Characteristics", "Media", "Help", "Map preview"),
+    'de': ("Beschreibende Daten", "Periodisierung", "Stratigraphische Beziehungen",
+           "Stratigraphische Beziehungen EM", "Physikalische Daten", "Aufnahmedaten",
+           "Messungen", "Dokumentation", "MSE Bautechnik", "MSE Bindemittel",
+           "Andere MSE Eigenschaften", "Medien", "Hilfe", "Kartenvorschau"),
+    'es': ("Datos descriptivos", "Periodización", "Relaciones estratigráficas",
+           "Relaciones estratigráficas EM", "Datos físicos", "Datos de ficha", "Medidas",
+           "Documentación", "Técnica constructiva UEM", "Ligantes UEM",
+           "Otras características UEM", "Medios", "Ayuda", "Vista previa del mapa"),
+    'fr': ("Données descriptives", "Périodisation", "Relations stratigraphiques",
+           "Relations stratigraphiques EM", "Données physiques", "Données de fiche",
+           "Mesures", "Documentation", "Technique de construction USM", "Liants USM",
+           "Autres caractéristiques USM", "Médias", "Aide", "Aperçu de la carte"),
+    'ar': ("بيانات وصفية", "التأريخ الزمني", "العلاقات الطبقية", "العلاقات الطبقية EM",
+           "البيانات الفيزيائية", "بيانات البطاقة", "القياسات", "التوثيق",
+           "تقنية البناء WSU", "المواد الرابطة WSU", "خصائص أخرى WSU", "الوسائط",
+           "مساعدة", "معاينة الخريطة"),
+    'ca': ("Dades descriptives", "Periodització", "Relacions estratigràfiques",
+           "Relacions estratigràfiques EM", "Dades físiques", "Dades de fitxa", "Mesures",
+           "Documentació", "Tècnica constructiva UEM", "Lligants UEM",
+           "Altres característiques UEM", "Mèdia", "Ajuda", "Vista prèvia del mapa"),
+    'ro': ("Date descriptive", "Periodizare", "Relații stratigrafice",
+           "Relații stratigrafice EM", "Date fizice", "Date de înregistrare", "Măsurători",
+           "Documentație", "Tehnica de construcție USZ", "Lianți USZ",
+           "Alte caracteristici USZ", "Media", "Ajutor", "Previzualizare hartă"),
+    'pt': ("Dados descritivos", "Periodização", "Relações estratigráficas",
+           "Relações estratigráficas EM", "Dados físicos", "Dados de registo", "Medições",
+           "Documentação", "Técnica construtiva UEM", "Ligantes UEM",
+           "Outras características UEM", "Média", "Ajuda", "Pré-visualização do mapa"),
+    'el': ("Περιγραφικά δεδομένα", "Περιοδολόγηση", "Στρωματογραφικές σχέσεις",
+           "Στρωματογραφικές σχέσεις EM", "Φυσικά δεδομένα", "Δεδομένα καταγραφής",
+           "Μετρήσεις", "Τεκμηρίωση", "Οικοδομική τεχνική ΤΣΜ", "Συνδετικά υλικά ΤΣΜ",
+           "Άλλα χαρακτηριστικά ΤΣΜ", "Πολυμέσα", "Βοήθεια", "Προεπισκόπηση χάρτη"),
+    'pl': ("Dane opisowe", "Periodyzacja", "Relacje stratygraficzne",
+           "Relacje stratygraficzne EM", "Dane fizyczne", "Dane rejestracji", "Pomiary",
+           "Dokumentacja", "Technika budowlana JSM", "Spoiwa JSM", "Inne cechy JSM",
+           "Media", "Pomoc", "Podgląd mapy"),
+}
+
+
+def translate_tabs(form, lang):
+    """Give the tabs of *form* their titles in *lang* (English if unknown)."""
+    tabs = form.tabWidget
+    for name, title in zip(TAB_ORDER, TAB_TITLES.get(lang, TAB_TITLES['en'])):
+        page = getattr(form, name, None)
+        index = tabs.indexOf(page) if page is not None else -1
+        if index >= 0:
+            tabs.setTabText(index, title)
+
 
 def kind_of_unit(unit_type):
     """'us', 'usm', 'paradata', or None for an empty or unknown type."""
