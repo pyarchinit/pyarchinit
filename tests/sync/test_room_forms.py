@@ -201,6 +201,28 @@ def test_an_entry_changed_on_one_unit_is_not_changed_on_the_others(site, tmp_pat
     assert len(gone) == 2 and {t[0] for t in gone} == {uuid_}
 
 
+def test_the_concept_waits_with_the_value_in_conflict(site, tmp_path, monkeypatch):
+    """The word is in conflict: its concept is not sent alone."""
+    db, name, uuid_ = site
+    base = _room(tmp_path, db, name, False)
+    for graph in base["graphs"].values():
+        for node in graph["nodes"]:
+            if node["id"] == uuid_ + "_Color":
+                node["data"]["concept"] = {"concept_uri": "http://x/bruno", "label": "Bruno"}
+    room = copy.deepcopy(base)
+    for graph in room["graphs"].values():
+        for node in graph["nodes"]:
+            if node["id"] == uuid_ + "_Color":
+                node["data"]["value"] = "Rosso"
+    _set(db, uuid_, colore="Verde")
+    monkeypatch.setattr(ST, "room_now", lambda *a, **k: (
+        {"doc": room, "cursor": 2}, {"doc": base, "cursor": 1}, "test"))
+    found = RS.contribution(f"sqlite:///{db}", name, node="http://n", room="r", token="t",
+                            workdir=str(tmp_path / "cmp"))
+    assert "data.value" in {c["field"] for c in found["conflicts"]}
+    assert "data.concept" not in {op["field"] for op in found["send_fields"]}
+
+
 def test_a_colleague_without_the_thesaurus_has_no_false_edits(site, tmp_path, monkeypatch):
     """s3dgraphy ties a word to its concept only where the vocabulary is
     installed: 154 edits nobody had made on the example site."""

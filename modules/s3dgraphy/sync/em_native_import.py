@@ -22,6 +22,8 @@ import re
 from collections import Counter, defaultdict
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from ..components import is_component
+
 #: Le classi che diventano schede oltre a quelle della tabella della
 #: libreria (``S3DGRAPHY_TYPE_TO_UNITA_TIPO``): la proprietà, che la
 #: libreria non elenca, con il codice storico di pyArchInit.
@@ -179,6 +181,8 @@ def row_nodes(graph, skip_classes: Iterable[str] = (), is_synthetic=None) -> Dic
         if type(n).__name__ in salta:
             continue
         if is_synthetic is not None and is_synthetic(n):
+            continue
+        if is_component(n):             # colonne della sua unità, non una scheda
             continue
         if is_generated_document(n) or is_generated_property(n, ids):
             continue

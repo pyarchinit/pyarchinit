@@ -869,7 +869,9 @@ def _is_unit(node) -> bool:
         from s3dgraphy.nodes.stratigraphic_node import StratigraphicNode
     except Exception:                               # noqa: BLE001
         return False
-    return isinstance(node, StratigraphicNode) and type(node).__name__ != "ContinuityNode"
+    from .components import is_component
+    return (isinstance(node, StratigraphicNode) and type(node).__name__ != "ContinuityNode"
+            and not is_component(node))
 
 
 def _study_id(graph) -> str:

@@ -46,11 +46,21 @@ def _slug(name) -> str:
 
 
 def _studied_sites(payload) -> set:
-    """I nomi dei siti studiati dai grafi di un em.json."""
+    """I nomi dei siti studiati dai grafi di un em.json: il nodo del grafo e,
+    dove quello porta il nome del saggio (s3dgraphy dal dev256), i luoghi."""
     grafi = payload.get("graphs") or {}
-    return {str(n.get("name"))
-            for g in (grafi.values() if isinstance(grafi, dict) else grafi)
-            for n in (g or {}).get("nodes") or [] if n.get("node_type") == "graph"}
+    siti = set()
+    for g in (grafi.values() if isinstance(grafi, dict) else grafi):
+        for n in (g or {}).get("nodes") or []:
+            dati = n.get("data") if isinstance(n.get("data"), dict) else {}
+            if n.get("node_type") == "graph":
+                siti.add(str(n.get("name")))
+            elif n.get("node_type") == "LocationNodeGroup":
+                if dati.get("level") == "sito":
+                    siti.add(str(n.get("name")))
+                if dati.get("sito"):
+                    siti.add(str(dati["sito"]))
+    return siti
 
 
 def _with_current_ids(vecchi: dict, nuovi: dict) -> dict:

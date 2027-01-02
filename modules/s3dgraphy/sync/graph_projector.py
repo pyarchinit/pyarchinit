@@ -260,6 +260,14 @@ def _drop_column_property_nodes(graph):
         archi = incoming.get(node.node_id) or []
         if archi and all(e.edge_type == "has_property" for e in archi):
             doomed.add(node.node_id)
+    # Lo stesso per i componenti di un muro (laterizi, pietra, legante): senza
+    # le loro caratteristiche non dicono nulla che la scheda non porti già.
+    from ..components import is_component
+    for node in graph.nodes:
+        if is_component(node) and not incoming.get(node.node_id) and all(
+                e.edge_type == "is_part_of" or e.edge_target in doomed
+                for e in outgoing.get(node.node_id) or []):
+            doomed.add(node.node_id)
     if not doomed:
         return 0
     nodes = [n for n in graph.nodes if n.node_id not in doomed]
@@ -936,9 +944,16 @@ class GraphProjector(_LibGraphProjector):
     @staticmethod
     def _prune_foreign_site_nodes(graph, sito):
         from s3dgraphy.nodes.stratigraphic_node import StratigraphicNode
+        from ..components import is_component, unit_of_components
         drop = {n.node_id for n in graph.nodes
-                if isinstance(n, StratigraphicNode)
+                if isinstance(n, StratigraphicNode) and not is_component(n)
                 and (getattr(n, "attributes", None) or {}).get("sito") != sito}
+        # Un componente (i laterizi di un muro) non ha un sito suo: va dove
+        # va la sua unità.
+        whole = unit_of_components(graph)
+        drop |= {n.node_id for n in graph.nodes
+                 if is_component(n) and whole.get(n.node_id, n.node_id) in
+                 (drop | {n.node_id})}
         # Le epoche degli ALTRI siti non muoiono da orfane: tengono archi
         # fra sé e le proprie date (misurato da Enzo sul demo: 57 epoche
         # in dieci lingue nel file di un sito solo). L'importer le firma

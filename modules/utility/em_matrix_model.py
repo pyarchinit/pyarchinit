@@ -321,8 +321,12 @@ def read_em_json(source) -> MatrixModel:
             archi.append(collegamento)
     if len(grafi) > 1:
         titolo = str(titolo or "")
-        # il nome del sito sta nel nodo dello studio; l'id è uno slug (dev219+)
+        # il nome del sito sta nel suo luogo, o nel nodo dello studio (che da
+        # s3dgraphy dev256 porta il nome del saggio); l'id è uno slug (dev219+)
         comune = next((str(n.get("name")) for n in nodi if isinstance(n, dict)
+                       and n.get("node_type") == "LocationNodeGroup" and n.get("name")
+                       and (n.get("data") or {}).get("level") == "sito"), None) \
+            or next((str(n.get("name")) for n in nodi if isinstance(n, dict)
                        and n.get("node_type") == "graph" and n.get("name")),
                       sorted(grafi)[0].split("|")[0])
         titolo = comune or titolo

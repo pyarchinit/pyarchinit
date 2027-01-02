@@ -270,12 +270,16 @@ def _put_back_relations(connection_url: str, site: str, entries: Dict[str, list]
 
 def column_owners(graph) -> Dict[str, str]:
     """``{property id: unit id}`` of the properties that say a column of a
-    pyArchInit record (``<uuid>_Color``)."""
+    pyArchInit record (``<uuid>_Color``). The components of a wall (bricks,
+    stone, binder) and their properties are columns of the wall's record."""
+    from modules.s3dgraphy.components import unit_of_components
     from modules.s3dgraphy.sync.em_native_import import column_property_ids
     mine = column_property_ids(graph)
-    return {str(e.edge_target): str(e.edge_source) for e in getattr(graph, "edges", None) or []
+    whole = {str(part): str(unit) for part, unit in unit_of_components(graph).items()}
+    said = {str(e.edge_target): str(e.edge_source) for e in getattr(graph, "edges", None) or []
             if e.edge_type == "has_property" and e.edge_target in mine
             and str(e.edge_target).startswith(str(e.edge_source) + "_")}
+    return {**whole, **{prop: whole.get(unit, unit) for prop, unit in said.items()}}
 
 
 def _overwritten_entries(found: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -590,7 +594,10 @@ def contribution(connection_url: str, site: str, *, node: str, room: str, token:
         _without_new_form(delta, remote)
     names = {n.node_id: n.name for n in list(local.nodes) + list(remote.nodes)}
     owner = {**column_owners(remote), **column_owners(local)}
-    names.update({p: f"{names.get(u, u)} · {names.get(p, p)}" for p, u in owner.items()})
+    part = {str(e.edge_target): str(e.edge_source) for g in (remote, local) for e in g.edges
+            if e.edge_type == "has_property"}
+    names.update({p: f"{names.get(part.get(p, u), u)} · {names.get(p, p)}"
+                  for p, u in owner.items() if p in part})
     found = {"room": room, "graph_id": gid, "cursor": answer.get("cursor"),
              "connection_url": connection_url, "site": site,
              "local_em_json": local_path, "read": how, "base": base is not None,
@@ -775,6 +782,12 @@ def three_way(delta, base_graph, room, local, not_here: frozenset = frozenset(),
                 # done on its own)
                 out["send_removals"].append({"op": "remove_edge", "id": op.get("id"),
                                              "triple": triple})
+    # and with the value it stays: a value in conflict, or changed in the room
+    # only, would otherwise get the concept of the other word
+    held = {x["node_id"] for x in out["conflicts"] + out["room_fields"]
+            if x.get("field") == "data.value"}
+    out["send_fields"] = [op for op in out["send_fields"]
+                          if op["field"] != _CONCEPT or op["node_id"] not in held]
     return out
 
 

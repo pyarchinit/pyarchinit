@@ -32,6 +32,9 @@ for _var in ("VECLIB_MAXIMUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"
 # novembre 2026). Un valore esterno vince, come nel plugin.
 from modules.utility.pyarchinit_home import default_workspace_dir, pyarchinit_home
 
+# I vocabolari installati da EMStudio legano le parole ai concetti e cambiano
+# gli esiti: i test non leggono quelli di chi li lancia.
+os.environ.setdefault("EM_VOCABULARIES_DIR", "/nonexistent/em-vocabularies")
 os.environ.setdefault("PYARCHINIT_HOME", pyarchinit_home())
 os.environ.setdefault("PYARCHINIT_WORKSPACE_DIR", default_workspace_dir())
 
