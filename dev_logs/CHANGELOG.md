@@ -5,6 +5,20 @@
 
 ---
 
+## [fix] - 2027-01-02 — s3dgraphy dev260, componenti dei muri, siti a saggi — 5.34.3-alpha
+
+#### Changed / Modificato
+- **IT — s3dgraphy 1.6.0.dev260**: pyArchInit è pronto per i componenti dei muri (laterizi, pietra, legante), nodi propri nel prossimo mapping della scheda US. Non diventano schede e non contano come unità; i loro valori tornano nelle colonne della USM.
+- **EN** — s3dgraphy 1.6.0.dev260: pyArchInit is ready for the components of a wall (bricks, stone, binder), nodes of their own in the next SU mapping. They become no record and do not count as units; their values return to the columns of the WSU.
+
+#### Fixed / Corretto
+- **IT — Conflitto con la stanza**: se una parola è in conflitto, il suo concetto del thesaurus non parte più da solo.
+- **IT — Siti divisi in saggi**: con la nuova s3dgraphy il grafo porta il nome del saggio; riesportando si riscrive sempre lo stesso file, e la matrice mantiene il nome del sito come titolo.
+- **IT — Database di esempio**: una sola soprintendenza per scavo (10 schede corrette).
+- **EN** — When a word is in conflict with the room, its thesaurus concept is no longer sent alone. Sites split into trenches: the graph now carries the trench's name; exporting again still rewrites the same file, and the matrix keeps the site's name as its title. Example database: one heritage office per excavation (10 records corrected).
+
+---
+
 ## [fix] - 2026-12-30 — Scheda US: conta solo l'unità tipo, niente sovrapposizioni — 5.34.2-alpha
 
 #### Fixed / Corretto

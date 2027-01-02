@@ -391,7 +391,7 @@ File: `modules/db/database_sync.py` (1290 righe)
 
 | Sotto-requisito | Stato | % | Note |
 |-----------------|-------|---|------|
-| Installazione dipendenze WP4 | `[FATTO]` | 100% | La libreria condivisa è s3dgraphy (pin esatto `1.6.0.dev254` in `requirements.txt` dalla 5.34.0-alpha): i campi della scheda viaggiano come nodi e archi (`s3dgraphy.unit_row`), il `data` di un'unità tiene solo `node_uuid`; dalla dev144 `quad_par` è il luogo `quadrato` e schedatore/direttore/responsabile tornano col pull (autori di atti) |
+| Installazione dipendenze WP4 | `[FATTO]` | 100% | La libreria condivisa è s3dgraphy (pin esatto `1.6.0.dev260` in `requirements.txt` dalla 5.34.3-alpha): i campi della scheda viaggiano come nodi e archi (`s3dgraphy.unit_row`), il `data` di un'unità tiene solo `node_uuid`; dalla dev144 `quad_par` è il luogo `quadrato` e schedatore/direttore/responsabile tornano col pull (autori di atti) |
 | Wrapper per accesso KG | `[FATTO]` | 90% | Stanze via REST in `node_client.py`; Catalogo del nodo in `catalog_client.py` (5.27.0-alpha): indirizzo dichiarato dal nodo (`GET /v1/node` → `offers`), ricerca degli studi pubblicati (testo, licenza, tipo; elenco o per gemello digitale), registro dei gemelli digitali (`/catalog/twins`, dice quali registri ha interrogato), scheda, em.json scaricato e importato con l'importazione em.json di pyArchInit. Visibilità decisa dal Catalogo: senza accesso solo gli studi pubblici, con accesso anche le schede riservate, il contenuto solo con un ruolo nella stanza dello studio. Non c'è ancora un endpoint SPARQL del grafo da interrogare: il Catalogo è la porta di lettura che il nodo offre |
 | Wrapper per auth WP4 | `[FATTO]` | 100% | Vedi 3.7 |
 | Wrapper per sync WP4 | `[PARZIALE]` | 70% | Sito ↔ stanza nei due sensi: invio del sito, invio delle modifiche, pull, base e cursore, media, geometrie e piante. Resta la sincronizzazione campo ↔ cloud fra nodi, ancora aperta lato WP4 (`docs/SYNC-FIELD-TO-CLOUD.md` del server, decisioni D1–D5 con PSNC) |
@@ -823,6 +823,7 @@ Per i task `[BLOCCATO]`, la strategia è:
 | 2026-12-30 | — | 5.34.0-alpha: s3dgraphy 1.6.0.dev254. Nelle stanze nuove le colonne della scheda US sono nodi e archi secondo il mapping di em-profiles; le stanze riempite prima restano nella loro forma. Tolta `deliver_site`. I rapporti tornano nella lingua del sito. Provato sul nodo di prova del CNR fra due utenti (stanza nuova e stanza della 5.33.5) |
 | 2026-12-30 | — | 5.34.1-alpha: scheda US secondo «Unità tipo», linguette in 11 lingue, misure scrivibili, quote dei punti dal GIS e dal DEM. Nessun cambiamento alle stanze: s3dgraphy resta alla dev254. Una sola lunghezza per unità (`lunghezza_max` per le US, `lunghezza_usm` per le USM), come concordato con E.D. per il prossimo mapping. |
 | 2026-12-30 | — | 5.34.2-alpha: la scheda US segue solo «Unità tipo», linguette alte con scorrimento, dati murari tolti dalle 480 schede non murarie dell'esempio. Stanze e s3dgraphy (dev254) invariati. |
+| 2027-01-02 | — | 5.34.3-alpha: s3dgraphy 1.6.0.dev260. Il plugin riconosce i componenti dei muri (`serCOMP`, mapping 1.13 di em-profiles, in arrivo): seguono la loro unità, non fanno schede. Il concetto di una parola in conflitto non parte da solo; i siti a saggi si riconoscono dal luogo «sito». |
 
 ---
 
